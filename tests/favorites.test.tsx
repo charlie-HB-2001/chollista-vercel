@@ -1,0 +1,163 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ProductCard } from "@/components/product-card";
+import { categoryGroups } from "@/data/category-groups";
+import { favorites } from "@/data/favorites";
+import { countByGroup } from "@/lib/category-counts";
+import {
+  availableFavoriteSorts,
+  defaultFavoriteFilters,
+  favoriteFiltersFromParams,
+  favoriteFiltersToParams,
+  filterFavorites,
+} from "@/lib/favorite-filters";
+import { favoriteListing, withOffers } from "@/lib/listing";
+import { getDeals, getFavorites, getHomeSelection } from "@/lib/repository";
+import { withFavoriteFilterFields } from "@/lib/search-index";
+import { currentPrice } from "@/lib/verification";
+
+const clock = vi.hoisted(() => ({ now: null as number | null }));
+vi.mock("@/components/use-now", () => ({ useNow: () => clock.now }));
+
+const favs = (await getFavorites()).map(withFavoriteFilterFields);
+const deals = await getDeals();
+const all = defaultFavoriteFilters;
+const search = (query: string, group = all.group) => filterFavorites(favs, { ...all, query, group }).map((f) => f.productId);
+
+afterEach(() => {
+  clock.now = null;
+  vi.doUnmock("@/data/deals");
+  vi.doUnmock("@/data/favorites");
+  vi.resetModules();
+});
+
+describe("filterFavorites", () => {
+  it("«Hogar» agrupa Limpieza y hogar con Básicos de casa", () => {
+    const hogar = filterFavorites(favs, { ...all, group: "hogar" });
+    expect(new Set(hogar.map((f) => f.categoryId))).toEqual(new Set(["limpieza-hogar", "basicos-casa"]));
+  });
+
+  it("busca por marca, por producto sin tildes y por categoría", () => {
+    expect(search("anker", "tecnologia")).toEqual(["p-soundcore-p31i", "p-anker-nano-ii-65w", "p-anker-zolo-20000"]);
+    expect(search("CAMARA")).toEqual(["p-tapo-c200"]);
+    expect(search("hogar")).toEqual(expect.arrayContaining(filterFavorites(favs, { ...all, group: "hogar" }).map((f) => f.productId)));
+    expect(search("xyzxyz")).toEqual([]);
+  });
+
+  it("ordena por recomendados y por nombre", () => {
+    expect(filterFavorites([...favs].reverse(), all).map((f) => f.id)).toEqual(favs.map((f) => f.id));
+    const names = filterFavorites(favs, { ...all, sort: "name" }).map((f) => f.product.name);
+    expect(names[0]).toBe("Ariel PODS Todo en 1 (pack de 4)");
+    expect(names).toHaveLength(favs.length);
+  });
+
+  it("ofrece «Incorporación reciente» solo con fechas distintas", () => {
+    const keys = (items: typeof favs) => availableFavoriteSorts(items).map((o) => o.value);
+    expect(keys(favs.map((f) => ({ ...f, publishedAt: "2026-12-20T09:00:00+01:00" })))).toEqual(["recommended", "name"]);
+    const added = favs.map((f, i) => (i === 5 ? { ...f, publishedAt: "2026-12-22T09:00:00+01:00" } : f));
+    expect(keys(added)).toEqual(["recommended", "name", "recent"]);
+    expect(filterFavorites(added, { ...all, sort: "recent" })[0].id).toBe(favs[5].id);
+  });
+
+  it("los filtros se escriben en la URL y se vuelven a leer", () => {
+    const f = { query: "crema", group: "belleza", sort: "name" } as const;
+    expect(favoriteFiltersFromParams(new URLSearchParams(favoriteFiltersToParams(f).toString()))).toEqual(f);
+    expect(favoriteFiltersToParams(all, new URLSearchParams("q=x&orden=name&utm_source=a")).toString()).toBe("utm_source=a");
+    expect(favoriteFiltersFromParams(new URLSearchParams("categoria=constructor&orden=discount"))).toEqual(all);
+  });
+});
+
+describe("contadores por categoría", () => {
+  it("coinciden con el catálogo filtrado", () => {
+    const counts = countByGroup(favs);
+    for (const g of categoryGroups) {
+      const list = filterFavorites(favs, { ...all, group: g.id });
+      expect(list).toHaveLength(counts[g.id]!);
+      expect(list.every((f) => g.categories.includes(f.categoryId))).toBe(true);
+    }
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(favs.length);
+  });
+
+  it("un producto que está en las dos secciones cuenta una vez", () => {
+    const both = favs.filter((f) => deals.some((d) => d.productId === f.productId));
+    expect(both.map((f) => f.productId)).toContain("p-tapo-c200");
+    const total = Object.values(countByGroup([...favs, ...deals])).reduce((a, b) => a + b, 0);
+    expect(total).toBe(favs.length + deals.length - both.length);
+  });
+});
+
+describe("Favoritos y Chollos son independientes", () => {
+  it("comparten la misma ficha y no hay favoritos repetidos", () => {
+    const fav = favs.find((f) => f.productId === "p-tapo-c200")!;
+    const deal = deals.find((d) => d.productId === "p-tapo-c200")!;
+    expect(deal.product).toEqual(fav.product);
+    expect(new Set(favorites.map((f) => f.productId)).size).toBe(favorites.length);
+  });
+
+  it("retirar una oferta no quita el producto de Favoritos", async () => {
+    vi.resetModules();
+    vi.doMock("@/data/deals", async (original) => {
+      const m = await original<typeof import("@/data/deals")>();
+      return { deals: m.deals.map((d) => ({ ...d, status: "expired" })) };
+    });
+    const repo = await import("@/lib/repository");
+    expect(await repo.getDeals()).toHaveLength(0);
+    expect((await repo.getFavorites()).map((f) => f.id)).toEqual(favs.map((f) => f.id));
+  });
+
+  it("archivar un favorito no toca sus ofertas", async () => {
+    vi.resetModules();
+    vi.doMock("@/data/favorites", async (original) => {
+      const m = await original<typeof import("@/data/favorites")>();
+      return { favorites: m.favorites.map((f) => (f.productId === "p-tapo-c200" ? { ...f, status: "archived" } : f)) };
+    });
+    const repo = await import("@/lib/repository");
+    expect((await repo.getFavorites()).some((f) => f.productId === "p-tapo-c200")).toBe(false);
+    expect((await repo.getDeals()).map((d) => d.id)).toEqual(deals.map((d) => d.id));
+  });
+});
+
+describe("tarjeta de un favorito", () => {
+  const checked = "2026-12-21T10:00:00Z";
+  const at = (hours: number) => Date.parse(checked) + hours * 3_600_000;
+  const item = { title: "Tapo C200", price: 24.95, previousPrice: 39.99, available: true, checkedAt: checked };
+  const fav = favs.find((f) => f.productId === "p-tapo-c200")!;
+  const verified = deals.map((d) => ({ ...d, pricing: { ...currentPrice(item)!, previousPrice: 39.99, discountPercent: 38 } }));
+  const html = (f: Parameters<typeof favoriteListing>[0], now: number | null) => {
+    clock.now = now;
+    return renderToStaticMarkup(<ProductCard item={favoriteListing(f)} media="tile" />);
+  };
+
+  it("sin datos de Amazon no enseña precio ni oferta, y enlaza al producto correcto", () => {
+    const out = html(withOffers([fav], deals)[0], at(1));
+    expect(out).toContain(`href="https://www.amazon.es/dp/${fav.product.asin}"`);
+    expect(out).not.toContain("€");
+    expect(out).not.toContain("También en Chollos");
+  });
+
+  it("indica la oferta solo mientras está verificada", () => {
+    const f = withOffers([fav], verified)[0];
+    expect(html(f, at(1))).toContain("También en Chollos");
+    expect(html(f, at(25))).not.toContain("También en Chollos");
+    expect(html(f, null)).not.toContain("También en Chollos");
+  });
+
+  it("enseña el precio vigente, sin precio anterior ni descuento", () => {
+    const f = { ...fav, pricing: currentPrice(item) };
+    expect(html(f, at(1))).toContain("24,95");
+    expect(html(f, at(1))).not.toMatch(/39,99|38 %/);
+    expect(html(f, at(25))).not.toContain("24,95");
+    expect(currentPrice({ ...item, available: false })).toBeNull();
+  });
+});
+
+describe("portada", () => {
+  it("no repite productos y no llama verificados a los que no lo están", async () => {
+    const home = await getHomeSelection();
+    const ids = [...home.homeDeals, ...home.homeFavorites].map((x) => x.productId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(home.homeFavorites).toHaveLength(4);
+    expect(new Set(home.homeFavorites.map((f) => f.categoryId)).size).toBe(4);
+    expect(home.dealsVerified).toBe(false);
+  });
+});

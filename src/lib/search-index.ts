@@ -23,7 +23,8 @@ export function dealSearchText(d: DealEntry) {
 }
 
 export function favoriteSearchText(f: FavoriteEntry) {
-  return buildSearchText([f.product.name, f.product.brand, f.product.description, ...(f.product.keywords ?? []), f.category.name]);
+  const group = groupOf(f.categoryId);
+  return buildSearchText([f.product.name, f.product.brand, f.product.description, ...(f.product.keywords ?? []), f.category.name, group && groupById[group].name]);
 }
 
 /** Índice ligero para el buscador global de la barra superior. */
@@ -61,6 +62,6 @@ export function withDealFilterFields(d: DealEntry) {
   return { ...d, groupId: groupOf(d.categoryId), searchText: dealSearchText(d) };
 }
 
-export function withFavoriteFilterFields(f: FavoriteEntry) {
+export function withFavoriteFilterFields<T extends FavoriteEntry>(f: T) {
   return { ...f, groupId: groupOf(f.categoryId), searchText: favoriteSearchText(f) };
 }

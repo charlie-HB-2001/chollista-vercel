@@ -138,12 +138,16 @@ export function applicableFilters(f: DealFilterState, can: FilterAvailability): 
 
 const oneOf = <T extends string>(options: { value: T }[], value: string | null, fallback: T): T => options.find((o) => o.value === value)?.value ?? fallback;
 
+export function groupFromParams(params: URLSearchParams): GroupId | "all" {
+  const group = params.get("categoria");
+  return group && Object.hasOwn(groupById, group) ? (group as GroupId) : "all";
+}
+
 /** Filtros a partir de la dirección. Los valores desconocidos se ignoran. */
 export function filtersFromParams(params: URLSearchParams): DealFilterState {
-  const group = params.get("categoria");
   return {
     query: params.get("q") ?? "",
-    group: group && Object.hasOwn(groupById, group) ? (group as GroupId) : "all",
+    group: groupFromParams(params),
     sort: oneOf(sortOptions, params.get("orden"), "recent"),
     discount: oneOf(discountOptions, params.get("descuento"), "all"),
     price: oneOf(priceOptions, params.get("precio"), "all"),
@@ -162,14 +166,4 @@ export function filtersToParams(f: DealFilterState, current: URLSearchParams = n
   put("descuento", f.discount, f.discount === "all");
   put("estado", f.status, f.status === "all");
   return params;
-}
-
-/** Catálogo de Favoritos: búsqueda + grupo, conservando el orden editorial. */
-export interface FilterableFavorite {
-  groupId: GroupId | null;
-  searchText: string;
-}
-
-export function filterFavorites<T extends FilterableFavorite>(items: T[], f: { query: string; group: GroupId | "all" }): T[] {
-  return items.filter((i) => (f.group === "all" || i.groupId === f.group) && matchesQuery(i.searchText, f.query));
 }

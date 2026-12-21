@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { GroupId } from "@/data/category-groups";
+import { useMemo, useState } from "react";
+import { countByGroup } from "@/lib/category-counts";
 import {
   applicableFilters,
   availableSorts,
@@ -26,54 +26,19 @@ import { filterMenu, FilterPanel } from "./filter-panel";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
 import { useNow } from "./use-now";
+import { URL_DELAY_MS, useUrlFilters } from "./use-url-filters";
 
 export type ExplorerDeal = DealEntry & Pick<FilterableDeal, "groupId" | "searchText">;
 
 const PAGE_SIZE = 24;
-const URL_DELAY_MS = 300;
-
-/**
- * Los filtros se aplican al momento y se copian en la URL (?q=, ?categoria=…),
- * para que se conserven al volver atrás, recargar o compartir el enlace.
- */
-function useUrlFilters(urlQuery: string) {
-  const [filters, setFilters] = useState<DealFilterState>(() => filtersFromParams(new URLSearchParams(urlQuery)));
-  const [visible, setVisible] = useState(PAGE_SIZE);
-  /** Parámetros de la URL que ya refleja el estado. */
-  const applied = useRef(urlQuery);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  // Navegación ajena a este componente: buscador superior, menú, atrás o adelante.
-  useEffect(() => {
-    if (urlQuery === applied.current) return;
-    // Next.js avisa con retraso: puede ser una escritura propia ya superada por otra.
-    if (new URLSearchParams(window.location.search).toString() === applied.current) return;
-    clearTimeout(timer.current);
-    applied.current = urlQuery;
-    setFilters(filtersFromParams(new URLSearchParams(urlQuery)));
-    setVisible(PAGE_SIZE);
-  }, [urlQuery]);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const update = (next: DealFilterState, delay = 0) => {
-    setFilters(next);
-    setVisible(PAGE_SIZE);
-    clearTimeout(timer.current);
-    const write = () => {
-      const params = filtersToParams(next, new URLSearchParams(window.location.search)).toString();
-      applied.current = params;
-      window.history.replaceState(null, "", params ? `?${params}` : window.location.pathname);
-    };
-    if (delay) timer.current = setTimeout(write, delay);
-    else write();
-  };
-
-  return { filters, update, visible, showMore: () => setVisible((n) => n + PAGE_SIZE) };
-}
+const codec = { fromParams: filtersFromParams, toParams: filtersToParams };
 
 export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[]; urlQuery?: string }) {
-  const { filters: requested, update, visible, showMore } = useUrlFilters(urlQuery);
+  const { filters: requested, update } = useUrlFilters(urlQuery, codec);
+  // «Mostrar más» vale para los filtros actuales: al cambiarlos se empieza de nuevo.
+  const [more, setMore] = useState({ filters: requested, visible: PAGE_SIZE });
+  const visible = more.filters === requested ? more.visible : PAGE_SIZE;
+  const showMore = () => setMore({ filters: requested, visible: visible + PAGE_SIZE });
   const [view, setView] = useState<ViewMode>("grid");
   const now = useNow();
 
@@ -82,11 +47,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   const filters = useMemo(() => applicableFilters(requested, can), [requested, can]);
   const results = useMemo(() => filterDeals(items, filters), [items, filters]);
   // Cada categoría indica cuántos chollos quedarían con el resto de filtros.
-  const counts = useMemo(() => {
-    const c: Partial<Record<GroupId, number>> = {};
-    for (const d of filterDeals(items, { ...filters, group: "all" })) if (d.groupId) c[d.groupId] = (c[d.groupId] ?? 0) + 1;
-    return c;
-  }, [items, filters]);
+  const counts = useMemo(() => countByGroup(filterDeals(items, { ...filters, group: "all" })), [items, filters]);
 
   const set = <K extends keyof DealFilterState>(key: K, value: DealFilterState[K]) => update({ ...filters, [key]: value }, key === "query" ? URL_DELAY_MS : 0);
   const clear = () => update(defaultFilters);

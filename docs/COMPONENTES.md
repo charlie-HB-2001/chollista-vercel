@@ -29,11 +29,13 @@ Están en `src/components`.
 | `SiteFooter` | `site-footer.tsx` | Pie con enlaces informativos y aviso de afiliado |
 | `SearchBar` | `search-bar.tsx` | Buscador de toda la web (`/` o Ctrl/⌘+K) |
 | `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Buscador del listado, categorías, vista y menús de orden y filtros (en móvil, dentro de un panel) |
+| `SectionCard` | `section-card.tsx` | Acceso grande a Chollos o a Favoritos, en la portada |
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
 | `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto, igual para Chollos y Favoritos |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay, icono del tipo de producto |
 | `PriceDisplay`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación |
+| `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
 | `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
@@ -50,4 +52,8 @@ Están en `src/components`.
 - **Tamaños de pantalla:** menú lateral desde 1024 px, secciones en la cabecera entre 768 y 1023 px y barra inferior por debajo.
 - **Filtros de precio y descuento, y sus órdenes:** solo aparecen si algún chollo tiene ese dato comprobado en Amazon hace menos de 24 horas. Lo decide `filterAvailability` (`src/lib/deal-filters.ts`).
 - **Filtros de Chollos en la dirección:** `q`, `categoria`, `orden`, `precio`, `descuento` y `estado`. Los valores desconocidos o sin datos detrás se ignoran.
+- **Filtros de Favoritos en la dirección:** `q`, `categoria` y `orden` (`name` o `recent`). «Incorporación reciente» solo aparece si los favoritos tienen fechas distintas.
+- **Recuentos por categoría:** salen siempre de `countByGroup` (`src/lib/category-counts.ts`). Cuenta productos: uno que esté en Favoritos y en Chollos suma una vez.
+- **Favoritos no es un listado de ofertas:** nunca muestra precio anterior ni descuento. El precio y «También en Chollos» solo aparecen con datos de Amazon de menos de 24 horas.
+- **Portada:** `getHomeSelection` (`src/lib/repository.ts`) elige hasta 3 chollos y 4 favoritos de categorías distintas, sin repetir productos. El título «Últimos chollos verificados» solo aparece si lo están; si no hay ninguno, se titula «Últimos chollos».
 - **Listados largos:** Chollos muestra 24 ofertas y añade otras 24 con «Mostrar más».

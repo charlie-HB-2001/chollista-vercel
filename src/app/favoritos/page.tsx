@@ -7,19 +7,20 @@ import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { FavoritesFromUrl } from "@/components/url-params";
 import { publicProductUrl } from "@/lib/amazon";
-import { getFavorites } from "@/lib/repository";
+import { withOffers } from "@/lib/listing";
+import { getDeals, getFavorites } from "@/lib/repository";
 import { withFavoriteFilterFields } from "@/lib/search-index";
 
 export const metadata: Metadata = {
   title: "Favoritos de Amazon España por categorías",
   description:
-    "Catálogo de productos de Amazon España: tecnología, hogar, cocina, belleza, cuidado personal y familia.",
+    "Selección estable de productos de Amazon España: tecnología, hogar, cocina, belleza, cuidado personal y familia.",
   alternates: { canonical: "/favoritos" },
   openGraph: { title: "Favoritos · Chollista", url: "/favoritos" },
 };
 
 export default async function FavoritosPage() {
-  const items = (await getFavorites()).map(withFavoriteFilterFields);
+  const items = withOffers(await getFavorites(), await getDeals()).map(withFavoriteFilterFields);
 
   return (
     <>
@@ -40,7 +41,7 @@ export default async function FavoritosPage() {
       <PageHeader
         icon={<Star size={22} strokeWidth={1.75} />}
         title="Favoritos"
-        description={`${items.length} productos de Amazon España, organizados por categoría.`}
+        description="Una selección estable de productos de Amazon España, organizada por categorías. No depende de que estén en oferta: para eso está Chollos."
       />
       <AffiliateNote />
       <Suspense fallback={<FavoritesExplorer items={items} />}>

@@ -7,15 +7,22 @@
  */
 import { cacheLife } from "next/cache";
 import { categoryById } from "@/data/categories";
+import { groupOf } from "@/data/category-groups";
 import { deals } from "@/data/deals";
 import { favorites } from "@/data/favorites";
 import { productById } from "@/data/products";
 import { getAmazonItems } from "./amazon-api";
-import type { Category, DealPublication, FavoritePublication, Product, PublicProduct } from "./types";
+import type { Category, DealPricing, DealPublication, FavoritePublication, Product, PublicProduct } from "./types";
 import { associateTag } from "./amazon";
-import { applyAmazonLink, applyAmazonPrice, hideUnverifiedPrice } from "./verification";
+import { applyAmazonLink, applyAmazonPrice, currentPrice, hideUnverifiedPrice, priceStatus } from "./verification";
 
-export type FavoriteEntry = FavoritePublication & { featured: boolean; product: PublicProduct; category: Category };
+export type FavoriteEntry = FavoritePublication & {
+  featured: boolean;
+  product: PublicProduct;
+  category: Category;
+  /** Precio actual en Amazon, sin precio anterior ni descuento: Favoritos no es un listado de ofertas. */
+  pricing: DealPricing | null;
+};
 /** Sin la valoración ni la referencia interna, para que no lleguen al navegador. */
 export type DealEntry = Omit<DealPublication, "rating" | "sourceReference"> & { product: PublicProduct; category: Category };
 
@@ -36,20 +43,18 @@ export function isExpired(deal: Pick<DealPublication, "validUntil">, now: number
   return deal.validUntil !== null && Date.parse(deal.validUntil) <= now;
 }
 
+/** Catálogo de Favoritos. No depende de los chollos: retirar una oferta no lo cambia. */
 export async function getFavorites(): Promise<FavoriteEntry[]> {
   const items = await getAmazonItems();
   return favorites
     .filter((f) => f.status === "published" && productById[f.productId])
     .map((f) => {
       const product = productById[f.productId];
-      return { ...f, product: applyAmazonLink(toPublicProduct(product), items[product.asin ?? ""]), category: categoryById[f.categoryId] };
+      const item = items[product.asin ?? ""];
+      return { ...f, product: applyAmazonLink(toPublicProduct(product), item), category: categoryById[f.categoryId], pricing: currentPrice(item) };
     })
     .filter((f) => f.product.status === "active")
     .sort((a, b) => a.sortOrder - b.sortOrder);
-}
-
-export async function getFeaturedFavorites(limit = 8): Promise<FavoriteEntry[]> {
-  return (await getFavorites()).filter((f) => f.featured).slice(0, limit);
 }
 
 /** Chollos publicados, con el precio de Amazon si se ha podido consultar. */
@@ -70,6 +75,24 @@ export async function getDeals(): Promise<DealEntry[]> {
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
-export async function getLatestDeals(limit = 3): Promise<DealEntry[]> {
-  return (await getDeals()).slice(0, limit);
+/**
+ * Contenido de la portada. Los chollos con el precio verificado tienen prioridad;
+ * mientras no haya ninguno se enseñan los últimos publicados, sin llamarlos
+ * verificados. La selección de Favoritos reparte categorías y no repite productos
+ * que ya salgan como chollo.
+ */
+export async function getHomeSelection(dealLimit = 3, favoriteLimit = 4) {
+  const [favorites, deals, now] = await Promise.all([getFavorites(), getDeals(), cachedNow()]);
+  const verified = deals.filter((d) => priceStatus(d.pricing, now) === "verified");
+  const homeDeals = (verified.length ? verified : deals).slice(0, dealLimit);
+
+  const shown = new Set(homeDeals.map((d) => d.productId));
+  const candidates = favorites.filter((f) => f.featured && !shown.has(f.productId));
+  const groups = new Set<string | null>();
+  const firstOfGroup = candidates.filter((f) => {
+    const group = groupOf(f.categoryId);
+    return !groups.has(group) && groups.add(group);
+  });
+  const rest = candidates.filter((f) => !firstOfGroup.includes(f));
+  return { favorites, deals, homeDeals, dealsVerified: verified.length > 0, homeFavorites: [...firstOfGroup, ...rest].slice(0, favoriteLimit) };
 }

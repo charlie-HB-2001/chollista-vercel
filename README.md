@@ -6,8 +6,8 @@ Web de favoritos y chollos de Amazon España. Next.js (App Router) + TypeScript 
 
 | Ruta | Contenido |
 |---|---|
-| `/` | Inicio: accesos rápidos, categorías, últimos chollos y favoritos destacados |
-| `/favoritos` | Catálogo de 43 productos con buscador, categorías y vista de cuadrícula o lista. Acepta `?q=` y `?categoria=` |
+| `/` | Inicio: accesos a Chollos y Favoritos, categorías, últimos chollos, selección de Favoritos y transparencia |
+| `/favoritos` | Catálogo estable con buscador, categorías, orden y vista de cuadrícula o lista. Acepta `?q=`, `?categoria=` y `?orden=` |
 | `/chollos` | Chollos con buscador, categorías, precio, descuento, orden y vista de cuadrícula o lista. Acepta `?q=` y `?categoria=` |
 | `/categoria/[slug]` | Chollos y favoritos de una categoría (tecnologia, hogar, cocina, belleza, cuidado-personal, ninos-familia) |
 | `/sobre-nosotros` | Quiénes somos y cómo elegimos |

@@ -13,7 +13,7 @@ export function CategoryCard({ group, count }: { group: CategoryGroup; count: nu
       </span>
       <span className="min-w-0">
         <span className="block text-label font-semibold leading-tight">{group.name}</span>
-        <span className="tabular mt-0.5 block text-caption text-muted">{count} productos</span>
+        <span className="tabular mt-0.5 block text-caption text-muted">{count} {count === 1 ? "producto" : "productos"}</span>
       </span>
     </Link>
   );

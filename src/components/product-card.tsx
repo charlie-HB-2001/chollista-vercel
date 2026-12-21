@@ -2,6 +2,7 @@ import { CalendarDays } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import type { ProductListing } from "@/lib/listing";
 import { AmazonButton } from "./amazon-button";
+import { FavoritePrice, OfferHint } from "./favorite-extras";
 import { PriceDisplay } from "./price-display";
 import { ProductMedia } from "./product-media";
 
@@ -23,9 +24,15 @@ function Action({ item, className }: { item: ProductListing; className?: string 
   );
 }
 
+/** En Favoritos el precio solo aparece si está verificado y vigente. */
+function Price({ item, className }: { item: ProductListing; className?: string }) {
+  if (!item.pricing) return null;
+  return item.kind === "deal" ? <PriceDisplay pricing={item.pricing} className={className} /> : <FavoritePrice pricing={item.pricing} className={className} />;
+}
+
 /** Un chollo sin precio que mostrar no lleva PriceDisplay: aquí se dice que sigue sin comprobar. */
 function DealNotice({ item }: { item: ProductListing }) {
-  if (!item.pricing) return null;
+  if (item.kind !== "deal" || !item.pricing) return null;
   return (
     <p className="text-caption text-muted">
       {item.pricing.price === null && <span className="font-medium text-ink-soft">Sin verificar. </span>}
@@ -39,7 +46,7 @@ function DealNotice({ item }: { item: ProductListing }) {
  * líneas, y la acción queda siempre abajo, alineada con el resto de la fila.
  */
 export function ProductCard({ item, media }: { item: ProductListing; media: "tile" | "photo" }) {
-  const { product, pricing, publishedAt } = item;
+  const { product, publishedAt } = item;
   const meta = (
     <div className="min-w-0">
       <p className="truncate text-caption font-medium text-accent-strong">{item.categoryName}</p>
@@ -49,7 +56,7 @@ export function ProductCard({ item, media }: { item: ProductListing; media: "til
   return (
     <article
       id={item.id}
-      className="flex h-full flex-col rounded-card border border-line bg-panel p-4 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-hover"
+      className="@container flex h-full flex-col rounded-card border border-line bg-panel p-4 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-hover"
     >
       {media === "photo" ? (
         <>
@@ -64,12 +71,14 @@ export function ProductCard({ item, media }: { item: ProductListing; media: "til
       )}
       <h3 className="mt-3 line-clamp-2 text-[1rem] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
       <p className="mb-4 mt-1 line-clamp-3 text-label text-muted">{item.text}</p>
-      {pricing && <PriceDisplay pricing={pricing} className="mb-4" />}
-      <div className="mt-auto flex items-center justify-between gap-2">
+      <Price item={item} className="mb-4" />
+      {item.offer && <OfferHint offer={item.offer} className="mb-3" />}
+      {/* En tarjetas estrechas la fecha y el botón no caben en una línea. */}
+      <div className="mt-auto flex flex-col gap-2.5 @2xs:flex-row @2xs:items-center @2xs:justify-between">
         {publishedAt && <PublishedDate iso={publishedAt} />}
         <Action item={item} className={publishedAt ? "" : "w-full"} />
       </div>
-      {pricing && (
+      {item.kind === "deal" && (
         <div className="mt-3 border-t border-line pt-2.5">
           <DealNotice item={item} />
         </div>
@@ -100,12 +109,13 @@ export function ProductRow({ item }: { item: ProductListing }) {
         <p className="mt-0.5 line-clamp-1 text-label text-muted">{item.text}</p>
         <p className={`mt-0.5 truncate text-caption text-ink-soft ${layout.inlineMeta}`}>{[item.categoryName, product.brand].filter(Boolean).join(" · ")}</p>
         <DealNotice item={item} />
+        {item.offer && <OfferHint offer={item.offer} className="mt-1" />}
       </div>
       <div className={`hidden w-36 shrink-0 text-caption ${layout.meta}`}>
         <p className="truncate text-ink-soft">{item.categoryName}</p>
         <p className="truncate text-muted">{product.brand}</p>
       </div>
-      {hasPrice && <PriceDisplay pricing={pricing} className="col-span-2 xl:w-52 xl:shrink-0" />}
+      {hasPrice && <Price item={item} className="col-span-2 xl:w-52 xl:shrink-0" />}
       <div className={`col-span-2 flex items-center justify-between gap-3 ${layout.end}`}>
         {publishedAt && <PublishedDate iso={publishedAt} />}
         <Action item={item} className={publishedAt ? "" : layout.action} />

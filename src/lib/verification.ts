@@ -41,6 +41,12 @@ export function discountPercent(price: number, previousPrice: number | null): nu
   return Math.round((1 - price / previousPrice) * 100);
 }
 
+/** Precio actual de Amazon, sin precio anterior ni descuento; null si no se conoce. */
+export function currentPrice(item: AmazonItem | undefined): DealPricing | null {
+  if (!item?.available || item.price === null) return null;
+  return { currency: "EUR", price: item.price, previousPrice: null, discountPercent: null, source: "amazon_api", observedAt: item.checkedAt, verifiedAt: item.checkedAt };
+}
+
 /** Sustituye el precio original por el de Amazon, o retira el chollo si no está disponible. */
 export function applyAmazonPrice(deal: DealPublication, item: AmazonItem | undefined): DealPublication {
   if (!item || deal.status !== "published") return deal;

@@ -6,6 +6,7 @@ import { SidebarFooter, SidebarNav } from "@/components/sidebar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { categoryGroups } from "@/data/category-groups";
+import { countByGroup } from "@/lib/category-counts";
 import { getDeals, getFavorites } from "@/lib/repository";
 import { getSearchIndex } from "@/lib/search-index";
 import { site } from "@/lib/site";
@@ -42,10 +43,8 @@ async function navCounts(): Promise<Record<string, number>> {
   const favs = await getFavorites();
   const deals = await getDeals();
   const counts: Record<string, number> = { "/favoritos": favs.length, "/chollos": deals.length };
-  for (const g of categoryGroups) {
-    counts[`/categoria/${g.id}`] =
-      favs.filter((f) => g.categories.includes(f.categoryId)).length + deals.filter((d) => g.categories.includes(d.categoryId)).length;
-  }
+  const byGroup = countByGroup([...favs, ...deals]);
+  for (const g of categoryGroups) counts[`/categoria/${g.id}`] = byGroup[g.id] ?? 0;
   return counts;
 }
 

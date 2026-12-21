@@ -28,7 +28,14 @@ const favoriteProductIds = [
   "p-playdoh-24", "p-cookeez-pancake", "p-quickstop-family",
 ];
 
-/** Productos que se muestran en la selección de la portada. */
+/**
+ * Datos propios de cada favorito. Los añadidos después de la lista inicial llevan
+ * aquí su fecha, que activa el orden «Incorporación reciente». Para archivar uno,
+ * pon `status: "archived"`: su ficha y sus chollos no cambian.
+ */
+const details: Record<string, Partial<Pick<FavoritePublication, "publishedAt" | "status">>> = {};
+
+/** Productos que pueden salir en la selección de la portada, que enseña cuatro. */
 const homeHighlights = new Set([
   "p-ninja-luxe-pro", "p-tapo-c200", "p-philips-oneblade-360", "p-chillys-switch",
   "p-lefant-m1", "p-medicube-jelly-cream", "p-anker-nano-ii-65w", "p-joseph-joseph-mandolina",
@@ -43,4 +50,5 @@ export const favorites: (FavoritePublication & { featured: boolean })[] =
     publishedAt: "2026-12-20T09:00:00+01:00",
     status: "published",
     featured: homeHighlights.has(productId),
+    ...details[productId],
   }));

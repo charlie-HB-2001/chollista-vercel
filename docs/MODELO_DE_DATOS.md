@@ -28,6 +28,14 @@ La URL canónica (`https://www.amazon.es/dp/ASIN`) y el enlace de afiliado no se
 
 `source`, `verification`, las fechas y las notas internas no se envían al navegador.
 
+## Favoritos y Chollos
+
+Son dos publicaciones independientes de la misma ficha, unidas por `productId`. No hay dos fichas para un mismo ASIN: lo comprueban los validadores.
+
+- **Retirar un chollo** (cambiar su `status`) no quita el producto de Favoritos.
+- **Archivar un favorito:** en `details`, dentro de `favorites.ts`, añade `"p-producto": { status: "archived" }`. La ficha, los chollos y el historial de precios no cambian.
+- **Añadir un favorito:** pon su `id` en la lista y, en `details`, su fecha: `"p-producto": { publishedAt: "2026-12-22T09:00:00+01:00" }`. Con fechas distintas aparece el orden «Incorporación reciente».
+
 ## Precios
 
 Cada precio visto es un registro nuevo en `prices.json`; no se corrigen los anteriores. Guarda precio, moneda, fecha en que se vio, fuente, fecha de verificación y, solo si la fuente lo indica, el precio anterior. Un chollo usa el registro más reciente que lleve su `dealId`.
