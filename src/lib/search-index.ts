@@ -24,9 +24,10 @@ export function favoriteSearchText(f: FavoriteEntry) {
 }
 
 /** Índice ligero para el buscador global de la barra superior. */
-export function getSearchIndex(): SearchItem[] {
+export async function getSearchIndex(): Promise<SearchItem[]> {
+  const [deals, favorites] = await Promise.all([getDeals(), getFavorites()]);
   return [
-    ...getDeals().map((d) => ({
+    ...deals.map((d) => ({
       id: d.id,
       kind: "deal" as const,
       title: d.headline,
@@ -37,7 +38,7 @@ export function getSearchIndex(): SearchItem[] {
       priceChecked: d.pricing.verifiedAt !== null,
       searchText: dealSearchText(d),
     })),
-    ...getFavorites().map((f) => ({
+    ...favorites.map((f) => ({
       id: f.id,
       kind: "favorite" as const,
       title: f.product.name,

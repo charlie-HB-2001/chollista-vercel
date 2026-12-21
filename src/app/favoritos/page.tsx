@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   openGraph: { title: "Favoritos · Chollista", url: "/favoritos" },
 };
 
-export default function FavoritosPage() {
-  const items = getFavorites().map(withFavoriteFilterFields);
+export default async function FavoritosPage() {
+  const items = (await getFavorites()).map(withFavoriteFilterFields);
 
   return (
     <>

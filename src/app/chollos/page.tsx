@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   openGraph: { title: "Chollos · Chollista", url: "/chollos" },
 };
 
-export default function ChollosPage() {
-  const deals = getDeals().map(withDealFilterFields);
+export default async function ChollosPage() {
+  const deals = (await getDeals()).map(withDealFilterFields);
 
   return (
     <>

@@ -3,8 +3,8 @@ import { defaultFilters, filterDeals, filterFavorites } from "@/lib/deal-filters
 import { getDeals, getFavorites } from "@/lib/repository";
 import { withDealFilterFields, withFavoriteFilterFields } from "@/lib/search-index";
 
-const items = getDeals().map(withDealFilterFields);
-const favs = getFavorites().map(withFavoriteFilterFields);
+const items = (await getDeals()).map(withDealFilterFields);
+const favs = (await getFavorites()).map(withFavoriteFilterFields);
 const ids = (r: { id: string }[]) => r.map((x) => x.id);
 
 describe("filterDeals", () => {

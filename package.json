@@ -8,8 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "verificar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verificar.mts"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

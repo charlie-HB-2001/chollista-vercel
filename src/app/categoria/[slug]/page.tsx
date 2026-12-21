@@ -28,8 +28,8 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
   const g = groupById[slug as GroupId];
   if (!g) notFound();
 
-  const deals = getDeals().filter((d) => g.categories.includes(d.categoryId));
-  const favs = getFavorites().filter((f) => g.categories.includes(f.categoryId));
+  const deals = (await getDeals()).filter((d) => g.categories.includes(d.categoryId));
+  const favs = (await getFavorites()).filter((f) => g.categories.includes(f.categoryId));
 
   return (
     <>

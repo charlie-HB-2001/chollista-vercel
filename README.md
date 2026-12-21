@@ -13,7 +13,6 @@ Web de favoritos y chollos de Amazon España. Next.js (App Router) + TypeScript 
 | `/sobre-nosotros` | Quiénes somos y cómo elegimos |
 | `/transparencia` | Transparencia y afiliación (cambia sola al configurar tu etiqueta de afiliado) |
 | `/aviso-legal`, `/privacidad` | Titular, condiciones, datos personales y cookies |
-| `/verificar` | Herramienta interna para comprobar enlaces y precios. No está enlazada ni se indexa |
 | `/sitemap.xml`, `/robots.txt` | Generados automáticamente |
 
 ## Ejecutar en local
@@ -50,23 +49,21 @@ Los datos viven en `src/data/` y se leen solo a través de `src/lib/repository.t
 
 El mismo producto (p. ej. la Tapo C200) está una vez en `products.ts` y se publica por separado en Favoritos y en Chollos.
 
-### Verificación
+### Verificación automática
 
-Los datos originales no se tocan: las comprobaciones se guardan en `src/data/verifications.json` y se aplican al leer (`src/lib/verification.ts`).
-
-1. Abre `/verificar`, entra en cada ficha de Amazon y anota el precio o si el enlace es correcto. El borrador se guarda en tu navegador.
-2. Pulsa «Descargar».
-3. Ejecuta `npm run verificar -- ruta/verificacion.json` (Node.js 22.18 o superior) y publica el cambio.
-
-El comando rechaza todo el archivo si algún ASIN no coincide, una fecha es futura o un precio no es válido.
+La web consulta los precios en la API oficial de Amazon para afiliados (Creators API) y los renueva cada hora con las visitas. No hay nada que comprobar a mano, y los datos de `src/data` no se modifican.
 
 | Estado | Cuándo aparece |
 |---|---|
-| Precio verificado | Comprobado hace menos de 24 horas |
-| Pendiente de actualizar | Comprobado hace más de 24 horas |
+| Precio verificado | Consultado en Amazon hace menos de 24 horas |
+| Pendiente de actualizar | Consultado hace más de 24 horas |
 | Sin verificar | Solo existe el dato de la fuente original |
 
-Un chollo marcado como terminado deja de publicarse. Un enlace marcado como «No coincide» se muestra como «Enlace en revisión». Las valoraciones no se muestran.
+- Un chollo que Amazon da como no disponible se retira hasta que vuelva a estarlo.
+- Si el título de una ficha no menciona la marca esperada, se avisa en los registros de Vercel (`[amazon] Revisar enlace`).
+- Si Amazon falla, se muestra el dato original como «Sin verificar» y se reintenta a los pocos minutos.
+
+Para activarla hacen falta `AMAZON_CREATORS_CREDENTIAL_ID`, `AMAZON_CREATORS_CREDENTIAL_SECRET` y `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG` en Vercel. Amazon exige una cuenta de afiliado aceptada y 10 ventas en los últimos 30 días. **No se ha probado todavía con credenciales reales**, solo con respuestas simuladas.
 
 ### Imágenes
 

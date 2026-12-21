@@ -1,48 +1,33 @@
 /**
- * Sistema de verificación.
+ * Verificación automática.
  *
- * Los datos originales (src/data/products.ts y deals.ts) no se modifican nunca.
- * Las comprobaciones hechas en Amazon se guardan aparte, en
- * src/data/verifications.json, y se aplican al leer los datos (repository.ts).
- *
- * Este módulo no importa valores de otros archivos: también lo usa
- * scripts/verificar.mts, que Node ejecuta sin compilar.
+ * Los datos originales (src/data) no se modifican. Al leerlos, repository.ts les
+ * aplica lo que responde Amazon en ese momento (ver amazon-api.ts).
  */
+import { normalize } from "./format";
 import type { DealPublication, DealPricing, Product } from "./types";
 
-export interface LinkCheck {
-  /** ASIN que se comprobó. Si el del producto cambia, la comprobación deja de valer. */
-  asin: string;
-  /** ok: la ficha es el producto correcto. wrong: no coincide o no existe. */
-  result: "ok" | "wrong";
-  checkedAt: string; // ISO 8601
-}
-
-export interface PriceCheck {
-  asin: string;
-  /** false: la oferta ha terminado y el chollo deja de publicarse. */
-  active: boolean;
+/** Lo que Amazon responde sobre un producto en una consulta. */
+export interface AmazonItem {
+  title: string | null;
+  /** Precio en euros de la oferta destacada, nueva y disponible; null si no la hay. */
   price: number | null;
-  /** Precio anterior que muestra Amazon, si lo muestra. */
+  /** Precio anterior que declara Amazon, si lo declara. */
   previousPrice: number | null;
+  /** false solo si Amazon indica que no está disponible. */
+  available: boolean;
   checkedAt: string; // ISO 8601
 }
 
-export interface VerificationFile {
-  version: 1;
-  links: Record<string, LinkCheck>;
-  prices: Record<string, PriceCheck>;
-}
-
-/** Un precio comprobado se considera vigente durante este tiempo. */
+/** Un precio consultado se considera vigente durante este tiempo. */
 export const PRICE_FRESH_MS = 24 * 60 * 60 * 1000;
 
 export type PriceStatus = "verified" | "stale" | "unverified";
 
 /**
- * - unverified: nadie lo ha comprobado en Amazon.
- * - verified: comprobado hace menos de 24 horas.
- * - stale: comprobado, pero hace más (o sin hora actual disponible).
+ * - unverified: solo existe el dato de la publicación original.
+ * - verified: consultado en Amazon hace menos de 24 horas.
+ * - stale: consultado hace más (o sin hora actual disponible).
  */
 export function priceStatus(pricing: Pick<DealPricing, "verifiedAt">, now: number | null): PriceStatus {
   if (!pricing.verifiedAt) return "unverified";
@@ -56,103 +41,34 @@ export function discountPercent(price: number, previousPrice: number | null): nu
   return Math.round((1 - price / previousPrice) * 100);
 }
 
-/** Interpreta «1.234,56», «24,95 €» o «24.95». Devuelve null si no es un precio. */
-export function parsePrice(text: string): number | null {
-  const s = text.replace(/[€\s]/g, "");
-  let n: number;
-  if (/^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/.test(s)) n = Number(s.replace(/\./g, "").replace(",", "."));
-  else if (/^\d+\.\d{1,2}$/.test(s)) n = Number(s);
-  else return null;
-  return n > 0 ? n : null;
-}
-
-export function applyLinkCheck(product: Product, check: LinkCheck | undefined): Product {
-  if (!check || !product.asin || check.asin !== product.asin) return product;
-  return { ...product, linkStatus: check.result === "ok" ? "verified" : "pending_review" };
-}
-
-export function applyPriceCheck(deal: DealPublication, asin: string | null, check: PriceCheck | undefined): DealPublication {
-  if (!check || !asin || check.asin !== asin) return deal;
-  if (!check.active) return { ...deal, status: "expired" };
-  if (check.price === null) return deal;
+/** Sustituye el precio original por el de Amazon, o retira el chollo si no está disponible. */
+export function applyAmazonPrice(deal: DealPublication, item: AmazonItem | undefined): DealPublication {
+  if (!item || deal.status !== "published") return deal;
+  if (!item.available) return { ...deal, status: "unavailable" };
+  if (item.price === null) return deal;
+  const discount = discountPercent(item.price, item.previousPrice);
   return {
     ...deal,
     pricing: {
       currency: "EUR",
-      price: check.price,
-      previousPrice: check.previousPrice,
-      discountPercent: discountPercent(check.price, check.previousPrice),
-      source: "manual_verified",
-      observedAt: check.checkedAt,
-      verifiedAt: check.checkedAt,
+      price: item.price,
+      previousPrice: discount === null ? null : item.previousPrice,
+      discountPercent: discount,
+      source: "amazon_api",
+      observedAt: item.checkedAt,
+      verifiedAt: item.checkedAt,
     },
   };
 }
 
-type Known = Record<string, string | null>; // id → ASIN actual
+/** true si el título de Amazon menciona la marca; null si no se puede saber. */
+export function titleMatches(product: Pick<Product, "brand">, title: string | null): boolean | null {
+  if (!product.brand || !title) return null;
+  const words = (s: string) => normalize(s).split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+  const inTitle = new Set(words(title));
+  return words(product.brand).some((w) => inTitle.has(w));
+}
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isPrice = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
-
-/**
- * Incorpora comprobaciones nuevas a las guardadas. Si algo no es válido,
- * devuelve los errores y no se debe guardar nada. Gana siempre la más reciente.
- */
-export function mergeVerifications(
-  current: VerificationFile,
-  incoming: unknown,
-  known: { products: Known; deals: Known },
-  now: number,
-): { data: VerificationFile; errors: string[]; applied: number } {
-  const errors: string[] = [];
-  const data: VerificationFile = { version: 1, links: { ...current.links }, prices: { ...current.prices } };
-  let applied = 0;
-
-  if (!isRecord(incoming) || incoming.version !== 1 || !isRecord(incoming.links) || !isRecord(incoming.prices)) {
-    return { data: current, errors: ["El texto no tiene el formato de verificación esperado."], applied: 0 };
-  }
-
-  const validBase = (kind: string, id: string, v: unknown, ids: Known): v is Record<string, unknown> & { asin: string; checkedAt: string } => {
-    const fail = (m: string) => {
-      errors.push(`${kind} ${id}: ${m}`);
-      return false;
-    };
-    if (!Object.hasOwn(ids, id)) return fail("no existe en el catálogo.");
-    if (!isRecord(v)) return fail("formato incorrecto.");
-    if (!ids[id] || v.asin !== ids[id]) return fail("el ASIN no coincide con el del catálogo.");
-    const t = typeof v.checkedAt === "string" ? Date.parse(v.checkedAt) : NaN;
-    if (Number.isNaN(t)) return fail("la fecha no es válida.");
-    if (t > now + 5 * 60 * 1000) return fail("la fecha está en el futuro.");
-    return true;
-  };
-  const isNewer = (a: string, b: { checkedAt: string } | undefined) => !b || Date.parse(a) > Date.parse(b.checkedAt);
-
-  for (const [id, v] of Object.entries(incoming.links)) {
-    if (!validBase("Enlace", id, v, known.products)) continue;
-    if (v.result !== "ok" && v.result !== "wrong") {
-      errors.push(`Enlace ${id}: resultado desconocido.`);
-    } else if (isNewer(v.checkedAt, data.links[id])) {
-      data.links[id] = { asin: v.asin, result: v.result, checkedAt: v.checkedAt };
-      applied++;
-    }
-  }
-
-  for (const [id, v] of Object.entries(incoming.prices)) {
-    if (!validBase("Precio", id, v, known.deals)) continue;
-    let check: PriceCheck;
-    if (v.active === false) {
-      check = { asin: v.asin, active: false, price: null, previousPrice: null, checkedAt: v.checkedAt };
-    } else if (v.active === true && isPrice(v.price) && (v.previousPrice === null || (isPrice(v.previousPrice) && v.previousPrice > v.price))) {
-      check = { asin: v.asin, active: true, price: v.price, previousPrice: v.previousPrice, checkedAt: v.checkedAt };
-    } else {
-      errors.push(`Precio ${id}: el precio no es válido o el anterior no es mayor que el actual.`);
-      continue;
-    }
-    if (isNewer(check.checkedAt, data.prices[id])) {
-      data.prices[id] = check;
-      applied++;
-    }
-  }
-
-  return errors.length ? { data: current, errors, applied: 0 } : { data, errors, applied };
+export function applyAmazonLink(product: Product, item: AmazonItem | undefined): Product {
+  return item && titleMatches(product, item.title) ? { ...product, linkStatus: "verified" } : product;
 }

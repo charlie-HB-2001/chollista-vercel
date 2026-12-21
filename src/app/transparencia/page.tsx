@@ -63,9 +63,9 @@ export default function TransparenciaPage() {
           <h2>Cómo verificamos los precios</h2>
           <p>Los precios en Amazon cambian con frecuencia. Por eso cada chollo muestra uno de estos estados:</p>
           <ul className="mt-3 list-disc space-y-1.5 pl-5">
-            <li><strong className="font-semibold text-ink">Precio verificado:</strong> una persona lo ha comprobado en Amazon en las últimas 24 horas.</li>
-            <li><strong className="font-semibold text-ink">Pendiente de actualizar:</strong> se comprobó hace más de 24 horas y puede haber cambiado.</li>
-            <li><strong className="font-semibold text-ink">Sin verificar:</strong> es el dato de la publicación original y no lo hemos comprobado.</li>
+            <li><strong className="font-semibold text-ink">Precio verificado:</strong> la web lo ha consultado en Amazon en las últimas 24 horas. Se hace de forma automática.</li>
+            <li><strong className="font-semibold text-ink">Pendiente de actualizar:</strong> se consultó hace más de 24 horas y puede haber cambiado.</li>
+            <li><strong className="font-semibold text-ink">Sin verificar:</strong> es el dato de la publicación original y no lo hemos podido consultar en Amazon.</li>
           </ul>
           <p>
             El porcentaje de descuento de un precio comprobado se calcula con el precio actual y el anterior que muestra Amazon. No

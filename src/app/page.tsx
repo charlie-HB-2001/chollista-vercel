@@ -11,11 +11,11 @@ import { site } from "@/lib/site";
 
 export const metadata = { alternates: { canonical: "/" } };
 
-export default function HomePage() {
-  const favs = getFavorites();
-  const deals = getDeals();
-  const featured = getFeaturedFavorites(8);
-  const latest = getLatestDeals(4);
+export default async function HomePage() {
+  const favs = await getFavorites();
+  const deals = await getDeals();
+  const featured = await getFeaturedFavorites(8);
+  const latest = await getLatestDeals(4);
 
   const quick = [
     { href: "/chollos", title: "Chollos", text: "Ofertas recientes con buscador y filtros por precio y descuento.", count: `${deals.length} ofertas`, Icon: BadgePercent },

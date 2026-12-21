@@ -8,12 +8,12 @@ Auditoría del 21 de diciembre de 2026 sobre el commit `fde0f8d` (rama `main`). 
 
 | Punto | Estado |
 |---|---|
-| A1 | Resuelto con un sistema de verificación, en lugar de ocultar los descuentos (decisión de Carlos). Ver «Verificación» en el README |
+| A1 | Cada precio muestra su estado, en lugar de ocultar los descuentos (decisión de Carlos). La verificación automática con la API de Amazon está programada, pero falta el acceso. Ver «Verificación automática» en el README |
 | A2 | Textos reescritos. Falta confirmar el permiso de la creadora |
 | A3 | Páginas `/aviso-legal` y `/privacidad` creadas. Faltan los datos del titular, que se definen en Vercel |
-| A5 | Herramienta lista en `/verificar`. Falta comprobar los 45 enlaces y los 3 precios |
+| A5 | Con la API activa se comparará el título de cada ficha con la marca. Los productos sin marca seguirán necesitando revisión |
 
-Antes de activar la etiqueta de afiliado hay que resolver los precios: las políticas de Amazon citadas en A1 no contemplan los precios anotados a mano.
+Si se activa la etiqueta de afiliado antes de tener la API, hay que retirar los precios sin verificar: las políticas de Amazon citadas en A1 no los contemplan.
 
 ## 1. Resumen del estado actual
 

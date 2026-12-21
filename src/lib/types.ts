@@ -94,7 +94,7 @@ export type DealStatus =
 export type PriceSource =
   | "source_document" // copiado de la fuente original (no verificado)
   | "amazon_api" // obtenido de una fuente autorizada de Amazon
-  | "manual_verified"; // comprobado a mano desde el panel
+  | "manual_verified"; // comprobado a mano
 
 export interface DealPricing {
   currency: "EUR";

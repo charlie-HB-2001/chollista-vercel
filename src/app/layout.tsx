@@ -38,9 +38,9 @@ export const viewport: Viewport = {
   themeColor: "#f5f7fb",
 };
 
-function navCounts(): Record<string, number> {
-  const favs = getFavorites();
-  const deals = getDeals();
+async function navCounts(): Promise<Record<string, number>> {
+  const favs = await getFavorites();
+  const deals = await getDeals();
   const counts: Record<string, number> = { "/favoritos": favs.length, "/chollos": deals.length };
   for (const g of categoryGroups) {
     counts[`/categoria/${g.id}`] =
@@ -49,8 +49,8 @@ function navCounts(): Record<string, number> {
   return counts;
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const counts = navCounts();
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [counts, index] = await Promise.all([navCounts(), getSearchIndex()]);
   return (
     <html lang="es" className={inter.variable}>
       <body className="min-h-dvh">
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Saltar al contenido
         </a>
         <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, description: site.description, inLanguage: "es-ES" }} />
-        <AppChrome index={getSearchIndex()} counts={counts} />
+        <AppChrome index={index} counts={counts} />
         <div className="flex">
           <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[16.5rem] shrink-0 flex-col overflow-y-auto pb-5 pl-3 pr-3 pt-2 lg:flex">
             <SidebarNav counts={counts} />
