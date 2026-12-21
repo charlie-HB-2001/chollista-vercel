@@ -1,12 +1,12 @@
 import Image from "next/image";
-import type { Product } from "@/lib/types";
+import type { PublicProduct } from "@/lib/types";
 import { ProductIcon } from "./product-icon";
 
 /**
  * Marco de imagen del producto: la foto autorizada (API de Amazon o SiteStripe),
  * completa y sin deformar, o un icono de su tipo mientras no la haya.
  */
-export function ProductMedia({ product, variant }: { product: Product; variant: "tile" | "photo" }) {
+export function ProductMedia({ product, variant }: { product: PublicProduct; variant: "tile" | "photo" }) {
   const tile = variant === "tile";
   return (
     <div

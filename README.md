@@ -44,12 +44,21 @@ Copia `.env.example` como `.env.local`:
 
 Los datos viven en `src/data/` y se leen solo a través de `src/lib/repository.ts`:
 
-- `products.ts`: ficha canónica de cada producto (un registro por producto/ASIN).
+- `products.json`: ficha canónica de cada producto (un registro por producto/ASIN), con su fuente y su verificación.
+- `prices.json`: historial interno de precios observados.
 - `favorites.ts`: publicación editorial en Favoritos (sin precios).
-- `deals.ts`: publicación en Chollos con precios, su origen (`source`) y fecha de verificación.
+- `deals.ts`: publicación en Chollos. Toma el precio más reciente de `prices.json`.
 - `categories.ts`: categorías.
 
-El mismo producto (p. ej. la Tapo C200) está una vez en `products.ts` y se publica por separado en Favoritos y en Chollos.
+El mismo producto (p. ej. la Tapo C200) está una vez en `products.json` y se publica por separado en Favoritos y en Chollos.
+
+| Comando | Para qué sirve |
+|---|---|
+| `npm run catalog:import -- archivo.csv` | Importa productos de un CSV o JSON. Sin `--aplicar` solo simula |
+| `npm run catalog:restore -- copia` | Deshace una importación |
+| `npm run catalog:report` | Actualiza [`docs/CALIDAD_DATOS.md`](docs/CALIDAD_DATOS.md) |
+
+Más detalle en [`docs/MODELO_DE_DATOS.md`](docs/MODELO_DE_DATOS.md) y [`docs/IMPORTACION.md`](docs/IMPORTACION.md).
 
 ### Verificación automática
 
@@ -70,11 +79,11 @@ Para activarla hacen falta `AMAZON_CREATORS_CREDENTIAL_ID` y `AMAZON_CREATORS_CR
 
 ### Imágenes
 
-Las fichas muestran un icono del tipo de producto hasta que haya imágenes autorizadas. Para añadir una, rellena `image` en el producto con una URL de la API de Amazon o de SiteStripe (`m.media-amazon.com` ya está permitido en `next.config.ts`).
+Las fichas muestran un icono del tipo de producto hasta que haya imágenes autorizadas. En `image` se guardan solo imágenes propias, de la marca con permiso o de SiteStripe. Las de la API de Amazon no se pueden guardar en los datos: su enlace solo se puede conservar 24 horas.
 
 ### Supabase (fase 2)
 
-`supabase/migrations/0001_init.sql` contiene el esquema propuesto (tablas, índices y políticas RLS). Para conectarlo, sustituye las funciones de `src/lib/repository.ts` por consultas a Supabase manteniendo sus firmas.
+`supabase/migrations` contiene el esquema propuesto (tablas, índices y políticas RLS), sin aplicar todavía. Para conectarlo, sustituye las funciones de `src/lib/repository.ts` por consultas a Supabase manteniendo sus firmas.
 
 ## Estado de los enlaces
 

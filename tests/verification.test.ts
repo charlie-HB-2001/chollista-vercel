@@ -100,7 +100,7 @@ describe("consulta a Amazon", () => {
     const shown = await getDeals();
     expect(shown).toHaveLength(3);
     for (const d of shown) expect(d.pricing).toMatchObject({ price: null, previousPrice: null, discountPercent: null });
-    expect(JSON.stringify(shown)).not.toMatch(/sourceReference|"rating"/);
+    expect(JSON.stringify(shown)).not.toMatch(/sourceReference|"rating"|"source":\{|"verification"|"createdAt"|"reviewNotes"/);
     expect(deals[0].pricing.price).toBe(24.95);
     const verified = applyAmazonPrice(deal, item());
     expect(hideUnverifiedPrice(verified)).toBe(verified);

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "price-2026-12-14-tapo-c200",
+    "productId": "p-tapo-c200",
+    "dealId": "deal-2026-12-14-tapo-c200",
+    "currency": "EUR",
+    "price": 24.95,
+    "previousPrice": 39.99,
+    "source": "source_document",
+    "reference": "Chollos.docx · mensaje 14/12/2026 07:59",
+    "observedAt": "2026-12-14T07:59:00+01:00",
+    "verifiedAt": null
+  },
+  {
+    "id": "price-2026-12-14-little-live-pets-mango",
+    "productId": "p-little-live-pets-mango",
+    "dealId": "deal-2026-12-14-little-live-pets-mango",
+    "currency": "EUR",
+    "price": 28.73,
+    "previousPrice": 49.95,
+    "source": "source_document",
+    "reference": "Chollos.docx · mensaje 14/12/2026 10:48",
+    "observedAt": "2026-12-14T10:48:00+01:00",
+    "verifiedAt": null
+  },
+  {
+    "id": "price-2026-12-20-mizon-colageno",
+    "productId": "p-mizon-crema-colageno",
+    "dealId": "deal-2026-12-20-mizon-colageno",
+    "currency": "EUR",
+    "price": 12.43,
+    "previousPrice": 29.99,
+    "source": "source_document",
+    "reference": "Chollos.docx · mensaje 20/12/2026 16:34",
+    "observedAt": "2026-12-20T16:34:00+01:00",
+    "verifiedAt": null
+  }
+]

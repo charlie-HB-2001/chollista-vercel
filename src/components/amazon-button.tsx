@@ -1,6 +1,6 @@
 import { ArrowUpRight, Clock } from "lucide-react";
 import { amazonLinkRel, publicProductUrl } from "@/lib/amazon";
-import type { Product } from "@/lib/types";
+import type { PublicProduct } from "@/lib/types";
 import { buttonClass } from "./button";
 
 export function AmazonButton({
@@ -9,7 +9,7 @@ export function AmazonButton({
   variant = "soft",
   className = "",
 }: {
-  product: Product;
+  product: PublicProduct;
   label?: string;
   variant?: "primary" | "soft";
   className?: string;

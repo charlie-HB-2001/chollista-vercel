@@ -2,10 +2,11 @@
  * Modelo de datos de Chollista.
  *
  * Refleja el esquema previsto para Supabase (ver supabase/migrations).
- * Se separan tres niveles:
+ * Documentado en docs/MODELO_DE_DATOS.md. Se separan cuatro niveles:
  *  - Product: ficha canónica de un producto (un único registro por producto/ASIN).
  *  - FavoritePublication: publicación editorial de un producto en «Favoritos».
- *  - DealPublication: publicación temporal de un producto en «Chollos», con sus precios.
+ *  - DealPublication: publicación temporal de un producto en «Chollos».
+ *  - PriceRecord: cada precio observado, con su fecha y su fuente (historial interno).
  */
 
 export type CategoryId =
@@ -46,10 +47,29 @@ export interface ProductImage {
   /** URL de una imagen autorizada (p. ej. SiteStripe o API de Amazon). */
   src: string;
   alt: string;
-  /** Origen de la imagen, para auditar derechos de uso. */
+  /** Procedencia de la imagen, para auditar derechos de uso. */
   source: "amazon_api" | "sitestripe" | "own" | "brand";
 }
 
+/** De dónde salió la ficha. Uso interno. */
+export interface ProductSource {
+  type: "favorites_list" | "deals_document" | "import";
+  reference: string;
+  /** URL de amazon.es que entregó la fuente, sin parámetros ni códigos de afiliado. */
+  url: string | null;
+}
+
+/** Última comprobación de que el ASIN corresponde al producto. Uso interno. */
+export interface ProductVerification {
+  method: "link_resolution" | "manual";
+  checkedAt: string;
+  reference: string;
+}
+
+/**
+ * Ficha de producto. La URL canónica y el enlace de afiliado no se guardan:
+ * se construyen siempre a partir del ASIN (ver amazon.ts).
+ */
 export interface Product {
   id: string;
   slug: string;
@@ -58,6 +78,7 @@ export interface Product {
   /** Descripción propia, redactada por Chollista. */
   description: string;
   categoryId: CategoryId;
+  subcategory: string | null;
   /** ASIN de Amazon España; null hasta que se verifique. */
   asin: string | null;
   linkStatus: LinkStatus;
@@ -66,8 +87,16 @@ export interface Product {
   image: ProductImage | null;
   status: ProductStatus;
   /** Palabras clave adicionales para el buscador. */
-  keywords?: string[];
+  keywords: string[];
+  source: ProductSource;
+  /** null si nadie ha comprobado todavía a qué producto apunta el ASIN. */
+  verification: ProductVerification | null;
+  createdAt: string; // ISO 8601
+  updatedAt: string; // ISO 8601
 }
+
+/** Producto sin los campos internos: lo único que puede llegar al navegador. */
+export type PublicProduct = Omit<Product, "reviewNotes" | "source" | "verification" | "createdAt" | "updatedAt">;
 
 export type PublicationStatus = "draft" | "published" | "archived";
 
@@ -83,12 +112,14 @@ export interface FavoritePublication {
   status: PublicationStatus;
 }
 
+/** Solo `published` se muestra. */
 export type DealStatus =
-  | "pending"
+  | "pending" // preparado, sin publicar
+  | "pending_review" // hay un dato que comprobar
   | "published"
-  | "expired"
-  | "unavailable"
-  | "rejected";
+  | "expired" // caducado
+  | "unavailable" // retirado porque Amazon no lo tiene disponible
+  | "rejected"; // retirado por decisión propia
 
 /** Procedencia y grado de fiabilidad de un dato de precio. */
 export type PriceSource =
@@ -96,6 +127,27 @@ export type PriceSource =
   | "amazon_api" // obtenido de una fuente autorizada de Amazon
   | "manual_verified"; // comprobado a mano
 
+/**
+ * Un precio observado. Se añaden registros nuevos, nunca se corrige uno anterior.
+ * No admite precios de la API de Amazon: sus normas solo permiten conservarlos
+ * 24 horas y prohíben mostrar un seguimiento de precios.
+ */
+export interface PriceRecord {
+  id: string;
+  productId: string;
+  /** Chollo al que pertenece; null si todavía no se ha publicado ninguno. */
+  dealId: string | null;
+  currency: "EUR";
+  price: number;
+  /** Solo si la fuente lo indica. */
+  previousPrice: number | null;
+  source: Exclude<PriceSource, "amazon_api">;
+  reference: string;
+  observedAt: string; // ISO 8601
+  verifiedAt: string | null;
+}
+
+/** Precio que se presenta en un chollo. El descuento se calcula, no se guarda. */
 export interface DealPricing {
   currency: "EUR";
   price: number | null;
@@ -127,6 +179,7 @@ export interface DealPublication {
   pricing: DealPricing;
   rating: DealRating | null;
   publishedAt: string; // ISO 8601
+  /** Solo cuando la fecha de fin está confirmada. Pasada esa fecha, el chollo deja de mostrarse. */
   validUntil: string | null;
   status: DealStatus;
   /** Referencia interna a la fuente (sin enlaces de terceros). */

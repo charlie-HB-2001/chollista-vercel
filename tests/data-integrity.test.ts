@@ -1,22 +1,15 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { deals } from "@/data/deals";
 import { favorites } from "@/data/favorites";
 import { products, productById } from "@/data/products";
-import { amazonLinkRel, amazonProductUrl, isValidAsin } from "@/lib/amazon";
+import { prices } from "@/data/prices";
+import { amazonLinkRel, amazonProductUrl } from "@/lib/amazon";
+import { validateCatalog } from "@/lib/catalog/validators";
 
 describe("catálogo", () => {
-  it("ids, slugs y ASIN son únicos", () => {
-    const uniq = (xs: unknown[]) => new Set(xs).size === xs.length;
-    expect(uniq(products.map((p) => p.id))).toBe(true);
-    expect(uniq(products.map((p) => p.slug))).toBe(true);
-    expect(uniq(products.map((p) => p.asin).filter(Boolean))).toBe(true);
-  });
-
-  it("todo ASIN tiene formato válido y los productos sin ASIN están pendientes de revisión", () => {
-    for (const p of products) {
-      if (p.asin) expect(isValidAsin(p.asin), p.id).toBe(true);
-      else expect(p.linkStatus, p.id).toBe("pending_review");
-    }
+  it("pasa todos los validadores: formato, duplicados y referencias", () => {
+    expect(validateCatalog(products, prices, deals, Date.now())).toEqual([]);
   });
 
   it("favoritos y chollos apuntan a productos existentes", () => {
@@ -28,10 +21,17 @@ describe("catálogo", () => {
     expect(favorites).toHaveLength(43);
   });
 
+  it("conserva los 45 ASIN originales", () => {
+    const asins = products.map((p) => p.asin).join();
+    for (const row of readFileSync("docs/enlaces.md", "utf8").matchAll(/\| (B0[A-Z0-9]{8}) \|/g)) expect(asins).toContain(row[1]);
+    expect(products.length).toBeGreaterThanOrEqual(45);
+  });
+
   it("los precios de los chollos no figuran como verificados", () => {
     for (const d of deals) {
       expect(d.pricing.verifiedAt).toBeNull();
       expect(d.pricing.source).toBe("source_document");
+      expect(d.pricing.discountPercent).toBeNull();
     }
   });
 });
@@ -56,7 +56,7 @@ describe("enlaces de Amazon", () => {
   });
 
   it("ningún dato contiene enlaces acortados ni de terceros", () => {
-    const blob = JSON.stringify({ products, favorites, deals });
+    const blob = JSON.stringify({ products, prices, favorites, deals });
     expect(blob).not.toMatch(/amzlink|amzn\.to|tag=/i);
   });
 });

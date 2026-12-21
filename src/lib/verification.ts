@@ -78,6 +78,6 @@ export function titleMatches(product: Pick<Product, "brand">, title: string | nu
   return words(product.brand).some((w) => inTitle.has(w));
 }
 
-export function applyAmazonLink(product: Product, item: AmazonItem | undefined): Product {
+export function applyAmazonLink<T extends Pick<Product, "brand" | "linkStatus">>(product: T, item: AmazonItem | undefined): T {
   return item && titleMatches(product, item.title) ? { ...product, linkStatus: "verified" } : product;
 }

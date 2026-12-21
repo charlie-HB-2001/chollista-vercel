@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "catalog:import": "tsx scripts/catalog-import.ts",
+    "catalog:restore": "tsx scripts/catalog-restore.ts",
+    "catalog:report": "tsx scripts/catalog-report.ts"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -24,6 +27,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

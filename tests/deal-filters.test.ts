@@ -3,7 +3,9 @@ import { defaultFilters, filterDeals, filterFavorites } from "@/lib/deal-filters
 import { getDeals, getFavorites } from "@/lib/repository";
 import { withDealFilterFields, withFavoriteFilterFields } from "@/lib/search-index";
 
-const items = (await getDeals()).map(withDealFilterFields);
+// Los precios reales no están verificados y no tienen descuento: aquí se fija uno para probar los filtros.
+const discounts: Record<string, number> = { "deal-2026-12-14-tapo-c200": 38, "deal-2026-12-14-little-live-pets-mango": 42, "deal-2026-12-20-mizon-colageno": 59 };
+const items = (await getDeals()).map(withDealFilterFields).map((d) => ({ ...d, discountPercent: discounts[d.id] }));
 const favs = (await getFavorites()).map(withFavoriteFilterFields);
 const ids = (r: { id: string }[]) => r.map((x) => x.id);
 

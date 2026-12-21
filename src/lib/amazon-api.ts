@@ -2,6 +2,9 @@
  * Consulta de precios a la API oficial de Amazon para afiliados (Creators API).
  * https://affiliate-program.amazon.com/creatorsapi/docs/
  *
+ * Las respuestas se guardan en caché como máximo 24 horas y nunca se añaden al
+ * historial de prices.json (normas de Amazon Afiliados).
+ *
  * Solo se ejecuta en el servidor. Sin credenciales no hace ninguna petición y la
  * web muestra los precios originales como «Sin verificar».
  */

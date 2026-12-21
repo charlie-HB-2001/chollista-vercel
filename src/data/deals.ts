@@ -1,11 +1,12 @@
 import type { DealPublication } from "@/lib/types";
+import { pricingForDeal } from "./prices";
 
 /**
  * Publicaciones de la sección Chollos.
  *
  * Fuente inicial: documento «Chollos.docx» (mensajes del 14 y 20 de diciembre de 2026).
- * Los precios, descuentos y valoraciones son los que figuran en ese documento:
- * NO están verificados con Amazon (`source: "source_document"`, `verifiedAt: null`).
+ * Los precios están en prices.json. Precios y valoraciones son los que figuran en ese
+ * documento: NO están verificados con Amazon (`source: "source_document"`, `verifiedAt: null`).
  * La interfaz los presenta como precio de referencia pendiente de actualización.
  */
 export const deals: DealPublication[] = [
@@ -22,15 +23,7 @@ export const deals: DealPublication[] = [
       "Detección de movimiento, personas y llanto de bebé",
       "Control desde el móvil",
     ],
-    pricing: {
-      currency: "EUR",
-      price: 24.95,
-      previousPrice: 39.99,
-      discountPercent: 38,
-      source: "source_document",
-      observedAt: "2026-12-14T07:59:00+01:00",
-      verifiedAt: null,
-    },
+    pricing: pricingForDeal("deal-2026-12-14-tapo-c200"),
     rating: { value: 4.6, count: 152389, source: "source_document", observedAt: "2026-12-14T07:59:00+01:00", verifiedAt: null },
     publishedAt: "2026-12-14T07:59:00+01:00",
     validUntil: null,
@@ -50,15 +43,7 @@ export const deals: DealPublication[] = [
       "Se chupa el dedo",
       "Se cuelga de manos y pies",
     ],
-    pricing: {
-      currency: "EUR",
-      price: 28.73,
-      previousPrice: 49.95,
-      discountPercent: 42,
-      source: "source_document",
-      observedAt: "2026-12-14T10:48:00+01:00",
-      verifiedAt: null,
-    },
+    pricing: pricingForDeal("deal-2026-12-14-little-live-pets-mango"),
     rating: { value: 4.6, count: 3399, source: "source_document", observedAt: "2026-12-14T10:48:00+01:00", verifiedAt: null },
     publishedAt: "2026-12-14T10:48:00+01:00",
     validUntil: null,
@@ -77,15 +62,7 @@ export const deals: DealPublication[] = [
       "Cosmética coreana",
       "Formato de 75 ml",
     ],
-    pricing: {
-      currency: "EUR",
-      price: 12.43,
-      previousPrice: 29.99,
-      discountPercent: 59,
-      source: "source_document",
-      observedAt: "2026-12-20T16:34:00+01:00",
-      verifiedAt: null,
-    },
+    pricing: pricingForDeal("deal-2026-12-20-mizon-colageno"),
     rating: { value: 4.3, count: 3436, source: "source_document", observedAt: "2026-12-20T16:34:00+01:00", verifiedAt: null },
     publishedAt: "2026-12-20T16:34:00+01:00",
     validUntil: null,

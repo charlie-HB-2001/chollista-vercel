@@ -1,5 +1,5 @@
 import type { DealEntry, FavoriteEntry } from "./repository";
-import type { DealPricing, Product } from "./types";
+import type { DealPricing, PublicProduct } from "./types";
 
 /** Lo que necesita una tarjeta o una fila, venga de Chollos o de Favoritos. */
 export interface ProductListing {
@@ -8,7 +8,7 @@ export interface ProductListing {
   title: string;
   text: string;
   categoryName: string;
-  product: Product;
+  product: PublicProduct;
   /** Solo en Chollos. */
   pricing: DealPricing | null;
   publishedAt: string | null;
