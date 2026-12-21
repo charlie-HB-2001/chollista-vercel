@@ -1,5 +1,5 @@
 import { ArrowUpRight, Clock } from "lucide-react";
-import { amazonLinkRel, amazonProductUrl } from "@/lib/amazon";
+import { amazonLinkRel, publicProductUrl } from "@/lib/amazon";
 import type { Product } from "@/lib/types";
 
 export function AmazonButton({
@@ -13,7 +13,7 @@ export function AmazonButton({
   size?: "sm" | "md";
   className?: string;
 }) {
-  const href = amazonProductUrl(product.asin);
+  const href = publicProductUrl(product);
   const base = `inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-[background-color,color,box-shadow] duration-200 ${
     size === "sm" ? "h-9 px-4 text-[0.84rem]" : "h-10 px-4 text-[0.9rem]"
   }`;

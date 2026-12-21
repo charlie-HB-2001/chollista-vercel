@@ -10,6 +10,8 @@ export interface SearchItem {
   category: string;
   categoryId: string;
   price: number | null;
+  /** false si el precio no se ha comprobado nunca en Amazon. */
+  priceChecked: boolean;
   searchText: string;
 }
 
@@ -32,6 +34,7 @@ export function getSearchIndex(): SearchItem[] {
       category: d.category.name,
       categoryId: d.categoryId,
       price: d.pricing.price,
+      priceChecked: d.pricing.verifiedAt !== null,
       searchText: dealSearchText(d),
     })),
     ...getFavorites().map((f) => ({
@@ -42,6 +45,7 @@ export function getSearchIndex(): SearchItem[] {
       category: f.category.name,
       categoryId: f.categoryId,
       price: null,
+      priceChecked: false,
       searchText: favoriteSearchText(f),
     })),
   ];

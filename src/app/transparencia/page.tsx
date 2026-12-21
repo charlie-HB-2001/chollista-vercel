@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { ProseArticle } from "@/components/prose-article";
 import { PageHeader } from "@/components/ui";
 import { associateTag } from "@/lib/amazon";
+import { owner } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Transparencia y afiliación",
@@ -20,36 +23,36 @@ export default function TransparenciaPage() {
         description="Qué hay detrás de cada enlace y de cada precio que ves en Chollista."
       />
 
-      <article className="max-w-3xl divide-y divide-line rounded-2xl border border-line bg-panel px-6 shadow-xs md:px-8 [&>section]:py-6 text-[0.95rem] leading-relaxed text-ink-soft [&_h2]:text-[1.05rem] [&_h2]:font-semibold [&_h2]:tracking-[-0.01em] [&_h2]:text-ink">
+      <ProseArticle>
         <section>
           <h2>Enlaces a Amazon</h2>
           {isAffiliate ? (
             <>
-              <p className="mt-3">
+              <p>
                 Chollista participa en el Programa de Afiliados de Amazon EU, un programa de publicidad para afiliados
                 diseñado para ofrecer a sitios web un modo de obtener comisiones por publicidad, publicitando e incluyendo
                 enlaces a Amazon.es.
               </p>
-              <p className="mt-3">
+              <p>
                 <strong className="font-semibold text-ink">Como Afiliado de Amazon, obtenemos ingresos por las compras adscritas que cumplen los requisitos aplicables.</strong>{" "}
                 Esto no cambia el precio que pagas.
               </p>
             </>
           ) : (
-            <p className="mt-3">
+            <p>
               Por ahora, los botones «Ver en Amazon» llevan a la ficha original del producto en Amazon España, sin ningún
               código de afiliado. Si en el futuro incorporamos enlaces de afiliado propios, lo indicaremos en esta página
               y junto a los enlaces.
             </p>
           )}
-          <p className="mt-3">
+          <p>
             Los enlaces a Amazon se marcan como externos y se abren en una pestaña nueva.
           </p>
         </section>
 
         <section>
           <h2>Relación con Amazon y con las marcas</h2>
-          <p className="mt-3">
+          <p>
             Chollista es un proyecto independiente. No está afiliado, patrocinado ni respaldado por Amazon ni por las marcas
             de los productos que aparecen en la web. Amazon y el logotipo de Amazon son marcas registradas de Amazon.com,
             Inc. o de sus afiliados.
@@ -57,21 +60,30 @@ export default function TransparenciaPage() {
         </section>
 
         <section>
-          <h2>Precios, descuentos y valoraciones</h2>
-          <p className="mt-3">
-            Los precios en Amazon cambian con frecuencia. Solo mostramos un precio como actual cuando está comprobado con
-            una fuente autorizada. Cuando un precio procede de la publicación original de la oferta, lo indicamos como
-            «precio de referencia» junto a su fecha.
+          <h2>Cómo verificamos los precios</h2>
+          <p>Los precios en Amazon cambian con frecuencia. Por eso cada chollo muestra uno de estos estados:</p>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5">
+            <li><strong className="font-semibold text-ink">Precio verificado:</strong> una persona lo ha comprobado en Amazon en las últimas 24 horas.</li>
+            <li><strong className="font-semibold text-ink">Pendiente de actualizar:</strong> se comprobó hace más de 24 horas y puede haber cambiado.</li>
+            <li><strong className="font-semibold text-ink">Sin verificar:</strong> es el dato de la publicación original y no lo hemos comprobado.</li>
+          </ul>
+          <p>
+            El porcentaje de descuento de un precio comprobado se calcula con el precio actual y el anterior que muestra Amazon. No
+            mostramos valoraciones. El precio válido es siempre el que aparece en Amazon al comprar.
           </p>
-          <p className="mt-3">
-            El precio, la disponibilidad y las condiciones de envío válidos son siempre los que muestra Amazon en el
-            momento de la compra.
+        </section>
+
+        <section>
+          <h2>De dónde sale la selección</h2>
+          <p>
+            Los productos y las ofertas proceden de listas y canales dedicados a Amazon. No hemos probado todos los
+            productos ni presentamos la selección como una opinión propia.
           </p>
         </section>
 
         <section>
           <h2>Imágenes y textos</h2>
-          <p className="mt-3">
+          <p>
             Las descripciones de los productos son de redacción propia. Solo usaremos imágenes de producto procedentes de
             fuentes autorizadas, como las herramientas oficiales del programa de afiliados de Amazon.
           </p>
@@ -79,12 +91,18 @@ export default function TransparenciaPage() {
 
         <section>
           <h2>Contacto</h2>
-          <p className="mt-3">
-            Si detectas un enlace roto, un dato incorrecto o quieres proponernos un producto, escríbenos. {/* TODO: añadir correo de contacto */}
-            Muy pronto publicaremos aquí una dirección de contacto.
+          {owner.email ? (
+            <p>
+              Si detectas un enlace roto o un dato incorrecto, escríbenos a <a href={`mailto:${owner.email}`}>{owner.email}</a>.
+            </p>
+          ) : (
+            <p>Todavía no hay una dirección de contacto publicada.</p>
+          )}
+          <p>
+            Consulta también el <Link href="/aviso-legal">aviso legal</Link> y la página de <Link href="/privacidad">privacidad y cookies</Link>.
           </p>
         </section>
-      </article>
+      </ProseArticle>
     </>
   );
 }

@@ -1,3 +1,5 @@
+import type { Product } from "./types";
+
 /**
  * Construcción de enlaces a Amazon España.
  *
@@ -27,6 +29,11 @@ export function amazonProductUrl(
   const url = new URL(`/dp/${asin}`, AMAZON_ES);
   if (tag) url.searchParams.set("tag", tag);
   return url.toString();
+}
+
+/** URL para mostrar al público: null si el enlace está marcado como erróneo o sin identificar. */
+export function publicProductUrl(product: Pick<Product, "asin" | "linkStatus">, tag: string | null = associateTag()): string | null {
+  return product.linkStatus === "pending_review" ? null : amazonProductUrl(product.asin, tag);
 }
 
 /** Atributos rel para enlaces a Amazon: patrocinados solo si llevan etiqueta propia. */

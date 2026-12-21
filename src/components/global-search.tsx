@@ -91,7 +91,12 @@ export function GlobalSearch({ index, autoFocus = false, onDone }: { index: Sear
               <span className="block truncate text-[0.9rem] font-medium text-ink">{o.label}</span>
               <span className="block truncate text-[0.76rem] text-muted">{o.sub}</span>
             </span>
-            {o.item?.price != null && <span className="tabular text-[0.85rem] font-medium text-ink-soft">{formatPrice(o.item.price)}</span>}
+            {o.item?.price != null && (
+              <span className="text-right text-ink-soft">
+                <span className="tabular block text-[0.85rem] font-medium">{formatPrice(o.item.price)}</span>
+                {!o.item.priceChecked && <span className="block text-[0.72rem]">sin verificar</span>}
+              </span>
+            )}
             {active === i && <CornerDownLeft size={14} strokeWidth={1.75} className="text-muted" aria-hidden />}
           </Link>
         ))}

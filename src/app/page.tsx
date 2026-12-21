@@ -19,7 +19,7 @@ export default function HomePage() {
 
   const quick = [
     { href: "/chollos", title: "Chollos", text: "Ofertas recientes con buscador y filtros por precio y descuento.", count: `${deals.length} ofertas`, Icon: BadgePercent },
-    { href: "/favoritos", title: "Favoritos", text: "Nuestro catálogo de productos recomendados, por categorías.", count: `${favs.length} productos`, Icon: Star },
+    { href: "/favoritos", title: "Favoritos", text: "Catálogo de productos, por categorías.", count: `${favs.length} productos`, Icon: Star },
   ];
 
   return (
@@ -33,13 +33,13 @@ export default function HomePage() {
         <div className="relative max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1 text-[0.78rem] font-medium text-ink-soft">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-            Amazon España, seleccionado con criterio
+            Productos y ofertas de Amazon España
           </p>
           <h1 className="mt-4 text-[1.95rem] font-semibold leading-[1.12] tracking-[-0.03em] md:text-[2.6rem]">
-            Encuentra lo que merece la pena <span className="text-accent">y cuándo comprarlo.</span>
+            Encuentra tu próxima compra <span className="text-accent">con los datos claros.</span>
           </h1>
           <p className="mt-3 text-[0.98rem] leading-relaxed text-muted md:text-[1.05rem]">
-            Productos que recomendamos de verdad y ofertas puntuales, todo en un solo sitio. Sin ruido y sin precios inventados.
+            Productos y ofertas puntuales en un solo sitio. Cada precio indica si está comprobado y cuándo.
           </p>
         </div>
       </section>
@@ -120,9 +120,9 @@ export default function HomePage() {
       {/* Principios */}
       <section aria-label="Cómo elegimos" className="grid gap-3 md:grid-cols-3">
         {[
-          { Icon: ShieldCheck, t: "Selección propia", d: "Solo publicamos productos que conocemos o que cumplen lo que prometen." },
-          { Icon: Ban, t: "Datos honestos", d: "No inventamos precios, descuentos ni valoraciones. Si un dato no está verificado, lo indicamos." },
-          { Icon: Link2, t: "Enlace directo", d: "Cada botón abre la ficha original del producto en Amazon España." },
+          { Icon: ShieldCheck, t: "Todo ordenado", d: "Reunimos productos y ofertas publicados en canales especializados y los organizamos por categorías." },
+          { Icon: Ban, t: "Datos honestos", d: "Cada precio muestra si está verificado, pendiente de actualizar o sin verificar." },
+          { Icon: Link2, t: "Enlace directo", d: "Los botones abren la ficha del producto en Amazon España." },
         ].map(({ Icon, t, d }) => (
           <div key={t} className="flex gap-3 rounded-2xl border border-line bg-panel p-4 shadow-xs">
             <Icon size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" aria-hidden />

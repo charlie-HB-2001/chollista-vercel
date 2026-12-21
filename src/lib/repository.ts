@@ -8,8 +8,15 @@
 import { categories, categoryById } from "@/data/categories";
 import { deals } from "@/data/deals";
 import { favorites } from "@/data/favorites";
-import { productById, products } from "@/data/products";
+import { productById as rawProductById, products } from "@/data/products";
+import verificationData from "@/data/verifications.json";
 import type { Category, DealPublication, FavoritePublication, Product } from "./types";
+import { applyLinkCheck, applyPriceCheck, type VerificationFile } from "./verification";
+
+const checks = verificationData as VerificationFile;
+const productById: Record<string, Product> = Object.fromEntries(
+  products.map((p) => [p.id, applyLinkCheck(p, checks.links[p.id])]),
+);
 
 export type FavoriteEntry = FavoritePublication & { featured: boolean; product: Product; category: Category };
 export type DealEntry = DealPublication & { product: Product; category: Category };
@@ -19,7 +26,7 @@ export function getCategories(): Category[] {
 }
 
 export function getProducts(): Product[] {
-  return products;
+  return products.map((p) => productById[p.id]);
 }
 
 export function getFavorites(): FavoriteEntry[] {
@@ -41,11 +48,19 @@ export function getFeaturedFavorites(limit = 8): FavoriteEntry[] {
   return getFavorites().filter((f) => f.featured).slice(0, limit);
 }
 
-export function getDeals(): DealEntry[] {
+/** Todos los chollos con sus comprobaciones aplicadas, también los terminados. */
+export function getAllDeals(): DealEntry[] {
   return deals
+    .filter((d) => rawProductById[d.productId])
+    .map((d) => {
+      const product = productById[d.productId];
+      return { ...applyPriceCheck(d, product.asin, checks.prices[d.id]), product, category: categoryById[d.categoryId] };
+    });
+}
+
+export function getDeals(): DealEntry[] {
+  return getAllDeals()
     .filter((d) => d.status === "published")
-    .map((d) => ({ ...d, product: productById[d.productId], category: categoryById[d.categoryId] }))
-    .filter((d) => d.product)
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 

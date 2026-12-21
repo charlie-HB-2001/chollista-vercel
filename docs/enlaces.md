@@ -6,7 +6,7 @@ Revisión: 20 de diciembre de 2026.
 
 **Estados.** `resolved` = el ASIN procede del enlace original y apunta a amazon.es; falta abrir la ficha y confirmar el título a ojo (amazon.es devuelve una página de control antibots a las peticiones automáticas, así que hay que hacerlo en un navegador). `verified` = título confirmado. `pending_review` = sin enlace.
 
-Para marcar un producto como comprobado, cambia `linkStatus` a `"verified"` en `src/data/products.ts`.
+Para marcar un producto como comprobado, usa la página `/verificar` y `npm run verificar` (ver README). La columna «Estado» recoge el estado inicial.
 
 | Producto | Marca | Categoría | ASIN | Enlace | Estado |
 |---|---|---|---|---|---|

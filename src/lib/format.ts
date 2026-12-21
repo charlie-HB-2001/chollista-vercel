@@ -9,6 +9,10 @@ const longDateFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "l
 export const formatDate = (iso: string) => dateFmt.format(new Date(iso)).replace(".", "");
 export const formatLongDate = (iso: string) => longDateFmt.format(new Date(iso));
 
+const dateTimeFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ });
+/** p. ej. «21 dic 2026, 20:45» (hora de Madrid). */
+export const formatDateTime = (iso: string) => dateTimeFmt.format(new Date(iso)).replace(".", "");
+
 const intFmt = new Intl.NumberFormat("es-ES");
 export const formatInt = (n: number) => intFmt.format(n);
 

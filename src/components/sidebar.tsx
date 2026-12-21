@@ -53,6 +53,8 @@ export function SidebarFooter() {
       <div className="flex flex-wrap gap-x-3 gap-y-1">
         <Link href="/sobre-nosotros" className="hover:text-ink">Sobre nosotros</Link>
         <Link href="/transparencia" className="hover:text-ink">Transparencia</Link>
+        <Link href="/aviso-legal" className="hover:text-ink">Aviso legal</Link>
+        <Link href="/privacidad" className="hover:text-ink">Privacidad</Link>
       </div>
       <p>Proyecto independiente, sin relación oficial con Amazon.</p>
     </div>

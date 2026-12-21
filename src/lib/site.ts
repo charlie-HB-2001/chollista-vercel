@@ -8,9 +8,9 @@ function siteUrl(): string {
 
 export const site = {
   name: "Chollista",
-  tagline: "Productos que merecen la pena y ofertas de Amazon, elegidos con criterio.",
+  tagline: "Productos y ofertas de Amazon España, ordenados y con el origen de cada precio.",
   description:
-    "Chollista selecciona productos de Amazon España que recomendamos de verdad y ofertas puntuales que merece la pena mirar. Sin ruido, sin precios inventados.",
+    "Chollista reúne productos y ofertas de Amazon España por categorías, e indica qué precios están comprobados y cuáles no.",
   /**
    * Dominio público. Orden: NEXT_PUBLIC_SITE_URL (tu dominio), el dominio de
    * producción que Vercel asigna automáticamente, y localhost en desarrollo.

@@ -5,15 +5,15 @@ import { PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Sobre nosotros",
-  description: "Quiénes somos y cómo seleccionamos los productos y las ofertas de Amazon España que publicamos en Chollista.",
+  description: "Qué es Chollista, de dónde salen los productos y ofertas que publica y cómo se comprueban.",
   alternates: { canonical: "/sobre-nosotros" },
 };
 
 const principles = [
-  { Icon: ListChecks, title: "Elegimos menos, pero mejor", text: "Preferimos una lista corta de productos que funcionan a un escaparate infinito. Cada favorito tiene un motivo para estar aquí." },
-  { Icon: Ban, title: "No inventamos datos", text: "No publicamos precios, descuentos ni valoraciones que no podamos respaldar. Cuando un dato procede de una fuente sin verificar, lo indicamos junto al producto." },
-  { Icon: Link2, title: "Te llevamos a la ficha original", text: "Cada botón abre la página del producto en Amazon España, en una pestaña nueva, para que compruebes precio, disponibilidad y condiciones." },
-  { Icon: Eye, title: "Somos transparentes", text: "Si en algún momento ganamos una comisión por una compra, lo explicamos con claridad. No cambia lo que pagas ni lo que recomendamos." },
+  { Icon: ListChecks, title: "Partimos de otras fuentes", text: "Los productos y las ofertas proceden de listas y canales dedicados a Amazon. No hemos probado todos los productos, así que no lo presentamos como una opinión propia." },
+  { Icon: Ban, title: "No inventamos datos", text: "Cada precio lleva su estado: verificado en las últimas 24 horas, pendiente de actualizar o sin verificar. No mostramos valoraciones." },
+  { Icon: Link2, title: "Te llevamos a la ficha original", text: "Los botones abren la página del producto en Amazon España, en una pestaña nueva, para que compruebes precio, disponibilidad y condiciones." },
+  { Icon: Eye, title: "Somos transparentes", text: "Si en algún momento ganamos una comisión por una compra, lo explicamos con claridad. No cambia lo que pagas." },
 ];
 
 export default function SobreNosotrosPage() {
@@ -22,7 +22,7 @@ export default function SobreNosotrosPage() {
       <PageHeader
         icon={<Users size={22} strokeWidth={1.75} />}
         title="Sobre nosotros"
-        description="Chollista nace para ahorrarte tiempo: revisamos productos y ofertas de Amazon España y nos quedamos solo con lo que de verdad merece la pena."
+        description="Chollista reúne en un solo sitio productos y ofertas de Amazon España, para que encuentres antes lo que buscas."
       />
       <div className="grid gap-4 sm:grid-cols-2">
         {principles.map(({ Icon, title, text }) => (
@@ -40,13 +40,13 @@ export default function SobreNosotrosPage() {
         <h2 className="text-[1.15rem] font-semibold tracking-[-0.01em]">Dos formas de explorar</h2>
         <div className="mt-3 space-y-3 text-[0.95rem] leading-relaxed text-ink-soft">
           <p>
-            <Link href="/favoritos" className="font-medium text-accent hover:underline">Favoritos</Link> es nuestra selección permanente: productos que recomendaríamos aunque no estuvieran rebajados.
+            <Link href="/favoritos" className="font-medium text-accent hover:underline">Favoritos</Link> es un catálogo permanente de productos, sin precios.
           </p>
           <p>
-            <Link href="/chollos" className="font-medium text-accent hover:underline">Chollos</Link> recoge ofertas puntuales con su fecha de publicación. Los precios cambian rápido, así que te recomendamos comprobarlos en Amazon antes de comprar.
+            <Link href="/chollos" className="font-medium text-accent hover:underline">Chollos</Link> recoge ofertas puntuales con su fecha y el estado de su precio. Los precios cambian rápido, así que te recomendamos comprobarlos en Amazon antes de comprar.
           </p>
           <p>
-            Chollista es un proyecto independiente. No tenemos ninguna relación oficial con Amazon y no estamos patrocinados por las marcas que aparecen en la web.{" "}
+            Chollista es un proyecto independiente. No tenemos ninguna relación oficial con Amazon ni con las marcas que aparecen en la web.{" "}
             <Link href="/transparencia" className="font-medium text-accent hover:underline">Más sobre transparencia y afiliación</Link>.
           </p>
         </div>

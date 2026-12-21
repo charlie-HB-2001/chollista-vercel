@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/categoria/[slug]"
   if (!g) return {};
   return {
     title: `${g.name}: favoritos y chollos de Amazon`,
-    description: `${g.description} Productos recomendados y ofertas de ${g.name.toLowerCase()} en Amazon España.`,
+    description: `${g.description} Productos y ofertas de ${g.name.toLowerCase()} en Amazon España.`,
     alternates: { canonical: `/categoria/${g.id}` },
   };
 }

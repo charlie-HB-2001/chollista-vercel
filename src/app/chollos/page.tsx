@@ -5,14 +5,14 @@ import { DealsExplorer } from "@/components/deals-explorer";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/ui";
 import { DealsFromUrl } from "@/components/url-params";
-import { amazonProductUrl } from "@/lib/amazon";
+import { publicProductUrl } from "@/lib/amazon";
 import { getDeals } from "@/lib/repository";
 import { withDealFilterFields } from "@/lib/search-index";
 
 export const metadata: Metadata = {
-  title: "Chollos de Amazon España: ofertas seleccionadas",
+  title: "Chollos de Amazon España: ofertas con fecha y estado del precio",
   description:
-    "Ofertas de Amazon España seleccionadas a mano, con buscador y filtros por categoría, precio y descuento. Siempre con la fecha de publicación.",
+    "Ofertas de Amazon España con buscador y filtros por categoría, precio y descuento. Cada precio indica si está comprobado y cuándo.",
   alternates: { canonical: "/chollos" },
   openGraph: { title: "Chollos · Chollista", url: "/chollos" },
 };
@@ -32,14 +32,14 @@ export default function ChollosPage() {
             "@type": "ListItem",
             position: i + 1,
             name: d.headline,
-            ...(amazonProductUrl(d.product.asin, null) ? { url: amazonProductUrl(d.product.asin, null) } : {}),
+            ...(publicProductUrl(d.product, null) ? { url: publicProductUrl(d.product, null) } : {}),
           })),
         }}
       />
       <PageHeader
         icon={<BadgePercent size={22} strokeWidth={1.75} />}
         title="Chollos"
-        description="Ofertas puntuales seleccionadas a mano. El precio final es siempre el que muestre Amazon al comprar."
+        description="Ofertas puntuales con su fecha y el estado de su precio. El precio final es siempre el que muestre Amazon al comprar."
       />
       <Suspense fallback={<DealsExplorer deals={deals} />}>
         <DealsFromUrl deals={deals} />

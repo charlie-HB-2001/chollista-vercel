@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import { LockKeyhole } from "lucide-react";
+import { OwnerDetails } from "@/components/owner-details";
+import { ProseArticle } from "@/components/prose-article";
+import { PageHeader } from "@/components/ui";
+
+export const metadata: Metadata = {
+  title: "Privacidad y cookies",
+  description: "Qué datos se tratan al visitar Chollista, para qué y qué derechos tienes.",
+  alternates: { canonical: "/privacidad" },
+};
+
+export default function PrivacidadPage() {
+  return (
+    <>
+      <PageHeader icon={<LockKeyhole size={22} strokeWidth={1.75} />} title="Privacidad y cookies" description="Chollista no tiene registro, formularios, publicidad ni herramientas de analítica." />
+      <ProseArticle>
+        <section>
+          <h2>Responsable del tratamiento</h2>
+          <OwnerDetails />
+        </section>
+        <section>
+          <h2>Qué datos se tratan</h2>
+          <p>
+            <strong>Al visitar la web.</strong> El proveedor de alojamiento, Vercel Inc., recibe los datos técnicos
+            necesarios para servir las páginas, como la dirección IP, el navegador y la página solicitada. Sirven para que la
+            web funcione y sea segura. La base legal es el interés legítimo en mantener el servicio.
+          </p>
+          <p>
+            <strong>Si nos escribes.</strong> Usamos tu correo y lo que nos cuentes solo para responderte, y lo conservamos
+            el tiempo necesario para atender tu consulta. La base legal es el interés legítimo en contestarte.
+          </p>
+          <p>No vendemos datos, no hacemos perfiles y no tomamos decisiones automatizadas.</p>
+        </section>
+        <section>
+          <h2>Quién más puede tratarlos</h2>
+          <p>
+            Vercel es una empresa de Estados Unidos, por lo que los datos técnicos pueden tratarse fuera del Espacio
+            Económico Europeo. Puedes consultar las garantías que aplica en su{" "}
+            <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">aviso de privacidad</a>.
+          </p>
+          <p>Cuando pulsas un enlace a Amazon sales de Chollista, y Amazon trata tus datos según su propia política.</p>
+        </section>
+        <section>
+          <h2>Cookies</h2>
+          <p>
+            Chollista no instala cookies propias ni de terceros para medir visitas o mostrar publicidad. Amazon puede usar
+            las suyas cuando entras en su web. Si esto cambia, lo indicaremos aquí y pediremos tu consentimiento cuando
+            haga falta.
+          </p>
+        </section>
+        <section>
+          <h2>Tus derechos</h2>
+          <p>
+            Puedes pedir el acceso, la rectificación o la supresión de tus datos, limitar su tratamiento u oponerte a él,
+            escribiendo al correo del responsable. Si crees que no se han respetado tus derechos, puedes reclamar ante la{" "}
+            <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>.
+          </p>
+        </section>
+      </ProseArticle>
+    </>
+  );
+}

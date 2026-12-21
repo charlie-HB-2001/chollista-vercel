@@ -95,7 +95,7 @@ const raw: P[] = [
     description: "Crema facial con vitamina C pensada para aportar luminosidad. Cosmética coreana.",
     keywords: ["crema", "vitamina c", "coreana", "luminosidad"] },
   { id: "p-loreal-revitalift-filler", slug: "loreal-revitalift-filler-serum", name: "Revitalift Filler sérum", brand: "L'Oréal Paris", categoryId: "belleza", asin: "B08B21PRLM",
-    description: "Sérum con ácido hialurónico para la rutina antiedad. Un clásico de farmacia y supermercado.",
+    description: "Sérum con ácido hialurónico para la rutina antiedad.",
     keywords: ["sérum", "hialurónico", "antiedad"] },
   { id: "p-biodance-vita-c", slug: "biodance-radiant-vita-c-mascarilla", name: "Mascarilla Radiant Vita C", brand: "BIODANCE", categoryId: "belleza", asin: "B0DPM1D9N2",
     description: "Mascarilla facial de cosmética coreana con vitamina C para un extra de luminosidad.",

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Link from "next/link";
 import { AppChrome } from "@/components/app-chrome";
 import { JsonLd } from "@/components/json-ld";
 import { SidebarFooter, SidebarNav } from "@/components/sidebar";
@@ -78,6 +79,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 </p>
                 <p>Los precios y la disponibilidad pueden cambiar. Consulta siempre el precio final en Amazon.</p>
               </div>
+              <nav aria-label="Información legal" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-ink-soft">
+                <Link href="/sobre-nosotros" className="py-1 hover:underline">Sobre nosotros</Link>
+                <Link href="/transparencia" className="py-1 hover:underline">Transparencia</Link>
+                <Link href="/aviso-legal" className="py-1 hover:underline">Aviso legal</Link>
+                <Link href="/privacidad" className="py-1 hover:underline">Privacidad y cookies</Link>
+              </nav>
             </footer>
           </div>
         </div>

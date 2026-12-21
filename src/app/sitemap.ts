@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...categoryGroups.map((g) => ({ path: `/categoria/${g.id}`, priority: 0.7, changeFrequency: "weekly" as const })),
     { path: "/sobre-nosotros", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/transparencia", priority: 0.3, changeFrequency: "yearly" as const },
+    { path: "/aviso-legal", priority: 0.2, changeFrequency: "yearly" as const },
+    { path: "/privacidad", priority: 0.2, changeFrequency: "yearly" as const },
   ];
   return routes.map((r) => ({
     url: `${site.url}${r.path === "/" ? "" : r.path}`,
