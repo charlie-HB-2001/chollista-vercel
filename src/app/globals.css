@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  /* Superficies */
+  --color-canvas: #f5f7fb;
+  --color-panel: #ffffff;
+  --color-subtle: #eef2f8;
+  --color-field: #e9eef6;
+  --color-line: #e2e7ef;
+  --color-line-strong: #cfd7e3;
+
+  /* Texto */
+  --color-ink: #0f1a2e;
+  --color-ink-soft: #444e60;
+  --color-muted: #6b7486;
+
+  /* Acento (derivado del logotipo) */
+  --color-accent: #2f6fb8;
+  --color-accent-strong: #1f5799;
+  --color-accent-soft: #e3edfb;
+  --color-accent-softer: #f0f5fd;
+
+  --color-positive: #1d7a4e;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-xs: 0 1px 2px rgb(15 26 46 / 0.04);
+  --shadow-pop: 0 1px 2px rgb(15 26 46 / 0.04), 0 12px 32px -12px rgb(15 26 46 / 0.14);
+  --shadow-hover: 0 1px 2px rgb(15 26 46 / 0.04), 0 10px 24px -14px rgb(15 26 46 / 0.18);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.35s var(--ease-out-soft) both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  --animate-pop-in: pop-in 0.16s var(--ease-out-soft) both;
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

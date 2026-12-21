@@ -1,0 +1,56 @@
+import { groupOf } from "@/data/category-groups";
+import { buildSearchText } from "./deal-filters";
+import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
+
+export interface SearchItem {
+  id: string;
+  kind: "deal" | "favorite";
+  title: string;
+  brand: string | null;
+  category: string;
+  categoryId: string;
+  price: number | null;
+  searchText: string;
+}
+
+export function dealSearchText(d: DealEntry) {
+  return buildSearchText([d.headline, d.product.name, d.product.brand, d.product.description, d.summary, ...d.highlights, ...(d.product.keywords ?? []), d.category.name]);
+}
+
+export function favoriteSearchText(f: FavoriteEntry) {
+  return buildSearchText([f.product.name, f.product.brand, f.product.description, ...(f.product.keywords ?? []), f.category.name]);
+}
+
+/** Índice ligero para el buscador global de la barra superior. */
+export function getSearchIndex(): SearchItem[] {
+  return [
+    ...getDeals().map((d) => ({
+      id: d.id,
+      kind: "deal" as const,
+      title: d.headline,
+      brand: d.product.brand,
+      category: d.category.name,
+      categoryId: d.categoryId,
+      price: d.pricing.price,
+      searchText: dealSearchText(d),
+    })),
+    ...getFavorites().map((f) => ({
+      id: f.id,
+      kind: "favorite" as const,
+      title: f.product.name,
+      brand: f.product.brand,
+      category: f.category.name,
+      categoryId: f.categoryId,
+      price: null,
+      searchText: favoriteSearchText(f),
+    })),
+  ];
+}
+
+export function withDealFilterFields(d: DealEntry) {
+  return { ...d, groupId: groupOf(d.categoryId), searchText: dealSearchText(d), price: d.pricing.price, discountPercent: d.pricing.discountPercent };
+}
+
+export function withFavoriteFilterFields(f: FavoriteEntry) {
+  return { ...f, groupId: groupOf(f.categoryId), searchText: favoriteSearchText(f) };
+}

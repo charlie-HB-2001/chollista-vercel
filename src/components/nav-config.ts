@@ -1,0 +1,13 @@
+import { categoryGroups } from "@/data/category-groups";
+
+export const mainNav = [
+  { href: "/", label: "Inicio", icon: "inicio" },
+  { href: "/favoritos", label: "Favoritos", icon: "favoritos" },
+  { href: "/chollos", label: "Chollos", icon: "chollos" },
+] as const;
+
+export const categoryNav = categoryGroups.map((g) => ({ href: `/categoria/${g.id}`, label: g.name, id: g.id }));
+
+export function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+}
