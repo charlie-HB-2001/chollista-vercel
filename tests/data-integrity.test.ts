@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { deals } from "@/data/deals";
 import { favorites } from "@/data/favorites";
 import { products, productById } from "@/data/products";
@@ -41,6 +41,12 @@ describe("enlaces de Amazon", () => {
     expect(amazonProductUrl("B07XLML2YS", null)).toBe("https://www.amazon.es/dp/B07XLML2YS");
     expect(amazonProductUrl(null, null)).toBeNull();
     expect(amazonProductUrl("no-valido", null)).toBeNull();
+  });
+
+  it("llevan el ID de Chollista si no se define otro", () => {
+    vi.stubEnv("NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG", undefined);
+    expect(amazonProductUrl("B07XLML2YS")).toBe("https://www.amazon.es/dp/B07XLML2YS?tag=chollista0b-21");
+    vi.unstubAllEnvs();
   });
 
   it("añaden la etiqueta propia solo cuando se configura", () => {

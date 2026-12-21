@@ -2,7 +2,8 @@
  * Datos del titular para el aviso legal y la privacidad.
  *
  * Se leen de variables de entorno (en Vercel) y no se guardan en el código,
- * porque el repositorio es público. Si falta alguno, las páginas lo indican.
+ * porque el repositorio es público. Mientras falte alguno,
+ * las páginas no muestran el apartado del titular.
  */
 const read = (v: string | undefined) => v?.trim() || null;
 

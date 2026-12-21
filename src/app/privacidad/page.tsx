@@ -3,6 +3,7 @@ import { LockKeyhole } from "lucide-react";
 import { OwnerDetails } from "@/components/owner-details";
 import { ProseArticle } from "@/components/prose-article";
 import { PageHeader } from "@/components/ui";
+import { ownerComplete } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacidad y cookies",
@@ -13,12 +14,14 @@ export const metadata: Metadata = {
 export default function PrivacidadPage() {
   return (
     <>
-      <PageHeader icon={<LockKeyhole size={22} strokeWidth={1.75} />} title="Privacidad y cookies" description="Chollista no tiene registro, formularios, publicidad ni herramientas de analítica." />
+      <PageHeader icon={<LockKeyhole size={22} strokeWidth={1.75} />} title="Privacidad y cookies" description="Chollista no tiene registro, formularios ni herramientas de analítica." />
       <ProseArticle>
-        <section>
-          <h2>Responsable del tratamiento</h2>
-          <OwnerDetails />
-        </section>
+        {ownerComplete && (
+          <section>
+            <h2>Responsable del tratamiento</h2>
+            <OwnerDetails />
+          </section>
+        )}
         <section>
           <h2>Qué datos se tratan</h2>
           <p>
@@ -26,10 +29,12 @@ export default function PrivacidadPage() {
             necesarios para servir las páginas, como la dirección IP, el navegador y la página solicitada. Sirven para que la
             web funcione y sea segura. La base legal es el interés legítimo en mantener el servicio.
           </p>
+          {ownerComplete && (
           <p>
             <strong>Si nos escribes.</strong> Usamos tu correo y lo que nos cuentes solo para responderte, y lo conservamos
             el tiempo necesario para atender tu consulta. La base legal es el interés legítimo en contestarte.
           </p>
+          )}
           <p>No vendemos datos, no hacemos perfiles y no tomamos decisiones automatizadas.</p>
         </section>
         <section>
@@ -52,8 +57,7 @@ export default function PrivacidadPage() {
         <section>
           <h2>Tus derechos</h2>
           <p>
-            Puedes pedir el acceso, la rectificación o la supresión de tus datos, limitar su tratamiento u oponerte a él,
-            escribiendo al correo del responsable. Si crees que no se han respetado tus derechos, puedes reclamar ante la{" "}
+            Puedes pedir el acceso, la rectificación o la supresión de tus datos, limitar su tratamiento u oponerte a él{ownerComplete ? ", escribiendo al correo del responsable" : ""}. Si crees que no se han respetado tus derechos, puedes reclamar ante la{" "}
             <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>.
           </p>
         </section>

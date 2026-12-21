@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BadgePercent, ShieldCheck, Star, Link2, Ban } from "lucide-react";
+import { AffiliateNote } from "@/components/affiliate-note";
 import { DealCard } from "@/components/deal-card";
 import { FavoriteCard } from "@/components/favorite-card";
 import { GroupIcon } from "@/components/category-icon";
@@ -18,7 +19,7 @@ export default async function HomePage() {
   const latest = await getLatestDeals(4);
 
   const quick = [
-    { href: "/chollos", title: "Chollos", text: "Ofertas recientes con buscador y filtros por precio y descuento.", count: `${deals.length} ofertas`, Icon: BadgePercent },
+    { href: "/chollos", title: "Chollos", text: "Ofertas recientes con su fecha, buscador y categorías.", count: `${deals.length} ofertas`, Icon: BadgePercent },
     { href: "/favoritos", title: "Favoritos", text: "Catálogo de productos, por categorías.", count: `${favs.length} productos`, Icon: Star },
   ];
 
@@ -36,10 +37,10 @@ export default async function HomePage() {
             Productos y ofertas de Amazon España
           </p>
           <h1 className="mt-4 text-[1.95rem] font-semibold leading-[1.12] tracking-[-0.03em] md:text-[2.6rem]">
-            Encuentra tu próxima compra <span className="text-accent">con los datos claros.</span>
+            Encuentra tu próxima compra <span className="text-accent">sin dar vueltas.</span>
           </h1>
           <p className="mt-3 text-[0.98rem] leading-relaxed text-muted md:text-[1.05rem]">
-            Productos y ofertas puntuales en un solo sitio. Cada precio indica si está comprobado y cuándo.
+            Productos y ofertas puntuales de Amazon en un solo sitio, ordenados por categorías.
           </p>
         </div>
       </section>
@@ -93,6 +94,8 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      <AffiliateNote />
+
       {/* Últimos chollos */}
       <section className="mb-10">
         <SectionTitle title="Últimos chollos" count={deals.length} href="/chollos" linkLabel="Ver todos" />
@@ -121,7 +124,7 @@ export default async function HomePage() {
       <section aria-label="Cómo elegimos" className="grid gap-3 md:grid-cols-3">
         {[
           { Icon: ShieldCheck, t: "Todo ordenado", d: "Reunimos productos y ofertas publicados en canales especializados y los organizamos por categorías." },
-          { Icon: Ban, t: "Datos honestos", d: "Cada precio muestra si está verificado, pendiente de actualizar o sin verificar." },
+          { Icon: Ban, t: "Datos honestos", d: "No publicamos precios que no hayamos podido obtener de Amazon. El precio actual está en su ficha." },
           { Icon: Link2, t: "Enlace directo", d: "Los botones abren la ficha del producto en Amazon España." },
         ].map(({ Icon, t, d }) => (
           <div key={t} className="flex gap-3 rounded-2xl border border-line bg-panel p-4 shadow-xs">

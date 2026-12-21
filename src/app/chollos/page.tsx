@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BadgePercent } from "lucide-react";
+import { AffiliateNote } from "@/components/affiliate-note";
 import { DealsExplorer } from "@/components/deals-explorer";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/ui";
@@ -10,9 +11,9 @@ import { getDeals } from "@/lib/repository";
 import { withDealFilterFields } from "@/lib/search-index";
 
 export const metadata: Metadata = {
-  title: "Chollos de Amazon España: ofertas con fecha y estado del precio",
+  title: "Chollos de Amazon España: ofertas por categorías",
   description:
-    "Ofertas de Amazon España con buscador y filtros por categoría, precio y descuento. Cada precio indica si está comprobado y cuándo.",
+    "Ofertas de Amazon España con buscador, categorías y fecha de publicación. Consulta el precio actual en Amazon.",
   alternates: { canonical: "/chollos" },
   openGraph: { title: "Chollos · Chollista", url: "/chollos" },
 };
@@ -39,8 +40,9 @@ export default async function ChollosPage() {
       <PageHeader
         icon={<BadgePercent size={22} strokeWidth={1.75} />}
         title="Chollos"
-        description="Ofertas puntuales con su fecha y el estado de su precio. El precio final es siempre el que muestre Amazon al comprar."
+        description="Ofertas puntuales con su fecha de publicación. Consulta el precio actual y la disponibilidad en Amazon."
       />
+      <AffiliateNote />
       <Suspense fallback={<DealsExplorer deals={deals} />}>
         <DealsFromUrl deals={deals} />
       </Suspense>

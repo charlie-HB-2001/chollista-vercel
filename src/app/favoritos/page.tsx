@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Star } from "lucide-react";
+import { AffiliateNote } from "@/components/affiliate-note";
 import { FavoritesExplorer } from "@/components/favorites-explorer";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/ui";
@@ -41,6 +42,7 @@ export default async function FavoritosPage() {
         title="Favoritos"
         description={`${items.length} productos de Amazon España, organizados por categoría.`}
       />
+      <AffiliateNote />
       <Suspense fallback={<FavoritesExplorer items={items} />}>
         <FavoritesFromUrl items={items} />
       </Suspense>

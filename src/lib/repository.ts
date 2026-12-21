@@ -11,10 +11,12 @@ import { favorites } from "@/data/favorites";
 import { productById } from "@/data/products";
 import { getAmazonItems } from "./amazon-api";
 import type { Category, DealPublication, FavoritePublication, Product } from "./types";
-import { applyAmazonLink, applyAmazonPrice } from "./verification";
+import { associateTag } from "./amazon";
+import { applyAmazonLink, applyAmazonPrice, hideUnverifiedPrice } from "./verification";
 
 export type FavoriteEntry = FavoritePublication & { featured: boolean; product: Product; category: Category };
-export type DealEntry = DealPublication & { product: Product; category: Category };
+/** Sin la valoración ni la referencia interna, para que no lleguen al navegador. */
+export type DealEntry = Omit<DealPublication, "rating" | "sourceReference"> & { product: Product; category: Category };
 
 export async function getFavorites(): Promise<FavoriteEntry[]> {
   const items = await getAmazonItems();
@@ -40,7 +42,11 @@ export async function getDeals(): Promise<DealEntry[]> {
     .map((d) => {
       const product = productById[d.productId];
       const item = items[product.asin ?? ""];
-      return { ...applyAmazonPrice(d, item), product: applyAmazonLink(product, item), category: categoryById[d.categoryId] };
+      const priced = applyAmazonPrice(d, item);
+      const shown: Partial<DealPublication> & Omit<DealPublication, "rating" | "sourceReference"> = { ...(associateTag() ? hideUnverifiedPrice(priced) : priced) };
+      delete shown.rating;
+      delete shown.sourceReference;
+      return { ...shown, product: applyAmazonLink(product, item), category: categoryById[d.categoryId] };
     })
     .filter((d) => d.status === "published")
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));

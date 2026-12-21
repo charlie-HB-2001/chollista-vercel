@@ -5,24 +5,27 @@ import { OwnerDetails } from "@/components/owner-details";
 import { ProseArticle } from "@/components/prose-article";
 import { PageHeader } from "@/components/ui";
 import { associateTag } from "@/lib/amazon";
+import { ownerComplete } from "@/lib/legal";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Aviso legal",
-  description: "Titular de Chollista y condiciones de uso de la web.",
+  description: "Condiciones de uso de Chollista.",
   alternates: { canonical: "/aviso-legal" },
 };
 
 export default function AvisoLegalPage() {
   return (
     <>
-      <PageHeader icon={<Scale size={22} strokeWidth={1.75} />} title="Aviso legal" description="Quién está detrás de esta web y en qué condiciones puedes usarla." />
+      <PageHeader icon={<Scale size={22} strokeWidth={1.75} />} title="Aviso legal" description="En qué condiciones puedes usar esta web." />
       <ProseArticle>
-        <section>
-          <h2>Titular de la web</h2>
-          <OwnerDetails />
-          <p>Sitio web: {site.url}</p>
-        </section>
+        {ownerComplete && (
+          <section>
+            <h2>Titular de la web</h2>
+            <OwnerDetails />
+            <p>Sitio web: {site.url}</p>
+          </section>
+        )}
         <section>
           <h2>Qué es Chollista</h2>
           <p>
@@ -40,8 +43,8 @@ export default function AvisoLegalPage() {
         <section>
           <h2>Precios e información de los productos</h2>
           <p>
-            Los precios y la disponibilidad cambian con frecuencia. Junto a cada precio indicamos si está comprobado y
-            cuándo. El precio válido es siempre el que muestre Amazon al comprar. Si encuentras un error, lo corregiremos
+            Los precios y la disponibilidad cambian con frecuencia. Solo publicamos los que
+            obtenemos de Amazon, con su fecha. El precio válido es siempre el que muestre Amazon al comprar. Si encuentras un error, lo corregiremos
             en cuanto lo conozcamos.
           </p>
         </section>
@@ -53,7 +56,7 @@ export default function AvisoLegalPage() {
           <h2>Marcas y contenidos</h2>
           <p>
             Las marcas y los nombres de producto pertenecen a sus titulares y se usan solo para identificar los productos.
-            Chollista no tiene relación oficial con ellos ni con Amazon.
+            Ni ellos ni Amazon patrocinan o respaldan Chollista.
           </p>
         </section>
         <section>

@@ -4,11 +4,11 @@ import type { Product } from "./types";
  * Construcción de enlaces a Amazon España.
  *
  * - Sin etiqueta de afiliado de terceros.
- * - Cuando tengas tu ID de Amazon Afiliados, defínelo en la variable de entorno
- *   NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG (p. ej. "tuetiqueta-21") y todos los enlaces
- *   lo incluirán automáticamente.
+ * - Todos los enlaces llevan el ID de Amazon Afiliados de Chollista. La variable
+ *   NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG permite cambiarlo, o quitarlo si se deja vacía.
  */
 const AMAZON_ES = "https://www.amazon.es";
+const DEFAULT_TAG = "chollista0b-21"; // no es secreto: se ve en cada enlace
 const ASIN_RE = /^[A-Z0-9]{10}$/;
 
 export function isValidAsin(asin: string | null | undefined): asin is string {
@@ -16,7 +16,7 @@ export function isValidAsin(asin: string | null | undefined): asin is string {
 }
 
 export function associateTag(): string | null {
-  const tag = process.env.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG?.trim();
+  const tag = (process.env.NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG ?? DEFAULT_TAG).trim();
   return tag ? tag : null;
 }
 

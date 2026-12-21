@@ -56,7 +56,7 @@ export function SidebarFooter() {
         <Link href="/aviso-legal" className="hover:text-ink">Aviso legal</Link>
         <Link href="/privacidad" className="hover:text-ink">Privacidad</Link>
       </div>
-      <p>Proyecto independiente, sin relación oficial con Amazon.</p>
+      <p>Proyecto independiente. Contiene enlaces de afiliado de Amazon.</p>
     </div>
   );
 }

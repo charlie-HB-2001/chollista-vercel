@@ -3,7 +3,7 @@ import { deals } from "@/data/deals";
 import { productById } from "@/data/products";
 import { amazonCredentials, fetchAmazonItems, parseItem } from "@/lib/amazon-api";
 import { getDeals } from "@/lib/repository";
-import { applyAmazonLink, applyAmazonPrice, priceStatus, titleMatches, type AmazonItem } from "@/lib/verification";
+import { applyAmazonLink, applyAmazonPrice, hideUnverifiedPrice, priceStatus, titleMatches, type AmazonItem } from "@/lib/verification";
 
 const NOW = Date.parse("2026-12-21T20:00:00Z");
 const at = "2026-12-21T19:00:00Z";
@@ -93,6 +93,17 @@ describe("consulta a Amazon", () => {
   it("falla sin mostrar el secreto si las credenciales no valen", async () => {
     vi.stubGlobal("fetch", async () => json({ error: "secreto" }, 401));
     await expect(fetchAmazonItems(["B07XLML2YS"], cred)).rejects.toThrow(/^Amazon respondió 401 en \/auth\/o2\/token$/);
+  });
+
+  it("con etiqueta de afiliado no muestra precios sin verificar ni datos internos", async () => {
+    vi.stubEnv("NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG", "prueba-21");
+    const shown = await getDeals();
+    expect(shown).toHaveLength(3);
+    for (const d of shown) expect(d.pricing).toMatchObject({ price: null, previousPrice: null, discountPercent: null });
+    expect(JSON.stringify(shown)).not.toMatch(/sourceReference|"rating"/);
+    expect(deals[0].pricing.price).toBe(24.95);
+    const verified = applyAmazonPrice(deal, item());
+    expect(hideUnverifiedPrice(verified)).toBe(verified);
   });
 
   it("sin credenciales no hace peticiones y deja los precios sin verificar", async () => {

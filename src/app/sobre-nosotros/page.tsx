@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 const principles = [
   { Icon: ListChecks, title: "Partimos de otras fuentes", text: "Los productos y las ofertas proceden de listas y canales dedicados a Amazon. No hemos probado todos los productos, así que no lo presentamos como una opinión propia." },
-  { Icon: Ban, title: "No inventamos datos", text: "Cada precio lleva su estado: verificado en las últimas 24 horas, pendiente de actualizar o sin verificar. No mostramos valoraciones." },
+  { Icon: Ban, title: "No inventamos datos", text: "Solo mostramos precios obtenidos de Amazon, con la fecha de la consulta. Si no los tenemos, no los publicamos. Tampoco mostramos valoraciones." },
   { Icon: Link2, title: "Te llevamos a la ficha original", text: "Los botones abren la página del producto en Amazon España, en una pestaña nueva, para que compruebes precio, disponibilidad y condiciones." },
-  { Icon: Eye, title: "Somos transparentes", text: "Si en algún momento ganamos una comisión por una compra, lo explicamos con claridad. No cambia lo que pagas." },
+  { Icon: Eye, title: "Somos transparentes", text: "Los enlaces a Amazon son de afiliado: podemos ganar una comisión si compras. No cambia lo que pagas." },
 ];
 
 export default function SobreNosotrosPage() {
@@ -43,10 +43,10 @@ export default function SobreNosotrosPage() {
             <Link href="/favoritos" className="font-medium text-accent hover:underline">Favoritos</Link> es un catálogo permanente de productos, sin precios.
           </p>
           <p>
-            <Link href="/chollos" className="font-medium text-accent hover:underline">Chollos</Link> recoge ofertas puntuales con su fecha y el estado de su precio. Los precios cambian rápido, así que te recomendamos comprobarlos en Amazon antes de comprar.
+            <Link href="/chollos" className="font-medium text-accent hover:underline">Chollos</Link> recoge ofertas puntuales con su fecha de publicación. Los precios cambian rápido, así que te recomendamos comprobarlos en Amazon antes de comprar.
           </p>
           <p>
-            Chollista es un proyecto independiente. No tenemos ninguna relación oficial con Amazon ni con las marcas que aparecen en la web.{" "}
+            Chollista es un proyecto independiente. Participa en el programa de afiliados de Amazon, pero ni Amazon ni las marcas que aparecen en la web lo patrocinan o respaldan.{" "}
             <Link href="/transparencia" className="font-medium text-accent hover:underline">Más sobre transparencia y afiliación</Link>.
           </p>
         </div>

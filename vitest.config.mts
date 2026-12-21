@@ -3,5 +3,6 @@ import path from "node:path";
 
 export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
-  test: { include: ["tests/**/*.test.ts"] },
+  // Sin etiqueta por defecto: las pruebas que la necesitan la definen.
+  test: { include: ["tests/**/*.test.ts"], env: { NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG: "" } },
 });

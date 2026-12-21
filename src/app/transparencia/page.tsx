@@ -53,23 +53,21 @@ export default function TransparenciaPage() {
         <section>
           <h2>Relación con Amazon y con las marcas</h2>
           <p>
-            Chollista es un proyecto independiente. No está afiliado, patrocinado ni respaldado por Amazon ni por las marcas
-            de los productos que aparecen en la web. Amazon y el logotipo de Amazon son marcas registradas de Amazon.com,
-            Inc. o de sus afiliados.
+            Chollista es un proyecto independiente. Ni Amazon ni las marcas de los productos que aparecen en la web lo
+            patrocinan o respaldan. Amazon y el logotipo de Amazon son marcas registradas de Amazon.com, Inc. o de sus
+            afiliados.
           </p>
         </section>
 
         <section>
-          <h2>Cómo verificamos los precios</h2>
-          <p>Los precios en Amazon cambian con frecuencia. Por eso cada chollo muestra uno de estos estados:</p>
-          <ul className="mt-3 list-disc space-y-1.5 pl-5">
-            <li><strong className="font-semibold text-ink">Precio verificado:</strong> la web lo ha consultado en Amazon en las últimas 24 horas. Se hace de forma automática.</li>
-            <li><strong className="font-semibold text-ink">Pendiente de actualizar:</strong> se consultó hace más de 24 horas y puede haber cambiado.</li>
-            <li><strong className="font-semibold text-ink">Sin verificar:</strong> es el dato de la publicación original y no lo hemos podido consultar en Amazon.</li>
-          </ul>
+          <h2>Precios</h2>
           <p>
-            El porcentaje de descuento de un precio comprobado se calcula con el precio actual y el anterior que muestra Amazon. No
-            mostramos valoraciones. El precio válido es siempre el que aparece en Amazon al comprar.
+            Los precios en Amazon cambian con frecuencia. Solo publicamos los que obtenemos de Amazon, junto a la fecha y la
+            hora de la consulta. Si no tenemos un precio reciente, no mostramos ninguno.
+          </p>
+          <p>
+            Los precios y la disponibilidad de los productos son correctos en la fecha y hora indicadas y pueden cambiar. El
+            precio válido es siempre el que aparece en Amazon al comprar. No mostramos valoraciones.
           </p>
         </section>
 
@@ -90,13 +88,11 @@ export default function TransparenciaPage() {
         </section>
 
         <section>
-          <h2>Contacto</h2>
-          {owner.email ? (
+          <h2>{owner.email ? "Contacto" : "Más información"}</h2>
+          {owner.email && (
             <p>
               Si detectas un enlace roto o un dato incorrecto, escríbenos a <a href={`mailto:${owner.email}`}>{owner.email}</a>.
             </p>
-          ) : (
-            <p>Todavía no hay una dirección de contacto publicada.</p>
           )}
           <p>
             Consulta también el <Link href="/aviso-legal">aviso legal</Link> y la página de <Link href="/privacidad">privacidad y cookies</Link>.

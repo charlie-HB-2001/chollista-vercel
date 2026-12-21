@@ -35,8 +35,8 @@ Estilo de aplicación web: barra superior con buscador global (atajo `/` o Ctrl/
 Copia `.env.example` como `.env.local`:
 
 - `NEXT_PUBLIC_SITE_URL`: tu dominio (sitemap, robots, metadatos).
-- `LEGAL_OWNER_NAME`, `LEGAL_OWNER_NIF`, `LEGAL_OWNER_ADDRESS`, `LEGAL_CONTACT_EMAIL`: datos del titular en `/aviso-legal` y `/privacidad`. Defínelos en Vercel, no en el repositorio.
-- `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG`: tu ID de Amazon Afiliados (p. ej. `tuetiqueta-21`). Al definirlo, todos los enlaces llevan `?tag=…`, pasan a `rel="nofollow sponsored"` y la web muestra el aviso legal obligatorio de afiliado.
+- `LEGAL_OWNER_NAME`, `LEGAL_OWNER_NIF`, `LEGAL_OWNER_ADDRESS`, `LEGAL_CONTACT_EMAIL`: datos del titular en `/aviso-legal` y `/privacidad`. El apartado aparece cuando están los cuatro. Defínelos en Vercel, no en el repositorio.
+- `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG`: sin definir, los enlaces llevan el ID de Chollista (`chollista0b-21`). Vacía, van sin etiqueta. Con etiqueta usan `rel="nofollow sponsored"`, la web muestra los avisos de afiliado y **solo aparecen precios obtenidos de Amazon**.
 
 ## Datos
 
@@ -57,13 +57,14 @@ La web consulta los precios en la API oficial de Amazon para afiliados (Creators
 |---|---|
 | Precio verificado | Consultado en Amazon hace menos de 24 horas |
 | Pendiente de actualizar | Consultado hace más de 24 horas |
-| Sin verificar | Solo existe el dato de la fuente original |
+| Sin precio | Hay etiqueta de afiliado y Amazon no ha dado el precio |
+| Sin verificar | Solo existe el dato original, y los enlaces van sin etiqueta |
 
 - Un chollo que Amazon da como no disponible se retira hasta que vuelva a estarlo.
 - Si el título de una ficha no menciona la marca esperada, se avisa en los registros de Vercel (`[amazon] Revisar enlace`).
-- Si Amazon falla, se muestra el dato original como «Sin verificar» y se reintenta a los pocos minutos.
+- Si Amazon falla, el chollo se queda sin precio y se reintenta a los pocos minutos.
 
-Para activarla hacen falta `AMAZON_CREATORS_CREDENTIAL_ID`, `AMAZON_CREATORS_CREDENTIAL_SECRET` y `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG` en Vercel. Amazon exige una cuenta de afiliado aceptada y 10 ventas en los últimos 30 días. **No se ha probado todavía con credenciales reales**, solo con respuestas simuladas.
+Para activarla hacen falta `AMAZON_CREATORS_CREDENTIAL_ID` y `AMAZON_CREATORS_CREDENTIAL_SECRET` en Vercel. Amazon exige una cuenta de afiliado aceptada y 10 ventas en los últimos 30 días. **No se ha probado todavía con credenciales reales**, solo con respuestas simuladas.
 
 ### Imágenes
 

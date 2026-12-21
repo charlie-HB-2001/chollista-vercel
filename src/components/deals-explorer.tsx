@@ -33,6 +33,9 @@ export function DealsExplorer({ deals, initial }: { deals: ExplorerDeal[]; initi
     return c;
   }, [deals]);
 
+  // Sin precios que mostrar no tienen sentido los filtros de precio y descuento.
+  const hasPrices = deals.some((d) => d.price !== null);
+
   return (
     <div>
       <div className="space-y-4">
@@ -42,9 +45,13 @@ export function DealsExplorer({ deals, initial }: { deals: ExplorerDeal[]; initi
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
-          <SelectMenu label="Ordenar" value={filters.sort} onChange={(v) => set("sort", v)} options={sortOptions} icon={<ArrowDownUp size={14} strokeWidth={1.75} />} />
-          <SelectMenu label="Precio" value={filters.price} onChange={(v) => set("price", v)} options={priceOptions} icon={<Euro size={14} strokeWidth={1.75} />} />
-          <SelectMenu label="Descuento" value={filters.discount} onChange={(v) => set("discount", v)} options={discountOptions} icon={<Percent size={14} strokeWidth={1.75} />} />
+          {hasPrices && (
+            <>
+              <SelectMenu label="Ordenar" value={filters.sort} onChange={(v) => set("sort", v)} options={sortOptions} icon={<ArrowDownUp size={14} strokeWidth={1.75} />} />
+              <SelectMenu label="Precio" value={filters.price} onChange={(v) => set("price", v)} options={priceOptions} icon={<Euro size={14} strokeWidth={1.75} />} />
+              <SelectMenu label="Descuento" value={filters.discount} onChange={(v) => set("discount", v)} options={discountOptions} icon={<Percent size={14} strokeWidth={1.75} />} />
+            </>
+          )}
         </div>
         <div className="flex items-center gap-3">
           {isFiltered && (
@@ -61,7 +68,7 @@ export function DealsExplorer({ deals, initial }: { deals: ExplorerDeal[]; initi
         {results.length === 0 ? (
           <EmptyState
             title="No hemos encontrado productos"
-            text="Prueba con otras palabras, cambia de categoría o amplía el rango de precio y descuento."
+            text={hasPrices ? "Prueba con otras palabras, cambia de categoría o amplía el rango de precio y descuento." : "Prueba con otras palabras o cambia de categoría."}
             action={
               <button type="button" onClick={() => setFilters(defaultFilters)} className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-accent-strong">
                 Ver todos los chollos
@@ -83,7 +90,7 @@ export function DealsExplorer({ deals, initial }: { deals: ExplorerDeal[]; initi
               <span>Producto</span>
               <span>Categoría</span>
               <span>Fecha</span>
-              <span>Precio</span>
+              <span>{hasPrices && "Precio"}</span>
               <span className="w-[6.6rem]" />
             </div>
             <ul className="divide-y divide-line">

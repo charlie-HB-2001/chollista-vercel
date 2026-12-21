@@ -61,6 +61,15 @@ export function applyAmazonPrice(deal: DealPublication, item: AmazonItem | undef
   };
 }
 
+/**
+ * Con enlaces de afiliado, Amazon solo permite mostrar precios obtenidos de Amazon.
+ * Quita el precio de los chollos que no lo tengan verificado; los datos originales no cambian.
+ */
+export function hideUnverifiedPrice(deal: DealPublication): DealPublication {
+  if (deal.pricing.source === "amazon_api") return deal;
+  return { ...deal, pricing: { ...deal.pricing, price: null, previousPrice: null, discountPercent: null } };
+}
+
 /** true si el título de Amazon menciona la marca; null si no se puede saber. */
 export function titleMatches(product: Pick<Product, "brand">, title: string | null): boolean | null {
   if (!product.brand || !title) return null;

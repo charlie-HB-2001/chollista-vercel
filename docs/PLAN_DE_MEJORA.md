@@ -10,10 +10,10 @@ Auditoría del 21 de diciembre de 2026 sobre el commit `fde0f8d` (rama `main`). 
 |---|---|
 | A1 | Cada precio muestra su estado, en lugar de ocultar los descuentos (decisión de Carlos). La verificación automática con la API de Amazon está programada, pero falta el acceso. Ver «Verificación automática» en el README |
 | A2 | Textos reescritos. Falta confirmar el permiso de la creadora |
-| A3 | Páginas `/aviso-legal` y `/privacidad` creadas. Faltan los datos del titular, que se definen en Vercel |
+| A3 | Páginas `/aviso-legal` y `/privacidad` creadas. Faltan los datos del titular, que se definen en Vercel. Carlos los añadirá más adelante; hasta entonces ese apartado no se muestra |
+| A4 | Activado el ID `chollista0b-21` en todos los enlaces. Los precios sin verificar dejan de mostrarse hasta tener la API |
+| M3 | Las valoraciones y la referencia interna ya no llegan al navegador |
 | A5 | Con la API activa se comparará el título de cada ficha con la marca. Los productos sin marca seguirán necesitando revisión |
-
-Si se activa la etiqueta de afiliado antes de tener la API, hay que retirar los precios sin verificar: las políticas de Amazon citadas en A1 no los contemplan.
 
 ## 1. Resumen del estado actual
 

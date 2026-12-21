@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AffiliateNote } from "@/components/affiliate-note";
 import { DealCard } from "@/components/deal-card";
 import { FavoriteCard } from "@/components/favorite-card";
 import { GroupIcon } from "@/components/category-icon";
@@ -34,6 +35,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
   return (
     <>
       <PageHeader icon={<GroupIcon id={g.id} size={22} />} title={g.name} description={g.description} />
+      <AffiliateNote />
       {deals.length > 0 && (
         <section className="mb-10">
           <SectionTitle title="Chollos" count={deals.length} href={`/chollos?categoria=${g.id}`} linkLabel="Filtrar en Chollos" />
