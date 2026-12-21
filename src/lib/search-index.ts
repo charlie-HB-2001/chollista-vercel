@@ -4,6 +4,7 @@ import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./re
 
 export interface SearchItem {
   id: string;
+  productId: string;
   kind: "deal" | "favorite";
   title: string;
   brand: string | null;
@@ -29,6 +30,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
   return [
     ...deals.map((d) => ({
       id: d.id,
+      productId: d.productId,
       kind: "deal" as const,
       title: d.headline,
       brand: d.product.brand,
@@ -40,6 +42,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
     })),
     ...favorites.map((f) => ({
       id: f.id,
+      productId: f.productId,
       kind: "favorite" as const,
       title: f.product.name,
       brand: f.product.brand,

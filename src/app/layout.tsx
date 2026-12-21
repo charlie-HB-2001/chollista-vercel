@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import Link from "next/link";
-import { AppChrome } from "@/components/app-chrome";
 import { JsonLd } from "@/components/json-ld";
+import { Logo } from "@/components/logo";
 import { SidebarFooter, SidebarNav } from "@/components/sidebar";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { categoryGroups } from "@/data/category-groups";
-import { associateTag } from "@/lib/amazon";
 import { getDeals, getFavorites } from "@/lib/repository";
 import { getSearchIndex } from "@/lib/search-index";
 import { site } from "@/lib/site";
@@ -54,38 +54,28 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="es" className={inter.variable}>
       <body className="min-h-dvh">
-        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-white">
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:text-label focus:text-white">
           Saltar al contenido
         </a>
         <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, description: site.description, inLanguage: "es-ES" }} />
-        <AppChrome index={index} counts={counts} />
-        <div className="flex">
-          <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[16.5rem] shrink-0 flex-col overflow-y-auto pb-5 pl-3 pr-3 pt-2 lg:flex">
-            <SidebarNav counts={counts} />
+        <div className="lg:flex">
+          <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-panel px-3 pb-5 lg:flex">
+            <div className="flex h-16 shrink-0 items-center pl-3">
+              <Logo />
+            </div>
+            <div className="pt-2">
+              <SidebarNav counts={counts} />
+            </div>
             <div className="mt-auto pt-8">
               <SidebarFooter />
             </div>
           </aside>
-          <div className="min-w-0 flex-1">
-            <main id="contenido" className="mx-auto max-w-[90rem] px-4 pb-10 pt-3 md:px-6 lg:pl-3 lg:pr-8 lg:pt-4">
+          <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+            <SiteHeader index={index} counts={counts} />
+            <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-[84rem] flex-1 px-4 pb-12 pt-6 focus:outline-none md:px-6 lg:px-8">
               {children}
             </main>
-            <footer className="mx-auto max-w-[90rem] px-4 pb-28 md:px-6 md:pb-10 lg:pl-3 lg:pr-8">
-              <div className="flex flex-col gap-2 border-t border-line pt-6 text-[0.78rem] leading-relaxed text-muted md:flex-row md:justify-between">
-                <p>
-                  {associateTag()
-                    ? "Como Afiliado de Amazon, Chollista obtiene ingresos por las compras adscritas que cumplen los requisitos aplicables."
-                    : "Chollista es un proyecto independiente y no está afiliado, patrocinado ni respaldado por Amazon."}
-                </p>
-                <p>Los precios y la disponibilidad pueden cambiar. Consulta siempre el precio final en Amazon.</p>
-              </div>
-              <nav aria-label="Información legal" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-ink-soft">
-                <Link href="/sobre-nosotros" className="py-1 hover:underline">Sobre nosotros</Link>
-                <Link href="/transparencia" className="py-1 hover:underline">Transparencia</Link>
-                <Link href="/aviso-legal" className="py-1 hover:underline">Aviso legal</Link>
-                <Link href="/privacidad" className="py-1 hover:underline">Privacidad y cookies</Link>
-              </nav>
-            </footer>
+            <SiteFooter />
           </div>
         </div>
       </body>

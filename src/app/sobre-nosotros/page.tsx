@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Ban, Eye, Link2, ListChecks, Users } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "Sobre nosotros",
@@ -26,19 +26,19 @@ export default function SobreNosotrosPage() {
       />
       <div className="grid gap-4 sm:grid-cols-2">
         {principles.map(({ Icon, title, text }) => (
-          <div key={title} className="rounded-2xl border border-line bg-panel p-5 shadow-xs">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-strong">
+          <div key={title} className="rounded-panel border border-line bg-panel p-5">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-control bg-accent-soft text-accent-strong">
               <Icon size={19} strokeWidth={1.75} aria-hidden />
             </span>
-            <h2 className="mt-4 text-[1.02rem] font-semibold tracking-[-0.01em]">{title}</h2>
-            <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">{text}</p>
+            <h2 className="mt-4 text-heading font-semibold tracking-[-0.01em]">{title}</h2>
+            <p className="mt-1.5 text-label text-muted">{text}</p>
           </div>
         ))}
       </div>
 
-      <section className="mt-6 rounded-2xl border border-line bg-panel p-6 shadow-xs md:p-8">
-        <h2 className="text-[1.15rem] font-semibold tracking-[-0.01em]">Dos formas de explorar</h2>
-        <div className="mt-3 space-y-3 text-[0.95rem] leading-relaxed text-ink-soft">
+      <section className="mt-6 rounded-panel border border-line bg-panel p-6 md:p-8">
+        <h2 className="text-heading font-semibold tracking-[-0.01em]">Dos formas de explorar</h2>
+        <div className="mt-3 space-y-3 text-body text-ink-soft">
           <p>
             <Link href="/favoritos" className="font-medium text-accent hover:underline">Favoritos</Link> es un catálogo permanente de productos, sin precios.
           </p>

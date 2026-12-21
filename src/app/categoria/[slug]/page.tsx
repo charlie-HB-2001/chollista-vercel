@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AffiliateNote } from "@/components/affiliate-note";
-import { DealCard } from "@/components/deal-card";
-import { FavoriteCard } from "@/components/favorite-card";
 import { GroupIcon } from "@/components/category-icon";
-import { PageHeader, SectionTitle } from "@/components/ui";
+import { PageHeader, SectionTitle } from "@/components/page-header";
+import { ProductGrid } from "@/components/product-grid";
 import { categoryGroups, groupById, type GroupId } from "@/data/category-groups";
+import { dealListing, favoriteListing } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
 
 export function generateStaticParams() {
@@ -39,24 +39,12 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
       {deals.length > 0 && (
         <section className="mb-10">
           <SectionTitle title="Chollos" count={deals.length} href={`/chollos?categoria=${g.id}`} linkLabel="Filtrar en Chollos" />
-          <ul className="grid animate-fade-up gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {deals.map((d) => (
-              <li key={d.id}>
-                <DealCard deal={d} />
-              </li>
-            ))}
-          </ul>
+          <ProductGrid items={deals.map(dealListing)} />
         </section>
       )}
       <section>
         <SectionTitle title="Favoritos" count={favs.length} href={`/favoritos?categoria=${g.id}`} linkLabel="Ver en Favoritos" />
-        <ul className="grid animate-fade-up gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {favs.map((f) => (
-            <li key={f.id}>
-              <FavoriteCard item={f} />
-            </li>
-          ))}
-        </ul>
+        <ProductGrid items={favs.map(favoriteListing)} />
       </section>
     </>
   );

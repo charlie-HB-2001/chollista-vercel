@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { ProseArticle } from "@/components/prose-article";
-import { PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { associateTag } from "@/lib/amazon";
 import { owner } from "@/lib/legal";
 

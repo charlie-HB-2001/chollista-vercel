@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Scale } from "lucide-react";
 import { OwnerDetails } from "@/components/owner-details";
 import { ProseArticle } from "@/components/prose-article";
-import { PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { associateTag } from "@/lib/amazon";
 import { ownerComplete } from "@/lib/legal";
 import { site } from "@/lib/site";

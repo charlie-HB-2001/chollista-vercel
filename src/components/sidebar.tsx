@@ -3,20 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GroupIcon, sectionIcons } from "./category-icon";
-import { categoryNav, isActive, mainNav } from "./nav-config";
+import { categoryNav, infoNav, isActive, mainNav } from "./nav-config";
 
 function Item({ href, label, icon, active, count }: { href: string; label: string; icon: React.ReactNode; active: boolean; count?: number }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`group flex h-10 items-center gap-3 rounded-full pl-4 pr-3 text-[0.9rem] transition-colors duration-150 ${
-        active ? "bg-accent-soft font-semibold text-accent-strong" : "text-ink-soft hover:bg-[#e8edf5] hover:text-ink"
+      className={`flex h-10 items-center gap-3 rounded-control px-3 text-label transition-colors duration-150 lg:h-9 ${
+        active ? "bg-accent-soft font-semibold text-accent-strong" : "font-medium text-ink-soft hover:bg-subtle hover:text-ink active:bg-hover"
       }`}
     >
-      <span className={`transition-colors ${active ? "text-accent-strong" : "text-muted group-hover:text-ink-soft"}`}>{icon}</span>
+      {icon}
       <span className="flex-1 truncate">{label}</span>
-      {count !== undefined && <span className={`tabular text-[0.78rem] ${active ? "text-accent-strong/70" : "text-muted"}`}>{count}</span>}
+      {count !== undefined && <span className={`tabular text-caption font-normal ${active ? "" : "text-muted"}`}>{count}</span>}
     </Link>
   );
 }
@@ -24,7 +24,7 @@ function Item({ href, label, icon, active, count }: { href: string; label: strin
 export function SidebarNav({ counts, onNavigate }: { counts: Record<string, number>; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Secciones" onClick={onNavigate}>
+    <nav aria-label="Secciones y categorías" onClick={onNavigate}>
       <ul className="space-y-0.5">
         {mainNav.map((n) => {
           const Icon = sectionIcons[n.icon];
@@ -35,7 +35,7 @@ export function SidebarNav({ counts, onNavigate }: { counts: Record<string, numb
           );
         })}
       </ul>
-      <p className="mb-1.5 mt-6 px-4 text-[0.72rem] font-medium uppercase tracking-[0.08em] text-muted">Categorías</p>
+      <p className="mb-1.5 mt-6 px-3 text-caption font-medium text-muted">Categorías</p>
       <ul className="space-y-0.5">
         {categoryNav.map((n) => (
           <li key={n.href}>
@@ -49,12 +49,13 @@ export function SidebarNav({ counts, onNavigate }: { counts: Record<string, numb
 
 export function SidebarFooter() {
   return (
-    <div className="space-y-2 px-4 text-[0.78rem] leading-relaxed text-muted">
-      <div className="flex flex-wrap gap-x-3 gap-y-1">
-        <Link href="/sobre-nosotros" className="hover:text-ink">Sobre nosotros</Link>
-        <Link href="/transparencia" className="hover:text-ink">Transparencia</Link>
-        <Link href="/aviso-legal" className="hover:text-ink">Aviso legal</Link>
-        <Link href="/privacidad" className="hover:text-ink">Privacidad</Link>
+    <div className="space-y-2 px-3 text-caption text-muted">
+      <div className="flex flex-wrap gap-x-3">
+        {infoNav.map((n) => (
+          <Link key={n.href} href={n.href} className="py-1 hover:text-ink hover:underline">
+            {n.label}
+          </Link>
+        ))}
       </div>
       <p>Proyecto independiente. Contiene enlaces de afiliado de Amazon.</p>
     </div>

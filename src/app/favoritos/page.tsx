@@ -4,7 +4,7 @@ import { Star } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { FavoritesExplorer } from "@/components/favorites-explorer";
 import { JsonLd } from "@/components/json-ld";
-import { PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { FavoritesFromUrl } from "@/components/url-params";
 import { publicProductUrl } from "@/lib/amazon";
 import { getFavorites } from "@/lib/repository";

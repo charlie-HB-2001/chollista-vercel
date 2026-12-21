@@ -1,26 +1,27 @@
 import { ArrowUpRight, Clock } from "lucide-react";
 import { amazonLinkRel, publicProductUrl } from "@/lib/amazon";
 import type { Product } from "@/lib/types";
+import { buttonClass } from "./button";
 
 export function AmazonButton({
   product,
   label = "Ver en Amazon",
-  size = "md",
+  variant = "soft",
   className = "",
 }: {
   product: Product;
   label?: string;
-  size?: "sm" | "md";
+  variant?: "primary" | "soft";
   className?: string;
 }) {
   const href = publicProductUrl(product);
-  const base = `inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-[background-color,color,box-shadow] duration-200 ${
-    size === "sm" ? "h-9 px-4 text-[0.84rem]" : "h-10 px-4 text-[0.9rem]"
-  }`;
 
   if (!href) {
     return (
-      <span className={`${base} cursor-not-allowed bg-subtle text-muted ${className}`} title="Estamos verificando el enlace original de este producto.">
+      <span
+        className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-control bg-subtle px-4 text-label font-medium text-muted ${className}`}
+        title="Estamos verificando el enlace original de este producto."
+      >
         <Clock size={15} strokeWidth={1.75} aria-hidden />
         Enlace en revisión
       </span>
@@ -32,11 +33,11 @@ export function AmazonButton({
       href={href}
       target="_blank"
       rel={amazonLinkRel()}
-      className={`${base} group/btn bg-accent-soft text-accent-strong hover:bg-accent hover:text-white hover:shadow-[0_6px_16px_-8px_rgb(47_111_184_/_0.7)] ${className}`}
+      className={buttonClass({ variant, className })}
       aria-label={`${label}: ${product.name} (se abre en una pestaña nueva)`}
     >
       {label}
-      <ArrowUpRight size={16} strokeWidth={1.75} className="transition-transform duration-200 group-hover/btn:-translate-y-px group-hover/btn:translate-x-px" aria-hidden />
+      <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />
     </a>
   );
 }

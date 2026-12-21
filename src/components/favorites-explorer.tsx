@@ -3,11 +3,14 @@
 import { useMemo, useState } from "react";
 import { categoryGroups, type GroupId } from "@/data/category-groups";
 import { filterFavorites, type FilterableFavorite, type ViewMode } from "@/lib/deal-filters";
+import { favoriteListing } from "@/lib/listing";
 import type { FavoriteEntry } from "@/lib/repository";
+import { buttonClass } from "./button";
 import { GroupIcon } from "./category-icon";
-import { GroupChips, ResultCount } from "./explorer-parts";
-import { FavoriteCard, FavoriteRow } from "./favorite-card";
-import { EmptyState, SearchField, ViewToggle } from "./ui";
+import { FilterPanel } from "./filter-panel";
+import { SectionTitle } from "./page-header";
+import { ProductGrid } from "./product-grid";
+import { EmptyState } from "./states";
 
 export type ExplorerFavorite = FavoriteEntry & FilterableFavorite;
 
@@ -22,74 +25,60 @@ export function FavoritesExplorer({ items, initial }: { items: ExplorerFavorite[
     return c;
   }, [items]);
 
-  // Sin filtros: catálogo agrupado por categoría. Con filtros: resultados planos.
-  const sections =
-    query.trim() === "" && group === "all"
-      ? categoryGroups.map((g) => ({ group: g, items: results.filter((r) => r.groupId === g.id) })).filter((s) => s.items.length)
-      : [{ group: null, items: results }];
-
-  const renderItems = (list: ExplorerFavorite[]) =>
-    view === "grid" ? (
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        {list.map((f) => (
-          <li key={f.id}>
-            <FavoriteCard item={f} />
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-xs">
-        <ul className="divide-y divide-line">
-          {list.map((f) => (
-            <li key={f.id}>
-              <FavoriteRow item={f} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
+  const isFiltered = query.trim() !== "" || group !== "all";
+  const clear = () => {
+    setQuery("");
+    setGroup("all");
+  };
+  const show = (list: ExplorerFavorite[]) => <ProductGrid items={list.map(favoriteListing)} view={view} />;
 
   return (
     <div>
-      <div className="space-y-4">
-        <SearchField value={query} onChange={setQuery} placeholder="Buscar en Favoritos por producto, marca o uso…" label="Buscar en Favoritos" />
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
-          <GroupChips value={group} onChange={setGroup} counts={counts} />
-          <div className="flex shrink-0 items-center justify-end gap-3">
-            <ResultCount n={results.length} singular="producto" plural="productos" />
-            <ViewToggle value={view} onChange={setView} />
-          </div>
-        </div>
-      </div>
+      <FilterPanel
+        query={query}
+        onQuery={setQuery}
+        searchLabel="Buscar en Favoritos"
+        placeholder="Buscar en Favoritos por producto, marca o uso…"
+        group={group}
+        onGroup={setGroup}
+        counts={counts}
+        view={view}
+        onView={setView}
+        resultText={`${results.length} ${results.length === 1 ? "producto" : "productos"}`}
+        onClear={isFiltered ? clear : undefined}
+      />
 
-      <div key={`${view}-${group}`} className="mt-6 animate-fade-up space-y-10">
-        {results.length === 0 ? (
+      {/* Sin filtros: catálogo agrupado por categoría. Con filtros: resultados seguidos. */}
+      {results.length === 0 ? (
+        <div className="mt-5">
           <EmptyState
             title="No hemos encontrado productos"
             text="Prueba con otras palabras o elige otra categoría."
             action={
-              <button type="button" onClick={() => { setQuery(""); setGroup("all"); }} className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-accent-strong">
+              <button type="button" onClick={clear} className={buttonClass()}>
                 Ver todos los favoritos
               </button>
             }
           />
-        ) : (
-          sections.map((s) => (
-            <section key={s.group?.id ?? "results"} id={s.group?.id} aria-label={s.group?.name ?? "Resultados"}>
-              {s.group && (
-                <div className="mb-4 flex items-center gap-2.5">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                    <GroupIcon id={s.group.id} size={16} />
-                  </span>
-                  <h2 className="text-[1.05rem] font-semibold tracking-[-0.01em]">{s.group.name}</h2>
-                  <span className="tabular text-sm text-muted">{s.items.length}</span>
-                </div>
-              )}
-              {renderItems(s.items)}
-            </section>
-          ))
-        )}
-      </div>
+        </div>
+      ) : isFiltered ? (
+        <section className="mt-5">
+          <h2 className="sr-only">Resultados</h2>
+          {show(results)}
+        </section>
+      ) : (
+        <div className="mt-6 space-y-9">
+          {categoryGroups.map((g) => {
+            const list = results.filter((r) => r.groupId === g.id);
+            return list.length ? (
+              <section key={g.id} id={g.id}>
+                <SectionTitle title={g.name} count={list.length} icon={<GroupIcon id={g.id} size={19} />} />
+                {show(list)}
+              </section>
+            ) : null;
+          })}
+        </div>
+      )}
     </div>
   );
 }

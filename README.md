@@ -28,7 +28,9 @@ Otros comandos: `npm run build` (compilación de producción), `npm start`, `npm
 
 ## Interfaz
 
-Estilo de aplicación web: barra superior con buscador global (atajo `/` o Ctrl/⌘+K, resultados al instante y navegación con teclado), menú lateral de secciones y categorías, y en móvil barra inferior con cajón de categorías. «Hogar» agrupa las categorías «Limpieza y hogar» y «Básicos de casa» (ver `src/data/category-groups.ts`).
+Menú lateral en escritorio, secciones en la cabecera en tablet y barra inferior en móvil. El buscador de la cabecera (`/` o Ctrl/⌘+K) muestra resultados al instante y se maneja con teclado. «Hogar» agrupa «Limpieza y hogar» y «Básicos de casa» (ver `src/data/category-groups.ts`).
+
+Los estilos y los componentes están documentados en [`docs/COMPONENTES.md`](docs/COMPONENTES.md).
 
 ## Configuración
 
@@ -56,7 +58,7 @@ La web consulta los precios en la API oficial de Amazon para afiliados (Creators
 | Estado | Cuándo aparece |
 |---|---|
 | Precio verificado | Consultado en Amazon hace menos de 24 horas |
-| Pendiente de actualizar | Consultado hace más de 24 horas |
+| Pendiente de actualizar | Consultado hace más de 24 horas. No se muestran el precio anterior ni el descuento |
 | Sin precio | Hay etiqueta de afiliado y Amazon no ha dado el precio |
 | Sin verificar | Solo existe el dato original, y los enlaces van sin etiqueta |
 
@@ -68,7 +70,7 @@ Para activarla hacen falta `AMAZON_CREATORS_CREDENTIAL_ID` y `AMAZON_CREATORS_CR
 
 ### Imágenes
 
-Las fichas muestran una composición tipográfica hasta que haya imágenes autorizadas. Para añadir una, rellena `image` en el producto con una URL de la API de Amazon o de SiteStripe (`m.media-amazon.com` ya está permitido en `next.config.ts`).
+Las fichas muestran un icono del tipo de producto hasta que haya imágenes autorizadas. Para añadir una, rellena `image` en el producto con una URL de la API de Amazon o de SiteStripe (`m.media-amazon.com` ya está permitido en `next.config.ts`).
 
 ### Supabase (fase 2)
 

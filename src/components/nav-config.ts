@@ -6,6 +6,13 @@ export const mainNav = [
   { href: "/chollos", label: "Chollos", icon: "chollos" },
 ] as const;
 
+export const infoNav = [
+  { href: "/sobre-nosotros", label: "Sobre nosotros" },
+  { href: "/transparencia", label: "Transparencia" },
+  { href: "/aviso-legal", label: "Aviso legal" },
+  { href: "/privacidad", label: "Privacidad y cookies" },
+] as const;
+
 export const categoryNav = categoryGroups.map((g) => ({ href: `/categoria/${g.id}`, label: g.name, id: g.id }));
 
 export function isActive(pathname: string, href: string) {

@@ -4,7 +4,7 @@ import { BadgePercent } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { DealsExplorer } from "@/components/deals-explorer";
 import { JsonLd } from "@/components/json-ld";
-import { PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { DealsFromUrl } from "@/components/url-params";
 import { publicProductUrl } from "@/lib/amazon";
 import { getDeals } from "@/lib/repository";

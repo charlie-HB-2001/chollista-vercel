@@ -1,0 +1,53 @@
+"use client";
+
+import { BadgeCheck, CircleAlert, History } from "lucide-react";
+import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
+import type { DealPricing } from "@/lib/types";
+import { priceStatus, type PriceStatus } from "@/lib/verification";
+import { useNow } from "./use-now";
+
+const badge: Record<PriceStatus, { label: string; className: string; Icon: typeof History }> = {
+  verified: { label: "Precio verificado", className: "bg-positive-soft text-positive", Icon: BadgeCheck },
+  stale: { label: "Pendiente de actualizar", className: "bg-subtle text-ink-soft", Icon: History },
+  unverified: { label: "Sin verificar", className: "bg-warning-soft text-warning", Icon: CircleAlert },
+};
+
+/** Porcentaje de rebaja. Úsalo solo con descuentos verificados (lo decide PriceDisplay). */
+export function DealBadge({ percent }: { percent: number }) {
+  return <span className="tabular rounded-md bg-positive-soft px-1.5 py-0.5 text-caption font-semibold text-positive">−{percent} %</span>;
+}
+
+/**
+ * Precio con su estado y su fecha. El precio anterior y el descuento aparecen
+ * solo si se han comprobado en Amazon hace menos de 24 horas.
+ */
+export function PriceDisplay({ pricing, className = "" }: { pricing: DealPricing; className?: string }) {
+  const now = useNow();
+  if (pricing.price === null) return null;
+  const status = priceStatus(pricing, now);
+  const verified = status === "verified";
+  const { label, className: badgeClass, Icon } = badge[status];
+  return (
+    <div className={className}>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className={`tabular text-[1.375rem] font-semibold leading-tight tracking-[-0.02em] ${verified ? "text-ink" : "text-ink-soft"}`}>{formatPrice(pricing.price)}</span>
+        {verified && pricing.previousPrice !== null && (
+          <span className="tabular text-label text-muted">
+            <span className="sr-only">Precio anterior: </span>
+            <s>{formatPrice(pricing.previousPrice)}</s>
+          </span>
+        )}
+        {verified && pricing.discountPercent !== null && <DealBadge percent={pricing.discountPercent} />}
+      </div>
+      <p className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-caption font-medium ${badgeClass}`}>
+        <Icon size={13} strokeWidth={2} aria-hidden />
+        {label}
+      </p>
+      <p className="mt-1 text-caption text-muted">
+        {status === "unverified"
+          ? `Datos publicados el ${formatDate(pricing.observedAt)}. Compruébalos en Amazon.`
+          : `Comprobado en Amazon el ${formatDateTime(pricing.verifiedAt!)}.${status === "stale" ? " Puede haber cambiado." : ""}`}
+      </p>
+    </div>
+  );
+}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LockKeyhole } from "lucide-react";
 import { OwnerDetails } from "@/components/owner-details";
 import { ProseArticle } from "@/components/prose-article";
-import { PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/page-header";
 import { ownerComplete } from "@/lib/legal";
 
 export const metadata: Metadata = {
