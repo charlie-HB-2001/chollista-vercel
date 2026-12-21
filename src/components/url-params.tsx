@@ -8,16 +8,17 @@ import { FavoritesExplorer, type ExplorerFavorite } from "./favorites-explorer";
 function readParams(sp: URLSearchParams) {
   const q = sp.get("q") ?? "";
   const c = sp.get("categoria");
-  const group = c && c in groupById ? (c as GroupId) : "all";
+  const group = c && Object.hasOwn(groupById, c) ? (c as GroupId) : "all";
   return { query: q, group } as const;
 }
 
-/** Lee ?q= y ?categoria= de la URL (p. ej. desde el buscador superior). */
+/** Todos los filtros de Chollos se leen de la URL y se guardan en ella. */
 export function DealsFromUrl({ deals }: { deals: ExplorerDeal[] }) {
   const sp = useSearchParams();
-  return <DealsExplorer key={sp.toString()} deals={deals} initial={readParams(sp)} />;
+  return <DealsExplorer deals={deals} urlQuery={sp.toString()} />;
 }
 
+/** Lee ?q= y ?categoria= de la URL (p. ej. desde el buscador superior). */
 export function FavoritesFromUrl({ items }: { items: ExplorerFavorite[] }) {
   const sp = useSearchParams();
   return <FavoritesExplorer key={sp.toString()} items={items} initial={readParams(sp)} />;

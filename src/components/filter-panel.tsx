@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronDown, LayoutGrid, List, Search, X } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
 import { categoryGroups, type GroupId } from "@/data/category-groups";
 import type { ViewMode } from "@/lib/deal-filters";
-import { buttonClass } from "./button";
+import { buttonClass, iconButtonClass } from "./button";
 import { GroupIcon } from "./category-icon";
+import { Modal } from "./modal";
 
 export function FilterChip({ active, onClick, children, icon }: { active: boolean; onClick: () => void; children: React.ReactNode; icon?: React.ReactNode }) {
   return (
@@ -22,25 +24,31 @@ export function FilterChip({ active, onClick, children, icon }: { active: boolea
   );
 }
 
-export function SelectMenu<T extends string>({
-  value,
-  onChange,
-  options,
-  label,
-}: {
-  value: T;
-  onChange: (v: T) => void;
-  options: { value: T; label: string }[];
+/** Menú de un filtro. La primera opción es la que no filtra. */
+export interface FilterMenu {
   label: string;
-}) {
-  const active = value !== options[0].value;
-  return (
-    <label className="relative inline-flex shrink-0 items-center">
-      <span className="sr-only">{label}</span>
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (v: string) => void;
+}
+
+/** Crea un menú comprobando que el valor y las opciones son del mismo tipo. */
+export function filterMenu<T extends string>(label: string, value: T, options: { value: T; label: string }[], onChange: (v: T) => void): FilterMenu {
+  return { label, value, options, onChange: (v) => onChange(v as T) };
+}
+
+const isActive = (m: FilterMenu) => m.value !== m.options[0].value;
+
+/** Con `block` ocupa todo el ancho y la etiqueta queda a la vista. */
+function SelectMenu({ menu, block = false }: { menu: FilterMenu; block?: boolean }) {
+  const { label, value, options, onChange } = menu;
+  const active = isActive(menu);
+  const select = (
+    <span className={`relative items-center ${block ? "mt-1.5 flex" : "inline-flex"}`}>
       <select
         value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className={`h-10 cursor-pointer appearance-none rounded-control border pl-3 pr-8 text-label font-medium transition-colors ${
+        onChange={(e) => onChange(e.target.value)}
+        className={`${block ? "h-12 w-full text-base" : "h-10 text-label"} cursor-pointer appearance-none rounded-control border pl-3 pr-8 font-medium transition-colors ${
           active ? "border-accent bg-accent-soft text-accent-strong" : "border-line bg-panel text-ink-soft hover:border-line-strong"
         }`}
       >
@@ -51,7 +59,59 @@ export function SelectMenu<T extends string>({
         ))}
       </select>
       <ChevronDown size={15} strokeWidth={1.75} className="pointer-events-none absolute right-2.5" aria-hidden />
+    </span>
+  );
+  return (
+    <label className={block ? "block" : "inline-flex shrink-0"}>
+      <span className={block ? "text-label font-medium text-ink-soft" : "sr-only"}>{label}</span>
+      {select}
     </label>
+  );
+}
+
+/** En móvil, los menús se abren en un panel desde la parte inferior. */
+function MobileFilters({ menus, resultText, onClear }: { menus: FilterMenu[]; resultText: string; onClear?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const active = menus.filter(isActive).length;
+  const close = () => setOpen(false);
+  return (
+    <div className="md:hidden">
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={buttonClass({ variant: active ? "soft" : "outline" })}>
+        <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden />
+        Filtros
+        {active > 0 && (
+          <span className="tabular">
+            ({active}
+            <span className="sr-only"> {active === 1 ? "activo" : "activos"}</span>)
+          </span>
+        )}
+      </button>
+      <Modal open={open} onClose={close} label="Orden y filtros" className="mx-0 mb-0 mt-auto w-full rounded-t-panel bg-panel md:hidden">
+        <div className="max-h-[85dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-heading font-semibold">Orden y filtros</h2>
+            <button type="button" data-autofocus onClick={close} aria-label="Cerrar filtros" className={iconButtonClass}>
+              <X size={18} strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
+          <div className="space-y-4">
+            {menus.map((m) => (
+              <SelectMenu key={m.label} menu={m} block />
+            ))}
+          </div>
+          <div className="mt-6 flex gap-2">
+            {onClear && (
+              <button type="button" onClick={onClear} className={buttonClass({ variant: "outline", className: "flex-1" })}>
+                Limpiar filtros
+              </button>
+            )}
+            <button type="button" onClick={close} className={buttonClass({ className: "flex-1" })}>
+              Ver {resultText}
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </div>
   );
 }
 
@@ -92,18 +152,20 @@ interface FilterPanelProps {
   resultText: string;
   /** Solo si hay filtros activos. */
   onClear?: () => void;
-  /** Menús adicionales (orden, precio, descuento). */
-  children?: React.ReactNode;
+  /** Menús adicionales (orden, precio, descuento, estado). */
+  menus?: FilterMenu[];
+  /** Buscador grande, en su propia fila. */
+  prominent?: boolean;
 }
 
 /** Buscador del listado, categorías y vista, en un solo bloque. */
-export function FilterPanel({ query, onQuery, searchLabel, placeholder, group, onGroup, counts, view, onView, resultText, onClear, children }: FilterPanelProps) {
+export function FilterPanel({ query, onQuery, searchLabel, placeholder, group, onGroup, counts, view, onView, resultText, onClear, menus = [], prominent = false }: FilterPanelProps) {
   return (
     <section aria-label="Filtros" className="rounded-panel border border-line bg-panel p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="relative min-w-0 flex-1 basis-64">
+        <label className={`relative min-w-0 flex-1 ${prominent ? "basis-full" : "basis-64"}`}>
           <span className="sr-only">{searchLabel}</span>
-          <Search size={17} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
+          <Search size={prominent ? 20 : 17} strokeWidth={1.75} className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted ${prominent ? "left-4" : "left-3"}`} aria-hidden />
           <input
             type="search"
             value={query}
@@ -111,21 +173,32 @@ export function FilterPanel({ query, onQuery, searchLabel, placeholder, group, o
             placeholder={placeholder}
             autoComplete="off"
             enterKeyHint="search"
-            className="h-10 w-full text-ellipsis rounded-control border border-transparent bg-field pl-9.5 pr-10 text-base text-ink transition-colors placeholder:text-muted hover:border-line-strong focus:bg-panel md:text-label"
+            className={`w-full text-ellipsis rounded-control border bg-field text-base text-ink transition-colors placeholder:text-muted hover:border-line-strong focus:bg-panel ${
+              prominent ? "h-13 border-line pl-12 pr-13" : "h-10 border-transparent pl-9.5 pr-10 md:text-label"
+            }`}
           />
           {query && (
             <button
               type="button"
               onClick={() => onQuery("")}
-              className="absolute right-1 top-1 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
+              className={`absolute inline-flex items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink ${prominent ? "right-1.5 top-1.5 h-10 w-10" : "right-1 top-1 h-8 w-8"}`}
               aria-label="Borrar búsqueda"
             >
               <X size={16} strokeWidth={1.75} aria-hidden />
             </button>
           )}
         </label>
-        {children && <div className="no-scrollbar -mx-3 flex max-w-[calc(100%+1.5rem)] gap-2 overflow-x-auto px-3 py-1 md:mx-0 md:px-0">{children}</div>}
-        <div className="flex items-center justify-between gap-2 max-md:w-full md:gap-3 md:pl-1">
+        {menus.length > 0 && (
+          <>
+            <div className="hidden flex-wrap gap-2 md:flex">
+              {menus.map((m) => (
+                <SelectMenu key={m.label} menu={m} />
+              ))}
+            </div>
+            <MobileFilters menus={menus} resultText={resultText} onClear={onClear} />
+          </>
+        )}
+        <div className={`flex items-center justify-between gap-2 md:gap-3 md:pl-1 ${prominent ? "ml-auto" : "max-md:w-full"}`}>
           {onClear && (
             <button type="button" onClick={onClear} className={buttonClass({ variant: "ghost", size: "sm", className: "max-md:order-2 max-md:ml-auto" })}>
               Limpiar filtros

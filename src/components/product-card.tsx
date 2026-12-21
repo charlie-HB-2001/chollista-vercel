@@ -17,9 +17,20 @@ function PublishedDate({ iso }: { iso: string }) {
 
 function Action({ item, className }: { item: ProductListing; className?: string }) {
   return item.kind === "deal" ? (
-    <AmazonButton product={item.product} label="Ver oferta" variant="primary" className={className} />
+    <AmazonButton product={item.product} variant="primary" className={className} />
   ) : (
     <AmazonButton product={item.product} className={className} />
+  );
+}
+
+/** Un chollo sin precio que mostrar no lleva PriceDisplay: aquí se dice que sigue sin comprobar. */
+function DealNotice({ item }: { item: ProductListing }) {
+  if (!item.pricing) return null;
+  return (
+    <p className="text-caption text-muted">
+      {item.pricing.price === null && <span className="font-medium text-ink-soft">Sin verificar. </span>}
+      El precio y la disponibilidad pueden cambiar.
+    </p>
   );
 }
 
@@ -58,32 +69,46 @@ export function ProductCard({ item, media }: { item: ProductListing; media: "til
         {publishedAt && <PublishedDate iso={publishedAt} />}
         <Action item={item} className={publishedAt ? "" : "w-full"} />
       </div>
+      {pricing && (
+        <div className="mt-3 border-t border-line pt-2.5">
+          <DealNotice item={item} />
+        </div>
+      )}
     </article>
   );
 }
 
+/** Clases de la fila cuando cabe en una línea. Con precio necesita más ancho. */
+const rowLayout = {
+  plain: { row: "md:flex md:px-4", main: "md:flex-1", title: "md:line-clamp-1", inlineMeta: "md:hidden", meta: "md:block", end: "md:justify-end", action: "w-full md:w-auto" },
+  priced: { row: "xl:flex xl:px-4", main: "xl:flex-1", title: "xl:line-clamp-1", inlineMeta: "xl:hidden", meta: "xl:block", end: "xl:justify-end", action: "w-full xl:w-auto" },
+};
+
 /** El mismo producto en una línea, para la vista de lista. */
 export function ProductRow({ item }: { item: ProductListing }) {
   const { product, pricing, publishedAt } = item;
+  const hasPrice = pricing !== null && pricing.price !== null;
+  const layout = hasPrice ? rowLayout.priced : rowLayout.plain;
   return (
     <article
       id={item.id}
-      className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 px-3 py-3 transition-colors duration-150 hover:bg-accent-softer md:flex md:px-4"
+      className={`grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 px-3 py-3 transition-colors duration-150 hover:bg-accent-softer ${layout.row}`}
     >
       <ProductMedia product={product} variant="tile" />
-      <div className="min-w-0 md:flex-1">
-        <h3 className="line-clamp-2 text-body font-semibold leading-snug md:line-clamp-1">{item.title}</h3>
+      <div className={`min-w-0 ${layout.main}`}>
+        <h3 className={`line-clamp-2 text-body font-semibold leading-snug ${layout.title}`}>{item.title}</h3>
         <p className="mt-0.5 line-clamp-1 text-label text-muted">{item.text}</p>
-        <p className="mt-0.5 truncate text-caption text-ink-soft md:hidden">{[item.categoryName, product.brand].filter(Boolean).join(" · ")}</p>
+        <p className={`mt-0.5 truncate text-caption text-ink-soft ${layout.inlineMeta}`}>{[item.categoryName, product.brand].filter(Boolean).join(" · ")}</p>
+        <DealNotice item={item} />
       </div>
-      <div className="hidden w-36 shrink-0 text-caption md:block">
+      <div className={`hidden w-36 shrink-0 text-caption ${layout.meta}`}>
         <p className="truncate text-ink-soft">{item.categoryName}</p>
         <p className="truncate text-muted">{product.brand}</p>
       </div>
-      {pricing && pricing.price !== null && <PriceDisplay pricing={pricing} className="col-span-2 md:w-52 md:shrink-0" />}
-      <div className="col-span-2 flex items-center justify-between gap-3 md:justify-end">
+      {hasPrice && <PriceDisplay pricing={pricing} className="col-span-2 xl:w-52 xl:shrink-0" />}
+      <div className={`col-span-2 flex items-center justify-between gap-3 ${layout.end}`}>
         {publishedAt && <PublishedDate iso={publishedAt} />}
-        <Action item={item} className={publishedAt ? "" : "w-full md:w-auto"} />
+        <Action item={item} className={publishedAt ? "" : layout.action} />
       </div>
     </article>
   );

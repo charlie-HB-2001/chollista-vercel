@@ -1,4 +1,4 @@
-import { groupOf } from "@/data/category-groups";
+import { groupById, groupOf } from "@/data/category-groups";
 import { buildSearchText } from "./deal-filters";
 import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
 
@@ -16,8 +16,10 @@ export interface SearchItem {
   searchText: string;
 }
 
+/** Solo campos públicos. Incluye el nombre del grupo para que «hogar» encuentre también los básicos de casa. */
 export function dealSearchText(d: DealEntry) {
-  return buildSearchText([d.headline, d.product.name, d.product.brand, d.product.description, d.summary, ...d.highlights, ...(d.product.keywords ?? []), d.category.name]);
+  const group = groupOf(d.categoryId);
+  return buildSearchText([d.headline, d.product.name, d.product.brand, d.product.description, d.summary, ...d.highlights, ...(d.product.keywords ?? []), d.category.name, group && groupById[group].name]);
 }
 
 export function favoriteSearchText(f: FavoriteEntry) {
@@ -56,7 +58,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
 }
 
 export function withDealFilterFields(d: DealEntry) {
-  return { ...d, groupId: groupOf(d.categoryId), searchText: dealSearchText(d), price: d.pricing.price, discountPercent: d.pricing.discountPercent };
+  return { ...d, groupId: groupOf(d.categoryId), searchText: dealSearchText(d) };
 }
 
 export function withFavoriteFilterFields(f: FavoriteEntry) {

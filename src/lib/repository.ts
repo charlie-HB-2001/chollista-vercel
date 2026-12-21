@@ -67,7 +67,7 @@ export async function getDeals(): Promise<DealEntry[]> {
       return { ...shown, product: applyAmazonLink(toPublicProduct(product), item), category: categoryById[d.categoryId] };
     })
     .filter((d) => d.status === "published" && d.product.status === "active" && !isExpired(d, now))
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
 export async function getLatestDeals(limit = 3): Promise<DealEntry[]> {

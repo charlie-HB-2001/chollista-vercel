@@ -40,7 +40,7 @@ export default async function ChollosPage() {
       <PageHeader
         icon={<BadgePercent size={22} strokeWidth={1.75} />}
         title="Chollos"
-        description="Ofertas puntuales con su fecha de publicación. Consulta el precio actual y la disponibilidad en Amazon."
+        description="Ofertas seleccionadas de Amazon España, con su fecha de publicación. Consulta el precio actual y la disponibilidad en Amazon."
       />
       <AffiliateNote />
       <Suspense fallback={<DealsExplorer deals={deals} />}>

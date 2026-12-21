@@ -28,7 +28,7 @@ Están en `src/components`.
 | `SidebarNav`, `SidebarFooter` | `sidebar.tsx` | Menú lateral en escritorio y contenido del menú desplegable |
 | `SiteFooter` | `site-footer.tsx` | Pie con enlaces informativos y aviso de afiliado |
 | `SearchBar` | `search-bar.tsx` | Buscador de toda la web (`/` o Ctrl/⌘+K) |
-| `FilterPanel`, `FilterChip`, `SelectMenu` | `filter-panel.tsx` | Buscador del listado, categorías, orden, precio, descuento y vista |
+| `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Buscador del listado, categorías, vista y menús de orden y filtros (en móvil, dentro de un panel) |
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
 | `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto, igual para Chollos y Favoritos |
@@ -48,3 +48,6 @@ Están en `src/components`.
 - **Iconos de producto:** son orientativos. Los productos nuevos usan el de su categoría hasta que se añadan a `product-icon.tsx`.
 - **`LoadingState`:** todavía no lo usa ninguna página, porque todas se sirven ya generadas. Un `loading.tsx` en `/chollos` o `/favoritos` escondería el contenido hasta que cargue JavaScript.
 - **Tamaños de pantalla:** menú lateral desde 1024 px, secciones en la cabecera entre 768 y 1023 px y barra inferior por debajo.
+- **Filtros de precio y descuento, y sus órdenes:** solo aparecen si algún chollo tiene ese dato comprobado en Amazon hace menos de 24 horas. Lo decide `filterAvailability` (`src/lib/deal-filters.ts`).
+- **Filtros de Chollos en la dirección:** `q`, `categoria`, `orden`, `precio`, `descuento` y `estado`. Los valores desconocidos o sin datos detrás se ignoran.
+- **Listados largos:** Chollos muestra 24 ofertas y añade otras 24 con «Mostrar más».
