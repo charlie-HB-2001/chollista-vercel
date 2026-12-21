@@ -34,7 +34,7 @@ export default function TransparenciaPage() {
                 enlaces a Amazon.es.
               </p>
               <p>
-                <strong className="font-semibold text-ink">Como Afiliado de Amazon, obtenemos ingresos por las compras adscritas que cumplen los requisitos aplicables.</strong>{" "}
+                <strong className="font-semibold text-ink">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</strong>{" "}
                 Esto no cambia el precio que pagas.
               </p>
             </>

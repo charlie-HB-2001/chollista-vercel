@@ -1,0 +1,46 @@
+name: Comprobaciones
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Revisar la web compilada
+        run: |
+          npm start &
+          curl --silent --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000
+          npm run check:site -- http://localhost:3000
+
+  base-de-datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: solo-para-pruebas
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: solo-para-pruebas
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm run test:db

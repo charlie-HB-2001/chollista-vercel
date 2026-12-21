@@ -36,7 +36,10 @@ export function publicProductUrl(product: Pick<Product, "asin" | "linkStatus">, 
   return product.linkStatus === "pending_review" ? null : amazonProductUrl(product.asin, tag);
 }
 
-/** Atributos rel para enlaces a Amazon: patrocinados solo si llevan etiqueta propia. */
+/**
+ * Atributos rel para enlaces a Amazon: patrocinados solo si llevan etiqueta propia.
+ * Los de afiliado no llevan `noreferrer`: Amazon exige poder saber de qué web viene la visita.
+ */
 export function amazonLinkRel(tag: string | null = associateTag()): string {
-  return tag ? "nofollow sponsored noopener noreferrer" : "nofollow noopener noreferrer";
+  return tag ? "nofollow sponsored noopener" : "nofollow noopener noreferrer";
 }

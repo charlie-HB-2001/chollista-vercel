@@ -52,6 +52,7 @@ describe("enlaces de Amazon", () => {
   it("añaden la etiqueta propia solo cuando se configura", () => {
     expect(amazonProductUrl("B07XLML2YS", "mitienda-21")).toBe("https://www.amazon.es/dp/B07XLML2YS?tag=mitienda-21");
     expect(amazonLinkRel("mitienda-21")).toContain("sponsored");
+    expect(amazonLinkRel("mitienda-21")).not.toContain("noreferrer");
     expect(amazonLinkRel(null)).toContain("nofollow");
   });
 

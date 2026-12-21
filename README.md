@@ -24,7 +24,7 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-Otros comandos: `npm run build` (compilación de producción), `npm start`, `npm test` (pruebas), `npm run lint`.
+Otros comandos: `npm run build` (compilación de producción), `npm start`, `npm test` (pruebas), `npm run lint`, `npm run typecheck`, `npm run check:site -- URL` (revisa una web en marcha) y `npm run test:db` (permisos de la base de datos, con un PostgreSQL local).
 
 ## Interfaz
 
@@ -83,7 +83,13 @@ Las fichas muestran un icono del tipo de producto hasta que haya imágenes autor
 
 ### Supabase (fase 2)
 
-`supabase/migrations` contiene el esquema propuesto (tablas, índices y políticas RLS), sin aplicar todavía. Para conectarlo, sustituye las funciones de `src/lib/repository.ts` por consultas a Supabase manteniendo sus firmas.
+`supabase/migrations` contiene el esquema propuesto (tablas, índices y políticas RLS), sin aplicar todavía. `npm run test:db` lo prueba en local. Para conectarlo, sustituye las funciones de `src/lib/repository.ts` por consultas a Supabase manteniendo sus firmas.
+
+## Seguridad y automatización
+
+- [`docs/OPERACIONES.md`](docs/OPERACIONES.md): variables, publicación, vigilancia y copias de seguridad.
+- [`docs/AUTOMATIZACION.md`](docs/AUTOMATIZACION.md): Telegram y n8n. Diseño, sin conectar.
+- [`docs/PANEL.md`](docs/PANEL.md): panel de administración. Diseño, sin construir.
 
 ## Estado de los enlaces
 

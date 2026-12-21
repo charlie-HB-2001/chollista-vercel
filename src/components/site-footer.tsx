@@ -14,9 +14,9 @@ export function SiteFooter() {
           ))}
         </nav>
         <p className="mt-2">
-          {associateTag()
-            ? "Como Afiliado de Amazon, Chollista obtiene ingresos por las compras adscritas que cumplen los requisitos aplicables."
-            : "Chollista es un proyecto independiente y no está afiliado, patrocinado ni respaldado por Amazon."}
+          {/* Texto literal que exige el contrato de Amazon Afiliados (cláusula 5). */}
+          {associateTag() && "En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. "}
+          Chollista es un proyecto independiente: Amazon no lo patrocina ni lo respalda.
         </p>
         <p className="mt-1">Los precios y la disponibilidad pueden cambiar. Consulta siempre el precio final en Amazon.</p>
       </div>

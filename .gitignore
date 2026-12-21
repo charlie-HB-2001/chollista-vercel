@@ -44,3 +44,6 @@ next-env.d.ts
 # importaciones del catálogo
 /catalog-backups/
 /catalog-reports/
+
+# supabase
+/supabase/.temp/

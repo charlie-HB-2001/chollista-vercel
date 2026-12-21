@@ -19,6 +19,8 @@ export function ProductMedia({ product, variant }: { product: PublicProduct; var
           src={product.image.src}
           alt={product.image.alt}
           fill
+          // Amazon no permite guardar copias de sus imágenes: se sirven desde su servidor.
+          unoptimized={product.image.source === "amazon_api" || product.image.source === "sitestripe"}
           sizes={tile ? "56px" : "(min-width: 1024px) 22vw, (min-width: 600px) 45vw, 100vw"}
           className={`object-contain ${tile ? "p-1" : "p-3"}`}
         />
