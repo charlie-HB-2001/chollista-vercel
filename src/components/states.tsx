@@ -10,8 +10,8 @@ interface StateProps {
 
 function StatePanel({ icon, title, text, action, role, titleAs: Title = "p" }: StateProps & { icon: React.ReactNode; role?: "alert" }) {
   return (
-    <div role={role} className="flex flex-col items-center rounded-panel border border-line bg-panel px-6 py-14 text-center md:py-20">
-      <span className="inline-flex h-12 w-12 items-center justify-center rounded-control bg-subtle text-accent">{icon}</span>
+    <div role={role} className="flex flex-col items-center px-6 py-14 text-center md:py-20">
+      <span className="inline-flex h-12 w-12 items-center justify-center rounded-field bg-subtle text-accent">{icon}</span>
       <Title className="mt-4 text-heading font-semibold">{title}</Title>
       <p className="mt-1 max-w-sm text-body text-muted">{text}</p>
       {action && <div className="mt-5">{action}</div>}
@@ -36,7 +36,7 @@ export function LoadingState({ cards = 8 }: { cards?: number }) {
         <div className="h-11 w-11 rounded-control bg-hover" />
         <div className="h-7 w-44 rounded-control bg-hover" />
       </div>
-      <div className="mb-6 h-28 rounded-panel border border-line bg-panel" />
+      <div className="mb-6 h-24 border-b border-line" />
       <div className="product-grid">
         {Array.from({ length: cards }, (_, i) => (
           <div key={i} className="flex h-56 flex-col rounded-card border border-line bg-panel p-4">

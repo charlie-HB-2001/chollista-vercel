@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Geist } from "next/font/google";
 import { JsonLd } from "@/components/json-ld";
-import { Logo } from "@/components/logo";
-import { SidebarFooter, SidebarNav } from "@/components/sidebar";
+import { SidebarNav } from "@/components/sidebar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { categoryGroups } from "@/data/category-groups";
@@ -12,7 +11,7 @@ import { getSearchIndex } from "@/lib/search-index";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -36,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f7fb",
+  themeColor: "#f3f6fb",
 };
 
 async function navCounts(): Promise<Record<string, number>> {
@@ -51,27 +50,19 @@ async function navCounts(): Promise<Record<string, number>> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [counts, index] = await Promise.all([navCounts(), getSearchIndex()]);
   return (
-    <html lang="es" className={inter.variable}>
+    <html lang="es" className={geist.variable}>
       <body className="min-h-dvh">
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:text-label focus:text-white">
           Saltar al contenido
         </a>
         <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, description: site.description, inLanguage: "es-ES" }} />
-        <div className="lg:flex">
-          <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-panel px-3 pb-5 lg:flex">
-            <div className="flex h-16 shrink-0 items-center pl-3">
-              <Logo />
-            </div>
-            <div className="pt-2">
-              <SidebarNav counts={counts} />
-            </div>
-            <div className="mt-auto pt-8">
-              <SidebarFooter />
-            </div>
+        <SiteHeader index={index} counts={counts} />
+        <div className="mx-auto max-w-[100rem] lg:flex">
+          <aside className="sticky top-17 hidden h-[calc(100dvh-4.25rem)] w-58 shrink-0 overflow-y-auto px-3 pb-6 pt-2 lg:block">
+            <SidebarNav counts={counts} />
           </aside>
-          <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-            <SiteHeader index={index} counts={counts} />
-            <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-[84rem] flex-1 px-4 pb-12 pt-6 focus:outline-none md:px-6 lg:px-8">
+          <div className="flex min-h-[calc(100dvh-4.25rem)] min-w-0 flex-1 flex-col md:px-6 lg:pl-1 lg:pr-4">
+            <main id="contenido" tabIndex={-1} className="flex-1 rounded-t-panel border-line bg-panel px-4 pb-10 pt-6 focus:outline-none md:rounded-panel md:border md:px-7 md:pt-7 xl:px-8">
               {children}
             </main>
             <SiteFooter />

@@ -1,25 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
 import { categoryGroups, type GroupId } from "@/data/category-groups";
 import type { ViewMode } from "@/lib/deal-filters";
 import { buttonClass, iconButtonClass } from "./button";
-import { GroupIcon } from "./category-icon";
+import { GroupIcon, groupTone } from "./category-icon";
 import { Modal } from "./modal";
 
-export function FilterChip({ active, onClick, children, icon }: { active: boolean; onClick: () => void; children: React.ReactNode; icon?: React.ReactNode }) {
+export function FilterChip({ active, onClick, children, count, icon }: { active: boolean; onClick: () => void; children: React.ReactNode; count: number; icon?: React.ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control border px-3 text-label font-medium transition-colors duration-150 ${
-        active ? "border-accent bg-accent-soft text-accent-strong" : "border-line bg-panel text-ink-soft hover:border-line-strong hover:text-ink active:bg-subtle"
+      className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-label font-medium transition-colors duration-150 md:h-9 ${
+        active ? "border-ink bg-ink text-white" : "border-line bg-panel text-ink-soft hover:border-line-strong hover:text-ink active:bg-subtle"
       }`}
     >
       {icon}
       {children}
+      <span className={`tabular text-caption font-normal ${active ? "text-white/85" : "text-muted"}`}>{count}</span>
     </button>
   );
 }
@@ -49,7 +50,7 @@ function SelectMenu({ menu, block = false }: { menu: FilterMenu; block?: boolean
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={`${block ? "h-12 w-full text-base" : "h-10 text-label"} cursor-pointer appearance-none rounded-control border pl-3 pr-8 font-medium transition-colors ${
-          active ? "border-accent bg-accent-soft text-accent-strong" : "border-line bg-panel text-ink-soft hover:border-line-strong"
+          active ? "border-accent bg-accent-soft text-accent-strong" : "border-line-field bg-panel text-ink-soft hover:border-ink-soft"
         }`}
       >
         {options.map((o) => (
@@ -123,7 +124,7 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
       aria-label={label}
       title={label}
       onClick={() => onChange(mode)}
-      className={`inline-flex h-8 w-9 items-center justify-center rounded-md transition-colors ${
+      className={`inline-flex h-10 w-11 items-center justify-center rounded-lg md:h-8 md:w-10 transition-colors ${
         value === mode ? "bg-panel text-accent-strong shadow-xs" : "text-muted hover:text-ink"
       }`}
     >
@@ -131,7 +132,7 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
     </button>
   );
   return (
-    <div role="group" aria-label="Vista" className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-control bg-field p-1">
+    <div role="group" aria-label="Vista" className="inline-flex h-11 shrink-0 items-center gap-0.5 rounded-control bg-subtle p-0.5 md:h-10 md:p-1">
       {button("grid", LayoutGrid, "Vista de cuadrícula")}
       {button("list", List, "Vista de lista")}
     </div>
@@ -139,10 +140,6 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
 }
 
 interface FilterPanelProps {
-  query: string;
-  onQuery: (v: string) => void;
-  searchLabel: string;
-  placeholder: string;
   group: GroupId | "all";
   onGroup: (v: GroupId | "all") => void;
   counts: Partial<Record<GroupId, number>>;
@@ -154,75 +151,53 @@ interface FilterPanelProps {
   onClear?: () => void;
   /** Menús adicionales (orden, precio, descuento, estado). */
   menus?: FilterMenu[];
-  /** Buscador grande, en su propia fila. */
-  prominent?: boolean;
 }
 
-/** Buscador del listado, categorías y vista, en un solo bloque. */
-export function FilterPanel({ query, onQuery, searchLabel, placeholder, group, onGroup, counts, view, onView, resultText, onClear, menus = [], prominent = false }: FilterPanelProps) {
+/** Categorías, recuento, menús y vista de un listado. El buscador está en la cabecera. */
+export function FilterPanel({ group, onGroup, counts, view, onView, resultText, onClear, menus = [] }: FilterPanelProps) {
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  // Un menú con una sola opción no filtra nada: se muestra como texto.
+  const choices = menus.filter((m) => m.options.length > 1);
+  const fixed = menus.filter((m) => m.options.length === 1);
   return (
-    <section aria-label="Filtros" className="rounded-panel border border-line bg-panel p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <label className={`relative min-w-0 flex-1 ${prominent ? "basis-full" : "basis-64"}`}>
-          <span className="sr-only">{searchLabel}</span>
-          <Search size={prominent ? 20 : 17} strokeWidth={1.75} className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted ${prominent ? "left-4" : "left-3"}`} aria-hidden />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
-            placeholder={placeholder}
-            autoComplete="off"
-            enterKeyHint="search"
-            className={`w-full text-ellipsis rounded-control border bg-field text-base text-ink transition-colors placeholder:text-muted hover:border-line-strong focus:bg-panel ${
-              prominent ? "h-13 border-line pl-12 pr-13" : "h-10 border-transparent pl-9.5 pr-10 md:text-label"
-            }`}
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => onQuery("")}
-              className={`absolute inline-flex items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink ${prominent ? "right-1.5 top-1.5 h-10 w-10" : "right-1 top-1 h-8 w-8"}`}
-              aria-label="Borrar búsqueda"
-            >
-              <X size={16} strokeWidth={1.75} aria-hidden />
-            </button>
-          )}
-        </label>
-        {menus.length > 0 && (
+    <section aria-label="Filtros" className="border-b border-line pb-4">
+      <div role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
+        <FilterChip active={group === "all"} onClick={() => onGroup("all")} count={total}>
+          Todas
+        </FilterChip>
+        {categoryGroups.map((g) => (
+          <FilterChip key={g.id} active={group === g.id} onClick={() => onGroup(g.id)} count={counts[g.id] ?? 0} icon={<GroupIcon id={g.id} size={16} className={group === g.id ? "" : groupTone[g.id].text} />}>
+            {g.name}
+          </FilterChip>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 md:gap-2.5">
+        <p className="tabular mr-auto whitespace-nowrap text-label font-semibold" aria-live="polite">
+          {resultText}
+        </p>
+        {onClear && (
+          <button type="button" onClick={onClear} className={buttonClass({ variant: "ghost", className: "max-md:order-last max-md:w-full" })}>
+            <X size={16} strokeWidth={1.75} aria-hidden />
+            Limpiar filtros
+          </button>
+        )}
+        {fixed.map((m) => (
+          <p key={m.label} className="text-label text-muted max-md:hidden">
+            <span className="sr-only">{m.label}: </span>
+            {m.options[0].label}
+          </p>
+        ))}
+        {choices.length > 0 && (
           <>
             <div className="hidden flex-wrap gap-2 md:flex">
-              {menus.map((m) => (
+              {choices.map((m) => (
                 <SelectMenu key={m.label} menu={m} />
               ))}
             </div>
-            <MobileFilters menus={menus} resultText={resultText} onClear={onClear} />
+            <MobileFilters menus={choices} resultText={resultText} onClear={onClear} />
           </>
         )}
-        <div className={`flex items-center justify-between gap-2 md:gap-3 md:pl-1 ${prominent ? "ml-auto" : "max-md:w-full"}`}>
-          {onClear && (
-            <button type="button" onClick={onClear} className={buttonClass({ variant: "ghost", size: "sm", className: "max-md:order-2 max-md:ml-auto" })}>
-              Limpiar filtros
-            </button>
-          )}
-          <p className="tabular whitespace-nowrap text-label text-muted" aria-live="polite">
-            {resultText}
-          </p>
-          <div className="max-md:order-3">
-            <ViewToggle value={view} onChange={onView} />
-          </div>
-        </div>
-      </div>
-
-      <div role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-3 -mb-1 mt-1 flex gap-2 overflow-x-auto px-3 py-1 md:flex-wrap">
-        <FilterChip active={group === "all"} onClick={() => onGroup("all")}>
-          Todas las categorías
-        </FilterChip>
-        {categoryGroups.map((g) => (
-          <FilterChip key={g.id} active={group === g.id} onClick={() => onGroup(g.id)} icon={<GroupIcon id={g.id} size={15} />}>
-            {g.name}
-            <span className="tabular text-caption font-normal">{counts[g.id] ?? 0}</span>
-          </FilterChip>
-        ))}
+        <ViewToggle value={view} onChange={onView} />
       </div>
     </section>
   );

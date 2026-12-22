@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { LayoutGrid, Menu, Search, X } from "lucide-react";
+import { Suspense, useState } from "react";
+import { CircleHelp, LayoutGrid, Menu, Search, X } from "lucide-react";
 import type { SearchItem } from "@/lib/search-index";
 import { iconButtonClass } from "./button";
 import { sectionIcons } from "./category-icon";
@@ -11,15 +11,19 @@ import { Logo } from "./logo";
 import { Modal } from "./modal";
 import { isActive, mainNav } from "./nav-config";
 import { SearchBar } from "./search-bar";
+import { SectionSearch, SectionSearchFallback } from "./section-search";
 import { SidebarFooter, SidebarNav } from "./sidebar";
 
 type Panel = "menu" | "search" | null;
 
-const tabClass = "flex h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.72rem] font-medium transition-colors active:bg-subtle";
+const tabClass = "flex h-15 flex-1 flex-col items-center justify-center gap-1 text-[0.75rem] font-medium transition-colors active:bg-subtle";
+
+/** Páginas cuyo listado se filtra desde la cabecera. */
+const searchSections: Record<string, string | undefined> = { "/chollos": "Chollos", "/favoritos": "Favoritos" };
 
 /**
- * Cabecera de toda la web. En escritorio el logo y las secciones están en el
- * menú lateral; en tablet, aquí; en móvil las secciones pasan a la barra inferior.
+ * Cabecera de toda la web, con el único buscador de cada página. Las secciones
+ * están en el menú lateral (escritorio), aquí (tablet) o en la barra inferior (móvil).
  */
 export function SiteHeader({ index, counts }: { index: SearchItem[]; counts: Record<string, number> }) {
   const pathname = usePathname();
@@ -30,23 +34,28 @@ export function SiteHeader({ index, counts }: { index: SearchItem[]; counts: Rec
   const close = () => show(null);
   const inCategory = pathname.startsWith("/categoria");
 
+  const section = searchSections[pathname];
+  // Quitar «En Chollos» pasa al buscador de toda la web hasta cambiar de página.
+  const [wideAt, setWideAt] = useState<string | null>(null);
+  const scoped = section !== undefined && wideAt !== pathname;
+
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-panel lg:bg-canvas/95 lg:backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-[84rem] items-center gap-2 px-4 md:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-15 max-w-[100rem] items-center gap-2.5 px-4 md:h-17 md:gap-3 md:px-6">
           <button type="button" onClick={() => show("menu")} className={`${iconButtonClass} -ml-2 max-md:hidden lg:hidden`} aria-label="Abrir menú" aria-haspopup="dialog">
             <Menu size={20} strokeWidth={1.75} aria-hidden />
           </button>
-          <Logo className="lg:hidden" />
+          <Logo className="lg:w-52" compact={section !== undefined} />
 
-          <nav aria-label="Principal" className="ml-1 hidden md:flex lg:hidden">
+          <nav aria-label="Principal" className="hidden md:flex lg:hidden">
             {mainNav.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
                 aria-current={isActive(pathname, n.href) ? "page" : undefined}
-                className={`inline-flex h-10 items-center rounded-control px-3 text-label font-medium transition-colors ${
-                  isActive(pathname, n.href) ? "bg-accent-soft text-accent-strong" : "text-ink-soft hover:bg-subtle hover:text-ink"
+                className={`inline-flex h-11 items-center rounded-control px-3 text-label font-medium transition-colors ${
+                  isActive(pathname, n.href) ? "bg-active text-accent-strong" : "text-ink-soft hover:bg-hover hover:text-ink"
                 }`}
               >
                 {n.label}
@@ -54,18 +63,31 @@ export function SiteHeader({ index, counts }: { index: SearchItem[]; counts: Rec
             ))}
           </nav>
 
-          <div className="hidden min-w-0 flex-1 md:block lg:max-w-2xl">
-            <SearchBar index={index} />
+          {/* En móvil, el buscador de toda la web se abre a pantalla completa; el de una sección filtra su listado. */}
+          <div className={`min-w-0 flex-1 lg:max-w-3xl ${section ? "" : "max-md:hidden"}`}>
+            {scoped ? (
+              <Suspense fallback={<SectionSearchFallback section={section} />}>
+                <SectionSearch key={pathname} section={section} onLeave={() => setWideAt(pathname)} />
+              </Suspense>
+            ) : (
+              <SearchBar index={index} />
+            )}
           </div>
-          <button
-            type="button"
-            onClick={() => show("search")}
-            aria-haspopup="dialog"
-            className="ml-2 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-control bg-field px-3 text-label text-muted active:bg-hover md:hidden"
-          >
-            <Search size={17} strokeWidth={1.75} className="shrink-0" aria-hidden />
-            <span className="truncate">Buscar productos</span>
-          </button>
+          {!section && (
+            <button
+              type="button"
+              onClick={() => show("search")}
+              aria-haspopup="dialog"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-field border border-line-field bg-panel px-3 text-base text-muted active:bg-subtle md:hidden"
+            >
+              <Search size={19} strokeWidth={1.75} className="shrink-0" aria-hidden />
+              <span className="truncate">Buscar productos</span>
+            </button>
+          )}
+          <Link href="/transparencia" className="ml-auto hidden h-11 shrink-0 items-center gap-1.5 rounded-control px-3 text-label font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink lg:inline-flex">
+            <CircleHelp size={17} strokeWidth={1.75} aria-hidden />
+            Cómo funciona
+          </Link>
         </div>
       </header>
 
@@ -104,7 +126,7 @@ export function SiteHeader({ index, counts }: { index: SearchItem[]; counts: Rec
           const active = isActive(pathname, n.href);
           return (
             <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`${tabClass} ${active ? "text-accent-strong" : "text-ink-soft"}`}>
-              <span className={`rounded-md px-3 py-0.5 ${active ? "bg-accent-soft" : ""}`}>
+              <span className={`rounded-full px-4 py-0.5 ${active ? "bg-active" : ""}`}>
                 <Icon size={20} strokeWidth={1.75} aria-hidden />
               </span>
               {n.label}
@@ -112,7 +134,7 @@ export function SiteHeader({ index, counts }: { index: SearchItem[]; counts: Rec
           );
         })}
         <button type="button" onClick={() => show("menu")} aria-haspopup="dialog" className={`${tabClass} ${inCategory ? "text-accent-strong" : "text-ink-soft"}`}>
-          <span className={`rounded-md px-3 py-0.5 ${inCategory ? "bg-accent-soft" : ""}`}>
+          <span className={`rounded-full px-4 py-0.5 ${inCategory ? "bg-active" : ""}`}>
             <LayoutGrid size={20} strokeWidth={1.75} aria-hidden />
           </span>
           Categorías

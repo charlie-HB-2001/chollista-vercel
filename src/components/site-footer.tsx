@@ -4,11 +4,11 @@ import { infoNav } from "./nav-config";
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto w-full max-w-[84rem] px-4 pb-28 md:px-6 md:pb-8 lg:px-8">
-      <div className="border-t border-line pt-5 text-caption text-muted">
+    <footer className="bg-panel px-4 pb-28 md:bg-transparent md:px-7 md:pb-8 xl:px-8">
+      <div className="border-t border-line pt-5 md:border-0 text-caption text-muted">
         <nav aria-label="Información" className="flex flex-wrap gap-x-5 text-label font-medium text-ink-soft">
           {infoNav.map((n) => (
-            <Link key={n.href} href={n.href} className="py-1.5 hover:text-accent-strong hover:underline">
+            <Link key={n.href} href={n.href} className="inline-flex min-h-11 items-center hover:text-accent-strong hover:underline md:min-h-9">
               {n.label}
             </Link>
           ))}

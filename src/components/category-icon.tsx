@@ -1,5 +1,5 @@
 import { BadgePercent, CookingPot, Cpu, Droplets, House, Package, Puzzle, ShoppingBasket, Sofa, Sparkles, Star } from "lucide-react";
-import type { GroupId } from "@/data/category-groups";
+import { groupOf, type GroupId } from "@/data/category-groups";
 import type { CategoryId } from "@/lib/types";
 
 type Icon = typeof Cpu;
@@ -23,6 +23,22 @@ export const groupIcons: Record<GroupId, Icon> = {
   "cuidado-personal": Droplets,
   "ninos-familia": Puzzle,
 };
+
+/** Color del icono y su fondo. Nunca es la única pista: el nombre de la categoría va siempre al lado. */
+export const groupTone: Record<GroupId, { text: string; soft: string }> = {
+  tecnologia: { text: "text-tecnologia", soft: "bg-tecnologia-soft" },
+  hogar: { text: "text-hogar", soft: "bg-hogar-soft" },
+  cocina: { text: "text-cocina", soft: "bg-cocina-soft" },
+  belleza: { text: "text-belleza", soft: "bg-belleza-soft" },
+  "cuidado-personal": { text: "text-cuidado", soft: "bg-cuidado-soft" },
+  "ninos-familia": { text: "text-familia", soft: "bg-familia-soft" },
+};
+
+/** Clases de color para un producto. Las categorías sin grupo usan el acento. */
+export function categoryTone(id: CategoryId) {
+  const group = groupOf(id);
+  return group ? groupTone[group] : { text: "text-accent-strong", soft: "bg-accent-soft" };
+}
 
 export const sectionIcons = { inicio: House, favoritos: Star, chollos: BadgePercent };
 

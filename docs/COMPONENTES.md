@@ -6,13 +6,14 @@ Todo sale de `src/app/globals.css`. Los componentes usan estos nombres, no color
 
 | Grupo | Clases |
 |---|---|
-| Superficies | `bg-canvas` (fondo), `bg-panel` (tarjetas), `bg-subtle`, `bg-field` (campos), `bg-hover` |
-| Bordes | `border-line`, `border-line-strong` (al pasar el ratón) |
+| Superficies | `bg-canvas` (fondo), `bg-panel` (panel y tarjetas), `bg-subtle`, `bg-hover`, `bg-active` (sección actual) |
+| Bordes | `border-line`, `border-line-strong` (al pasar el ratón), `border-line-field` (buscadores y menús) |
 | Texto | `text-ink`, `text-ink-soft`, `text-muted` |
 | Acento | `accent`, `accent-strong`, `accent-soft`, `accent-softer` |
-| Estados | `positive` y `positive-soft` (verificado), `warning` y `warning-soft` (sin verificar) |
+| Estados | `positive` y `positive-soft` (verificado), `warning` y `warning-soft` (sin verificar), `danger` y `danger-soft` (caducado o fallo) |
+| Categorías | Un tono por grupo (`tecnologia`, `hogar`, `cocina`, `belleza`, `cuidado`, `familia`, con `-soft`). Se usan mediante `groupTone` y `categoryTone` (`category-icon.tsx`), solo en iconos y accesos |
 | Tamaños de texto | `text-caption`, `text-label`, `text-body`, `text-heading`, `text-title`, `text-display` |
-| Radios | `rounded-control` (botones y campos), `rounded-card` (tarjetas), `rounded-panel` (bloques grandes) |
+| Radios | `rounded-control` (botones), `rounded-field` (buscadores e iconos), `rounded-card` (tarjetas), `rounded-panel` (panel principal), `rounded-full` (filtros) |
 | Sombras | `shadow-xs`, `shadow-hover`, `shadow-pop` (menús y paneles) |
 | Cuadrícula | `product-grid`: el número de columnas depende del ancho disponible |
 
@@ -24,11 +25,13 @@ Están en `src/components`.
 
 | Componente | Archivo | Uso |
 |---|---|---|
-| `SiteHeader` | `site-header.tsx` | Cabecera, menú desplegable y barra inferior del móvil |
+| `SiteHeader` | `site-header.tsx` | Cabecera, menú desplegable y barra inferior del móvil. Decide qué buscador se ve |
 | `SidebarNav`, `SidebarFooter` | `sidebar.tsx` | Menú lateral en escritorio y contenido del menú desplegable |
 | `SiteFooter` | `site-footer.tsx` | Pie con enlaces informativos y aviso de afiliado |
-| `SearchBar` | `search-bar.tsx` | Buscador de toda la web (`/` o Ctrl/⌘+K) |
-| `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Buscador del listado, categorías, vista y menús de orden y filtros (en móvil, dentro de un panel) |
+| `SearchField` | `search-field.tsx` | Aspecto del campo de búsqueda. Lo usan los dos buscadores |
+| `SearchBar` | `search-bar.tsx` | Buscador de toda la web, con sugerencias (`/` o Ctrl/⌘+K) |
+| `SectionSearch` | `section-search.tsx` | Buscador de Chollos o Favoritos: filtra el listado de la página |
+| `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Categorías, recuento, vista y menús de orden y filtros (en móvil, dentro de un panel) |
 | `SectionCard` | `section-card.tsx` | Acceso grande a Chollos o a Favoritos, en la portada |
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
@@ -45,6 +48,10 @@ Están en `src/components`.
 
 ## Reglas
 
+- **Un solo buscador por pantalla:** en `/chollos` y `/favoritos`, el de la cabecera escribe `q` en la dirección y el listado la lee de ahí. Al quitar «En Chollos» o «En Favoritos» se busca en toda la web.
+- **Un solo panel:** `layout.tsx` pone el contenido sobre un panel blanco. Los bloques de página no añaden otro panel alrededor.
+- **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
+- **Altura de controles:** 44 px en móvil; 36 a 48 px desde 768 px.
 - **Precio anterior y descuento:** solo aparecen si se comprobaron en Amazon hace menos de 24 horas. Lo decide `PriceDisplay`.
 - **Fotos:** en cuanto un producto del listado tiene `image`, las tarjetas de ese listado pasan al marco de foto 4:3. La foto se ve completa, sin recortar ni deformar.
 - **Iconos de producto:** son orientativos. Los productos nuevos usan el de su categoría hasta que se añadan a `product-icon.tsx`.

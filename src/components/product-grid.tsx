@@ -10,7 +10,7 @@ import { ProductCard, ProductRow } from "./product-card";
 export function ProductGrid({ items, view = "grid", stretch = false }: { items: ProductListing[]; view?: ViewMode; stretch?: boolean }) {
   if (view === "list") {
     return (
-      <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-panel">
+      <ul className="divide-y divide-line">
         {items.map((i) => (
           <li key={i.id}>
             <ProductRow item={i} />

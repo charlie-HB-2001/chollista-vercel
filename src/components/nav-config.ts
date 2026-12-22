@@ -2,8 +2,8 @@ import { categoryGroups } from "@/data/category-groups";
 
 export const mainNav = [
   { href: "/", label: "Inicio", icon: "inicio" },
-  { href: "/favoritos", label: "Favoritos", icon: "favoritos" },
   { href: "/chollos", label: "Chollos", icon: "chollos" },
+  { href: "/favoritos", label: "Favoritos", icon: "favoritos" },
 ] as const;
 
 export const infoNav = [

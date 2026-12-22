@@ -19,7 +19,7 @@ export function AmazonButton({
   if (!href) {
     return (
       <span
-        className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-control bg-subtle px-4 text-label font-medium text-muted ${className}`}
+        className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-control bg-subtle px-4 text-label font-medium text-muted md:h-10 ${className}`}
         title="Estamos verificando el enlace original de este producto."
       >
         <Clock size={15} strokeWidth={1.75} aria-hidden />

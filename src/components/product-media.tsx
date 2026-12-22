@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { PublicProduct } from "@/lib/types";
+import { categoryTone } from "./category-icon";
 import { ProductIcon } from "./product-icon";
 
 /**
@@ -8,9 +9,10 @@ import { ProductIcon } from "./product-icon";
  */
 export function ProductMedia({ product, variant }: { product: PublicProduct; variant: "tile" | "photo" }) {
   const tile = variant === "tile";
+  const tone = categoryTone(product.categoryId);
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-control ${product.image ? "bg-panel" : "bg-accent-softer text-accent"} ${
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-field ${product.image ? "bg-panel" : `${tone.soft} ${tone.text}`} ${
         tile ? "h-14 w-14" : "aspect-[4/3] w-full"
       }`}
     >

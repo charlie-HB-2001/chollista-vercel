@@ -26,7 +26,7 @@ import { filterMenu, FilterPanel } from "./filter-panel";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
 import { useNow } from "./use-now";
-import { URL_DELAY_MS, useUrlFilters } from "./use-url-filters";
+import { currentQuery, useUrlFilters } from "./use-url-filters";
 
 export type ExplorerDeal = DealEntry & Pick<FilterableDeal, "groupId" | "searchText">;
 
@@ -49,7 +49,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   // Cada categoría indica cuántos chollos quedarían con el resto de filtros.
   const counts = useMemo(() => countByGroup(filterDeals(items, { ...filters, group: "all" })), [items, filters]);
 
-  const set = <K extends keyof DealFilterState>(key: K, value: DealFilterState[K]) => update({ ...filters, [key]: value }, key === "query" ? URL_DELAY_MS : 0);
+  const set = <K extends keyof DealFilterState>(key: K, value: DealFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
   const clear = () => update(defaultFilters);
   const isFiltered = filtersToParams(filters).size > 0;
 
@@ -73,11 +73,6 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   return (
     <div>
       <FilterPanel
-        prominent
-        query={filters.query}
-        onQuery={(v) => set("query", v)}
-        searchLabel="Buscar en Chollos"
-        placeholder="Buscar productos, marcas o categorías..."
         group={filters.group}
         onGroup={(v) => set("group", v)}
         counts={counts}

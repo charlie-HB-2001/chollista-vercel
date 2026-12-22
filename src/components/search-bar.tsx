@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowRight, CornerDownLeft, Search, X } from "lucide-react";
+import { useId, useMemo, useRef, useState } from "react";
+import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { matchesQuery } from "@/lib/deal-filters";
 import type { SearchItem } from "@/lib/search-index";
 import type { CategoryId } from "@/lib/types";
+import { categoryTone } from "./category-icon";
 import { ProductIcon } from "./product-icon";
+import { SearchField, shortcutHint } from "./search-field";
+import { useSearchShortcut } from "./use-search-shortcut";
 
 type Option = { key: string; href: string; label: string; sub: string; kind: "deal" | "favorite" | "all"; item?: SearchItem };
 
@@ -21,19 +24,7 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
 
-  // «/» o Ctrl/⌘+K enfocan el buscador.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      const typing = target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable;
-      if ((e.key === "/" && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
-        e.preventDefault();
-        inputRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  useSearchShortcut(inputRef);
 
   const options = useMemo<Option[]>(() => {
     const q = query.trim();
@@ -85,7 +76,7 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
             onClick={(e) => { e.preventDefault(); go(o.href); }}
             className={`mx-1.5 flex items-center gap-3 rounded-control px-2.5 py-2 ${active === i ? "bg-accent-softer" : ""}`}
           >
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-softer text-accent">
+            <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${categoryTone(o.item!.categoryId as CategoryId).soft} ${categoryTone(o.item!.categoryId as CategoryId).text}`}>
               <ProductIcon productId={o.item!.productId} categoryId={o.item!.categoryId as CategoryId} size={17} />
             </span>
             <span className="min-w-0 flex-1">
@@ -107,42 +98,26 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
 
   return (
     <div className="relative w-full">
-      <div className="group relative">
-        <Search size={17} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted transition-colors group-focus-within:text-accent" aria-hidden />
-        <input
-          ref={inputRef}
-          type="search"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-activedescendant={open ? `${listId}-${active}` : undefined}
-          aria-label="Buscar productos, marcas y ofertas"
-          placeholder="Buscar productos, marcas y ofertas"
-          value={query}
-          data-autofocus
-          autoComplete="off"
-          enterKeyHint="search"
-          onChange={(e) => { setQuery(e.target.value); setActive(0); }}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onKeyDown={onKeyDown}
-          className={`h-10 w-full text-ellipsis border border-line bg-panel pl-10 pr-11 text-base text-ink transition-colors placeholder:text-muted hover:border-line-strong md:text-label ${
-            open ? "rounded-b-none rounded-t-control" : "rounded-control"
-          }`}
-        />
-        <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
-          {query ? (
-            <button type="button" aria-label="Borrar búsqueda" onMouseDown={(e) => e.preventDefault()} onClick={() => setQuery("")} className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-subtle hover:text-ink">
-              <X size={16} strokeWidth={1.75} />
-            </button>
-          ) : (
-            <kbd className="hidden rounded-md mr-1 border border-line bg-canvas px-1.5 py-0.5 font-sans text-caption text-muted md:inline-block">/</kbd>
-          )}
-        </div>
-      </div>
+      <SearchField
+        ref={inputRef}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        aria-label="Buscar productos, marcas y ofertas"
+        placeholder="Buscar productos, marcas y ofertas"
+        value={query}
+        onValue={(v) => { setQuery(v); setActive(0); }}
+        data-autofocus
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onKeyDown={onKeyDown}
+        hint={shortcutHint}
+        attached={open}
+      />
 
       {open && (
-        <div id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-50 max-h-[70vh] animate-pop-in overflow-y-auto rounded-b-control border border-t-0 border-line bg-panel pb-2 shadow-pop">
+        <div id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-50 max-h-[70vh] animate-pop-in overflow-y-auto rounded-b-field border border-t-0 border-line-field bg-panel pb-2 shadow-pop">
           {!hasResults && <p className="px-5 py-4 text-label text-muted">Sin coincidencias directas.</p>}
           {group("deal", "Chollos")}
           {group("favorite", "Favoritos")}

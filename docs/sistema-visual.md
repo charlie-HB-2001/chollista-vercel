@@ -1,8 +1,8 @@
-# Sistema visual propuesto
+# Sistema visual
 
-22 de diciembre de 2026, paso 4 del documento 07. **Es una propuesta pendiente de aprobación.** La web no ha cambiado: los estilos vigentes siguen siendo los de `COMPONENTES.md` y `src/app/globals.css`.
+22 de diciembre de 2026, documento 07. Diseño aprobado por el propietario en el paso 4. El paso 5 aplica lo compartido: colores, tipografía, cabecera, menús, botones, buscador, filtros y panel. **Inicio, las tarjetas de Chollos y las de Favoritos conservan su estructura hasta los pasos 6, 7 y 8.** La guía de uso vigente es `COMPONENTES.md`.
 
-Pantallas dibujadas: https://claude.ai/artifact/FsPFA5n7bXjiTdi82g44k3 (privadas del propietario). Usan productos y recuentos reales. Los botones «Ver en Amazon» del dibujo no abren nada.
+Pantallas dibujadas: https://claude.ai/artifact/FsPFA5n7bXjiTdi82g44k3 (privadas del propietario). Usan productos y recuentos reales. El buscador, los filtros, las vistas y los menús funcionan. Los botones «Ver en Amazon» abren la ficha sin etiqueta de afiliado, para no registrar visitas de prueba; en la web la etiqueta no cambia.
 
 ## Qué se conserva y qué cambia
 
@@ -71,7 +71,7 @@ La muestra de colores del documento 07 se ha ajustado porque tres combinaciones 
 | Inicio | `/` | Titular en una línea, dos accesos, chollos, categorías, favoritos y cómo funciona. Dibujada |
 | Chollos | `/chollos` | Filas anchas; filtros por categoría, estado y orden. Dibujada, con panel de filtros en móvil |
 | Favoritos | `/favoritos` | Tarjetas compactas agrupadas por categoría; filas en móvil. Dibujada |
-| Categoría | `/categoria/…` (6) | Misma estructura que Favoritos, con el nombre y el tono de la categoría. Sus chollos van primero |
+| Categoría | `/categoria/…` (6) | Dibujada. Misma estructura que Favoritos, con el nombre y el tono de la categoría. Sus chollos van primero |
 | Textos | `/sobre-nosotros`, `/transparencia`, `/aviso-legal`, `/privacidad` | Mismo contenido, dentro del panel y en una columna de lectura |
 | No encontrada y error | | Mensaje, buscador y vuelta a Inicio |
 | Sin resultados y carga | | Dibujados en la lámina del sistema |
@@ -93,7 +93,6 @@ No se crean versiones paralelas: se modifican los existentes.
 
 ## Límites
 
-- Son dibujos, no código de la web. El teclado, el lector de pantalla y el rendimiento se comprobarán al implementarlos.
 - El dibujo de escritorio no sustituye al de móvil: en la web, cada ancho mostrará la versión que le corresponde.
 - La crema facial aparece sin «a buen precio», como se propuso en el paso 3. El dato real no se ha tocado.
 - Sin fotos autorizadas, los productos siguen representados por iconos.

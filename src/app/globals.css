@@ -7,58 +7,77 @@
  */
 @theme {
   /* Superficies */
-  --color-canvas: #f5f7fb;
+  --color-canvas: #f3f6fb;
   --color-panel: #ffffff;
-  --color-subtle: #eef2f8;
-  --color-field: #edf1f7;
-  --color-hover: #e8edf5;
-  --color-line: #e2e7ef;
-  --color-line-strong: #c9d2df;
+  --color-subtle: #eef3fa;
+  --color-hover: #e6ecf5;
+  --color-line: #dfe6f0;
+  --color-line-strong: #c3cede;
+  /* Borde de buscadores y menús: 3:1 sobre panel y canvas */
+  --color-line-field: #7f8da3;
 
-  /* Texto (todos superan 4,5:1 sobre panel y canvas) */
-  --color-ink: #0f1a2e;
-  --color-ink-soft: #414b5d;
-  --color-muted: #5c6678;
+  /* Texto (todos superan 4,5:1 sobre panel, canvas y subtle) */
+  --color-ink: #1c2739;
+  --color-ink-soft: #3f4c61;
+  --color-muted: #55637a;
 
-  /* Acento (derivado del logotipo) */
-  --color-accent: #2f6fb8;
-  --color-accent-strong: #1f5799;
-  --color-accent-soft: #e3edfb;
-  --color-accent-softer: #f0f5fd;
+  /* Acento */
+  --color-accent: #2f66c4;
+  --color-accent-strong: #1f4c9c;
+  --color-accent-soft: #e5eefd;
+  --color-accent-softer: #f1f6fe;
+  --color-active: #dbe7fb;
 
   /* Estados */
-  --color-positive: #176540;
-  --color-positive-soft: #e6f4ec;
-  --color-warning: #7a4a00;
-  --color-warning-soft: #fdf1dc;
+  --color-positive: #1b7049;
+  --color-positive-soft: #e4f4eb;
+  --color-warning: #7d4b0c;
+  --color-warning-soft: #fdf1dd;
+  --color-danger: #a33a3a;
+  --color-danger-soft: #fdecec;
+
+  /* Un tono por categoría, solo en iconos y accesos (ver groupTone en category-icon.tsx) */
+  --color-tecnologia: #285ab0;
+  --color-tecnologia-soft: #e5eefd;
+  --color-hogar: #0d655d;
+  --color-hogar-soft: #dff3ef;
+  --color-cocina: #97451a;
+  --color-cocina-soft: #fdeadf;
+  --color-belleza: #a1385a;
+  --color-belleza-soft: #fce8ef;
+  --color-cuidado: #5a45aa;
+  --color-cuidado-soft: #ece9fb;
+  --color-familia: #56641a;
+  --color-familia-soft: #eff3d8;
 
   /* Tipografía */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --text-caption: 0.78rem;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --text-caption: 0.8125rem;
   --text-caption--line-height: 1.45;
   --text-label: 0.875rem;
   --text-label--line-height: 1.45;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.6;
-  --text-heading: 1.125rem;
-  --text-heading--line-height: 1.35;
-  --text-heading--letter-spacing: -0.012em;
-  --text-title: 1.625rem;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.015em;
+  --text-title: 1.75rem;
   --text-title--line-height: 1.2;
-  --text-title--letter-spacing: -0.022em;
-  --text-display: 2.375rem;
-  --text-display--line-height: 1.12;
-  --text-display--letter-spacing: -0.032em;
+  --text-title--letter-spacing: -0.025em;
+  --text-display: 2.125rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.03em;
 
-  /* Radios: control (botones, campos), card (tarjetas) y panel (superficies grandes) */
+  /* Radios: control (botones), field (buscadores e iconos), card (tarjetas) y panel (superficies grandes) */
   --radius-control: 0.625rem;
+  --radius-field: 0.75rem;
   --radius-card: 0.875rem;
-  --radius-panel: 1.125rem;
+  --radius-panel: 1.25rem;
 
   /* Sombras */
-  --shadow-xs: 0 1px 2px rgb(15 26 46 / 0.04);
-  --shadow-hover: 0 1px 2px rgb(15 26 46 / 0.04), 0 8px 20px -12px rgb(15 26 46 / 0.18);
-  --shadow-pop: 0 1px 2px rgb(15 26 46 / 0.05), 0 16px 40px -12px rgb(15 26 46 / 0.2);
+  --shadow-xs: 0 1px 2px rgb(28 39 57 / 0.04);
+  --shadow-hover: 0 1px 2px rgb(28 39 57 / 0.04), 0 8px 20px -12px rgb(28 39 57 / 0.18);
+  --shadow-pop: 0 1px 2px rgb(28 39 57 / 0.05), 0 16px 40px -12px rgb(28 39 57 / 0.2);
 
   /* Movimiento */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -79,7 +98,6 @@
   }
   body {
     @apply bg-canvas text-ink font-sans text-body antialiased;
-    font-feature-settings: "cv11", "ss01", "ss03";
   }
   ::selection {
     background: var(--color-accent-soft);

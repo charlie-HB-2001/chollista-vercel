@@ -18,7 +18,7 @@ export function useUrlFilters<T>(urlQuery: string, codec: UrlFilterCodec<T>) {
   const applied = useRef(urlQuery);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Navegación ajena a este componente: buscador superior, menú, atrás o adelante.
+  // Navegación ajena a este componente: buscador de la cabecera, menú, atrás o adelante.
   useEffect(() => {
     if (urlQuery === applied.current) return;
     // Next.js avisa con retraso: puede ser una escritura propia ya superada por otra.
@@ -46,4 +46,7 @@ export function useUrlFilters<T>(urlQuery: string, codec: UrlFilterCodec<T>) {
 }
 
 /** Espera antes de copiar en la URL lo que se escribe en el buscador. */
-export const URL_DELAY_MS = 300;
+export const URL_DELAY_MS = 200;
+
+/** Búsqueda escrita en la cabecera, que puede ser más reciente que la que conoce el listado. */
+export const currentQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";

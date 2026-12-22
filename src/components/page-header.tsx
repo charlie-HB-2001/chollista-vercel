@@ -6,7 +6,7 @@ export function PageHeader({ title, description, icon }: { title: string; descri
   return (
     <div className="mb-5 flex items-start gap-3.5">
       {icon && (
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line bg-panel text-accent">
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-field bg-accent-soft text-accent-strong">
           {icon}
         </span>
       )}

@@ -16,12 +16,12 @@ import {
 } from "@/lib/favorite-filters";
 import { favoriteListing, type FavoriteWithOffer } from "@/lib/listing";
 import { buttonClass } from "./button";
-import { GroupIcon } from "./category-icon";
+import { GroupIcon, groupTone } from "./category-icon";
 import { filterMenu, FilterPanel } from "./filter-panel";
 import { SectionTitle } from "./page-header";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
-import { URL_DELAY_MS, useUrlFilters } from "./use-url-filters";
+import { currentQuery, useUrlFilters } from "./use-url-filters";
 
 export type ExplorerFavorite = FavoriteWithOffer & Pick<FilterableFavorite, "groupId" | "searchText">;
 
@@ -41,7 +41,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   // Cada categoría indica cuántos productos quedarían con la búsqueda actual.
   const counts = useMemo(() => countByGroup(filterFavorites(items, { ...filters, group: "all" })), [items, filters]);
 
-  const set = <K extends keyof FavoriteFilterState>(key: K, value: FavoriteFilterState[K]) => update({ ...filters, [key]: value }, key === "query" ? URL_DELAY_MS : 0);
+  const set = <K extends keyof FavoriteFilterState>(key: K, value: FavoriteFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
   const clear = () => update(defaultFavoriteFilters);
   const isFiltered = favoriteFiltersToParams(filters).size > 0;
 
@@ -65,11 +65,6 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   return (
     <div>
       <FilterPanel
-        prominent
-        query={filters.query}
-        onQuery={(v) => set("query", v)}
-        searchLabel="Buscar en Favoritos"
-        placeholder="Buscar productos, marcas o categorías..."
         group={filters.group}
         onGroup={(v) => set("group", v)}
         counts={counts}
@@ -105,7 +100,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
             const list = results.filter((r) => r.groupId === g.id);
             return list.length ? (
               <section key={g.id} id={g.id}>
-                <SectionTitle title={g.name} count={list.length} icon={<GroupIcon id={g.id} size={19} />} />
+                <SectionTitle title={g.name} count={list.length} icon={<GroupIcon id={g.id} size={20} className={groupTone[g.id].text} />} />
                 {show(list)}
               </section>
             ) : null;

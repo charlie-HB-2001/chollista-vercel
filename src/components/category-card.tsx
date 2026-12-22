@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CategoryGroup } from "@/data/category-groups";
-import { GroupIcon } from "./category-icon";
+import { GroupIcon, groupTone } from "./category-icon";
 
 export function CategoryCard({ group, count }: { group: CategoryGroup; count: number }) {
   return (
@@ -8,7 +8,7 @@ export function CategoryCard({ group, count }: { group: CategoryGroup; count: nu
       href={`/categoria/${group.id}`}
       className="flex h-full items-center gap-2.5 rounded-card border border-line bg-panel p-3 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-hover active:bg-subtle"
     >
-      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-accent-softer text-accent">
+      <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-field ${groupTone[group.id].soft} ${groupTone[group.id].text}`}>
         <GroupIcon id={group.id} size={20} />
       </span>
       <span className="min-w-0">
