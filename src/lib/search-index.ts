@@ -58,7 +58,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
   ];
 }
 
-export function withDealFilterFields(d: DealEntry) {
+export function withDealFilterFields<T extends DealEntry>(d: T) {
   return { ...d, groupId: groupOf(d.categoryId), searchText: dealSearchText(d) };
 }
 

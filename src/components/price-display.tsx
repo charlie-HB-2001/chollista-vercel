@@ -17,6 +17,17 @@ export function DealBadge({ percent }: { percent: number }) {
   return <span className="tabular rounded-md bg-positive-soft px-1.5 py-0.5 text-caption font-semibold text-positive">−{percent} %</span>;
 }
 
+/** Estado de la comprobación en Amazon. */
+export function PriceStatusBadge({ pricing }: { pricing: DealPricing }) {
+  const { label, className, Icon } = badge[priceStatus(pricing, useNow())];
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold ${className}`}>
+      <Icon size={14} strokeWidth={2} aria-hidden />
+      {label}
+    </span>
+  );
+}
+
 /**
  * Precio con su estado y su fecha. El precio anterior y el descuento aparecen
  * solo si se han comprobado en Amazon hace menos de 24 horas.
@@ -26,7 +37,6 @@ export function PriceDisplay({ pricing, className = "" }: { pricing: DealPricing
   if (pricing.price === null) return null;
   const status = priceStatus(pricing, now);
   const verified = status === "verified";
-  const { label, className: badgeClass, Icon } = badge[status];
   return (
     <div className={className}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -39,9 +49,8 @@ export function PriceDisplay({ pricing, className = "" }: { pricing: DealPricing
         )}
         {verified && pricing.discountPercent !== null && <DealBadge percent={pricing.discountPercent} />}
       </div>
-      <p className={`mt-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-caption font-medium ${badgeClass}`}>
-        <Icon size={13} strokeWidth={2} aria-hidden />
-        {label}
+      <p className="mt-1.5">
+        <PriceStatusBadge pricing={pricing} />
       </p>
       <p className="mt-1 text-caption text-muted">
         {status === "unverified"

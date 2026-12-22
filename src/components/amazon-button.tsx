@@ -6,12 +6,15 @@ import { buttonClass } from "./button";
 export function AmazonButton({
   product,
   label = "Ver en Amazon",
+  shortLabel,
   variant = "soft",
   className = "",
 }: {
   product: PublicProduct;
   label?: string;
-  variant?: "primary" | "soft";
+  /** Texto visible en móvil, donde el botón comparte línea con el nombre. */
+  shortLabel?: string;
+  variant?: "primary" | "soft" | "soft-md-ghost";
   className?: string;
 }) {
   const href = publicProductUrl(product);
@@ -23,7 +26,7 @@ export function AmazonButton({
         title="Estamos verificando el enlace original de este producto."
       >
         <Clock size={15} strokeWidth={1.75} aria-hidden />
-        Enlace en revisión
+        {shortLabel ? "En revisión" : "Enlace en revisión"}
       </span>
     );
   }
@@ -36,7 +39,8 @@ export function AmazonButton({
       className={buttonClass({ variant, className })}
       aria-label={`${label}: ${product.name} (se abre en una pestaña nueva)`}
     >
-      {label}
+      {shortLabel && <span className="md:hidden">{shortLabel}</span>}
+      <span className={shortLabel ? "max-md:hidden" : undefined}>{label}</span>
       <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />
     </a>
   );

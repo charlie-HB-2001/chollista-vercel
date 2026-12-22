@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonClass } from "./button";
 
-export function PageHeader({ title, description, icon }: { title: string; description?: React.ReactNode; icon?: React.ReactNode }) {
+export function PageHeader({ title, description, icon, iconClassName = "bg-accent-soft text-accent-strong" }: { title: string; description?: React.ReactNode; icon?: React.ReactNode; iconClassName?: string }) {
   return (
     <div className="mb-5 flex items-start gap-3.5">
       {icon && (
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-field bg-accent-soft text-accent-strong">
+        <span className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-field ${iconClassName}`}>
           {icon}
         </span>
       )}

@@ -30,14 +30,16 @@ Están en `src/components`.
 | `SiteFooter` | `site-footer.tsx` | Pie con enlaces informativos y aviso de afiliado |
 | `SearchField` | `search-field.tsx` | Aspecto del campo de búsqueda. Lo usan los dos buscadores |
 | `SearchBar` | `search-bar.tsx` | Buscador de toda la web, con sugerencias (`/` o Ctrl/⌘+K) |
-| `SectionSearch` | `section-search.tsx` | Buscador de Chollos o Favoritos: filtra el listado de la página |
-| `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Categorías, recuento, vista y menús de orden y filtros (en móvil, dentro de un panel) |
-| `SectionCard` | `section-card.tsx` | Acceso grande a Chollos o a Favoritos, en la portada |
-| `CategoryCard` | `category-card.tsx` | Acceso a una categoría |
+| `SectionSearch` | `section-search.tsx` | Buscador de Chollos, de Favoritos o de una categoría: filtra el listado de la página |
+| `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Categorías (opcional), recuento, vista y menús. En móvil los menús van en un panel, salvo que solo haya uno |
+| `CategoryExplorer` | `category-explorer.tsx` | Listado de una página de categoría: chollos primero y favoritos después |
+| `UnverifiedNote` | `unverified-note.tsx` | Explica «Sin verificar» encima de los chollos sin comprobar |
+| `SectionCard` | `section-card.tsx` | Acceso a Chollos o a Favoritos en la portada, con su recuento |
+| `CategoryCard` | `category-card.tsx` | Acceso a una categoría, con su tono y su recuento |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
-| `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto, igual para Chollos y Favoritos |
+| `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. El chollo es una fila ancha o una tarjeta; el favorito, una tarjeta compacta o una fila, y siempre fila corta en móvil |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay, icono del tipo de producto |
-| `PriceDisplay`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación |
+| `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
 | `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
@@ -48,10 +50,12 @@ Están en `src/components`.
 
 ## Reglas
 
-- **Un solo buscador por pantalla:** en `/chollos` y `/favoritos`, el de la cabecera escribe `q` en la dirección y el listado la lee de ahí. Al quitar «En Chollos» o «En Favoritos» se busca en toda la web.
+- **Un solo buscador por pantalla:** en `/chollos`, `/favoritos` y `/categoria/…`, el de la cabecera escribe `q` en la dirección y el listado la lee de ahí. Al quitar la etiqueta («En Chollos», «En Cocina»…) se busca en toda la web.
 - **Un solo panel:** `layout.tsx` pone el contenido sobre un panel blanco. Los bloques de página no añaden otro panel alrededor.
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
 - **Altura de controles:** 44 px en móvil; 36 a 48 px desde 768 px.
+- **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
+- **Chollos sin comprobar:** llevan «Sin verificar» y la nota de `UnverifiedNote`. No se les pone fecha de fin si no se conoce.
 - **Precio anterior y descuento:** solo aparecen si se comprobaron en Amazon hace menos de 24 horas. Lo decide `PriceDisplay`.
 - **Fotos:** en cuanto un producto del listado tiene `image`, las tarjetas de ese listado pasan al marco de foto 4:3. La foto se ve completa, sin recortar ni deformar.
 - **Iconos de producto:** son orientativos. Los productos nuevos usan el de su categoría hasta que se añadan a `product-icon.tsx`.

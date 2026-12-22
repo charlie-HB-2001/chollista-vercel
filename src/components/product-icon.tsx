@@ -56,7 +56,7 @@ const icons: Record<string, typeof Tv> = {
 };
 
 /** Los productos sin icono propio usan el de su categoría. */
-export function ProductIcon({ productId, categoryId, size = 24, strokeWidth = 1.5 }: { productId: string; categoryId: CategoryId; size?: number; strokeWidth?: number }) {
+export function ProductIcon({ productId, categoryId, size = 24, strokeWidth = 1.5, className }: { productId: string; categoryId: CategoryId; size?: number; strokeWidth?: number; className?: string }) {
   const Icon = icons[productId];
-  return Icon ? <Icon size={size} strokeWidth={strokeWidth} aria-hidden /> : <CategoryIcon id={categoryId} size={size} strokeWidth={strokeWidth} />;
+  return Icon ? <Icon size={size} strokeWidth={strokeWidth} className={className} aria-hidden /> : <CategoryIcon id={categoryId} size={size} strokeWidth={strokeWidth} className={className} />;
 }

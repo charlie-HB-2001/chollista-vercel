@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProductCard } from "@/components/product-card";
+import { ProductCard, ProductRow } from "@/components/product-card";
 import { categoryGroups } from "@/data/category-groups";
 import { favorites } from "@/data/favorites";
 import { countByGroup } from "@/lib/category-counts";
@@ -11,7 +11,7 @@ import {
   favoriteFiltersToParams,
   filterFavorites,
 } from "@/lib/favorite-filters";
-import { favoriteListing, withOffers } from "@/lib/listing";
+import { dealListing, favoriteListing, withFavorites, withOffers } from "@/lib/listing";
 import { getDeals, getFavorites, getHomeSelection } from "@/lib/repository";
 import { withFavoriteFilterFields } from "@/lib/search-index";
 import { currentPrice } from "@/lib/verification";
@@ -151,13 +151,33 @@ describe("tarjeta de un favorito", () => {
   });
 });
 
+describe("fila y tarjeta de un chollo", () => {
+  const marked = withFavorites(deals, favs);
+  const render = (d: Parameters<typeof dealListing>[0]) => [ProductRow, ProductCard].map((View) => renderToStaticMarkup(<View item={dealListing(d)} />));
+
+  it("sin comprobar, dice «Sin verificar» y no enseña ningún precio", () => {
+    const d = marked[0];
+    for (const out of render({ ...d, pricing: { ...d.pricing, price: null, previousPrice: null, discountPercent: null, verifiedAt: null } })) {
+      expect(out).toContain("Sin verificar");
+      expect(out).toContain("Publicado el");
+      expect(out).toContain("El precio y la disponibilidad pueden cambiar.");
+      expect(out).not.toMatch(/€|\d %/);
+    }
+  });
+
+  it("enlaza a Favoritos solo si el producto está en el catálogo", () => {
+    expect(marked.filter((d) => d.inFavorites).map((d) => d.productId)).toEqual(["p-tapo-c200"]);
+    for (const d of marked) for (const out of render(d)) expect(out.includes("También en Favoritos")).toBe(d.inFavorites);
+  });
+});
+
 describe("portada", () => {
   it("no repite productos y no llama verificados a los que no lo están", async () => {
     const home = await getHomeSelection();
     const ids = [...home.homeDeals, ...home.homeFavorites].map((x) => x.productId);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(home.homeFavorites).toHaveLength(4);
-    expect(new Set(home.homeFavorites.map((f) => f.categoryId)).size).toBe(4);
+    expect(home.homeFavorites).toHaveLength(6);
+    expect(new Set(home.homeFavorites.map((f) => f.categoryId)).size).toBe(6);
     expect(home.dealsVerified).toBe(false);
   });
 });

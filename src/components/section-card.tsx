@@ -1,29 +1,21 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { PublicProduct } from "@/lib/types";
-import { ProductMedia } from "./product-media";
 
-/** Acceso grande a Chollos o a Favoritos, con una muestra de sus productos. */
-export function SectionCard({ href, title, text, count, icon, products }: { href: string; title: string; text: string; count: string; icon: React.ReactNode; products: PublicProduct[] }) {
+/** Acceso a Chollos o a Favoritos, con su número real de publicaciones. */
+export function SectionCard({ href, title, text, count, icon }: { href: string; title: string; text: string; count: number; icon: React.ReactNode }) {
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col rounded-panel border border-line bg-panel p-4 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-hover active:bg-subtle sm:p-5"
+      className="group flex h-full items-center gap-3.5 rounded-card border border-line bg-panel p-4 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-hover active:bg-subtle"
     >
-      <span className="flex items-center gap-2 text-heading font-semibold">
-        <span className="text-accent">{icon}</span>
-        {title}
+      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-field bg-accent-soft text-accent-strong">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[1rem] font-semibold leading-snug">
+          {title} <span className="tabular font-normal text-muted">{count}</span>
+        </span>
+        <span className="block text-label text-muted">{text}</span>
       </span>
-      <span className="mt-1 text-label text-muted">{text}</span>
-      <span className="mt-4 flex gap-2 max-sm:hidden" aria-hidden>
-        {products.map((p) => (
-          <ProductMedia key={p.id} product={p} variant="tile" />
-        ))}
-      </span>
-      <span className="mt-auto flex items-center justify-between gap-2 pt-4 text-label font-medium text-accent-strong">
-        <span className="tabular">{count}</span>
-        <ArrowRight size={18} strokeWidth={1.75} className="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
-      </span>
+      <ArrowRight size={18} strokeWidth={1.75} className="shrink-0 text-accent-strong transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
     </Link>
   );
 }

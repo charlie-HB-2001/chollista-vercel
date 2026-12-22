@@ -24,14 +24,18 @@ export interface ProductListing {
   publishedAt: string | null;
   /** Solo en Favoritos. */
   offer: FavoriteOffer | null;
+  /** Solo en Chollos: el producto está también en Favoritos. */
+  inFavorites: boolean;
 }
 
-export function dealListing(d: DealEntry): ProductListing {
-  return { id: d.id, kind: "deal", title: d.headline, text: d.summary, categoryName: d.category.name, product: d.product, pricing: d.pricing, publishedAt: d.publishedAt, offer: null };
+export type DealWithFavorite = DealEntry & { inFavorites?: boolean };
+
+export function dealListing(d: DealWithFavorite): ProductListing {
+  return { id: d.id, kind: "deal", title: d.headline, text: d.summary, categoryName: d.category.name, product: d.product, pricing: d.pricing, publishedAt: d.publishedAt, offer: null, inFavorites: d.inFavorites ?? false };
 }
 
 export function favoriteListing(f: FavoriteWithOffer): ProductListing {
-  return { id: f.id, kind: "favorite", title: f.product.name, text: f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, offer: f.offer ?? null };
+  return { id: f.id, kind: "favorite", title: f.product.name, text: f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, offer: f.offer ?? null, inFavorites: false };
 }
 
 /**
@@ -45,4 +49,10 @@ export function withOffers(favorites: FavoriteEntry[], deals: DealEntry[]): Favo
     if (d.pricing.verifiedAt && !offers.has(d.productId)) offers.set(d.productId, { title: d.headline, verifiedAt: d.pricing.verifiedAt });
   }
   return favorites.map((f) => ({ ...f, offer: offers.get(f.productId) }));
+}
+
+/** Señala los chollos cuyo producto forma parte del catálogo de Favoritos. */
+export function withFavorites<T extends DealEntry>(deals: T[], favorites: FavoriteEntry[]): (T & { inFavorites: boolean })[] {
+  const ids = new Set(favorites.map((f) => f.productId));
+  return deals.map((d) => ({ ...d, inFavorites: ids.has(d.productId) }));
 }

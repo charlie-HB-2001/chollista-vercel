@@ -81,7 +81,7 @@ export async function getDeals(): Promise<DealEntry[]> {
  * verificados. La selección de Favoritos reparte categorías y no repite productos
  * que ya salgan como chollo.
  */
-export async function getHomeSelection(dealLimit = 3, favoriteLimit = 4) {
+export async function getHomeSelection(dealLimit = 3, favoriteLimit = 6) {
   const [favorites, deals, now] = await Promise.all([getFavorites(), getDeals(), cachedNow()]);
   const verified = deals.filter((d) => priceStatus(d.pricing, now) === "verified");
   const homeDeals = (verified.length ? verified : deals).slice(0, dealLimit);

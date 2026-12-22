@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionCard } from "@/components/section-card";
+import { UnverifiedNote } from "@/components/unverified-note";
 import { categoryGroups } from "@/data/category-groups";
 import { associateTag } from "@/lib/amazon";
 import { countByGroup } from "@/lib/category-counts";
@@ -15,8 +16,6 @@ import { getHomeSelection } from "@/lib/repository";
 import { site } from "@/lib/site";
 
 export const metadata = { alternates: { canonical: "/" } };
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export default async function HomePage() {
   const { favorites, deals, homeDeals, dealsVerified, homeFavorites } = await getHomeSelection();
@@ -34,38 +33,27 @@ export default async function HomePage() {
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
-      {/* Propuesta de valor y accesos a las dos secciones */}
-      <section className="mb-9 grid items-center gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:gap-10 lg:pt-3">
-        <div>
-          <p className="text-label font-medium text-accent-strong">Productos y ofertas de Amazon España</p>
-          <h1 className="mt-1.5 max-w-xl text-[1.875rem] font-semibold leading-[1.15] tracking-[-0.03em] md:text-display">Encuentra tu próxima compra sin dar vueltas.</h1>
-          <p className="mt-2.5 max-w-lg text-body text-muted md:text-[1rem]">
-            Ofertas puntuales y una selección estable de productos en un solo sitio, ordenados por categorías.
-          </p>
-        </div>
-        <nav aria-label="Secciones principales" className="grid grid-cols-2 gap-3">
-          <SectionCard
-            href="/chollos"
-            title="Chollos"
-            text="Ofertas temporales, con su fecha de publicación."
-            count={plural(deals.length, "oferta", "ofertas")}
-            icon={<BadgePercent size={20} strokeWidth={1.75} aria-hidden />}
-            products={homeDeals.slice(0, 3).map((d) => d.product)}
-          />
-          <SectionCard
-            href="/favoritos"
-            title="Favoritos"
-            text="Productos para consultar en cualquier momento."
-            count={plural(favorites.length, "producto", "productos")}
-            icon={<Star size={20} strokeWidth={1.75} aria-hidden />}
-            products={homeFavorites.slice(0, 3).map((f) => f.product)}
-          />
+      <section className="mb-9">
+        <h1 className="text-[1.625rem] font-semibold leading-[1.2] tracking-[-0.03em] md:text-display">Encuentra tu próxima compra sin dar vueltas.</h1>
+        <p className="mt-2 max-w-3xl text-body text-muted md:text-[1rem]">Ofertas puntuales y una selección estable de productos de Amazon España, ordenados por categorías.</p>
+        <nav aria-label="Secciones principales" className="mt-5 grid gap-2.5 md:grid-cols-2 md:gap-3.5">
+          <SectionCard href="/chollos" title="Chollos" text="Ofertas temporales, con su fecha de publicación." count={deals.length} icon={<BadgePercent size={21} strokeWidth={1.75} aria-hidden />} />
+          <SectionCard href="/favoritos" title="Favoritos" text="Productos para consultar en cualquier momento." count={favorites.length} icon={<Star size={21} strokeWidth={1.75} aria-hidden />} />
         </nav>
       </section>
 
+      {homeDeals.length > 0 && (
+        <section className="mb-9">
+          <SectionTitle title={dealsVerified ? "Últimos chollos verificados" : "Últimos chollos"} href="/chollos" linkLabel={deals.length === 1 ? "Ver Chollos" : `Ver los ${deals.length} chollos`} />
+          <AffiliateNote className="mb-1" />
+          <UnverifiedNote deals={homeDeals} />
+          <ProductGrid items={homeDeals.map(dealListing)} view="list" />
+        </section>
+      )}
+
       <section className="mb-9">
         <SectionTitle title="Categorías" />
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
           {categoryGroups.map((g) => (
             <li key={g.id}>
               <CategoryCard group={g} count={counts[g.id] ?? 0} />
@@ -74,24 +62,16 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <AffiliateNote />
-
-      {homeDeals.length > 0 && (
-        <section className="mb-9">
-          <SectionTitle title={dealsVerified ? "Últimos chollos verificados" : "Últimos chollos"} href="/chollos" linkLabel="Ver todos" />
-          <ProductGrid items={homeDeals.map(dealListing)} stretch />
-        </section>
-      )}
-
       {homeFavorites.length > 0 && (
         <section className="mb-9">
-          <SectionTitle title="Selección de Favoritos" href="/favoritos" linkLabel="Ver catálogo" />
-          <ProductGrid items={homeFavorites.map(favoriteListing)} />
+          <SectionTitle title="De Favoritos" href="/favoritos" linkLabel={`Ver los ${favorites.length} productos`} />
+          {homeDeals.length === 0 && <AffiliateNote className="mb-3" />}
+          <ProductGrid items={homeFavorites.map(favoriteListing)} layout="home" />
         </section>
       )}
 
-      <section className="rounded-panel border border-line bg-panel p-5 md:p-6">
-        <h2 className="text-heading font-semibold">Transparencia</h2>
+      <section className="rounded-card bg-canvas p-5 md:p-6">
+        <h2 className="text-heading font-semibold">Cómo funciona Chollista</h2>
         <div className="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-3">
           {transparency.map(({ Icon, title, text }) => (
             <div key={title} className="flex gap-3">
@@ -104,7 +84,7 @@ export default async function HomePage() {
           ))}
         </div>
         <Link href="/transparencia" className={buttonClass({ variant: "outline", className: "mt-5" })}>
-          Cómo funciona Chollista
+          Más sobre la selección y los enlaces
         </Link>
       </section>
     </>

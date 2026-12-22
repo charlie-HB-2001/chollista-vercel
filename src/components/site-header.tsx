@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
 import { CircleHelp, LayoutGrid, Menu, Search, X } from "lucide-react";
+import { categoryGroups } from "@/data/category-groups";
 import type { SearchItem } from "@/lib/search-index";
 import { iconButtonClass } from "./button";
 import { sectionIcons } from "./category-icon";
@@ -19,7 +20,11 @@ type Panel = "menu" | "search" | null;
 const tabClass = "flex h-15 flex-1 flex-col items-center justify-center gap-1 text-[0.75rem] font-medium transition-colors active:bg-subtle";
 
 /** Páginas cuyo listado se filtra desde la cabecera. */
-const searchSections: Record<string, string | undefined> = { "/chollos": "Chollos", "/favoritos": "Favoritos" };
+const searchSections: Record<string, string | undefined> = {
+  "/chollos": "Chollos",
+  "/favoritos": "Favoritos",
+  ...Object.fromEntries(categoryGroups.map((g) => [`/categoria/${g.id}`, g.name])),
+};
 
 /**
  * Cabecera de toda la web, con el único buscador de cada página. Las secciones

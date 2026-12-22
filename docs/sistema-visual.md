@@ -1,6 +1,6 @@
 # Sistema visual
 
-22 de diciembre de 2026, documento 07. Diseño aprobado por el propietario en el paso 4. El paso 5 aplica lo compartido: colores, tipografía, cabecera, menús, botones, buscador, filtros y panel. **Inicio, las tarjetas de Chollos y las de Favoritos conservan su estructura hasta los pasos 6, 7 y 8.** La guía de uso vigente es `COMPONENTES.md`.
+22 de diciembre de 2026, documento 07. Diseño aprobado por el propietario en el paso 4. El paso 5 aplica lo compartido y los pasos 6, 7 y 8, las pantallas de Inicio, Chollos, Favoritos y categorías. Se añadió al dibujo una nota que explica «Sin verificar», el aviso de precio en cada chollo y seis favoritos en la portada, uno por categoría. La guía de uso vigente es `COMPONENTES.md`.
 
 Pantallas dibujadas: https://claude.ai/artifact/FsPFA5n7bXjiTdi82g44k3 (privadas del propietario). Usan productos y recuentos reales. El buscador, los filtros, las vistas y los menús funcionan. Los botones «Ver en Amazon» abren la ficha sin etiqueta de afiliado, para no registrar visitas de prueba; en la web la etiqueta no cambia.
 

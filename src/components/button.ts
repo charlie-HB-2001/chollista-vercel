@@ -1,4 +1,4 @@
-type Variant = "primary" | "soft" | "outline" | "ghost";
+type Variant = "primary" | "soft" | "outline" | "ghost" | "soft-md-ghost";
 type Size = "sm" | "md";
 
 const variants: Record<Variant, string> = {
@@ -6,6 +6,8 @@ const variants: Record<Variant, string> = {
   soft: "bg-accent-soft text-accent-strong hover:bg-accent hover:text-white active:bg-accent-strong",
   outline: "border border-line bg-panel text-ink-soft hover:border-line-strong hover:text-ink active:bg-subtle",
   ghost: "text-accent-strong hover:bg-accent-soft active:bg-accent-soft",
+  // Botón suave en móvil y enlace discreto desde 768 px, para listados largos.
+  "soft-md-ghost": "bg-accent-soft text-accent-strong hover:bg-active active:bg-active md:bg-transparent md:hover:bg-accent-soft",
 };
 
 /** Estilo común de botones y enlaces con aspecto de botón. */

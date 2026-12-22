@@ -25,10 +25,10 @@ import { currentQuery, useUrlFilters } from "./use-url-filters";
 
 export type ExplorerFavorite = FavoriteWithOffer & Pick<FilterableFavorite, "groupId" | "searchText">;
 
-const codec = { fromParams: favoriteFiltersFromParams, toParams: favoriteFiltersToParams };
+export const favoritesCodec = { fromParams: favoriteFiltersFromParams, toParams: favoriteFiltersToParams };
 
 export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFavorite[]; urlQuery?: string }) {
-  const { filters: requested, update } = useUrlFilters(urlQuery, codec);
+  const { filters: requested, update } = useUrlFilters(urlQuery, favoritesCodec);
   const [view, setView] = useState<ViewMode>("grid");
 
   const sorts = useMemo(() => availableFavoriteSorts(items), [items]);
@@ -59,15 +59,13 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
     );
   }
 
-  const show = (list: ExplorerFavorite[]) => <ProductGrid items={list.map(favoriteListing)} view={view} />;
+  const show = (list: ExplorerFavorite[], showCategory = true) => <ProductGrid items={list.map(favoriteListing)} view={view} showCategory={showCategory} />;
   const ungrouped = results.filter((r) => r.groupId === null);
 
   return (
     <div>
       <FilterPanel
-        group={filters.group}
-        onGroup={(v) => set("group", v)}
-        counts={counts}
+        groups={{ value: filters.group, onChange: (v) => set("group", v), counts }}
         view={view}
         onView={setView}
         resultText={`${results.length} ${results.length === 1 ? "producto" : "productos"}`}
@@ -101,7 +99,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
             return list.length ? (
               <section key={g.id} id={g.id}>
                 <SectionTitle title={g.name} count={list.length} icon={<GroupIcon id={g.id} size={20} className={groupTone[g.id].text} />} />
-                {show(list)}
+                {show(list, false)}
               </section>
             ) : null;
           })}

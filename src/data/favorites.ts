@@ -35,10 +35,11 @@ const favoriteProductIds = [
  */
 const details: Record<string, Partial<Pick<FavoritePublication, "publishedAt" | "status">>> = {};
 
-/** Productos que pueden salir en la selección de la portada, que enseña cuatro. */
+/** Productos que pueden salir en la selección de la portada, que enseña seis, uno por categoría si es posible. */
 const homeHighlights = new Set([
   "p-ninja-luxe-pro", "p-tapo-c200", "p-philips-oneblade-360", "p-chillys-switch",
   "p-lefant-m1", "p-medicube-jelly-cream", "p-anker-nano-ii-65w", "p-joseph-joseph-mandolina",
+  "p-playdoh-24",
 ]);
 
 export const favorites: (FavoritePublication & { featured: boolean })[] =

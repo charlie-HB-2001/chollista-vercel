@@ -19,16 +19,16 @@ import {
   type FilterableDeal,
   type ViewMode,
 } from "@/lib/deal-filters";
-import { dealListing } from "@/lib/listing";
-import type { DealEntry } from "@/lib/repository";
+import { dealListing, type DealWithFavorite } from "@/lib/listing";
 import { buttonClass } from "./button";
 import { filterMenu, FilterPanel } from "./filter-panel";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
+import { UnverifiedNote } from "./unverified-note";
 import { useNow } from "./use-now";
 import { currentQuery, useUrlFilters } from "./use-url-filters";
 
-export type ExplorerDeal = DealEntry & Pick<FilterableDeal, "groupId" | "searchText">;
+export type ExplorerDeal = DealWithFavorite & Pick<FilterableDeal, "groupId" | "searchText">;
 
 const PAGE_SIZE = 24;
 const codec = { fromParams: filtersFromParams, toParams: filtersToParams };
@@ -39,7 +39,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   const [more, setMore] = useState({ filters: requested, visible: PAGE_SIZE });
   const visible = more.filters === requested ? more.visible : PAGE_SIZE;
   const showMore = () => setMore({ filters: requested, visible: visible + PAGE_SIZE });
-  const [view, setView] = useState<ViewMode>("grid");
+  const [view, setView] = useState<ViewMode>("list");
   const now = useNow();
 
   const items = useMemo(() => deals.map((d) => ({ ...d, ...verifiedFields(d.pricing, now) })), [deals, now]);
@@ -73,9 +73,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   return (
     <div>
       <FilterPanel
-        group={filters.group}
-        onGroup={(v) => set("group", v)}
-        counts={counts}
+        groups={{ value: filters.group, onChange: (v) => set("group", v), counts }}
         view={view}
         onView={setView}
         resultText={`${results.length} ${results.length === 1 ? "chollo" : "chollos"}`}
@@ -90,7 +88,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
       />
 
       {/* El encabezado mantiene el orden de títulos (h1, h2, h3) para lectores de pantalla. */}
-      <section className="mt-5">
+      <section className="mt-4">
         <h2 className="sr-only">Resultados</h2>
         {results.length === 0 ? (
           <EmptyState
@@ -104,6 +102,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
           />
         ) : (
           <>
+            <UnverifiedNote deals={shown} className={view === "grid" ? "mb-4" : ""} />
             <ProductGrid items={shown.map(dealListing)} view={view} />
             {shown.length < results.length && (
               <div className="mt-6 flex flex-col items-center gap-2">

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BadgePercent } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { DealsExplorer } from "@/components/deals-explorer";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { DealsFromUrl } from "@/components/url-params";
 import { publicProductUrl } from "@/lib/amazon";
-import { getDeals } from "@/lib/repository";
+import { withFavorites } from "@/lib/listing";
+import { getDeals, getFavorites } from "@/lib/repository";
 import { withDealFilterFields } from "@/lib/search-index";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ChollosPage() {
-  const deals = (await getDeals()).map(withDealFilterFields);
+  const deals = withFavorites(await getDeals(), await getFavorites()).map(withDealFilterFields);
 
   return (
     <>
@@ -38,9 +38,8 @@ export default async function ChollosPage() {
         }}
       />
       <PageHeader
-        icon={<BadgePercent size={22} strokeWidth={1.75} />}
         title="Chollos"
-        description="Ofertas seleccionadas de Amazon España, con su fecha de publicación. Consulta el precio actual y la disponibilidad en Amazon."
+        description="Ofertas temporales de Amazon España, con su fecha de publicación. Consulta el precio actual y la disponibilidad en Amazon."
       />
       <AffiliateNote />
       <Suspense fallback={<DealsExplorer deals={deals} />}>

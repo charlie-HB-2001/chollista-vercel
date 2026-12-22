@@ -49,7 +49,7 @@ function SelectMenu({ menu, block = false }: { menu: FilterMenu; block?: boolean
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${block ? "h-12 w-full text-base" : "h-10 text-label"} cursor-pointer appearance-none rounded-control border pl-3 pr-8 font-medium transition-colors ${
+        className={`${block ? "h-12 w-full text-base" : "h-11 text-base md:h-10 md:text-label"} cursor-pointer appearance-none rounded-control border pl-3 pr-8 font-medium transition-colors ${
           active ? "border-accent bg-accent-soft text-accent-strong" : "border-line-field bg-panel text-ink-soft hover:border-ink-soft"
         }`}
       >
@@ -116,6 +116,7 @@ function MobileFilters({ menus, resultText, onClear }: { menus: FilterMenu[]; re
   );
 }
 
+/** En móvil no aparece: los listados ya son filas. */
 function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMode) => void }) {
   const button = (mode: ViewMode, Icon: typeof List, label: string) => (
     <button
@@ -124,7 +125,7 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
       aria-label={label}
       title={label}
       onClick={() => onChange(mode)}
-      className={`inline-flex h-10 w-11 items-center justify-center rounded-lg md:h-8 md:w-10 transition-colors ${
+      className={`inline-flex h-8 w-10 items-center justify-center rounded-lg transition-colors ${
         value === mode ? "bg-panel text-accent-strong shadow-xs" : "text-muted hover:text-ink"
       }`}
     >
@@ -132,17 +133,32 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
     </button>
   );
   return (
-    <div role="group" aria-label="Vista" className="inline-flex h-11 shrink-0 items-center gap-0.5 rounded-control bg-subtle p-0.5 md:h-10 md:p-1">
+    <div role="group" aria-label="Vista" className="hidden h-10 shrink-0 items-center gap-0.5 rounded-control bg-subtle p-1 md:inline-flex">
       {button("grid", LayoutGrid, "Vista de cuadrícula")}
       {button("list", List, "Vista de lista")}
     </div>
   );
 }
 
+function GroupChips({ value, onChange, counts }: NonNullable<FilterPanelProps["groups"]>) {
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  return (
+    <div role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
+      <FilterChip active={value === "all"} onClick={() => onChange("all")} count={total}>
+        Todas
+      </FilterChip>
+      {categoryGroups.map((g) => (
+        <FilterChip key={g.id} active={value === g.id} onClick={() => onChange(g.id)} count={counts[g.id] ?? 0} icon={<GroupIcon id={g.id} size={16} className={value === g.id ? "" : groupTone[g.id].text} />}>
+          {g.name}
+        </FilterChip>
+      ))}
+    </div>
+  );
+}
+
 interface FilterPanelProps {
-  group: GroupId | "all";
-  onGroup: (v: GroupId | "all") => void;
-  counts: Partial<Record<GroupId, number>>;
+  /** Filtro por categoría. No lo llevan las páginas de una sola categoría. */
+  groups?: { value: GroupId | "all"; onChange: (v: GroupId | "all") => void; counts: Partial<Record<GroupId, number>> };
   view: ViewMode;
   onView: (v: ViewMode) => void;
   /** Texto del recuento, p. ej. «43 productos». */
@@ -154,24 +170,16 @@ interface FilterPanelProps {
 }
 
 /** Categorías, recuento, menús y vista de un listado. El buscador está en la cabecera. */
-export function FilterPanel({ group, onGroup, counts, view, onView, resultText, onClear, menus = [] }: FilterPanelProps) {
-  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+export function FilterPanel({ groups, view, onView, resultText, onClear, menus = [] }: FilterPanelProps) {
   // Un menú con una sola opción no filtra nada: se muestra como texto.
   const choices = menus.filter((m) => m.options.length > 1);
+  // Con un único menú no hace falta abrir el panel de móvil.
+  const single = menus.length === 1;
   const fixed = menus.filter((m) => m.options.length === 1);
   return (
     <section aria-label="Filtros" className="border-b border-line pb-4">
-      <div role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
-        <FilterChip active={group === "all"} onClick={() => onGroup("all")} count={total}>
-          Todas
-        </FilterChip>
-        {categoryGroups.map((g) => (
-          <FilterChip key={g.id} active={group === g.id} onClick={() => onGroup(g.id)} count={counts[g.id] ?? 0} icon={<GroupIcon id={g.id} size={16} className={group === g.id ? "" : groupTone[g.id].text} />}>
-            {g.name}
-          </FilterChip>
-        ))}
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 md:gap-2.5">
+      {groups && <GroupChips {...groups} />}
+      <div className={`flex flex-wrap items-center gap-2 md:gap-2.5 ${groups ? "mt-3" : ""}`}>
         <p className="tabular mr-auto whitespace-nowrap text-label font-semibold" aria-live="polite">
           {resultText}
         </p>
@@ -189,12 +197,12 @@ export function FilterPanel({ group, onGroup, counts, view, onView, resultText, 
         ))}
         {choices.length > 0 && (
           <>
-            <div className="hidden flex-wrap gap-2 md:flex">
+            <div className={`flex-wrap gap-2 md:flex ${single ? "flex" : "hidden"}`}>
               {choices.map((m) => (
                 <SelectMenu key={m.label} menu={m} />
               ))}
             </div>
-            <MobileFilters menus={choices} resultText={resultText} onClear={onClear} />
+            {!single && <MobileFilters menus={choices} resultText={resultText} onClear={onClear} />}
           </>
         )}
         <ViewToggle value={view} onChange={onView} />

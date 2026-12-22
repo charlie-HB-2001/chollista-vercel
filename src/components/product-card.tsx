@@ -1,125 +1,149 @@
-import { CalendarDays } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, Star } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import type { ProductListing } from "@/lib/listing";
 import { AmazonButton } from "./amazon-button";
+import { categoryTone } from "./category-icon";
 import { FavoritePrice, OfferHint } from "./favorite-extras";
-import { PriceDisplay } from "./price-display";
+import { PriceDisplay, PriceStatusBadge } from "./price-display";
 import { ProductMedia } from "./product-media";
 
-function PublishedDate({ iso }: { iso: string }) {
+type Media = "tile" | "photo";
+
+/** Categoría, con su tono, y marca en una línea. */
+function Meta({ item, category = true }: { item: ProductListing; category?: boolean }) {
+  const { brand, categoryId } = item.product;
+  // Sin marca se dice la categoría, para no dejar la línea vacía.
+  const showCategory = category || !brand;
   return (
-    <time dateTime={iso} className="tabular inline-flex items-center gap-1.5 whitespace-nowrap text-caption text-muted">
-      <CalendarDays size={14} strokeWidth={1.75} aria-hidden />
-      <span className="sr-only">Publicado el </span>
-      {formatDate(iso)}
-    </time>
-  );
-}
-
-function Action({ item, className }: { item: ProductListing; className?: string }) {
-  return item.kind === "deal" ? (
-    <AmazonButton product={item.product} variant="primary" className={className} />
-  ) : (
-    <AmazonButton product={item.product} className={className} />
-  );
-}
-
-/** En Favoritos el precio solo aparece si está verificado y vigente. */
-function Price({ item, className }: { item: ProductListing; className?: string }) {
-  if (!item.pricing) return null;
-  return item.kind === "deal" ? <PriceDisplay pricing={item.pricing} className={className} /> : <FavoritePrice pricing={item.pricing} className={className} />;
-}
-
-/** Un chollo sin precio que mostrar no lleva PriceDisplay: aquí se dice que sigue sin comprobar. */
-function DealNotice({ item }: { item: ProductListing }) {
-  if (item.kind !== "deal" || !item.pricing) return null;
-  return (
-    <p className="text-caption text-muted">
-      {item.pricing.price === null && <span className="font-medium text-ink-soft">Sin verificar. </span>}
-      El precio y la disponibilidad pueden cambiar.
+    <p className="truncate text-caption text-muted">
+      {showCategory && <span className={`font-semibold ${categoryTone(categoryId).text}`}>{item.categoryName}</span>}
+      {showCategory && brand && " · "}
+      {brand}
     </p>
   );
 }
 
-/**
- * Tarjeta única para Chollos y Favoritos. Título y texto tienen un máximo de
- * líneas, y la acción queda siempre abajo, alineada con el resto de la fila.
- */
-export function ProductCard({ item, media }: { item: ProductListing; media: "tile" | "photo" }) {
-  const { product, publishedAt } = item;
-  const meta = (
-    <div className="min-w-0">
-      <p className="truncate text-caption font-medium text-accent-strong">{item.categoryName}</p>
-      {product.brand && <p className="truncate text-caption text-muted">{product.brand}</p>}
+/** Precio con su estado, o solo el estado si no hay precio que enseñar, y la fecha de publicación. */
+function DealStatus({ item, className = "" }: { item: ProductListing; className?: string }) {
+  if (!item.pricing) return null;
+  return (
+    <div className={className}>
+      {item.pricing.price === null ? <PriceStatusBadge pricing={item.pricing} /> : <PriceDisplay pricing={item.pricing} />}
+      {item.publishedAt && (
+        <time dateTime={item.publishedAt} className="tabular inline-flex items-center gap-1.5 whitespace-nowrap text-caption text-muted">
+          <CalendarDays size={14} strokeWidth={1.75} aria-hidden />
+          Publicado el {formatDate(item.publishedAt)}
+        </time>
+      )}
     </div>
   );
+}
+
+const DealNotice = ({ className = "" }: { className?: string }) => <p className={`text-caption text-muted ${className}`}>El precio y la disponibilidad pueden cambiar.</p>;
+
+/** El mismo producto está en el catálogo estable. */
+function FavoriteLink({ item, className = "" }: { item: ProductListing; className?: string }) {
+  if (!item.inFavorites) return null;
   return (
-    <article
-      id={item.id}
-      className="@container flex h-full flex-col rounded-card border border-line bg-panel p-4 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-hover"
-    >
-      {media === "photo" ? (
-        <>
-          <ProductMedia product={product} variant="photo" />
-          <div className="mt-3">{meta}</div>
-        </>
-      ) : (
-        <div className="flex items-center gap-3">
-          <ProductMedia product={product} variant="tile" />
-          {meta}
-        </div>
-      )}
-      <h3 className="mt-3 line-clamp-2 text-[1rem] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
-      <p className="mb-4 mt-1 line-clamp-3 text-label text-muted">{item.text}</p>
-      <Price item={item} className="mb-4" />
-      {item.offer && <OfferHint offer={item.offer} className="mb-3" />}
-      {/* En tarjetas estrechas la fecha y el botón no caben en una línea. */}
-      <div className="mt-auto flex flex-col gap-2.5 @2xs:flex-row @2xs:items-center @2xs:justify-between">
-        {publishedAt && <PublishedDate iso={publishedAt} />}
-        <Action item={item} className={publishedAt ? "" : "w-full"} />
+    <Link href={`/favoritos?q=${encodeURIComponent(item.product.name)}`} className={`inline-flex items-center gap-1.5 text-caption font-medium text-accent-strong hover:underline max-md:min-h-11 ${className}`}>
+      <Star size={14} strokeWidth={1.75} aria-hidden />
+      También en Favoritos
+    </Link>
+  );
+}
+
+const cardClass = "rounded-card border border-line bg-panel p-4 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-hover";
+
+/** Un chollo en una fila ancha; en móvil, sus partes se apilan. */
+function DealRow({ item }: { item: ProductListing }) {
+  return (
+    <article id={item.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3.5 gap-y-2.5 py-4 md:grid-cols-[4.5rem_minmax(0,1fr)_auto] md:items-center md:gap-x-5 md:gap-y-1 xl:grid-cols-[4.5rem_minmax(0,1fr)_12rem_auto]">
+      <ProductMedia product={item.product} variant="large" className="md:row-span-3 md:self-start xl:row-span-2 xl:row-start-1 xl:self-center" />
+      <div className="min-w-0 max-md:self-center md:self-end">
+        <Meta item={item} />
+        <h3 className="mt-0.5 line-clamp-2 text-[1rem] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
       </div>
-      {item.kind === "deal" && (
-        <div className="mt-3 border-t border-line pt-2.5">
-          <DealNotice item={item} />
-        </div>
-      )}
+      <div className="col-span-2 md:col-span-1 md:col-start-2 md:self-start">
+        <p className="line-clamp-2 text-label text-muted">{item.text}</p>
+        <DealNotice className="mt-0.5" />
+        <FavoriteLink item={item} className="md:mt-1" />
+      </div>
+      <DealStatus item={item} className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:col-span-1 md:col-start-2 md:mt-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:flex-col xl:items-start" />
+      <AmazonButton product={item.product} variant="primary" className="col-span-2 md:col-span-1 md:col-start-3 md:row-span-3 md:row-start-1 xl:col-start-4 xl:row-span-2 xl:row-start-1" />
     </article>
   );
 }
 
-/** Clases de la fila cuando cabe en una línea. Con precio necesita más ancho. */
-const rowLayout = {
-  plain: { row: "md:flex md:px-4", main: "md:flex-1", title: "md:line-clamp-1", inlineMeta: "md:hidden", meta: "md:block", end: "md:justify-end", action: "w-full md:w-auto" },
-  priced: { row: "xl:flex xl:px-4", main: "xl:flex-1", title: "xl:line-clamp-1", inlineMeta: "xl:hidden", meta: "xl:block", end: "xl:justify-end", action: "w-full xl:w-auto" },
-};
+function DealCard({ item, media }: { item: ProductListing; media: Media }) {
+  return (
+    <article id={item.id} className={`flex h-full flex-col ${cardClass}`}>
+      <div className={media === "photo" ? "space-y-3" : "flex items-center gap-3"}>
+        <ProductMedia product={item.product} variant={media} />
+        <div className="min-w-0">
+          <Meta item={item} />
+          <h3 className="mt-0.5 line-clamp-2 text-[1rem] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
+        </div>
+      </div>
+      <p className="mb-3 mt-3 line-clamp-3 text-label text-muted">{item.text}</p>
+      <DealStatus item={item} className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5" />
+      <FavoriteLink item={item} className="mt-2" />
+      <AmazonButton product={item.product} variant="primary" className="mt-3 w-full" />
+      <DealNotice className="mt-2.5" />
+    </article>
+  );
+}
 
-/** El mismo producto en una línea, para la vista de lista. */
-export function ProductRow({ item }: { item: ProductListing }) {
-  const { product, pricing, publishedAt } = item;
-  const hasPrice = pricing !== null && pricing.price !== null;
-  const layout = hasPrice ? rowLayout.priced : rowLayout.plain;
+/**
+ * Un favorito. En móvil siempre es una fila corta, para recorrer el catálogo
+ * deprisa; desde 768 px, una tarjeta compacta o una fila con descripción.
+ */
+function FavoriteItem({ item, view, media, showCategory }: { item: ProductListing; view: "card" | "row"; media: Media; showCategory: boolean }) {
+  const card = view === "card";
+  const photo = card && media === "photo";
+  const full = card ? "col-span-full" : "col-span-full md:col-span-1 md:col-start-2";
   return (
     <article
       id={item.id}
-      className={`grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 px-3 py-3 transition-colors duration-150 hover:bg-accent-softer ${layout.row}`}
+      className={`grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-line max-md:py-3 ${
+        card
+          ? `md:h-full md:grid-cols-[3.25rem_minmax(0,1fr)] md:gap-y-3 md:rounded-card md:border md:bg-panel md:px-4 md:pb-2 md:pt-4 md:transition-[border-color,box-shadow] md:duration-150 md:hover:border-line-strong md:hover:shadow-hover ${photo ? "md:grid-rows-[auto_auto_1fr]" : "md:grid-rows-[auto_1fr]"}`
+          : "md:grid-cols-[3.25rem_minmax(0,1fr)_auto] md:gap-x-4 md:gap-y-0.5 md:py-3"
+      }`}
     >
-      <ProductMedia product={product} variant="tile" />
-      <div className={`min-w-0 ${layout.main}`}>
-        <h3 className={`line-clamp-2 text-body font-semibold leading-snug ${layout.title}`}>{item.title}</h3>
-        <p className="mt-0.5 line-clamp-1 text-label text-muted">{item.text}</p>
-        <p className={`mt-0.5 truncate text-caption text-ink-soft ${layout.inlineMeta}`}>{[item.categoryName, product.brand].filter(Boolean).join(" · ")}</p>
-        <DealNotice item={item} />
-        {item.offer && <OfferHint offer={item.offer} className="mt-1" />}
+      <ProductMedia product={item.product} variant={photo ? "photo-md" : "small"} className={photo ? "md:col-span-full" : card ? "" : "md:row-span-2"} />
+      <div className={`min-w-0 ${photo ? "md:col-span-full" : ""}`}>
+        <h3 className="line-clamp-2 text-body font-semibold leading-snug">{item.title}</h3>
+        <Meta item={item} category={showCategory} />
       </div>
-      <div className={`hidden w-36 shrink-0 text-caption ${layout.meta}`}>
-        <p className="truncate text-ink-soft">{item.categoryName}</p>
-        <p className="truncate text-muted">{product.brand}</p>
-      </div>
-      {hasPrice && <Price item={item} className="col-span-2 xl:w-52 xl:shrink-0" />}
-      <div className={`col-span-2 flex items-center justify-between gap-3 ${layout.end}`}>
-        {publishedAt && <PublishedDate iso={publishedAt} />}
-        <Action item={item} className={publishedAt ? "" : layout.action} />
+      <p className={`max-md:hidden text-label text-muted ${full} ${card ? "line-clamp-2 self-start" : "line-clamp-1"}`}>{item.text}</p>
+      {(item.pricing || item.offer) && (
+        <div className={`${full} empty:hidden`}>
+          {item.pricing && <FavoritePrice pricing={item.pricing} />}
+          {item.offer && <OfferHint offer={item.offer} className="max-md:min-h-11" />}
+        </div>
+      )}
+      {/* En móvil el botón va junto al nombre y su texto visible es más corto. */}
+      <div className={`max-md:col-start-3 max-md:row-start-1 ${card ? "md:col-span-full md:border-t md:border-line md:pt-2" : "md:col-start-3 md:row-span-2 md:row-start-1"}`}>
+        <AmazonButton product={item.product} shortLabel="Amazon" variant={card ? "soft-md-ghost" : "soft"} className={card ? "max-md:px-3 md:-ml-3 md:px-3" : "max-md:px-3"} />
       </div>
     </article>
   );
+}
+
+interface ProductCardProps {
+  item: ProductListing;
+  media?: Media;
+  /** En un listado ya agrupado por categoría no hace falta repetirla. */
+  showCategory?: boolean;
+}
+
+/** Tarjeta para la vista de cuadrícula. */
+export function ProductCard({ item, media = "tile", showCategory = true }: ProductCardProps) {
+  return item.kind === "deal" ? <DealCard item={item} media={media} /> : <FavoriteItem item={item} view="card" media={media} showCategory={showCategory} />;
+}
+
+/** El mismo producto en una fila, para la vista de lista. */
+export function ProductRow({ item, showCategory = true }: ProductCardProps) {
+  return item.kind === "deal" ? <DealRow item={item} /> : <FavoriteItem item={item} view="row" media="tile" showCategory={showCategory} />;
 }
