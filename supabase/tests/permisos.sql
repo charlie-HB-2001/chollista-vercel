@@ -23,12 +23,12 @@ insert into products (id, slug, name, description, category_id, asin, status, re
   ('10000000-0000-0000-0000-000000000001', 'a', 'A', 'a', 'tecnologia', 'B000000001', 'active', 'nota interna'),
   ('10000000-0000-0000-0000-000000000002', 'b', 'B', 'b', 'tecnologia', 'B000000002', 'pending_review', null),
   ('10000000-0000-0000-0000-000000000003', 'c', 'C', 'c', 'tecnologia', 'B000000003', 'rejected', null);
-insert into favorites (product_id, category_id, status) select id, 'tecnologia', 'published' from products;
-insert into deals (product_id, category_id, headline, status, valid_until) values
-  ('10000000-0000-0000-0000-000000000001', 'tecnologia', 'vigente', 'published', null),
-  ('10000000-0000-0000-0000-000000000001', 'tecnologia', 'caducado', 'published', now() - interval '1 day'),
-  ('10000000-0000-0000-0000-000000000001', 'tecnologia', 'pendiente', 'pending', null),
-  ('10000000-0000-0000-0000-000000000003', 'tecnologia', 'rechazado', 'published', null);
+insert into favorites (product_id, category_id, status, published_at) select id, 'tecnologia', 'published', now() from products;
+insert into deals (product_id, category_id, headline, status, published_at, valid_until) values
+  ('10000000-0000-0000-0000-000000000001', 'tecnologia', 'vigente', 'published', now(), null),
+  ('10000000-0000-0000-0000-000000000001', 'tecnologia', 'caducado', 'published', now() - interval '2 days', now() - interval '1 day'),
+  ('10000000-0000-0000-0000-000000000001', 'tecnologia', 'pendiente', 'pending', null, null),
+  ('10000000-0000-0000-0000-000000000003', 'tecnologia', 'rechazado', 'published', now(), null);
 insert into creators (id, name, contact_email) values ('20000000-0000-0000-0000-000000000001', 'Creador', 'privado@example.com');
 
 -- Público
@@ -121,7 +121,7 @@ reset role;
 select pg_temp.equal('queda ligado al producto', (select product_id from source_posts), '10000000-0000-0000-0000-000000000001'::uuid);
 
 -- Una edición retira el chollo ya publicado, y un mensaje no da lugar a dos
-insert into deals (product_id, category_id, headline, status, source_post_id) values ('10000000-0000-0000-0000-000000000001', 'tecnologia', 'de canal', 'published', :'post_id');
+insert into deals (product_id, category_id, headline, status, published_at, source_post_id) values ('10000000-0000-0000-0000-000000000001', 'tecnologia', 'de canal', 'published', now(), :'post_id');
 do $$
 begin
   insert into deals (product_id, category_id, headline, source_post_id) select product_id, category_id, 'repetido', source_post_id from deals where source_post_id is not null;

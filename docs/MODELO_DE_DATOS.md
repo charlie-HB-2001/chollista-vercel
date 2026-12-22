@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Los tipos están en `src/lib/types.ts` y los validadores en `src/lib/catalog/validators.ts`. `supabase/migrations` contiene el esquema equivalente, que sigue siendo un borrador sin aplicar.
+Los tipos están en `src/lib/types.ts` y los validadores en `src/lib/catalog/validators.ts`. `supabase/migrations` contiene el esquema equivalente, probado en local y sin aplicar en ningún proyecto real. La correspondencia entre los dos está en [SUPABASE.md](SUPABASE.md).
 
 | Archivo | Contenido | Cómo se cambia |
 |---|---|---|

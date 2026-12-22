@@ -11,7 +11,7 @@ Se definen en Vercel (Settings → Environment Variables), nunca en el repositor
 | `LEGAL_OWNER_NAME`, `LEGAL_OWNER_NIF`, `LEGAL_OWNER_ADDRESS`, `LEGAL_CONTACT_EMAIL` | No, pero son datos personales | **Necesarias para el lanzamiento** |
 | `AMAZON_CREATORS_CREDENTIAL_ID` | Sí | Cuando Amazon dé acceso a la API |
 | `AMAZON_CREATORS_CREDENTIAL_SECRET` | Sí | Cuando Amazon dé acceso a la API |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No: las protegen los permisos de la base de datos | Futura, con el panel. El código aún no las lee |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No: las protegen los permisos de la base de datos | Futura, con el panel. La web aún no las lee ([guía](SUPABASE.md)) |
 | `AUTOMATION_DATABASE_URL` | Sí | Futura, con el webhook. Usuario con el rol `chollista_automation` |
 | `TELEGRAM_WEBHOOK_SECRET` | Sí | Futura, con el webhook |
 | `TELEGRAM_BOT_TOKEN` | Sí | Futura. Solo hace falta al configurar el bot; la web no la necesita para recibir |
@@ -25,7 +25,7 @@ npm ci
 npm run lint && npm run typecheck && npm test && npm run build
 npm start                                        # en otra terminal
 npm run check:site -- http://localhost:3000
-npm run test:db                                  # necesita un PostgreSQL local
+npm run test:db                                  # necesita un PostgreSQL local con pg_dump
 ```
 
 GitHub ejecuta lo mismo en cada cambio que se sube, en cualquier rama (`.github/workflows/comprobaciones.yml`).
@@ -77,4 +77,6 @@ select channel_name, last_event_at from sources where status = 'active' and coal
 
 Para restaurar: proyecto nuevo, aplicar el esquema, cargar los datos, comprobar y cambiar las variables en Vercel. No restaurar encima del proyecto dañado.
 
-Este procedimiento no se ha probado, porque no hay proyecto de Supabase.
+La copia guarda también las cuentas del panel, con sus contraseñas cifradas: trátala como un secreto.
+
+El 22 de diciembre de 2026 se probó con `supabase db dump --data-only` sobre un Supabase completo en local: copia, base vaciada, esquema aplicado, datos restaurados y catálogo, cuentas y auditoría iguales. **Falta repetirlo en un proyecto real.**

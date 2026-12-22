@@ -11,6 +11,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check:site": "tsx scripts/check-site.mts",
     "test:db": "bash supabase/tests/run.sh",
+    "db:export": "tsx scripts/db-export.ts",
+    "db:compare": "tsx scripts/db-compare.ts",
+    "check:supabase": "tsx --env-file-if-exists=.env.local scripts/check-supabase.mts",
     "catalog:import": "tsx scripts/catalog-import.ts",
     "catalog:restore": "tsx scripts/catalog-restore.ts",
     "catalog:report": "tsx scripts/catalog-report.ts"

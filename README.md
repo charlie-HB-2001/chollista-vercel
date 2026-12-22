@@ -84,7 +84,14 @@ Las fichas muestran un icono del tipo de producto hasta que haya imágenes autor
 
 ### Supabase (fase 2)
 
-`supabase/migrations` contiene el esquema propuesto (tablas, índices y políticas RLS), sin aplicar todavía. `npm run test:db` lo prueba en local. Para conectarlo, sustituye las funciones de `src/lib/repository.ts` por consultas a Supabase manteniendo sus firmas.
+`supabase/migrations` contiene el esquema (tablas, índices y políticas RLS), probado en local y sin aplicar en ningún proyecto real. La web sigue leyendo `src/data`. El diseño, el plan de migración y la guía para conectar un proyecto están en [`docs/SUPABASE.md`](docs/SUPABASE.md).
+
+| Comando | Qué hace |
+|---|---|
+| `npm run test:db` | Prueba migraciones, permisos, carga y restauración en un PostgreSQL local |
+| `npm run db:export` | Copia el catálogo y prepara el SQL para cargarlo |
+| `npm run db:compare -- archivo.json` | Compara lo que hay en Supabase con la web |
+| `npm run check:supabase` | Prueba los permisos del proyecto de prueba con sesiones reales |
 
 ## Seguridad y automatización
 

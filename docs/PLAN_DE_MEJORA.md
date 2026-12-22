@@ -19,6 +19,8 @@ Auditoría del 21 de diciembre de 2026 sobre el commit `fde0f8d` (rama `main`). 
 
 **Seguridad y automatización, 21 de diciembre de 2026.** Resuelve M1, M9 y las cabeceras de B7. M8 queda corregido en `0003_permisos_y_automatizacion.sql`, salvo la carga de datos y la correspondencia de identificadores; sigue sin aplicarse en Supabase. Telegram y el panel están diseñados, no conectados. Ver `docs/AUTOMATIZACION.md`, `docs/PANEL.md` y `docs/OPERACIONES.md`.
 
+**Datos y Supabase, 22 de diciembre de 2026.** Completa M8: `0004_catalogo_consolidado.sql` añade los identificadores de la web, las reglas del catálogo y los límites del editor, y hay copia, carga y comparación. Probado en local; falta el proyecto real. Ver `docs/SUPABASE.md`.
+
 ## 1. Resumen del estado actual
 
 La base es sana y se puede evolucionar sin rehacerla. El proyecto instala, compila y pasa sus 18 pruebas, sin errores de JavaScript ni desbordes horizontales en las páginas revisadas.

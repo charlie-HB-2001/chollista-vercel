@@ -43,4 +43,14 @@ jobs:
       PGPASSWORD: solo-para-pruebas
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # pg_dump debe ser de la misma versión que el servidor
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
       - run: npm run test:db
