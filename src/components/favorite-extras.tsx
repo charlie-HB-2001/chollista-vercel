@@ -25,7 +25,7 @@ export function OfferHint({ offer, className = "" }: { offer: FavoriteOffer; cla
   const now = useNow();
   if (priceStatus(offer, now) !== "verified") return null;
   return (
-    <Link href={`/chollos?q=${encodeURIComponent(offer.title)}`} className={`inline-flex items-center gap-1.5 text-caption font-medium text-accent-strong hover:underline ${className}`}>
+    <Link href={`/chollos?q=${encodeURIComponent(offer.title)}`} className={`relative inline-flex w-fit items-center gap-1.5 text-caption font-medium text-accent-strong hover:underline ${className}`}>
       <BadgePercent size={14} strokeWidth={1.75} aria-hidden />
       También en Chollos
     </Link>

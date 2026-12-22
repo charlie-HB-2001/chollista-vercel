@@ -72,6 +72,7 @@ La muestra de colores del documento 07 se ha ajustado porque tres combinaciones 
 | Chollos | `/chollos` | Filas anchas; filtros por categoría, estado y orden. Dibujada, con panel de filtros en móvil |
 | Favoritos | `/favoritos` | Tarjetas compactas agrupadas por categoría; filas en móvil. Dibujada |
 | Categoría | `/categoria/…` (6) | Dibujada. Misma estructura que Favoritos, con el nombre y el tono de la categoría. Sus chollos van primero |
+| Ficha | `/producto/…` (45) | Añadida en el paso 9. Imagen o icono, descripción, estado, fechas, botón de Amazon y tres relacionados |
 | Textos | `/sobre-nosotros`, `/transparencia`, `/aviso-legal`, `/privacidad` | Mismo contenido, dentro del panel y en una columna de lectura |
 | No encontrada y error | | Mensaje, buscador y vuelta a Inicio |
 | Sin resultados y carga | | Dibujados en la lámina del sistema |

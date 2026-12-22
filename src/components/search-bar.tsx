@@ -7,6 +7,7 @@ import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { matchesQuery } from "@/lib/deal-filters";
 import type { SearchItem } from "@/lib/search-index";
+import { productPath } from "@/lib/site";
 import type { CategoryId } from "@/lib/types";
 import { categoryTone } from "./category-icon";
 import { ProductIcon } from "./product-icon";
@@ -34,8 +35,8 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
     const favs = hits.filter((h) => h.kind === "favorite").slice(0, 5);
     const enc = encodeURIComponent(q);
     return [
-      ...deals.map((d) => ({ key: d.id, kind: "deal" as const, href: `/chollos?q=${encodeURIComponent(d.title)}`, label: d.title, sub: d.category, item: d })),
-      ...favs.map((f) => ({ key: f.id, kind: "favorite" as const, href: `/favoritos?q=${encodeURIComponent(f.title)}`, label: f.title, sub: [f.brand, f.category].filter(Boolean).join(" · "), item: f })),
+      ...deals.map((d) => ({ key: d.id, kind: "deal" as const, href: productPath(d), label: d.title, sub: d.category, item: d })),
+      ...favs.map((f) => ({ key: f.id, kind: "favorite" as const, href: productPath(f), label: f.title, sub: [f.brand, f.category].filter(Boolean).join(" · "), item: f })),
       { key: "all-deals", kind: "all" as const, href: `/chollos?q=${enc}`, label: `Buscar «${q}» en Chollos`, sub: "" },
       { key: "all-favs", kind: "all" as const, href: `/favoritos?q=${enc}`, label: `Buscar «${q}» en Favoritos`, sub: "" },
     ];

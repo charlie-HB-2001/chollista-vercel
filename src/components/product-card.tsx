@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Star } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import type { ProductListing } from "@/lib/listing";
+import { productPath } from "@/lib/site";
 import { AmazonButton } from "./amazon-button";
 import { categoryTone } from "./category-icon";
 import { FavoritePrice, OfferHint } from "./favorite-extras";
@@ -9,6 +10,17 @@ import { PriceDisplay, PriceStatusBadge } from "./price-display";
 import { ProductMedia } from "./product-media";
 
 type Media = "tile" | "photo";
+
+/** Nombre con enlace a la ficha. El enlace ocupa toda la tarjeta: los demás van por encima, con `relative`. */
+function Title({ item, className }: { item: ProductListing; className: string }) {
+  return (
+    <h3 className={`line-clamp-2 font-semibold leading-snug [overflow-wrap:anywhere] ${className}`}>
+      <Link href={productPath(item.product)} className="after:absolute after:inset-0 hover:text-accent-strong">
+        {item.title}
+      </Link>
+    </h3>
+  );
+}
 
 /** Categoría, con su tono, y marca en una línea. */
 function Meta({ item, category = true }: { item: ProductListing; category?: boolean }) {
@@ -46,7 +58,7 @@ const DealNotice = ({ className = "" }: { className?: string }) => <p className=
 function FavoriteLink({ item, className = "" }: { item: ProductListing; className?: string }) {
   if (!item.inFavorites) return null;
   return (
-    <Link href={`/favoritos?q=${encodeURIComponent(item.product.name)}`} className={`inline-flex items-center gap-1.5 text-caption font-medium text-accent-strong hover:underline max-md:min-h-11 ${className}`}>
+    <Link href={`/favoritos?q=${encodeURIComponent(item.product.name)}`} className={`relative inline-flex w-fit items-center gap-1.5 text-caption font-medium text-accent-strong hover:underline max-md:min-h-11 ${className}`}>
       <Star size={14} strokeWidth={1.75} aria-hidden />
       También en Favoritos
     </Link>
@@ -58,11 +70,11 @@ const cardClass = "rounded-card border border-line bg-panel p-4 transition-[bord
 /** Un chollo en una fila ancha; en móvil, sus partes se apilan. */
 function DealRow({ item }: { item: ProductListing }) {
   return (
-    <article id={item.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3.5 gap-y-2.5 py-4 md:grid-cols-[4.5rem_minmax(0,1fr)_auto] md:items-center md:gap-x-5 md:gap-y-1 xl:grid-cols-[4.5rem_minmax(0,1fr)_12rem_auto]">
+    <article id={item.id} className="relative grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3.5 gap-y-2.5 py-4 md:grid-cols-[4.5rem_minmax(0,1fr)_auto] md:items-center md:gap-x-5 md:gap-y-1 xl:grid-cols-[4.5rem_minmax(0,1fr)_12rem_auto]">
       <ProductMedia product={item.product} variant="large" className="md:row-span-3 md:self-start xl:row-span-2 xl:row-start-1 xl:self-center" />
       <div className="min-w-0 max-md:self-center md:self-end">
         <Meta item={item} />
-        <h3 className="mt-0.5 line-clamp-2 text-[1rem] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
+        <Title item={item} className="mt-0.5 text-[1rem] tracking-[-0.01em]" />
       </div>
       <div className="col-span-2 md:col-span-1 md:col-start-2 md:self-start">
         <p className="line-clamp-2 text-label text-muted">{item.text}</p>
@@ -70,25 +82,25 @@ function DealRow({ item }: { item: ProductListing }) {
         <FavoriteLink item={item} className="md:mt-1" />
       </div>
       <DealStatus item={item} className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:col-span-1 md:col-start-2 md:mt-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:flex-col xl:items-start" />
-      <AmazonButton product={item.product} variant="primary" className="col-span-2 md:col-span-1 md:col-start-3 md:row-span-3 md:row-start-1 xl:col-start-4 xl:row-span-2 xl:row-start-1" />
+      <AmazonButton product={item.product} variant="primary" className="relative col-span-2 md:col-span-1 md:col-start-3 md:row-span-3 md:row-start-1 xl:col-start-4 xl:row-span-2 xl:row-start-1" />
     </article>
   );
 }
 
 function DealCard({ item, media }: { item: ProductListing; media: Media }) {
   return (
-    <article id={item.id} className={`flex h-full flex-col ${cardClass}`}>
+    <article id={item.id} className={`relative flex h-full flex-col ${cardClass}`}>
       <div className={media === "photo" ? "space-y-3" : "flex items-center gap-3"}>
         <ProductMedia product={item.product} variant={media} />
         <div className="min-w-0">
           <Meta item={item} />
-          <h3 className="mt-0.5 line-clamp-2 text-[1rem] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
+          <Title item={item} className="mt-0.5 text-[1rem] tracking-[-0.01em]" />
         </div>
       </div>
       <p className="mb-3 mt-3 line-clamp-3 text-label text-muted">{item.text}</p>
       <DealStatus item={item} className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5" />
       <FavoriteLink item={item} className="mt-2" />
-      <AmazonButton product={item.product} variant="primary" className="mt-3 w-full" />
+      <AmazonButton product={item.product} variant="primary" className="relative mt-3 w-full" />
       <DealNotice className="mt-2.5" />
     </article>
   );
@@ -105,7 +117,7 @@ function FavoriteItem({ item, view, media, showCategory }: { item: ProductListin
   return (
     <article
       id={item.id}
-      className={`grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-line max-md:py-3 ${
+      className={`relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-line max-md:py-3 ${
         card
           ? `md:h-full md:grid-cols-[3.25rem_minmax(0,1fr)] md:gap-y-3 md:rounded-card md:border md:bg-panel md:px-4 md:pb-2 md:pt-4 md:transition-[border-color,box-shadow] md:duration-150 md:hover:border-line-strong md:hover:shadow-hover ${photo ? "md:grid-rows-[auto_auto_1fr]" : "md:grid-rows-[auto_1fr]"}`
           : "md:grid-cols-[3.25rem_minmax(0,1fr)_auto] md:gap-x-4 md:gap-y-0.5 md:py-3"
@@ -113,7 +125,7 @@ function FavoriteItem({ item, view, media, showCategory }: { item: ProductListin
     >
       <ProductMedia product={item.product} variant={photo ? "photo-md" : "small"} className={photo ? "md:col-span-full" : card ? "" : "md:row-span-2"} />
       <div className={`min-w-0 ${photo ? "md:col-span-full" : ""}`}>
-        <h3 className="line-clamp-2 text-body font-semibold leading-snug">{item.title}</h3>
+        <Title item={item} className="text-body" />
         <Meta item={item} category={showCategory} />
       </div>
       <p className={`max-md:hidden text-label text-muted ${full} ${card ? "line-clamp-2 self-start" : "line-clamp-1"}`}>{item.text}</p>
@@ -125,7 +137,7 @@ function FavoriteItem({ item, view, media, showCategory }: { item: ProductListin
       )}
       {/* En móvil el botón va junto al nombre y su texto visible es más corto. */}
       <div className={`max-md:col-start-3 max-md:row-start-1 ${card ? "md:col-span-full md:border-t md:border-line md:pt-2" : "md:col-start-3 md:row-span-2 md:row-start-1"}`}>
-        <AmazonButton product={item.product} shortLabel="Amazon" variant={card ? "soft-md-ghost" : "soft"} className={card ? "max-md:px-3 md:-ml-3 md:px-3" : "max-md:px-3"} />
+        <AmazonButton product={item.product} shortLabel="Amazon" variant={card ? "soft-md-ghost" : "soft"} className={`relative ${card ? "max-md:px-3 md:-ml-3 md:px-3" : "max-md:px-3"}`} />
       </div>
     </article>
   );

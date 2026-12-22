@@ -25,3 +25,6 @@ export const nav = [
   { href: "/chollos", label: "Chollos" },
   { href: "/sobre-nosotros", label: "Sobre nosotros" },
 ] as const;
+
+/** Dirección de la ficha de un producto. */
+export const productPath = (product: { slug: string }) => `/producto/${product.slug}`;

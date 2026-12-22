@@ -27,7 +27,7 @@ export type FavoriteEntry = FavoritePublication & {
 export type DealEntry = Omit<DealPublication, "rating" | "sourceReference"> & { product: PublicProduct; category: Category };
 
 /** Quita los campos internos para que no lleguen al navegador. */
-function toPublicProduct(p: Product): PublicProduct {
+export function toPublicProduct(p: Product): PublicProduct {
   const { id, slug, name, brand, description, categoryId, subcategory, asin, linkStatus, image, status, keywords } = p;
   return { id, slug, name, brand, description, categoryId, subcategory, asin, linkStatus, image, status, keywords };
 }

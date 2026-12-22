@@ -38,7 +38,7 @@ Están en `src/components`.
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría, con su tono y su recuento |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
 | `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. El chollo es una fila ancha o una tarjeta; el favorito, una tarjeta compacta o una fila, y siempre fila corta en móvil |
-| `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay, icono del tipo de producto |
+| `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
 | `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |
@@ -56,6 +56,9 @@ Están en `src/components`.
 - **Altura de controles:** 44 px en móvil; 36 a 48 px desde 768 px.
 - **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
 - **Chollos sin comprobar:** llevan «Sin verificar» y la nota de `UnverifiedNote`. No se les pone fecha de fin si no se conoce.
+- **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
+- **Fichas y buscadores:** llevan `noindex` y no están en el mapa del sitio mientras no tengan foto ni datos comprobados.
+- **Tarjetas:** el nombre enlaza a la ficha y su zona ocupa toda la tarjeta. Cualquier otro enlace o botón necesita `relative` para quedar por encima.
 - **Precio anterior y descuento:** solo aparecen si se comprobaron en Amazon hace menos de 24 horas. Lo decide `PriceDisplay`.
 - **Fotos:** en cuanto un producto del listado tiene `image`, las tarjetas de ese listado pasan al marco de foto 4:3. La foto se ve completa, sin recortar ni deformar.
 - **Iconos de producto:** son orientativos. Los productos nuevos usan el de su categoría hasta que se añadan a `product-icon.tsx`.
