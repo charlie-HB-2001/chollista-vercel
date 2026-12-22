@@ -8,7 +8,7 @@
 | Catálogo | Cargado en el proyecto de prueba: 45 productos con su ASIN, 43 favoritos, 3 chollos y 3 precios, idénticos campo a campo a los de la web |
 | Restauración de una copia | Probada en local. Pendiente en el proyecto de prueba |
 | Permisos por rol, en la base de datos | Probados en el proyecto de prueba: 45 comprobaciones |
-| Permisos con sesiones reales, a través de la API | Probados en local con `npm run check:supabase`. **Pendiente en el proyecto de prueba** |
+| Permisos con sesiones reales, a través de la API | Probados en el proyecto de prueba con `npm run check:supabase`: 52 de 53. Solo falla que el registro público sigue abierto |
 | Registro público desactivado, cuentas y variables en Vercel | **Pendiente del propietario** |
 | Lectura de la web desde Supabase | Pendiente, después de migrar |
 
@@ -136,7 +136,7 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
 |---|---|
 | Migraciones, reglas, permisos, carga repetida, restauración y detección de un ASIN cambiado | `npm run test:db`, en cada cambio que se sube |
 | Migraciones con `supabase db push`, y avisos con `supabase db advisors`: ningún error ni advertencia | Supabase en local, PostgreSQL 17 |
-| 52 comprobaciones de permisos por la API, con sesiones reales de Auth | Supabase en local |
+| 53 comprobaciones de permisos por la API, con sesiones reales de Auth | Supabase en local (todas correctas) y proyecto de prueba (52: falta cerrar el registro) |
 | Copia con `supabase db dump`, base vaciada y restauración, con cuentas y auditoría | Supabase en local |
 | Migraciones, carga, comparación por huella de cada tabla y 45 comprobaciones de permisos dentro de una transacción que se deshace | Proyecto de prueba real |
-| API con sesiones reales, registro cerrado y restauración | Proyecto de prueba real: **sin probar** |
+| Registro cerrado y restauración de una copia | Proyecto de prueba real: **pendiente** |
