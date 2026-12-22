@@ -1,21 +1,23 @@
 # Panel de administración
 
-**Estado: diseño. No está construido**, porque necesita Supabase para el inicio de sesión y para guardar los cambios. Los permisos que aplicará ya están en `supabase/migrations`, probados en local.
+**Estado, 22 de diciembre de 2026: construido en `/admin` y probado. No está publicado.** Guarda en Supabase. La web pública todavía lee `src/data`, así que **lo que se cambia en el panel aún no se ve en la web**: falta el punto 9 de [SUPABASE.md](SUPABASE.md#plan-de-migración).
 
 ## Pantallas
 
-| Pantalla | Para qué | Tablas |
+| Pantalla | Dirección | Para qué |
 |---|---|---|
-| Resumen | Pendientes, últimos errores y canales sin actividad | Varias |
-| Cola de revisión | Aprobar, corregir o rechazar mensajes, con el motivo por el que llegaron | `source_posts`, `deals` |
-| Productos | Buscar por nombre o ASIN, editar y archivar | `products` |
-| Favoritos | Añadir, ordenar y retirar | `favorites` |
-| Chollos | Publicar, caducar y retirar | `deals`, `deal_prices` |
-| Categorías | Nombre, orden y visibilidad | `categories` |
-| Creadores y canales | Alta, permiso firmado, pausar y revocar | `creators`, `sources` |
-| Automatizaciones y errores | Últimas ejecuciones y fallos | `automation_logs` |
-| Enlaces de afiliado | Etiqueta activa | `affiliate_links` |
-| Accesos y auditoría | Quién entra y qué ha cambiado cada uno | `admin_users`, `audit_log` |
+| Resumen | `/admin` | Pendientes, recuentos y últimos errores |
+| Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
+| Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
+| Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar |
+| Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios |
+| Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
+| Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
+| Enlaces de afiliado | `/admin/enlaces` | Ver la dirección de cada producto y registrarla |
+| Automatizaciones | `/admin/automatizaciones` | Últimas ejecuciones y fallos |
+| Auditoría | `/admin/auditoria` | Quién ha cambiado qué. También al pie de cada ficha. Solo propietario |
+| Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
+| Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
 
 ## Permisos
 
@@ -27,25 +29,49 @@
 | Cola de revisión | No | No | Decide | Decide |
 | Canales y registros | No | No | Lee | Edita canales, lee registros |
 | Creadores, accesos y auditoría | No | No | No | Sí |
-| Enlaces de afiliado | No | No | Lee | Edita |
+| Enlaces de afiliado | No | No | Lee | Registra y archiva |
 
 La auditoría no se puede modificar ni borrar desde el panel. El historial de precios admite registros nuevos, pero no correcciones.
 
 Para retirar algo se cambia su estado. Borrar queda para el propietario, y la base de datos lo impide si el producto está en Favoritos, tiene chollos o tiene precios. Nadie puede quitar al último propietario. Para saber si la persona es propietaria, el panel llama a la función `is_owner`.
 
-## Cómo protegerlo
+## Cómo está protegido
 
-- Registro público desactivado en Supabase Auth: el propietario invita a cada persona. Verificación en dos pasos para todos.
-- La sesión se comprueba en el servidor en cada página y en cada acción. Ocultar un botón no es una protección.
-- Las consultas usan la sesión de la persona, para que la base de datos aplique sus permisos. Nunca `service_role`.
-- Cada formulario se valida en el servidor con las reglas de `src/lib/catalog/validators.ts`.
-- `/admin` queda fuera del sitemap, con `noindex` y sin caché.
-- El primer propietario se crea a mano en `admin_users`, desde el editor SQL de Supabase.
-- Al añadir sesiones habrá cookies técnicas: hay que actualizar la página de privacidad.
+1. **`src/proxy.ts`** renueva la sesión y manda a `/admin/entrar` a quien no la tiene, o a `/admin/verificacion` a quien le falta el segundo factor.
+2. **Cada página** llama a `requirePanel()` antes de leer nada. Las del propietario, a `requirePanel("owner")`.
+3. **Cada acción** pasa por `run()` (`src/lib/admin/action.ts`), que comprueba sesión y papel y valida los datos. Una acción se puede llamar sin abrir la página, por eso se comprueba otra vez.
+4. **La base de datos** decide al final: las consultas usan la sesión de la persona y RLS. El panel nunca usa `service_role`. Los permisos exigen el segundo factor (migración 0005), así que una contraseña robada no sirve ni llamando directamente a la API.
 
-## Orden de construcción
+Además:
 
-1. Inicio de sesión y permisos.
-2. Productos, Favoritos, Chollos y categorías.
-3. Cola de revisión.
-4. Creadores, canales y registros.
+- Las cookies de la sesión son `HttpOnly`, `Secure` y `SameSite=Lax`, y solo se envían a `/admin`.
+- `/admin` lleva `noindex` y `no-store`, y no está en el sitemap ni se enlaza desde la web.
+- Si dos personas editan lo mismo, la segunda recibe un aviso y no pisa el cambio de la primera.
+- Los enlaces de los mensajes y los de afiliado se muestran como texto. Para comprobar una ficha se abre sin etiqueta.
+- Cambiar un ASIN deja su enlace sin verificar. Un enlace de afiliado no se puede escribir a mano.
+- La cola se aprueba con `approve_source_post`: crea el chollo y saca el mensaje de la cola, o no hace nada. Se niega si el creador lo ha editado mientras tanto o si su canal no está autorizado.
+
+## Primera entrada del propietario
+
+1. En Vercel, crear `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` solo para **Preview** y volver a desplegar la rama. Sin ellas, `/admin` dice «Panel sin conectar» y la web funciona igual.
+2. En Supabase, Authentication, Users, «Add user», «Create new user»: su correo, una contraseña nueva y «Auto Confirm User».
+3. En el editor SQL de Supabase, darle el papel de propietario:
+
+   ```sql
+   insert into admin_users (auth_user_id, role)
+   select id, 'owner' from auth.users where email = 'correo-del-propietario';
+   ```
+
+4. Entrar en `/admin` y escanear el código QR con una aplicación de códigos.
+
+Las demás cuentas se crean igual (paso 2) y el acceso se les da desde la pantalla Accesos.
+
+**Si alguien pierde el móvil:** en Supabase, Authentication, Users, abrir su cuenta y quitarle el segundo factor. En la siguiente entrada configura uno nuevo. Conviene que haya dos propietarios.
+
+## Límites
+
+- Las cuentas se crean en Supabase, no en el panel: hacerlo desde aquí obligaría a usar la clave secreta.
+- Los listados se filtran después de leerlos, para buscar sin tildes. La API devuelve 1.000 registros como máximo: antes de llegar ahí habrá que filtrar en la base de datos.
+- Una categoría nueva se guarda, pero el menú de la web agrupa las categorías en el código.
+- Las fotos de los productos no se editan todavía.
+- Telegram y n8n no están conectados: la cola está vacía hasta los pasos 13 y 14.

@@ -53,6 +53,10 @@ export default function PrivacidadPage() {
             las suyas cuando entras en su web. Si esto cambia, lo indicaremos aquí y pediremos tu consentimiento cuando
             haga falta.
           </p>
+          <p>
+            La zona de administración, reservada al equipo de Chollista, usa cookies técnicas para mantener la sesión iniciada.
+            Solo se crean al entrar en ella y no se envían en el resto de la web.
+          </p>
         </section>
         <section>
           <h2>Tus derechos</h2>

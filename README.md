@@ -84,7 +84,7 @@ Las fichas muestran un icono del tipo de producto hasta que haya imágenes autor
 
 ### Supabase (fase 2)
 
-`supabase/migrations` contiene el esquema (tablas, índices y políticas RLS), probado en local y sin aplicar en ningún proyecto real. La web sigue leyendo `src/data`. El diseño, el plan de migración y la guía para conectar un proyecto están en [`docs/SUPABASE.md`](docs/SUPABASE.md).
+`supabase/migrations` contiene el esquema (tablas, índices y políticas RLS), aplicado en un proyecto de prueba. La web sigue leyendo `src/data`. El diseño, el plan de migración y la guía para conectar un proyecto están en [`docs/SUPABASE.md`](docs/SUPABASE.md).
 
 | Comando | Qué hace |
 |---|---|
@@ -97,7 +97,7 @@ Las fichas muestran un icono del tipo de producto hasta que haya imágenes autor
 
 - [`docs/OPERACIONES.md`](docs/OPERACIONES.md): variables, publicación, vigilancia y copias de seguridad.
 - [`docs/AUTOMATIZACION.md`](docs/AUTOMATIZACION.md): Telegram y n8n. Diseño, sin conectar.
-- [`docs/PANEL.md`](docs/PANEL.md): panel de administración. Diseño, sin construir.
+- [`docs/PANEL.md`](docs/PANEL.md): panel de administración (`/admin`): pantallas, permisos y primera entrada.
 
 ## Estado de los enlaces
 

@@ -4,12 +4,13 @@
 
 | Parte | Estado |
 |---|---|
-| Esquema, permisos y reglas (`supabase/migrations`, 0001 a 0004) | Aplicado en el proyecto de prueba. Estructura idéntica a la probada en local |
+| Esquema, permisos y reglas (`supabase/migrations`, 0001 a 0005) | Aplicado en el proyecto de prueba |
 | Catálogo | Cargado en el proyecto de prueba: 45 productos con su ASIN, 43 favoritos, 3 chollos y 3 precios, idénticos campo a campo a los de la web |
-| Restauración de una copia | Probada en local. Pendiente en el proyecto de prueba |
+| Restauración de una copia | Probada entre dos proyectos reales: 102 registros del catálogo idénticos campo a campo. Cuentas y auditoría, solo en local |
 | Permisos por rol, en la base de datos | Probados en el proyecto de prueba: 45 comprobaciones |
-| Permisos con sesiones reales, a través de la API | Probados en el proyecto de prueba con `npm run check:supabase`: 52 de 53. Solo falla que el registro público sigue abierto |
+| Permisos con sesiones reales, a través de la API | Probados en el proyecto de prueba con `npm run check:supabase`: 52 de 53 antes de la migración 0005; solo falla que el registro público sigue abierto. Con ella, 70 de 70 en local. Falta repetirla en el proyecto real |
 | Registro público desactivado, cuentas y variables en Vercel | **Pendiente del propietario** |
+| Panel (`/admin`) | Construido, probado en local y abierto como propietario contra el proyecto de prueba. Ver [PANEL.md](PANEL.md) |
 | Lectura de la web desde Supabase | Pendiente, después de migrar |
 
 ## Dónde está cada dato
@@ -61,6 +62,8 @@ Ningún borrado arrastra otros registros, salvo quitar una cuenta de `auth.users
 
 ## Permisos
 
+Editor y propietario solo lo son si han entrado con el segundo factor (`aal2`). Con la contraseña sola tienen los mismos permisos que una persona cualquiera con sesión.
+
 RLS está activo en las 13 tablas. La base de datos aplica estos permisos aunque alguien use la API sin pasar por la web.
 
 | | Público | Con sesión, sin permiso | Editor | Propietario |
@@ -84,6 +87,8 @@ RLS está activo en las 13 tablas. La base de datos aplica estos permisos aunque
 | Función | Quién la ejecuta | Para qué |
 |---|---|---|
 | `is_admin`, `is_owner` | Personas con sesión | Las usan las políticas. Cada persona solo puede preguntar por sí misma |
+| `approve_source_post`, `dismiss_source_post` | Editor y propietario | Decidir en la cola. Usan los permisos de quien las llama |
+| `panel_users` | Propietario | Cuentas y su acceso, con el correo |
 | `private.product_is_listed` | Público | Decide si un producto está publicado. La API no expone el esquema `private` |
 | `record_bot_membership`, `ingest_channel_post`, `claim_source_posts`, `send_to_review`, `retry_source_post`, `log_automation` | Solo `chollista_automation` | Recibir y analizar mensajes. Ninguna publica |
 | `record_audit`, `set_updated_at`, `keep_one_owner` | Nadie: son disparadores | Auditoría, fecha de cambio y último propietario |
@@ -113,7 +118,7 @@ Supabase [retira las claves antiguas `anon` y `service_role` a principios de 202
 Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del propietario.
 
 1. **Copia:** `npm run db:export`. Revisa el catálogo y se detiene si hay duplicados o referencias rotas. Guarda en `catalog-backups/` el archivo `catalogo.json`, su suma de comprobación y `carga.sql`.
-2. **Esquema:** aplicar 0001, 0002, 0003 y 0004, en ese orden y una sola vez. Cada una se aplica entera o no se aplica.
+2. **Esquema:** aplicar las migraciones de 0001 a 0005, en ese orden y una sola vez. Cada una se aplica entera o no se aplica.
 3. **Carga:** ejecutar `carga.sql`. Si un registro no cuadra, no se guarda ninguno. Repetirla no duplica ni sobrescribe.
 4. **Comparación:** ejecutar `supabase/consultas/exportar.sql`, guardar el resultado y pasar `npm run db:compare -- archivo.json`. Tiene que decir «Sin diferencias».
 5. **Cuentas:** crear en Authentication una cuenta de propietario, una de editor y una sin permiso. Dar los accesos desde el editor SQL:
@@ -123,8 +128,8 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
    select id, 'owner' from auth.users where email = 'correo-del-propietario';
    ```
 
-6. **Permisos:** `npm run check:supabase`, con las dos variables anteriores y el correo y la contraseña de las tres cuentas en `PRUEBA_PROPIETARIO_EMAIL`, `PRUEBA_PROPIETARIO_PASSWORD`, `PRUEBA_EDITOR_EMAIL`, `PRUEBA_EDITOR_PASSWORD`, `PRUEBA_SIN_PERMISO_EMAIL` y `PRUEBA_SIN_PERMISO_PASSWORD`. Van en `.env.local`, que no se sube a Git.
-7. **Avisos:** Supabase → Advisors no debe mostrar errores. Hay dos advertencias aceptadas, porque una persona con sesión puede ejecutar `is_admin` e `is_owner`: el panel las necesita y solo responden sobre quien pregunta.
+6. **Permisos:** `npm run check:supabase`, con las dos variables anteriores y el correo y la contraseña de las tres cuentas en `PRUEBA_PROPIETARIO_EMAIL`, `PRUEBA_PROPIETARIO_PASSWORD`, `PRUEBA_EDITOR_EMAIL`, `PRUEBA_EDITOR_PASSWORD`, `PRUEBA_SIN_PERMISO_EMAIL` y `PRUEBA_SIN_PERMISO_PASSWORD`. Van en `.env.local`, que no se sube a Git. Las cuentas no deben tener segundo factor: la prueba lo da de alta y lo quita.
+7. **Avisos:** Supabase → Advisors no debe mostrar errores. Hay tres advertencias aceptadas, porque una persona con sesión puede ejecutar `is_admin`, `is_owner` y `panel_users`: el panel las necesita, las dos primeras solo responden sobre quien pregunta y la tercera rechaza a quien no sea propietario. La protección contra contraseñas filtradas es de los planes de pago.
 8. **Restauración:** sacar una copia, restaurarla en una base vacía y volver a comparar ([OPERACIONES.md](OPERACIONES.md#copias-de-seguridad)).
 9. **Lectura:** en un cambio aparte, `src/lib/repository.ts` y `src/lib/product-detail.ts` leen de Supabase, primero en una vista previa. Los archivos de `src/data` se conservan.
 
@@ -136,7 +141,9 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
 |---|---|
 | Migraciones, reglas, permisos, carga repetida, restauración y detección de un ASIN cambiado | `npm run test:db`, en cada cambio que se sube |
 | Migraciones con `supabase db push`, y avisos con `supabase db advisors`: ningún error ni advertencia | Supabase en local, PostgreSQL 17 |
-| 53 comprobaciones de permisos por la API, con sesiones reales de Auth | Supabase en local (todas correctas) y proyecto de prueba (52: falta cerrar el registro) |
+| 70 comprobaciones de permisos por la API, con sesiones reales de Auth y segundo factor | Supabase en local |
+| Las 53 anteriores a la migración 0005 | Proyecto de prueba real (52: falta cerrar el registro) |
 | Copia con `supabase db dump`, base vaciada y restauración, con cuentas y auditoría | Supabase en local |
 | Migraciones, carga, comparación por huella de cada tabla y 45 comprobaciones de permisos dentro de una transacción que se deshace | Proyecto de prueba real |
-| Registro cerrado y restauración de una copia | Proyecto de prueba real: **pendiente** |
+| Copia por la API y restauración en otro proyecto vacío, con comparación campo a campo | Entre dos proyectos reales |
+| Registro cerrado | Proyecto de prueba real: **pendiente** |

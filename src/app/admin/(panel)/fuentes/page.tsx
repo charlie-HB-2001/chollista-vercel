@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import { createCreator, createSource, updateCreator, updateSource } from "@/app/admin/_acciones/propietario";
+import { ActionForm, CheckField, SelectField, SubmitButton, TextField } from "@/components/admin/form";
+import { AdminHeader, Badge, Empty, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
+import type { Row } from "@/lib/admin/database.types";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { requirePanel } from "@/lib/admin/access";
+import { sourceStatus } from "@/lib/admin/labels";
+import { rows } from "@/lib/admin/queries";
+
+export const metadata: Metadata = { title: "Creadores y canales" };
+export const instant = false;
+
+function CreatorFields({ creator }: { creator?: Row<"creators"> }) {
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField name="name" label="Nombre" defaultValue={creator?.name} />
+        <TextField name="contact_email" type="email" label="Correo de contacto" defaultValue={creator?.contact_email ?? ""} hint="Solo lo ve el propietario." />
+      </div>
+      <TextField name="agreement_reference" label="Permiso escrito" defaultValue={creator?.agreement_reference ?? ""} hint="Dónde está guardado y su fecha. Sin él no se puede autorizar un canal." />
+      <div>
+        <CheckField name="can_republish_text" label="Permite publicar sus textos" defaultChecked={creator?.can_republish_text} />
+        <CheckField name="can_republish_images" label="Permite publicar sus imágenes" defaultChecked={creator?.can_republish_images} />
+      </div>
+    </>
+  );
+}
+
+const summary = (s: Row<"sources">) => [s.authorized_at ? `Autorizado el ${formatDate(s.authorized_at)}` : "Nunca autorizado", s.last_event_at ? `Último mensaje: ${formatDateTime(s.last_event_at)}` : "Sin mensajes"].join(" · ");
+
+export default async function SourcesPage() {
+  const { db, role } = await requirePanel();
+  const owner = role === "owner";
+  const [sourceRows, creatorRows] = await Promise.all([db.from("sources").select("*").order("channel_name"), owner ? db.from("creators").select("*").order("name") : null]);
+  const sources = rows(sourceRows);
+  const creators = creatorRows ? rows(creatorRows) : [];
+
+  return (
+    <div className="max-w-4xl">
+      <AdminHeader title="Creadores y canales" description="De quién se aceptan mensajes. Un canal solo se puede autorizar con el permiso escrito de su creador." />
+      {!owner && <Notice>Puedes consultar los canales. Autorizarlos, y ver los datos de los creadores, es cosa del propietario.</Notice>}
+      <h2 className="mb-3 text-heading font-semibold">Canales</h2>
+      {sources.length === 0 && <Empty>No hay ningún canal registrado. Telegram se conecta en un paso posterior.</Empty>}
+      {!owner && sources.length > 0 && <Rows label="Canales">{sources.map((s) => <RowItem key={s.id} title={s.channel_name} detail={summary(s)} badges={<Badge {...sourceStatus[s.status]} />} />)}</Rows>}
+      {owner && (
+        <ul className="space-y-3">
+          {sources.map((s) => (
+            <li key={s.id}>
+              <details className="rounded-card border border-line bg-panel">
+                <summary className="flex min-h-14 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
+                  <span className="font-medium">{s.channel_name}</span>
+                  <span className="text-caption text-muted">{summary(s)}</span>
+                  <span className="ml-auto"><Badge {...sourceStatus[s.status]} /></span>
+                </summary>
+                <div className="border-t border-line p-4">
+                  <ActionForm action={updateSource} hidden={{ id: s.id }} label={`Editar ${s.channel_name}`}>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <SelectField name="creator_id" label="Creador" placeholder="Sin asignar" options={creators.map((c) => ({ value: c.id, label: c.name }))} defaultValue={s.creator_id ?? ""} />
+                      <SelectField name="status" label="Estado" options={Object.entries(sourceStatus).map(([value, { label }]) => ({ value, label }))} defaultValue={s.status} />
+                    </div>
+                    <p className="text-caption text-muted">Canal {s.external_chat_id}. Todos sus mensajes pasan por la revisión de una persona.</p>
+                    <SubmitButton>Guardar</SubmitButton>
+                  </ActionForm>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+      {owner && (
+        <>
+          <Section title="Registrar un canal" description="Queda sin autorizar y no se acepta ningún mensaje suyo." className="mt-4">
+            <ActionForm action={createSource}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField name="channel_name" label="Nombre del canal" />
+                <TextField name="external_chat_id" label="Número del canal en Telegram" hint="Es negativo, por ejemplo -1001234567890." />
+              </div>
+              <SubmitButton variant="outline">Registrar canal</SubmitButton>
+            </ActionForm>
+          </Section>
+          <h2 className="mb-3 mt-10 text-heading font-semibold">Creadores</h2>
+          {creators.length === 0 && <Empty>No hay ningún creador.</Empty>}
+          <ul className="space-y-3">
+            {creators.map((c) => (
+              <li key={c.id}>
+                <details className="rounded-card border border-line bg-panel">
+                  <summary className="flex min-h-14 cursor-pointer flex-wrap items-center gap-x-3 px-4 py-2">
+                    <span className="font-medium">{c.name}</span>
+                    <span className="ml-auto"><Badge label={c.agreement_reference ? "Con permiso anotado" : "Sin permiso anotado"} tone={c.agreement_reference ? "positive" : "warning"} /></span>
+                  </summary>
+                  <div className="border-t border-line p-4">
+                    <ActionForm action={updateCreator} hidden={{ id: c.id }} label={`Editar ${c.name}`}>
+                      <CreatorFields creator={c} />
+                      <SubmitButton>Guardar</SubmitButton>
+                    </ActionForm>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+          <Section title="Añadir un creador" className="mt-4">
+            <ActionForm action={createCreator}>
+              <CreatorFields />
+              <SubmitButton variant="outline">Añadir creador</SubmitButton>
+            </ActionForm>
+          </Section>
+        </>
+      )}
+    </div>
+  );
+}

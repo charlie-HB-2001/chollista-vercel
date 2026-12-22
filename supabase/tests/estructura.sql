@@ -24,7 +24,7 @@ begin
   select string_agg(oid::regprocedure::text, ', ') into found from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute');
   if found is not null then raise exception 'Funciones que puede ejecutar el público: %', found; end if;
   select string_agg(oid::regprocedure::text, ', ' order by proname) into found from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('authenticated', oid, 'execute');
-  if found is distinct from 'is_admin(), is_owner()' then raise exception 'Funciones que puede ejecutar una persona con sesión: %', found; end if;
+  if found is distinct from 'approve_source_post(uuid,integer,uuid,text,text,text,timestamp with time zone,boolean), dismiss_source_post(uuid,integer,boolean,text), is_admin(), is_owner(), panel_users()' then raise exception 'Funciones que puede ejecutar una persona con sesión: %', found; end if;
 
   select string_agg(oid::regprocedure::text, ', ') into found from pg_proc
    where pronamespace in ('public'::regnamespace, 'private'::regnamespace) and not coalesce(proconfig::text like '%search_path=%', false);

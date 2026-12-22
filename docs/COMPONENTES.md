@@ -48,6 +48,8 @@ Están en `src/components`.
 
 `ProductCard` recibe un `ProductListing` (`src/lib/listing.ts`). Se obtiene con `dealListing` o `favoriteListing`.
 
+El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias piezas en `src/components/admin`: `form.tsx` (formularios y botones de acción), `ui.tsx` (listas, estados, filtros) y `history.tsx` (auditoría). Los nombres de los estados están en `src/lib/admin/labels.ts`.
+
 ## Reglas
 
 - **Un solo buscador por pantalla:** en `/chollos`, `/favoritos` y `/categoria/…`, el de la cabecera escribe `q` en la dirección y el listado la lee de ahí. Al quitar la etiqueta («En Chollos», «En Cocina»…) se busca en toda la web.

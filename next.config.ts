@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: { globalNotFound: true },
   images: {
     // Imágenes de producto autorizadas (API de Amazon / SiteStripe).
     remotePatterns: [{ protocol: "https", hostname: "m.media-amazon.com", pathname: "/images/**" }],

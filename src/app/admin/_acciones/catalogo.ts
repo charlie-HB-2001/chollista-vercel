@@ -1,0 +1,263 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { LIMITS } from "@/lib/catalog/validators";
+import { categoryIds, explain, failed, invalid, run, written } from "@/lib/admin/action";
+import type { Db } from "@/lib/admin/access";
+import { readDeal, readHighlights, readProduct, slugify, type ActionState } from "@/lib/admin/forms";
+
+type Prev = ActionState | null;
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
+
+// ---------- Productos ----------
+
+export async function createProduct(_: Prev, form: FormData): Promise<ActionState> {
+  let id = "";
+  const state = await run("editor", form, async ({ db }, f) => {
+    const values = readProduct(f, await categoryIds(db));
+    const asin = f.asin("asin");
+    const slug = slugify(values.name);
+    if (values.name && !slug) f.fail("name", "Tiene que llevar alguna letra o número");
+    if (!f.valid) return invalid(f);
+    // Entra sin verificar y sin publicar: el enlace se comprueba después, a mano.
+    const { data, error } = await db
+      .from("products")
+      .insert({ ...values, asin, slug, status: "pending_review", link_status: "pending_review", source_reference: "Alta en el panel" })
+      .select("id")
+      .single();
+    if (error?.code === "23505") return failed(error.message.includes("asin") ? "Ya hay un producto con ese ASIN." : "Ya hay un producto con ese título.");
+    if (error) return explain(error);
+    id = data.id;
+    return { ok: true, message: "Producto creado." };
+  });
+  if (state.ok) redirect(`/admin/productos/${id}`);
+  return state;
+}
+
+export async function updateProduct(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    const values = readProduct(f, await categoryIds(db));
+    const status = f.oneOf("status", ["active", "pending_review", "unavailable", "archived", "rejected"]);
+    if (!f.valid) return invalid(f);
+    return written(await db.from("products").update({ ...values, status }).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Producto guardado.");
+  });
+}
+
+/** Cambiar el ASIN anula la comprobación anterior: era de otra ficha. */
+export async function changeAsin(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    const asin = f.asin("asin");
+    if (!f.raw("asin")) f.fail("asin", "Escribe el ASIN o la dirección de la ficha");
+    if (!f.valid) return invalid(f);
+    const result = await db
+      .from("products")
+      .update({ asin, link_status: "pending_review", verification_method: null, verified_on: null, verification_reference: null, source_url: null })
+      .eq("id", id)
+      .eq("updated_at", f.raw("updated_at"))
+      .select("id");
+    if (result.error?.code === "23505") return failed("Ya hay un producto con ese ASIN.");
+    return written(result, "ASIN cambiado. El enlace queda sin verificar hasta que lo compruebes.");
+  });
+}
+
+export async function verifyLink(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    const reference = f.text("reference", { max: LIMITS.reference });
+    if (!f.checked("confirmed")) f.fail("confirmed", "Confirma que has abierto la ficha");
+    if (!f.valid) return invalid(f);
+    return written(
+      await db
+        .from("products")
+        .update({ link_status: "verified", verification_method: "manual", verified_on: today(), verification_reference: reference })
+        .eq("id", id)
+        .eq("updated_at", f.raw("updated_at"))
+        .not("asin", "is", null)
+        .select("id"),
+      "Enlace marcado como verificado.",
+    );
+  });
+}
+
+/** Marca el dato como no verificado y borra la comprobación, que queda en la auditoría. */
+export async function unverifyLink(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    if (!f.valid) return invalid(f);
+    return written(
+      await db
+        .from("products")
+        .update({ link_status: "pending_review", verification_method: null, verified_on: null, verification_reference: null })
+        .eq("id", id)
+        .eq("updated_at", f.raw("updated_at"))
+        .select("id"),
+      "Marcado como no verificado.",
+    );
+  });
+}
+
+// ---------- Favoritos ----------
+
+export async function addFavorite(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const productId = f.id("product_id");
+    if (!f.valid) return invalid(f);
+    const [product, last] = await Promise.all([
+      db.from("products").select("category_id").eq("id", productId).maybeSingle(),
+      db.from("favorites").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    if (product.error ?? last.error) return explain((product.error ?? last.error)!);
+    if (!product.data) return failed("El producto no existe.");
+    const { error } = await db.from("favorites").insert({ product_id: productId, category_id: product.data.category_id, sort_order: (last.data?.sort_order ?? 0) + 1, status: "draft" });
+    if (error?.code === "23505") return failed("Este producto ya está en Favoritos.");
+    return error ? explain(error) : { ok: true, message: "Añadido a Favoritos como borrador." };
+  });
+}
+
+/** Activar o desactivar un Favorito no toca el producto ni sus chollos. */
+export async function setFavoriteStatus(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    const status = f.oneOf("status", ["published", "archived"]);
+    if (!f.valid) return invalid(f);
+    const current = await db.from("favorites").select("published_at").eq("id", id).maybeSingle();
+    if (current.error) return explain(current.error);
+    const published_at = status === "published" ? (current.data?.published_at ?? new Date().toISOString()) : (current.data?.published_at ?? null);
+    return written(
+      await db.from("favorites").update({ status, published_at }).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"),
+      status === "published" ? "Favorito activado." : "Favorito desactivado.",
+    );
+  });
+}
+
+export async function updateFavorite(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    const values = {
+      category_id: f.oneOf("category_id", await categoryIds(db)),
+      editorial_note: f.optional("editorial_note", { max: 400, isPublic: true }),
+      featured: f.checked("featured"),
+      sort_order: f.integer("sort_order", { min: 0, max: 9999 }),
+    };
+    if (!f.valid) return invalid(f);
+    return written(await db.from("favorites").update(values).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Favorito guardado.");
+  });
+}
+
+// ---------- Chollos ----------
+
+/** Un chollo solo se publica si su producto se puede enseñar y no ha caducado. */
+async function publishable(db: Db, productId: string, validUntil: string | null): Promise<ActionState | null> {
+  if (validUntil && Date.parse(validUntil) <= Date.now()) return failed("La fecha de fin ya ha pasado. Cámbiala antes de publicar.");
+  const { data, error } = await db.from("products").select("status, link_status").eq("id", productId).maybeSingle();
+  if (error) return explain(error);
+  if (!data || data.status !== "active") return failed("El producto no está activo. Actívalo antes de publicar el chollo.");
+  if (data.link_status === "pending_review") return failed("El enlace del producto está sin verificar. Compruébalo antes de publicar el chollo.");
+  return null;
+}
+
+export async function createDeal(_: Prev, form: FormData): Promise<ActionState> {
+  let id = "";
+  const state = await run("editor", form, async ({ db }, f) => {
+    const product_id = f.id("product_id");
+    const values = { ...readDeal(f, await categoryIds(db)), highlights: readHighlights(f), source_reference: f.optional("source_reference", { max: LIMITS.reference }) };
+    if (!f.valid) return invalid(f);
+    const { data, error } = await db.from("deals").insert({ ...values, product_id, status: "pending" }).select("id").single();
+    if (error) return explain(error);
+    id = data.id;
+    return { ok: true, message: "Chollo creado." };
+  });
+  if (state.ok) redirect(`/admin/chollos/${id}`);
+  return state;
+}
+
+export async function updateDeal(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    const values = { ...readDeal(f, await categoryIds(db)), highlights: readHighlights(f), source_reference: f.optional("source_reference", { max: LIMITS.reference }) };
+    if (!f.valid) return invalid(f);
+    const current = await db.from("deals").select("published_at").eq("id", id).maybeSingle();
+    if (current.data?.published_at && values.valid_until && Date.parse(values.valid_until) <= Date.parse(current.data.published_at))
+      return failed("Revisa los campos marcados.", { valid_until: "Tiene que ser posterior a la publicación" });
+    return written(await db.from("deals").update(values).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Chollo guardado.");
+  });
+}
+
+const dealMessages = { published: "Chollo publicado.", pending: "Chollo en pausa.", unavailable: "Chollo retirado.", expired: "Chollo marcado como caducado.", pending_review: "Chollo marcado para revisar." };
+
+export async function setDealStatus(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    const status = f.oneOf("status", Object.keys(dealMessages) as (keyof typeof dealMessages)[]);
+    if (!f.valid) return invalid(f);
+    const { data: deal, error } = await db.from("deals").select("product_id, published_at, valid_until").eq("id", id).maybeSingle();
+    if (error) return explain(error);
+    if (!deal) return failed("El chollo no existe.");
+    if (status === "published") {
+      const problem = await publishable(db, deal.product_id, deal.valid_until);
+      if (problem) return problem;
+    }
+    const published_at = status === "published" ? (deal.published_at ?? new Date().toISOString()) : deal.published_at;
+    return written(await db.from("deals").update({ status, published_at }).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), dealMessages[status]);
+  });
+}
+
+/** El historial de precios solo crece: un precio equivocado se corrige anotando otro. */
+export async function addPrice(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const deal_id = f.id("deal_id");
+    const price = f.price("price");
+    if (!f.raw("price")) f.fail("price", "Es obligatorio");
+    const previous_price = f.price("previous_price");
+    if (price !== null && previous_price !== null && previous_price <= price) f.fail("previous_price", "Tiene que ser mayor que el precio");
+    const reference = f.text("reference", { max: LIMITS.reference, isPublic: true });
+    const checked = f.checked("checked");
+    if (!f.valid || price === null) return invalid(f);
+    const deal = await db.from("deals").select("product_id").eq("id", deal_id).maybeSingle();
+    if (deal.error) return explain(deal.error);
+    if (!deal.data) return failed("El chollo no existe.");
+    const now = new Date().toISOString();
+    const { error } = await db.from("deal_prices").insert({
+      deal_id,
+      product_id: deal.data.product_id,
+      price,
+      previous_price,
+      reference,
+      observed_at: now,
+      source: checked ? "manual_verified" : "source_document",
+      verified_at: checked ? now : null,
+    });
+    return error ? explain(error) : { ok: true, message: checked ? "Precio anotado como comprobado." : "Precio anotado sin verificar." };
+  });
+}
+
+// ---------- Categorías ----------
+
+export async function updateCategory(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const values = {
+      name: f.text("name", { max: 60, isPublic: true }),
+      description: f.optional("description", { max: 200, isPublic: true }),
+      sort_order: f.integer("sort_order", { min: 0, max: 999 }),
+      is_active: f.checked("is_active"),
+    };
+    if (!f.valid) return invalid(f);
+    return written(await db.from("categories").update(values).eq("id", f.raw("id")).eq("updated_at", f.raw("updated_at")).select("id"), "Categoría guardada.");
+  });
+}
+
+export async function createCategory(_: Prev, form: FormData): Promise<ActionState> {
+  return run("owner", form, async ({ db }, f) => {
+    const name = f.text("name", { max: 60, isPublic: true });
+    const id = slugify(name);
+    if (name && !id) f.fail("name", "Tiene que llevar alguna letra o número");
+    const description = f.optional("description", { max: 200, isPublic: true });
+    const sort_order = f.integer("sort_order", { min: 0, max: 999 });
+    if (!f.valid) return invalid(f);
+    const { error } = await db.from("categories").insert({ id, name, description, sort_order, is_active: false });
+    if (error?.code === "23505") return failed("Ya existe una categoría con ese nombre.");
+    return error ? explain(error) : { ok: true, message: "Categoría creada, todavía oculta." };
+  });
+}
