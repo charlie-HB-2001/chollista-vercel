@@ -1,13 +1,15 @@
 # Supabase: datos, permisos y migración
 
-**Estado, 22 de diciembre de 2026: preparado y probado en local. No existe un proyecto real, y la web sigue leyendo los archivos de `src/data`.**
+**Estado, 22 de diciembre de 2026: existe un proyecto de prueba, `chollista-pruebas` (Fráncfort, plan gratuito), con el esquema y el catálogo cargados. La web sigue leyendo los archivos de `src/data`.**
 
 | Parte | Estado |
 |---|---|
-| Esquema, permisos y reglas (`supabase/migrations`, 0001 a 0004) | Implementado y probado en un Supabase completo en local |
-| Copia, carga, comparación y restauración del catálogo | Implementado y probado en local: 45 productos, 45 ASIN y 45 enlaces iguales |
-| Permisos con sesiones de editor y propietario, a través de la API | Probado en local con `npm run check:supabase` |
-| Proyecto de Supabase y variables | **Pendiente del propietario** |
+| Esquema, permisos y reglas (`supabase/migrations`, 0001 a 0004) | Aplicado en el proyecto de prueba. Estructura idéntica a la probada en local |
+| Catálogo | Cargado en el proyecto de prueba: 45 productos con su ASIN, 43 favoritos, 3 chollos y 3 precios, idénticos campo a campo a los de la web |
+| Restauración de una copia | Probada en local. Pendiente en el proyecto de prueba |
+| Permisos por rol, en la base de datos | Probados en el proyecto de prueba: 45 comprobaciones |
+| Permisos con sesiones reales, a través de la API | Probados en local con `npm run check:supabase`. **Pendiente en el proyecto de prueba** |
+| Registro público desactivado, cuentas y variables en Vercel | **Pendiente del propietario** |
 | Lectura de la web desde Supabase | Pendiente, después de migrar |
 
 ## Dónde está cada dato
@@ -92,7 +94,7 @@ RLS está activo en las 13 tablas. La base de datos aplica estos permisos aunque
 
 No pegues ninguna clave ni contraseña en el chat.
 
-1. Entra en [supabase.com](https://supabase.com/dashboard) y crea una organización y un proyecto llamado `chollista-pruebas`:
+1. Crear el proyecto. **Hecho para `chollista-pruebas`.** Para el definitivo, en [supabase.com](https://supabase.com/dashboard):
    - **Región:** una de la Unión Europea, como Fráncfort o París.
    - **Contraseña de la base de datos:** genera una y guárdala en tu gestor de contraseñas.
    - **«Automatically expose new tables»:** desmarcada. Las migraciones ya dan los permisos justos.
@@ -122,7 +124,7 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
    ```
 
 6. **Permisos:** `npm run check:supabase`, con las dos variables anteriores y el correo y la contraseña de las tres cuentas en `PRUEBA_PROPIETARIO_EMAIL`, `PRUEBA_PROPIETARIO_PASSWORD`, `PRUEBA_EDITOR_EMAIL`, `PRUEBA_EDITOR_PASSWORD`, `PRUEBA_SIN_PERMISO_EMAIL` y `PRUEBA_SIN_PERMISO_PASSWORD`. Van en `.env.local`, que no se sube a Git.
-7. **Avisos:** Supabase → Advisors no debe mostrar errores.
+7. **Avisos:** Supabase → Advisors no debe mostrar errores. Hay dos advertencias aceptadas, porque una persona con sesión puede ejecutar `is_admin` e `is_owner`: el panel las necesita y solo responden sobre quien pregunta.
 8. **Restauración:** sacar una copia, restaurarla en una base vacía y volver a comparar ([OPERACIONES.md](OPERACIONES.md#copias-de-seguridad)).
 9. **Lectura:** en un cambio aparte, `src/lib/repository.ts` y `src/lib/product-detail.ts` leen de Supabase, primero en una vista previa. Los archivos de `src/data` se conservan.
 
@@ -136,4 +138,5 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
 | Migraciones con `supabase db push`, y avisos con `supabase db advisors`: ningún error ni advertencia | Supabase en local, PostgreSQL 17 |
 | 52 comprobaciones de permisos por la API, con sesiones reales de Auth | Supabase en local |
 | Copia con `supabase db dump`, base vaciada y restauración, con cuentas y auditoría | Supabase en local |
-| Cualquiera de ellas en un proyecto real | **Sin probar: no existe** |
+| Migraciones, carga, comparación por huella de cada tabla y 45 comprobaciones de permisos dentro de una transacción que se deshace | Proyecto de prueba real |
+| API con sesiones reales, registro cerrado y restauración | Proyecto de prueba real: **sin probar** |
