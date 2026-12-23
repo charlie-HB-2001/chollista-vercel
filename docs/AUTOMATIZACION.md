@@ -1,6 +1,6 @@
 # Automatización de Telegram
 
-**Estado: diseño. No hay bot, webhook, n8n ni base de datos conectados.** La lectura de mensajes y las reglas de revisión están escritas y probadas con avisos inventados; el esquema se ha probado en un PostgreSQL local.
+**Estado: sin conectar. No hay bot, webhook ni n8n.** El [panel](PANEL.md) y su cola de revisión existen, y el proyecto de prueba de Supabase también. La lectura de mensajes y las reglas de revisión están escritas y probadas con avisos inventados; el esquema se ha probado en un PostgreSQL local.
 
 ## Cómo funcionará
 
@@ -17,7 +17,8 @@
 | Lectura y validación de avisos | `src/lib/telegram/update.ts` |
 | Decisión: publicar, revisar o descartar | `src/lib/telegram/review.ts` |
 | Tablas, cola, permisos y funciones | `supabase/migrations/0003_permisos_y_automatizacion.sql` |
-| Webhook, panel y flujos de n8n | Sin construir |
+| Cola de revisión | `/admin/revision` |
+| Webhook y flujos de n8n | Sin construir |
 
 ## Cuándo se podrá publicar sin revisión
 

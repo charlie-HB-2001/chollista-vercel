@@ -1,0 +1,12 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const paths = ["/", "/chollos", "/chollos?q=zzzz", "/favoritos", "/categoria/cocina", "/producto/tapo-c200", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad", "/no-existe", "/admin/entrar"];
+
+for (const path of paths)
+  test(`${path} cumple las normas WCAG 2.2 AA que se pueden comprobar solas`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+  });

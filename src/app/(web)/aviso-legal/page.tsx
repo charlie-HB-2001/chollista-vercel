@@ -35,7 +35,7 @@ export default function AvisoLegalPage() {
           </p>
           <p>
             {associateTag()
-              ? "Algunos enlaces son de afiliado y pueden generar una comisión para Chollista."
+              ? "Los enlaces a Amazon son de afiliado y pueden generar una comisión para Chollista."
               : "En este momento, los enlaces a Amazon no llevan código de afiliado."}{" "}
             Lo explicamos en <Link href="/transparencia">Transparencia y afiliación</Link>.
           </p>

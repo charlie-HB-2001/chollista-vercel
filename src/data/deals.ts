@@ -55,7 +55,7 @@ export const deals: DealPublication[] = [
     productId: "p-mizon-crema-colageno",
     categoryId: "belleza",
     headline: "Crema facial coreana MIZON con colágeno",
-    summary: "Una crema hidratante facial de cosmética coreana a buen precio.",
+    summary: "Una crema hidratante facial de cosmética coreana.",
     highlights: [
       "Hidratación intensiva",
       "75 % de extracto de colágeno marino",

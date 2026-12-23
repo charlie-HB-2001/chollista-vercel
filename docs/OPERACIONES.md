@@ -23,7 +23,7 @@ Si una clave se filtra: revocarla donde se creó, crear otra, cambiarla en Verce
 ```bash
 npm ci
 npm run verify                                   # estilo, tipos, pruebas y compilación
-npm run test:e2e                                 # navegador; la primera vez: npx playwright install chromium
+npm run test:e2e                                 # Chromium (GitHub prueba además Firefox y Safari); la primera vez: npx playwright install chromium
 npm start                                        # en otra terminal
 npm run check:site -- http://localhost:3000
 npm run test:db                                  # necesita un PostgreSQL local con pg_dump

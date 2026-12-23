@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { isActive } from "@/components/nav-config";
 import { PriceDisplay } from "@/components/price-display";
 import type { DealPricing } from "@/lib/types";
 
@@ -30,5 +31,13 @@ describe("PriceDisplay", () => {
 
   it("no ocupa sitio cuando no hay precio", () => {
     expect(renderToStaticMarkup(<PriceDisplay pricing={{ ...pricing, price: null }} />)).toBe("");
+  });
+});
+
+describe("menú", () => {
+  it("marca Inicio también cuando Vercel genera la portada como /index", () => {
+    expect(isActive("/", "/")).toBe(true);
+    expect(isActive("/index", "/")).toBe(true);
+    expect(isActive("/chollos", "/")).toBe(false);
   });
 });

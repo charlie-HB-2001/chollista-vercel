@@ -5,11 +5,12 @@
 | Parte | Estado |
 |---|---|
 | Esquema, permisos y reglas (`supabase/migrations`, 0001 a 0005) | Aplicado en el proyecto de prueba |
-| Catálogo | Cargado en el proyecto de prueba: 45 productos con su ASIN, 43 favoritos, 3 chollos y 3 precios, idénticos campo a campo a los de la web |
+| Catálogo | Cargado en el proyecto de prueba: 45 productos con su ASIN, 43 favoritos, 3 chollos y 3 precios, idénticos campo a campo a los de la web el 22/12/2026. Después se quitó «a buen precio» del texto de la crema facial en `src/data`: hay que corregirlo también en el panel |
 | Restauración de una copia | Probada entre dos proyectos reales: 102 registros del catálogo idénticos campo a campo. Cuentas y auditoría, solo en local |
 | Permisos por rol, en la base de datos | Probados en el proyecto de prueba: 45 comprobaciones |
-| Permisos con sesiones reales, a través de la API | Probados en el proyecto de prueba con `npm run check:supabase`: 52 de 53 antes de la migración 0005; solo falla que el registro público sigue abierto. Con ella, 70 de 70 en local. Falta repetirla en el proyecto real |
-| Registro público desactivado, cuentas y variables en Vercel | **Pendiente del propietario** |
+| Permisos con sesiones reales, a través de la API | Probados en el proyecto de prueba con `npm run check:supabase`: 52 de 53 antes de la migración 0005; fallaba solo el registro público, que ya está cerrado. Con ella, 70 de 70 en local. Falta repetirla en el proyecto real |
+| Registro público desactivado | Hecho, comprobado en la API el 23/12/2026 |
+| Cuenta del propietario con acceso y variables de Vercel en uso | **Pendiente del propietario** |
 | Panel (`/admin`) | Construido, probado en local y abierto como propietario contra el proyecto de prueba. Ver [PANEL.md](PANEL.md) |
 | Lectura de la web desde Supabase | Pendiente, después de migrar |
 
@@ -146,4 +147,4 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
 | Copia con `supabase db dump`, base vaciada y restauración, con cuentas y auditoría | Supabase en local |
 | Migraciones, carga, comparación por huella de cada tabla y 45 comprobaciones de permisos dentro de una transacción que se deshace | Proyecto de prueba real |
 | Copia por la API y restauración en otro proyecto vacío, con comparación campo a campo | Entre dos proyectos reales |
-| Registro cerrado | Proyecto de prueba real: **pendiente** |
+| Registro cerrado | Proyecto de prueba real: sí, desde el 23/12/2026 |

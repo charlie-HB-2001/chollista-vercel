@@ -19,6 +19,13 @@ export default defineConfig({
   projects: [
     { name: "escritorio", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
     { name: "movil", use: { ...devices["Pixel 7"] } },
+    // Firefox y Safari (WebKit) se prueban en GitHub, que los instala.
+    ...(process.env.CI
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"], launchOptions: {} } },
+          { name: "iphone", use: { ...devices["iPhone 15"], launchOptions: {} } },
+        ]
+      : []),
   ],
   webServer: { command: `npm start -- -p ${port}`, url: `http://localhost:${port}`, reuseExistingServer: false },
 });

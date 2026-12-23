@@ -16,5 +16,6 @@ export const infoNav = [
 export const categoryNav = categoryGroups.map((g) => ({ href: `/categoria/${g.id}`, label: g.name, id: g.id }));
 
 export function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+  // Cuando Vercel renueva la portada en segundo plano, usePathname devuelve «/index».
+  return href === "/" ? pathname === "/" || pathname === "/index" : pathname === href || pathname.startsWith(href + "/");
 }

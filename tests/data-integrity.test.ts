@@ -21,10 +21,13 @@ describe("catálogo", () => {
     expect(favorites).toHaveLength(43);
   });
 
-  it("conserva los 45 ASIN originales", () => {
-    const asins = products.map((p) => p.asin).join();
-    for (const row of readFileSync("docs/enlaces.md", "utf8").matchAll(/\| (B0[A-Z0-9]{8}) \|/g)) expect(asins).toContain(row[1]);
-    expect(products.length).toBeGreaterThanOrEqual(45);
+  it("cada producto conserva el ASIN con el que se resolvió su enlace original", () => {
+    const rows = [...readFileSync("docs/enlaces.md", "utf8").matchAll(/^\| (.+?) \| .*\| ([A-Z0-9]{10}) \| (\S+) \|/gm)];
+    expect(rows).toHaveLength(45);
+    for (const [, name, asin, url] of rows) {
+      expect(products.find((p) => p.name === name)?.asin, name).toBe(asin);
+      expect(amazonProductUrl(asin, null)).toBe(url);
+    }
   });
 
   it("los precios de los chollos no figuran como verificados", () => {
