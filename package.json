@@ -16,7 +16,9 @@
     "check:supabase": "tsx --env-file-if-exists=.env.local scripts/check-supabase.mts",
     "catalog:import": "tsx scripts/catalog-import.ts",
     "catalog:restore": "tsx scripts/catalog-restore.ts",
-    "catalog:report": "tsx scripts/catalog-report.ts"
+    "catalog:report": "tsx scripts/catalog-report.ts",
+    "test:e2e": "playwright test",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -27,6 +29,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "^19",

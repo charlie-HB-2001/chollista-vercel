@@ -157,7 +157,7 @@ La Tapo C200 aparece en Favoritos y en Chollos, por eso hay 45 productos y 46 pu
 
 Lo positivo: un anónimo no pudo insertar categorías ni leer los enlaces de afiliado.
 
-**M9. No hay integración continua.** Nada impide publicar en Vercel un cambio con pruebas rotas.
+**M9. No hay integración continua.** Nada impide publicar en Vercel un cambio con pruebas rotas. *Resuelto en el paso 12: ver [qué impide publicar un cambio con errores](OPERACIONES.md#qué-impide-publicar-un-cambio-con-errores).*
 
 ### Gravedad baja
 

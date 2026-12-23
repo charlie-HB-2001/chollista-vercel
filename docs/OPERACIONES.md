@@ -22,13 +22,25 @@ Si una clave se filtra: revocarla donde se creó, crear otra, cambiarla en Verce
 
 ```bash
 npm ci
-npm run lint && npm run typecheck && npm test && npm run build
+npm run verify                                   # estilo, tipos, pruebas y compilación
+npm run test:e2e                                 # navegador; la primera vez: npx playwright install chromium
 npm start                                        # en otra terminal
 npm run check:site -- http://localhost:3000
 npm run test:db                                  # necesita un PostgreSQL local con pg_dump
 ```
 
 GitHub ejecuta lo mismo en cada cambio que se sube, en cualquier rama (`.github/workflows/comprobaciones.yml`).
+
+### Qué impide publicar un cambio con errores
+
+| Barrera | Qué frena | Estado |
+|---|---|---|
+| Vercel compila con `npm run verify` (`vercel.json`) | Errores de estilo, tipos, pruebas unitarias o compilación: el despliegue falla y la web se queda en la versión anterior | Actúa en cada rama que contenga `vercel.json` |
+| Regla de `main` en GitHub (`.github/regla-main.json`) | Además, lo que Vercel no puede ejecutar: pruebas de navegador, permisos de la base de datos y revisión de enlaces. Exige `listo-para-publicar`, e impide borrar `main` o reescribir su historial | **La activa el propietario** |
+
+Para activar la regla en cada repositorio: Settings → Rules → Rulesets → New ruleset → Import a ruleset, elegir `.github/regla-main.json` y pulsar Create. Desde entonces, un cambio solo entra en `main` si ese mismo commit ya ha pasado las comprobaciones en su rama. Se puede desactivar en el mismo sitio.
+
+Fuera de estas comprobaciones queda `npm run check:supabase`: necesita el proyecto real y cuentas de prueba. Las reglas de permisos sí se prueban siempre, en un PostgreSQL vacío.
 
 1. Subir el cambio a una rama de `chollista-vercel`: Vercel crea una vista previa.
 2. Abrirla en móvil, tablet y escritorio, y probar buscador, filtros y un enlace a Amazon.

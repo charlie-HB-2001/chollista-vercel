@@ -1,0 +1,114 @@
+import { expect, test as base, type Page } from "@playwright/test";
+import { associateTag } from "@/lib/amazon";
+
+/** Ninguna prueba sale a Amazon, y cualquier error de JavaScript en la página la hace fallar. */
+const test = base.extend<{ vigilancia: void }>({
+  vigilancia: [
+    async ({ page, baseURL }, use) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.route((url) => url.origin !== baseURL, (route) => route.abort());
+      await use();
+      expect(errors, "errores de JavaScript en la página").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+const names = (page: Page) => page.getByRole("main").getByRole("heading", { level: 3 });
+const results = (page: Page) => page.getByRole("region", { name: "Filtros" }).locator("[aria-live]");
+
+test("la portada lleva a Chollos y a Favoritos", async ({ page, isMobile }) => {
+  const nav = page.getByRole("navigation", { name: isMobile ? "Navegación rápida" : "Secciones y categorías" });
+  for (const [name, path] of [["Chollos", "/chollos"], ["Favoritos", "/favoritos"]]) {
+    await page.goto("/");
+    await nav.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(names(page).first()).toBeVisible();
+  }
+});
+
+test("el buscador de una sección filtra, se guarda en la dirección y se borra", async ({ page }) => {
+  await page.goto("/favoritos");
+  const search = page.getByRole("searchbox", { name: "Buscar en Favoritos" });
+  await expect(search).toBeEditable();
+  const all = await results(page).innerText();
+
+  await search.fill("anker");
+  await expect(page).toHaveURL("/favoritos?q=anker");
+  await expect(results(page)).not.toHaveText(all);
+  await expect(names(page)).not.toHaveCount(0);
+  for (const name of await names(page).allInnerTexts()) expect(name.toLowerCase()).toMatch(/anker|soundcore/);
+
+  await page.reload();
+  await expect(search).toHaveValue("anker");
+
+  await search.fill("zzzzzz");
+  await expect(page.getByText("No hemos encontrado productos")).toBeVisible();
+
+  await page.getByRole("button", { name: "Borrar búsqueda" }).click();
+  await expect(results(page)).toHaveText(all);
+});
+
+test("la categoría se combina con la búsqueda y se puede limpiar", async ({ page }) => {
+  await page.goto("/chollos?q=tapo");
+  await expect(names(page)).toHaveCount(1);
+  const categories = page.getByRole("group", { name: "Filtrar por categoría" });
+  await categories.getByRole("button", { name: /^Tecnología/ }).click();
+  await expect(page).toHaveURL(/categoria=tecnologia/);
+  await expect(names(page)).toHaveCount(1);
+  await categories.getByRole("button", { name: /^Belleza/ }).click();
+  await expect(page.getByText("No hemos encontrado chollos")).toBeVisible();
+  await page.getByRole("button", { name: "Limpiar filtros" }).first().click();
+  await expect(page).toHaveURL("/chollos");
+  await expect(names(page)).not.toHaveCount(0);
+});
+
+test("el buscador de toda la web encuentra un producto con el teclado", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Buscar productos" }).click();
+  const search = page.getByRole("combobox", { name: "Buscar productos, marcas y ofertas" }).filter({ visible: true });
+  await search.fill("tapo");
+  const option = page.getByRole("option", { name: /Tapo C200/ }).first();
+  await expect(option).toBeVisible();
+  await search.press("ArrowDown");
+  await expect(page.getByRole("option", { selected: true })).toHaveCount(1);
+  await search.press("Enter");
+  await expect(page).not.toHaveURL("/");
+  await expect(page.getByRole("main")).toContainText("Tapo C200");
+});
+
+test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ page }) => {
+  await page.goto("/producto/tapo-c200");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tapo C200");
+  // Solo se lee el enlace: abrirlo contaría como visita de afiliado.
+  const link = page.getByRole("main").getByRole("link", { name: /Amazon.*pestaña nueva/ }).first();
+  await expect(link).toHaveAttribute("href", new RegExp(`^https://www\\.amazon\\.es/dp/[A-Z0-9]{10}\\?tag=${associateTag()}$`));
+  await expect(link).toHaveAttribute("rel", /sponsored/);
+});
+
+test("en móvil, el menú de categorías se abre y navega", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "En escritorio las categorías están siempre a la vista");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Categorías" }).click();
+  const menu = page.getByRole("dialog", { name: "Menú" });
+  await menu.getByRole("link", { name: /^Cocina/ }).click();
+  await expect(page).toHaveURL("/categoria/cocina");
+  await expect(menu).toBeHidden();
+});
+
+for (const path of ["/", "/chollos", "/favoritos", "/producto/tapo-c200"])
+  test(`${path} no se desborda a lo ancho`, async ({ page }) => {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+test("sin sesión, el panel solo enseña la entrada y no se indexa", async ({ page }) => {
+  for (const path of ["/admin", "/admin/productos", "/admin/revision", "/admin/accesos", "/admin/no-existe"]) {
+    const response = await page.goto(path);
+    await expect(page, path).toHaveURL("/admin/entrar");
+    expect(response?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+    expect(response?.headers()["cache-control"]).toContain("no-store");
+  }
+});

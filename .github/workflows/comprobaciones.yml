@@ -27,6 +27,20 @@ jobs:
           curl --silent --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000
           npm run check:site -- http://localhost:3000
 
+  interfaz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run build
+      - run: npm run test:e2e
+
   base-de-datos:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -54,3 +68,19 @@ jobs:
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y -qq postgresql-client-17
       - run: npm run test:db
+
+  # Única comprobación que exige la regla de main (.github/regla-main.json).
+  # Con always(), un trabajo fallido, cancelado u omitido la deja en rojo:
+  # GitHub da por buena una comprobación obligatoria que se omite.
+  listo-para-publicar:
+    if: always()
+    needs: [web, interfaz, base-de-datos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Exigir que todo haya pasado
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTADOS"
+          test "$RESULTADOS" = "success success success"
