@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { explainDatabaseError } from "./diagnosis";
 import type { Queue } from "./queue";
 import { parseTelegramUpdate } from "./update";
 
@@ -65,7 +66,7 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
     if (result !== "unauthorized") deps.onPending(queue);
     return reply(200);
   } catch (e) {
-    console.error(`[telegram] No se ha podido guardar un aviso: ${e instanceof Error ? e.message : "error desconocido"}`);
+    console.error(`[telegram] No se ha podido guardar un aviso: ${explainDatabaseError(e)} (${e instanceof Error ? e.message : "error desconocido"})`);
     return reply(500);
   }
 }

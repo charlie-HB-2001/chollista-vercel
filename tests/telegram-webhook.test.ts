@@ -12,6 +12,7 @@ const channelPost = { message_id: 7, chat: { id: -100123, type: "channel", title
 
 function fakeQueue(extra: Partial<Queue> = {}) {
   return {
+    check: vi.fn(async () => {}),
     membership: vi.fn(async () => "pending"),
     ingest: vi.fn(async () => "recorded" as const),
     claim: vi.fn(async () => [] as ClaimedPost[]),
@@ -114,16 +115,31 @@ describe("análisis de los mensajes", () => {
 
 describe("conexión del bot", () => {
   const TOKEN = "123456789:clave-inventada-del-bot";
+  const check = vi.fn(async () => {});
   beforeEach(() => {
     vi.resetModules();
+    vi.doMock("@/lib/telegram/queue", () => ({ openQueue: () => ({ check }) }));
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://ejemplo.test");
     vi.stubEnv("TELEGRAM_BOT_TOKEN", TOKEN);
     vi.stubEnv("TELEGRAM_WEBHOOK_SECRET", SECRET);
     vi.stubEnv("AUTOMATION_DATABASE_URL", "postgresql://u:c@ejemplo.test:6543/postgres");
   });
   afterEach(() => {
+    vi.doUnmock("@/lib/telegram/queue");
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it("no se conecta si la base de datos no puede guardar los mensajes", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ ok: true, result: {} }));
+    vi.stubGlobal("fetch", fetchMock);
+    check.mockRejectedValue(Object.assign(new Error("password authentication failed"), { code: "28P01" }));
+    const { botStatus, connectBot } = await import("@/lib/telegram/bot");
+    const result = await connectBot();
+    expect(result.ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await botStatus()).database).toMatch(/contraseña/);
+    check.mockReset();
   });
 
   it("registra la dirección con la clave y solo los avisos que se usan", async () => {

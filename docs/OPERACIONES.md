@@ -27,9 +27,10 @@ npm run test:e2e                                 # Chromium (GitHub prueba adem�
 npm start                                        # en otra terminal
 npm run check:site -- http://localhost:3000
 npm run test:db                                  # necesita un PostgreSQL local con pg_dump
+npm run test:panel                               # necesita Docker y psql. Levanta un Supabase local: no toca el real
 ```
 
-GitHub ejecuta lo mismo en cada cambio que se sube, en cualquier rama (`.github/workflows/comprobaciones.yml`).
+GitHub ejecuta lo mismo en cada cambio que se sube, en cualquier rama (`.github/workflows/comprobaciones.yml`). La del panel (`panel`) no es obligatoria para publicar: depende de descargar Supabase. Si sale en rojo, hay que mirarla antes.
 
 ### Qué impide publicar un cambio con errores
 
@@ -58,7 +59,7 @@ Fuera de estas comprobaciones queda `npm run check:supabase`: necesita el proyec
 | Errores de la web | Vercel → Logs, filtro `Error` | Semanal |
 | Lectura del catálogo | Vercel → Logs, buscar `[catalogo]`: Supabase no responde | Semanal |
 | Precios de Amazon | Vercel → Logs, buscar `[amazon]` | Semanal, cuando haya API |
-| Páginas, enlaces internos, avisos y etiqueta | `npm run check:site -- https://…` | Tras cada publicación y cada semana |
+| Páginas, enlaces internos, avisos y etiqueta | GitHub → Actions, «Revisión diaria de la web» (`.github/workflows/revision-diaria.yml`). Con otro dominio, cambiar ahí la dirección | Sola cada mañana; llega un correo si falla. A mano tras cada publicación: `npm run check:site -- https://…` |
 | Enlaces de Amazon rotos | A mano o con la API. `check:site` no visita Amazon: sus normas no permiten rastrearlo | Mensual |
 | Productos sin verificar | `npm run catalog:report` | Tras cada importación |
 | Chollos caducados | Se ocultan solos si tienen fecha de fin. Los que no la tienen hay que retirarlos a mano | Semanal |

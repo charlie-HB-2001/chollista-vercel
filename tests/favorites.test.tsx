@@ -38,7 +38,8 @@ describe("filterFavorites", () => {
   });
 
   it("busca por marca, por producto sin tildes y por categoría", () => {
-    expect(search("anker", "tecnologia")).toEqual(["p-soundcore-p31i", "p-anker-nano-ii-65w", "p-anker-zolo-20000"]);
+    // Primero los que llevan la marca en el nombre.
+    expect(search("anker", "tecnologia")).toEqual(["p-anker-nano-ii-65w", "p-anker-zolo-20000", "p-soundcore-p31i"]);
     expect(search("CAMARA")).toEqual(["p-tapo-c200"]);
     expect(search("hogar")).toEqual(expect.arrayContaining(filterFavorites(favs, { ...all, group: "hogar" }).map((f) => f.productId)));
     expect(search("xyzxyz")).toEqual([]);

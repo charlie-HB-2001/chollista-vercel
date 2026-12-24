@@ -14,7 +14,7 @@ if (!base || !URL.canParse(base)) {
 const origin = new URL(base).origin;
 const tag = associateTag();
 const problems: string[] = [];
-const PAGES = ["/", "/chollos", "/favoritos", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad"];
+const PAGES = ["/", "/chollos", "/favoritos", "/guardados", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad"];
 const HEADERS = ["content-security-policy", "x-content-type-options", "x-frame-options", "referrer-policy", "permissions-policy"];
 const unescape = (s: string) => s.replaceAll("&amp;", "&");
 const get = (path: string) => fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
@@ -56,7 +56,7 @@ while (pending.length) {
 
 const missing = await get("/esta-pagina-no-existe");
 if (missing.status !== 404) problems.push(`Una página inexistente responde ${missing.status} en lugar de 404`);
-for (const path of ["/robots.txt", "/sitemap.xml"]) {
+for (const path of ["/robots.txt", "/sitemap.xml", "/chollos/rss.xml"]) {
   const res = await get(path);
   if (res.status !== 200) problems.push(`${path}: responde ${res.status}`);
 }

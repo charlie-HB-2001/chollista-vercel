@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { AffiliateNote } from "@/components/affiliate-note";
+import { PageHeader } from "@/components/page-header";
+import { SavedList } from "@/components/saved-list";
+import { getAllListings } from "@/lib/product-detail";
+
+export const metadata: Metadata = {
+  title: "Guardados",
+  description: "Los productos que has guardado en este navegador.",
+  alternates: { canonical: "/guardados" },
+  // Cada persona ve la suya: no hay nada que indexar.
+  robots: { index: false, follow: true },
+};
+
+export default async function GuardadosPage() {
+  return (
+    <>
+      <PageHeader title="Guardados" description="Tu lista personal. Se guarda solo en este navegador, sin registro: no la verás en otros dispositivos." />
+      <AffiliateNote className="mb-3" />
+      <SavedList items={await getAllListings()} />
+    </>
+  );
+}

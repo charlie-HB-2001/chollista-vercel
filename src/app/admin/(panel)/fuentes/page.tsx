@@ -29,13 +29,14 @@ function CreatorFields({ creator }: { creator?: Row<"creators"> }) {
 }
 
 function BotSection({ bot }: { bot: BotStatus }) {
-  const label = bot.connected ? { label: "Conectado", tone: "positive" as const } : { label: bot.missing.length ? "Sin configurar" : "Sin conectar", tone: "warning" as const };
+  const label = bot.connected && bot.database ? { label: "Conectado, pero no guarda mensajes", tone: "danger" as const } : bot.connected ? { label: "Conectado", tone: "positive" as const } : { label: bot.missing.length ? "Sin configurar" : "Sin conectar", tone: "warning" as const };
   return (
     <Section title="Bot de Telegram" description="Recibe los mensajes nuevos y editados de los canales autorizados y los deja en la cola de revisión. No publica nada." className="mb-8">
       <Details
         items={[
           ["Estado", <Badge key="estado" {...label} />],
           ["Bot", bot.username && `@${bot.username}`],
+          ["Base de datos", bot.missing.includes("AUTOMATION_DATABASE_URL") ? null : bot.database ? <span key="datos" className="text-danger">{bot.database}</span> : "Lista para guardar mensajes"],
           ["Mensajes por llegar", bot.connected ? String(bot.pending) : null],
           ["Último problema", bot.problem],
         ]}

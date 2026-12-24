@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { associateTag } from "@/lib/amazon";
+import { FEED_PATH } from "@/lib/feed";
 import { infoNav } from "./nav-config";
 
 export function SiteFooter() {
@@ -12,6 +13,9 @@ export function SiteFooter() {
               {n.label}
             </Link>
           ))}
+          <a href={FEED_PATH} className="inline-flex min-h-11 items-center hover:text-accent-strong hover:underline md:min-h-9">
+            RSS de chollos
+          </a>
         </nav>
         <p className="mt-2">
           {/* Texto literal que exige el contrato de Amazon Afiliados (cláusula 5). */}

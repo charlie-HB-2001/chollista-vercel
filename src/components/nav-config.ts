@@ -4,6 +4,7 @@ export const mainNav = [
   { href: "/", label: "Inicio", icon: "inicio" },
   { href: "/chollos", label: "Chollos", icon: "chollos" },
   { href: "/favoritos", label: "Favoritos", icon: "favoritos" },
+  { href: "/guardados", label: "Guardados", icon: "guardados" },
 ] as const;
 
 export const infoNav = [

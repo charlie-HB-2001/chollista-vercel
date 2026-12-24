@@ -3,6 +3,7 @@ import { AdminHeader, Badge, Empty, Filters, Pager, RowItem, Rows } from "@/comp
 import { formatDateTime } from "@/lib/format";
 import { requirePanel } from "@/lib/admin/access";
 import { OPEN_POSTS, postStatus, reviewReason } from "@/lib/admin/labels";
+import { saysEnded } from "@/lib/telegram/suggest";
 import { matches, paginate, readParams, rows, withParams } from "@/lib/admin/queries";
 
 export const metadata: Metadata = { title: "Cola de revisión" };
@@ -48,7 +49,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/revi
                   {p.reasons.length > 0 && <span className="block">{p.reasons.map((r) => reviewReason[r] ?? r).join(" · ")}</span>}
                 </>
               }
-              badges={<Badge {...postStatus[p.status]} />}
+              badges={<>{OPEN_POSTS.includes(p.status) && saysEnded(p.text) && <Badge label="Parece agotado" tone="warning" />}<Badge {...postStatus[p.status]} /></>}
             />
           ))}
         </Rows>

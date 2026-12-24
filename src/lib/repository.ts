@@ -10,6 +10,7 @@ import { getAmazonItems } from "./amazon-api";
 import type { Category, DealPricing, DealPublication, FavoritePublication, PublicProduct } from "./types";
 import { associateTag } from "./amazon";
 import { getCatalog, type Catalog } from "./catalog/public";
+import { isExpired } from "./ending";
 import { applyAmazonLink, applyAmazonPrice, currentPrice, hideUnverifiedPrice, priceStatus } from "./verification";
 
 export type FavoriteEntry = FavoritePublication & {
@@ -32,10 +33,6 @@ async function cachedNow(): Promise<number> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
   return Date.now();
-}
-
-export function isExpired(deal: Pick<DealPublication, "validUntil">, now: number): boolean {
-  return deal.validUntil !== null && Date.parse(deal.validUntil) <= now;
 }
 
 /** Catálogo de Favoritos. No depende de los chollos: retirar una oferta no lo cambia. */

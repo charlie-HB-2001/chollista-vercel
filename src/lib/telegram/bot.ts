@@ -1,7 +1,10 @@
 /** Conexión del bot: decirle a Telegram a qué dirección enviar los mensajes. */
 import "server-only";
+import { cache } from "react";
 import { site } from "../site";
 import { telegramConfig, WEBHOOK_PATH } from "./config";
+import { databaseUrlProblem, explainDatabaseError, projectRef } from "./diagnosis";
+import { openQueue } from "./queue";
 import { ALLOWED_UPDATES } from "./update";
 
 export const webhookUrl = () => `${site.url}${WEBHOOK_PATH}`;
@@ -26,6 +29,20 @@ async function call<T>(token: string, method: string, body?: object): Promise<Ap
   }
 }
 
+/** Por qué no se pueden guardar los mensajes; null si la base de datos está lista. */
+export const databaseProblem = cache(async (): Promise<string | null> => {
+  const { databaseUrl } = telegramConfig();
+  if (!databaseUrl) return "Falta AUTOMATION_DATABASE_URL en Vercel";
+  const inUrl = databaseUrlProblem(databaseUrl, projectRef(process.env.NEXT_PUBLIC_SUPABASE_URL));
+  if (inUrl) return inUrl;
+  try {
+    await openQueue(databaseUrl).check();
+    return null;
+  } catch (e) {
+    return explainDatabaseError(e);
+  }
+});
+
 export interface BotStatus {
   /** Variables que faltan en Vercel, o que no tienen un valor válido. */
   missing: string[];
@@ -34,23 +51,27 @@ export interface BotStatus {
   pending: number;
   /** Último fallo al entregar un mensaje, según Telegram. */
   problem: string | null;
+  /** Por qué no se pueden guardar los mensajes; null si todo va bien o falta la variable. */
+  database: string | null;
 }
 
 export async function botStatus(): Promise<BotStatus> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   const missing = [!botToken && "TELEGRAM_BOT_TOKEN", !webhookSecret && "TELEGRAM_WEBHOOK_SECRET", !databaseUrl && "AUTOMATION_DATABASE_URL"].filter((v) => v !== false);
-  const status: BotStatus = { missing, username: null, connected: false, pending: 0, problem: null };
-  if (!botToken) return status;
-  const [me, hook] = await Promise.all([
-    call<{ username?: string }>(botToken, "getMe"),
-    call<{ url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number }>(botToken, "getWebhookInfo"),
+  const status: BotStatus = { missing, username: null, connected: false, pending: 0, problem: null, database: null };
+  const [database, me, hook] = await Promise.all([
+    databaseUrl ? databaseProblem() : null,
+    botToken ? call<{ username?: string }>(botToken, "getMe") : null,
+    botToken ? call<{ url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number }>(botToken, "getWebhookInfo") : null,
   ]);
+  status.database = database;
+  if (!me || !hook) return status;
   if (!me.ok) return { ...status, problem: me.description };
   if (!hook.ok) return { ...status, username: me.result.username ?? null, problem: hook.description };
   const { url, pending_update_count = 0, last_error_message, last_error_date = 0 } = hook.result;
   const recent = Date.now() / 1000 - last_error_date < 24 * 3600;
   return {
-    missing,
+    ...status,
     username: me.result.username ?? null,
     connected: url === webhookUrl(),
     pending: pending_update_count,
@@ -63,6 +84,9 @@ export async function connectBot(): Promise<ApiResult<boolean>> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   if (!botToken || !webhookSecret || !databaseUrl) return { ok: false, description: "Faltan claves en Vercel" };
   if (!webhookUrl().startsWith("https://")) return { ok: false, description: "Telegram solo admite una dirección https" };
+  // Sin base de datos, Telegram descartaría los mensajes a las 24 horas.
+  const problem = await databaseProblem();
+  if (problem) return { ok: false, description: problem };
   return call<boolean>(botToken, "setWebhook", { url: webhookUrl(), secret_token: webhookSecret, allowed_updates: ALLOWED_UPDATES, max_connections: 1 });
 }
 

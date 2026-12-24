@@ -98,17 +98,27 @@ export interface Option {
   label: string;
 }
 
-export function SelectField({ name, label, hint, className, options, defaultValue, placeholder }: FieldProps & { options: Option[]; defaultValue?: string; placeholder?: string }) {
+/** Con `suggested`, esas opciones salen arriba, en un grupo con ese título. */
+export function SelectField({ name, label, hint, className, options, suggested, defaultValue, placeholder }: FieldProps & { options: Option[]; suggested?: { label: string; options: Option[] }; defaultValue?: string; placeholder?: string }) {
   const { error, attributes } = useField(name, hint);
+  const items = (list: Option[]) =>
+    list.map((o) => (
+      <option key={o.value} value={o.value}>
+        {o.label}
+      </option>
+    ));
   return (
     <Frame id={attributes.id} label={label} hint={hint} error={error} className={className}>
       <select defaultValue={defaultValue ?? (placeholder === undefined ? undefined : "")} {...attributes} className={`h-11 md:h-10 ${control} ${border(error)}`}>
         {placeholder !== undefined && <option value="">{placeholder}</option>}
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
+        {suggested && suggested.options.length > 0 ? (
+          <>
+            <optgroup label={suggested.label}>{items(suggested.options)}</optgroup>
+            <optgroup label="Todos">{items(options.filter((o) => !suggested.options.some((s) => s.value === o.value)))}</optgroup>
+          </>
+        ) : (
+          items(options)
+        )}
       </select>
     </Frame>
   );
@@ -134,11 +144,11 @@ export function CheckField({ name, label, hint, defaultChecked }: FieldProps & {
 type Variant = Parameters<typeof buttonClass>[0];
 
 /** Botón de envío. Con `intent` indica al servidor cuál de las opciones se ha elegido. */
-export function SubmitButton({ children, intent, ...style }: { children: React.ReactNode; intent?: string } & NonNullable<Variant>) {
+export function SubmitButton({ children, intent, busy = "Guardando…", ...style }: { children: React.ReactNode; intent?: string; /** Lo que pone mientras se espera. */ busy?: string } & NonNullable<Variant>) {
   const { pending } = useContext(FormContext);
   return (
     <button type="submit" disabled={pending} {...(intent ? { name: "intent", value: intent } : {})} className={buttonClass({ ...style, className: style.className ?? "self-start" })}>
-      {pending ? "Guardando…" : children}
+      {pending ? busy : children}
     </button>
   );
 }

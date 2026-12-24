@@ -18,7 +18,8 @@
     "catalog:restore": "tsx scripts/catalog-restore.ts",
     "catalog:report": "tsx scripts/catalog-report.ts",
     "test:e2e": "playwright test",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test:panel": "bash e2e-panel/run.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

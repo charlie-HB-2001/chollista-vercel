@@ -1,7 +1,9 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { categoryIds, explain, failed, invalid, run } from "@/lib/admin/action";
 import { readDeal, type ActionState } from "@/lib/admin/forms";
+import { resolveShortLinks } from "@/lib/telegram/short-links";
 
 type Prev = ActionState | null;
 
@@ -39,4 +41,22 @@ export async function dismissPost(_: Prev, form: FormData): Promise<ActionState>
     const { error } = await db.rpc("dismiss_source_post", { p_id: id, p_revision: revision, p_removed: removed, p_note: note });
     return error ? explain(error) : { ok: true, message: removed ? "Mensaje y chollo retirados." : "Mensaje rechazado." };
   });
+}
+
+/** Pregunta a los acortadores a qué fichas llevan los enlaces del mensaje. No guarda nada: vuelve al mensaje con los ASIN. */
+export async function findLinkedProducts(_: Prev, form: FormData): Promise<ActionState> {
+  let target = "";
+  const state = await run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    if (!f.valid) return failed("Vuelve a abrir el mensaje.");
+    // Los enlaces se leen de la base de datos: el formulario no puede pedir que se abra otra dirección.
+    const { data, error } = await db.from("source_posts").select("links").eq("id", id).maybeSingle();
+    if (error) return explain(error);
+    const asins = await resolveShortLinks(data?.links ?? []);
+    if (asins.length === 0) return failed("No se ha podido averiguar. Puede que no lleve a una ficha de Amazon España: búscala a mano.");
+    target = `/admin/revision/${id}?asin=${asins.join(",")}`;
+    return { ok: true, message: "" };
+  });
+  if (target) redirect(target);
+  return state;
 }

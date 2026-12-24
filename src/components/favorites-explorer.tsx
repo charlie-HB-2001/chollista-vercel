@@ -15,6 +15,8 @@ import {
   type FilterableFavorite,
 } from "@/lib/favorite-filters";
 import { favoriteListing, type FavoriteWithOffer } from "@/lib/listing";
+import { createSearch } from "@/lib/search";
+import { ApproximateNote } from "./approximate-note";
 import { buttonClass } from "./button";
 import { GroupIcon, groupTone } from "./category-icon";
 import { filterMenu, FilterPanel } from "./filter-panel";
@@ -37,9 +39,10 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
     () => (sorts.some((o) => o.value === requested.sort) ? requested : { ...requested, sort: defaultFavoriteFilters.sort }),
     [requested, sorts],
   );
-  const results = useMemo(() => filterFavorites(items, filters), [items, filters]);
+  const search = useMemo(() => createSearch(filters.query, items.map((i) => i.searchText)), [items, filters.query]);
+  const results = useMemo(() => filterFavorites(items, filters, search), [items, filters, search]);
   // Cada categoría indica cuántos productos quedarían con la búsqueda actual.
-  const counts = useMemo(() => countByGroup(filterFavorites(items, { ...filters, group: "all" })), [items, filters]);
+  const counts = useMemo(() => countByGroup(filterFavorites(items, { ...filters, group: "all" }, search)), [items, filters, search]);
 
   const set = <K extends keyof FavoriteFilterState>(key: K, value: FavoriteFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
   const clear = () => update(defaultFavoriteFilters);
@@ -90,6 +93,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
       ) : isFiltered ? (
         <section className="mt-5">
           <h2 className="sr-only">Resultados</h2>
+          {search.approximate && <ApproximateNote query={filters.query} />}
           {show(results)}
         </section>
       ) : (

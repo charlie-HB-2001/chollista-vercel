@@ -18,7 +18,7 @@ Qué se ve en la web:
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar |
-| Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios |
+| Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
 | Enlaces de afiliado | `/admin/enlaces` | Ver la dirección de cada producto y registrarla |
@@ -26,6 +26,26 @@ Qué se ve en la web:
 | Auditoría | `/admin/auditoria` | Quién ha cambiado qué. También al pie de cada ficha. Solo propietario |
 | Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
 | Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
+
+### De un mensaje a un chollo
+
+1. Al abrir un mensaje, la lista de productos empieza por los que enlaza o, si no se reconoce ninguno, por los que comparten palabras con el texto. Es una ayuda: no se elige ninguno por su cuenta.
+2. Si no está en el catálogo, «Crea su ficha a partir de este mensaje» abre el alta con el ASIN del enlace ya puesto y el mensaje a la vista. Si el enlace está acortado (`amzn.to`, `amzlink.to`), pulsa antes «Averiguar a qué producto llevan».
+3. En la ficha nueva se comprueba el enlace y se activa el producto en el mismo paso. «Volver al mensaje» lo deja ya elegido.
+4. Si el mensaje dice hasta cuándo dura («hasta el 26/12», «solo hoy»), se ofrece esa fecha como atajo. Hay que pulsarla: no se rellena sola.
+5. Si el producto elegido ya tiene un chollo publicado, se avisa para no repetirlo.
+6. Si el mensaje dice que la oferta se ha acabado («AGOTADO», «ya no está disponible»), se señala en la cola y al abrirlo. Al editar un mensaje, su chollo deja de verse solo hasta que alguien lo revise.
+7. Con un producto sin activar o sin comprobar solo se puede «Aprobar en pausa».
+
+### De un mensaje pegado a un chollo
+
+Sirve mientras el bot no está conectado, o para una oferta que has visto en otro sitio. En «Crear chollo» se pega el mensaje entero, o solo el enlace de Amazon:
+
+- Si el producto está en el catálogo, sale ya elegido, y la fecha de fin que diga el mensaje se ofrece como atajo.
+- Si no está, se abre «Añadir producto» con el ASIN puesto.
+- Si no hay enlace, la lista empieza por los productos parecidos al texto.
+
+El texto pegado no se guarda ni pasa al chollo: hay que redactarlo.
 
 ## Permisos
 
@@ -58,6 +78,10 @@ Además:
 - Los enlaces de los mensajes y los de afiliado se muestran como texto. Para comprobar una ficha se abre sin etiqueta.
 - Cambiar un ASIN deja su enlace sin verificar. Un enlace de afiliado no se puede escribir a mano.
 - La cola se aprueba con `approve_source_post`: crea el chollo y saca el mensaje de la cola, o no hace nada. Se niega si el creador lo ha editado mientras tanto o si su canal no está autorizado.
+
+## Compartir un chollo en Telegram
+
+La ficha de un chollo publicado da un texto listo para pegar, sin precio y marcado como publicidad. El primero enlaza con la ficha en Chollista. El segundo lleva el enlace de afiliado y la declaración literal: Amazon exige que el canal esté dado de alta en la cuenta de Afiliados antes de poner enlaces en él. Nada se envía solo.
 
 ## Primera entrada del propietario
 

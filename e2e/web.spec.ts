@@ -51,6 +51,12 @@ test("el buscador de una sección filtra, se guarda en la dirección y se borra"
   await expect(results(page)).toHaveText(all);
 });
 
+test("una errata enseña lo más parecido y lo dice", async ({ page }) => {
+  await page.goto("/favoritos?q=auricualres");
+  await expect(names(page)).toHaveText([/Auriculares/]);
+  await expect(page.getByText("No hay coincidencias exactas con «auricualres»")).toBeVisible();
+});
+
 test("la categoría se combina con la búsqueda y se puede limpiar", async ({ page }) => {
   await page.goto("/chollos?q=tapo");
   await expect(names(page)).toHaveCount(1);
@@ -88,6 +94,23 @@ test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ pag
   await expect(link).toHaveAttribute("rel", /sponsored/);
 });
 
+test("la ficha se puede compartir y tiene su imagen", async ({ page, request }) => {
+  await page.addInitScript(() => {
+    // Sin menú del sistema y con un portapapeles de mentira, para que valga en todos los navegadores.
+    Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void (document.title = text) } });
+  });
+  await page.goto("/producto/tapo-c200");
+  await page.getByRole("button", { name: "Compartir" }).click();
+  await expect(page.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
+  // Se comparte la ficha, no el enlace de afiliado.
+  await expect(page).toHaveTitle(/^http:\/\/localhost:\d+\/producto\/tapo-c200$/);
+
+  const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
+  const response = await request.get(image.pathname + image.search);
+  expect(response.headers()["content-type"]).toBe("image/png");
+});
+
 test("en móvil, el menú de categorías se abre y navega", async ({ page, isMobile }) => {
   test.skip(!isMobile, "En escritorio las categorías están siempre a la vista");
   await page.goto("/");
@@ -98,7 +121,31 @@ test("en móvil, el menú de categorías se abre y navega", async ({ page, isMob
   await expect(menu).toBeHidden();
 });
 
-for (const path of ["/", "/chollos", "/favoritos", "/producto/tapo-c200"])
+test("un producto se guarda, se conserva al volver y se puede quitar", async ({ page }) => {
+  // Safari anota como error de JavaScript una precarga cortada al cambiar de página.
+  const visit = async (path: string) => {
+    await page.waitForLoadState("networkidle");
+    await page.goto(path);
+  };
+  await visit("/guardados");
+  await expect(page.getByText("Todavía no has guardado nada")).toBeVisible();
+
+  await visit("/producto/tapo-c200");
+  await page.getByRole("button", { name: /^Guardar .*Tapo C200/ }).first().click();
+  await expect(page.getByRole("button", { name: /^Guardado .*Tapo C200/ })).toHaveAttribute("aria-pressed", "true");
+  await visit("/producto/soundcore-p31i-anker");
+  await page.getByRole("button", { name: /^Guardar .*P31i/ }).first().click();
+
+  await visit("/guardados");
+  await expect(names(page)).toHaveText([/P31i/, /Tapo C200/]);
+  await page.getByRole("main").getByRole("button", { name: /^Guardar .*P31i/ }).click();
+  await expect(names(page)).toHaveText([/Tapo C200/]);
+  await page.getByRole("button", { name: "Vaciar la lista" }).click();
+  await page.getByRole("button", { name: "Sí, vaciar" }).click();
+  await expect(page.getByText("Todavía no has guardado nada")).toBeVisible();
+});
+
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200"])
   test(`${path} no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
