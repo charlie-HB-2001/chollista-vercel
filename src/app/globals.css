@@ -99,6 +99,13 @@
   body {
     @apply bg-canvas text-ink font-sans text-body antialiased;
   }
+  /* Una palabra o dirección muy larga se parte en vez de ensanchar la página en el móvil. */
+  main {
+    overflow-wrap: anywhere;
+  }
+  main button {
+    overflow-wrap: normal;
+  }
   ::selection {
     background: var(--color-accent-soft);
   }
