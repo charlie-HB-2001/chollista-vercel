@@ -1,27 +1,13 @@
 import { groupOf } from "@/data/category-groups";
-import { deals as dealData } from "@/data/deals";
-import { categoryById } from "@/data/categories";
-import { favorites as favoriteData } from "@/data/favorites";
-import { products } from "@/data/products";
 import { getAmazonItems } from "./amazon-api";
-import { getDeals, getFavorites, toPublicProduct, type DealEntry, type FavoriteEntry } from "./repository";
-import type { Category, DealPricing, DealStatus, PublicProduct } from "./types";
+import { getCatalog } from "./catalog/public";
+import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
+import type { Category, DealPricing, PublicProduct } from "./types";
 import { applyAmazonLink, currentPrice } from "./verification";
 
-/** Estados de un chollo que se ha llegado a publicar. */
-const wasPublished: DealStatus[] = ["published", "expired", "unavailable"];
-
-/**
- * Productos con ficha propia: los activos que están en Favoritos o que han sido
- * chollo. Así, la dirección sigue funcionando cuando la oferta caduca.
- */
-const listed = products.filter(
-  (p) =>
-    p.status === "active" &&
-    (favoriteData.some((f) => f.productId === p.id && f.status === "published") || dealData.some((d) => d.productId === p.id && wasPublished.includes(d.status))),
-);
-
-export const productSlugs = listed.map((p) => p.slug);
+export async function productSlugs(): Promise<string[]> {
+  return (await getCatalog()).products.map((p) => p.slug);
+}
 
 export interface ProductDetail {
   product: PublicProduct;
@@ -50,15 +36,16 @@ export function relatedFavorites(product: PublicProduct, favorites: FavoriteEntr
 }
 
 export async function getProductDetail(slug: string): Promise<ProductDetail | null> {
-  const source = listed.find((p) => p.slug === slug);
+  const { products, categories } = await getCatalog();
+  const source = products.find((p) => p.slug === slug);
   if (!source) return null;
-  const [items, favorites, deals] = await Promise.all([getAmazonItems(), getFavorites(), getDeals()]);
+  const [items, favorites, deals] = await Promise.all([getAmazonItems(products), getFavorites(), getDeals()]);
   const item = items[source.asin ?? ""];
-  const product = applyAmazonLink(toPublicProduct(source), item);
+  const product = applyAmazonLink(source, item);
   const deal = deals.find((d) => d.productId === source.id) ?? null;
   return {
     product,
-    category: categoryById[source.categoryId],
+    category: categories.find((c) => c.id === source.categoryId)!,
     pricing: deal?.pricing ?? currentPrice(item),
     favorite: favorites.find((f) => f.productId === source.id) ?? null,
     deal,

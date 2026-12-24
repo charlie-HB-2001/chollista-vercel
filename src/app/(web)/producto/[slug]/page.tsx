@@ -17,8 +17,11 @@ import { favoriteListing } from "@/lib/listing";
 import { getProductDetail, productSlugs } from "@/lib/product-detail";
 import { productPath, site } from "@/lib/site";
 
-export function generateStaticParams() {
-  return productSlugs.map((slug) => ({ slug }));
+// Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
+export const instant = false;
+
+export async function generateStaticParams() {
+  return (await productSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/producto/[slug]">): Promise<Metadata> {

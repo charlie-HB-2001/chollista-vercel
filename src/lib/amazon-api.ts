@@ -9,8 +9,8 @@
  * web muestra los precios originales como «Sin verificar».
  */
 import { cacheLife } from "next/cache";
-import { products } from "@/data/products";
 import { associateTag } from "./amazon";
+import type { PublicProduct } from "./types";
 import { titleMatches, type AmazonItem } from "./verification";
 
 const TOKEN_URL = "https://api.amazon.co.uk/auth/o2/token"; // credenciales europeas (versión 3.2)
@@ -122,8 +122,10 @@ export async function fetchAmazonItems(asins: string[], cred: AmazonCredentials)
   return out;
 }
 
+type ListedProduct = Pick<PublicProduct, "id" | "asin" | "brand">;
+
 /** Se renueva cada hora con las visitas. Si Amazon falla, se reintenta a los pocos minutos. */
-async function cachedItems(): Promise<AmazonItems> {
+async function cachedItems(products: ListedProduct[]): Promise<AmazonItems> {
   "use cache";
   const cred = amazonCredentials();
   try {
@@ -142,6 +144,7 @@ async function cachedItems(): Promise<AmazonItems> {
   }
 }
 
-export async function getAmazonItems(): Promise<AmazonItems> {
-  return amazonCredentials() ? cachedItems() : {};
+/** Solo le llega lo que usa la consulta: así, corregir un texto no obliga a volver a preguntar a Amazon. */
+export async function getAmazonItems(products: PublicProduct[]): Promise<AmazonItems> {
+  return amazonCredentials() ? cachedItems(products.map(({ id, asin, brand }) => ({ id, asin, brand }))) : {};
 }

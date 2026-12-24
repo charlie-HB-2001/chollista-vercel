@@ -37,7 +37,7 @@ export default async function CategoriesPage() {
               <div className="border-t border-line p-4">
                 <ActionForm action={updateCategory} hidden={{ id: c.id, updated_at: c.updated_at }} label={`Editar ${c.name}`}>
                   <Fields category={c} />
-                  <CheckField name="is_active" label="Visible" defaultChecked={c.is_active} />
+                  <CheckField name="is_active" label="Visible" hint="Si la ocultas, sus productos, favoritos y chollos desaparecen de la web hasta que la vuelvas a activar." defaultChecked={c.is_active} />
                   <SubmitButton>Guardar</SubmitButton>
                 </ActionForm>
               </div>

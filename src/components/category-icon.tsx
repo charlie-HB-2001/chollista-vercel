@@ -43,7 +43,8 @@ export function categoryTone(id: CategoryId) {
 export const sectionIcons = { inicio: House, favoritos: Star, chollos: BadgePercent };
 
 export function CategoryIcon({ id, size = 18, strokeWidth = 1.75, className }: { id: CategoryId; size?: number; strokeWidth?: number; className?: string }) {
-  const I = categoryIcons[id];
+  // Una categoría creada en el panel todavía no tiene icono propio.
+  const I = categoryIcons[id] ?? Package;
   return <I size={size} strokeWidth={strokeWidth} className={className} aria-hidden />;
 }
 

@@ -8,9 +8,10 @@ const favorites = await getFavorites();
 const deals = await getDeals();
 
 describe("ficha de producto", () => {
-  it("hay una, y solo una, por cada producto publicado", () => {
-    expect(new Set(productSlugs).size).toBe(productSlugs.length);
-    expect(new Set(productSlugs)).toEqual(new Set([...favorites, ...deals].map((x) => x.product.slug)));
+  it("hay una, y solo una, por cada producto publicado", async () => {
+    const slugs = await productSlugs();
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(new Set(slugs)).toEqual(new Set([...favorites, ...deals].map((x) => x.product.slug)));
   });
 
   it("enlaza al mismo producto de Amazon que las tarjetas y no lleva campos internos", async () => {

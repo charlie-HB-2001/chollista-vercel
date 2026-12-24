@@ -1,0 +1,104 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { catalogFromRows, type PublicRows } from "@/lib/catalog/public";
+
+const product = (id: string, extra: Partial<PublicRows["products"][number]> = {}): PublicRows["products"][number] => ({
+  id: `uuid-${id}`, app_id: `p-${id}`, slug: id, name: `Producto ${id}`, brand: null, description: "Descripción", category_id: "cocina", subcategory: null,
+  asin: "B07XLML2YS", link_status: "resolved", image_url: null, image_alt: null, image_source: null, keywords: [], status: "active", ...extra,
+});
+const favorite = (id: string, category_id = "cocina"): PublicRows["favorites"][number] => ({
+  app_id: `fav-${id}`, product_id: `uuid-${id}`, category_id, editorial_note: null, featured: false, sort_order: 1, status: "published", published_at: "2026-12-20T08:00:00+00:00",
+});
+const deal = (id: string): PublicRows["deals"][number] => ({
+  app_id: `deal-${id}`, product_id: `uuid-${id}`, category_id: "cocina", headline: "Oferta", summary: null, highlights: ["Uno"], status: "published", published_at: "2026-12-21T08:00:00+00:00", valid_until: null,
+});
+const rows: PublicRows = {
+  categories: [{ id: "cocina", name: "Cocina", description: null, sort_order: 1 }],
+  products: [product("a"), product("b")],
+  favorites: [favorite("a")],
+  deals: [deal("b")],
+};
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.doUnmock("@supabase/supabase-js");
+  vi.restoreAllMocks();
+  vi.resetModules();
+});
+
+/** Carga la web con Supabase configurado y una respuesta preparada. */
+async function withSupabase(answer: (table: string) => { data: unknown; error: unknown }) {
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://prueba.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_prueba");
+  const asked: string[] = [];
+  vi.doMock("@supabase/supabase-js", () => ({
+    createClient: () => ({
+      from: (table: string) => {
+        const query = { select: (columns: string) => (asked.push(`${table}: ${columns}`), query), order: () => query, abortSignal: async () => answer(table) };
+        return query;
+      },
+    }),
+  }));
+  return { asked, repo: await import("@/lib/repository"), detail: await import("@/lib/product-detail") };
+}
+
+describe("catálogo leído de Supabase", () => {
+  it("usa los identificadores de la web y nunca trae el precio anotado en el panel", () => {
+    const c = catalogFromRows(rows);
+    expect(c.favorites[0]).toMatchObject({ id: "fav-a", productId: "p-a" });
+    expect(c.deals[0]).toMatchObject({ id: "deal-b", productId: "p-b", summary: "", pricing: { price: null, verifiedAt: null } });
+    expect(JSON.stringify(c)).not.toContain("uuid-");
+  });
+
+  it("una categoría oculta retira sus productos, favoritos y chollos", () => {
+    const c = catalogFromRows({
+      ...rows,
+      products: [product("a", { category_id: "oculta" }), product("b")],
+      favorites: [favorite("a"), favorite("b", "oculta")],
+    });
+    expect(c.products.map((p) => p.id)).toEqual(["p-b"]);
+    expect(c.favorites).toEqual([]);
+    expect(c.deals).toHaveLength(1);
+  });
+
+  it("descarta una foto que la web no puede mostrar", () => {
+    const image = (image_url: string) => catalogFromRows({ ...rows, products: [product("a", { image_url, image_alt: "Foto", image_source: "own" })] }).products[0].image;
+    expect(image("https://example.com/a.jpg")).toBeNull();
+    expect(image("https://m.media-amazon.com/images/I/a.jpg")).toMatchObject({ alt: "Foto" });
+  });
+
+  it("las páginas enseñan lo publicado en Supabase", async () => {
+    const { asked, repo, detail } = await withSupabase((t) => ({ data: rows[t as keyof PublicRows], error: null }));
+    expect((await repo.getFavorites()).map((f) => f.product.slug)).toEqual(["a"]);
+    expect((await repo.getDeals()).map((d) => d.product.slug)).toEqual(["b"]);
+    expect(await detail.productSlugs()).toEqual(["a", "b"]);
+    expect((await detail.getProductDetail("b"))?.category.name).toBe("Cocina");
+    expect(asked.some((q) => /deal_prices|review_notes|source_|verification/.test(q))).toBe(false);
+  });
+});
+
+describe("si Supabase falla y no hay lectura guardada", () => {
+  const down = () => ({ data: null, error: { code: "500", message: "caído" } });
+
+  it("la web mantiene Favoritos y fichas, sin chollos", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { repo, detail } = await withSupabase(down);
+    expect((await repo.getFavorites()).length).toBeGreaterThan(0);
+    expect(await repo.getDeals()).toEqual([]);
+    const [slug] = await detail.productSlugs();
+    expect((await detail.getProductDetail(slug))?.deal).toBeNull();
+    expect(log.mock.calls[0][0]).toContain("[catalogo]");
+  });
+
+  it("un catálogo vacío cuenta como fallo", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { repo } = await withSupabase(() => ({ data: [], error: null }));
+    expect((await repo.getFavorites()).length).toBeGreaterThan(0);
+  });
+
+  it("al compilar se detiene, para no publicar datos antiguos", async () => {
+    const { repo } = await withSupabase(down);
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    await expect(repo.getFavorites()).rejects.toThrow("caído");
+  });
+});

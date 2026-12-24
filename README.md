@@ -43,7 +43,7 @@ Copia `.env.example` como `.env.local`:
 
 ## Datos
 
-Los datos viven en `src/data/` y se leen solo a través de `src/lib/repository.ts`:
+En producción, el catálogo se edita en `/admin` y la web lo lee de Supabase ([cómo](docs/SUPABASE.md#cómo-lee-la-web)). Sin sus variables, y como reserva, se usan los archivos de `src/data/`:
 
 - `products.json`: ficha canónica de cada producto (un registro por producto/ASIN), con su fuente y su verificación.
 - `prices.json`: historial interno de precios observados.
@@ -82,9 +82,9 @@ Para activarla hacen falta `AMAZON_CREATORS_CREDENTIAL_ID` y `AMAZON_CREATORS_CR
 
 Las fichas muestran un icono del tipo de producto hasta que haya imágenes autorizadas. En `image` se guardan solo imágenes propias, de la marca con permiso o de SiteStripe. Las de la API de Amazon no se pueden guardar en los datos: su enlace solo se puede conservar 24 horas.
 
-### Supabase (fase 2)
+### Supabase
 
-`supabase/migrations` contiene el esquema (tablas, índices y políticas RLS), aplicado en un proyecto de prueba. La web sigue leyendo `src/data`. El diseño, el plan de migración y la guía para conectar un proyecto están en [`docs/SUPABASE.md`](docs/SUPABASE.md).
+`supabase/migrations` contiene el esquema (tablas, índices y políticas RLS), aplicado en el proyecto del que leen el panel y la web. El diseño, el plan de migración y la guía para conectar un proyecto están en [`docs/SUPABASE.md`](docs/SUPABASE.md).
 
 | Comando | Qué hace |
 |---|---|

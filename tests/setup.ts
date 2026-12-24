@@ -1,4 +1,4 @@
 import { vi } from "vitest";
 
-// cacheLife solo funciona dentro de Next.js.
-vi.mock("next/cache", () => ({ cacheLife: () => {} }));
+// Solo funcionan dentro de Next.js.
+vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));

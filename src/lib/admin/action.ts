@@ -1,5 +1,6 @@
 import "server-only";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CATALOG_TAG } from "@/lib/catalog/public";
 import { getAccess, type Db, type Panel, type Role } from "./access";
 import { FormReader, type ActionState } from "./forms";
 
@@ -46,7 +47,10 @@ export async function run(role: Role, form: FormData, task: (panel: Panel, f: Fo
   if (access.state !== "ok") return failed("Tu sesión ha caducado o no tiene acceso. Vuelve a entrar.");
   if (role === "owner" && access.role !== "owner") return failed("Solo el propietario puede hacer esto.");
   const state = await task(access, new FormReader(form));
-  if (state.ok) revalidatePath("/admin", "layout");
+  if (state.ok) {
+    revalidatePath("/admin", "layout");
+    updateTag(CATALOG_TAG); // la próxima visita a la web pública ya ve el cambio
+  }
   return state;
 }
 

@@ -61,7 +61,7 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
       <AdminHeader title="Resumen" />
       {aviso === "propietario" && <Notice tone="warning">Esa página es solo para el propietario.</Notice>}
       <Notice>
-        El panel guarda en la base de datos de pruebas. La web pública todavía lee su catálogo del código, así que estos cambios <strong>aún no se ven en ella</strong>.
+        Lo que guardas aquí <strong>se ve en la web pública al momento</strong>. Solo se enseña lo activo y publicado; los borradores, las notas y los precios anotados se quedan en el panel.
       </Notice>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat href="/admin/revision" value={queue} label="Por revisar" detail={queue ? "Mensajes recibidos" : "Cola vacía"} alert={queue > 0} />

@@ -11,7 +11,7 @@ Se definen en Vercel (Settings → Environment Variables), nunca en el repositor
 | `LEGAL_OWNER_NAME`, `LEGAL_OWNER_NIF`, `LEGAL_OWNER_ADDRESS`, `LEGAL_CONTACT_EMAIL` | No, pero son datos personales | **Necesarias para el lanzamiento** |
 | `AMAZON_CREATORS_CREDENTIAL_ID` | Sí | Cuando Amazon dé acceso a la API |
 | `AMAZON_CREATORS_CREDENTIAL_SECRET` | Sí | Cuando Amazon dé acceso a la API |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No: las protegen los permisos de la base de datos | Las lee solo el panel ([guía](PANEL.md)). Sin ellas la web funciona igual |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No: las protegen los permisos de la base de datos | Las usan el panel ([guía](PANEL.md)) y el catálogo de la web ([guía](SUPABASE.md#cómo-lee-la-web)) |
 | `AUTOMATION_DATABASE_URL` | Sí | Futura, con el webhook. Usuario con el rol `chollista_automation` |
 | `TELEGRAM_WEBHOOK_SECRET` | Sí | Futura, con el webhook |
 | `TELEGRAM_BOT_TOKEN` | Sí | Futura. Solo hace falta al configurar el bot; la web no la necesita para recibir |
@@ -56,6 +56,7 @@ Fuera de estas comprobaciones queda `npm run check:supabase`: necesita el proyec
 |---|---|---|
 | Fallos de compilación | Vercel → Deployments, y GitHub → Actions | Llega un correo |
 | Errores de la web | Vercel → Logs, filtro `Error` | Semanal |
+| Lectura del catálogo | Vercel → Logs, buscar `[catalogo]`: Supabase no responde | Semanal |
 | Precios de Amazon | Vercel → Logs, buscar `[amazon]` | Semanal, cuando haya API |
 | Páginas, enlaces internos, avisos y etiqueta | `npm run check:site -- https://…` | Tras cada publicación y cada semana |
 | Enlaces de Amazon rotos | A mano o con la API. `check:site` no visita Amazon: sus normas no permiten rastrearlo | Mensual |
@@ -63,7 +64,7 @@ Fuera de estas comprobaciones queda `npm run check:supabase`: necesita el proyec
 | Chollos caducados | Se ocultan solos si tienen fecha de fin. Los que no la tienen hay que retirarlos a mano | Semanal |
 | Rendimiento | [PageSpeed Insights](https://pagespeed.web.dev) | Mensual |
 | Disponibilidad | Un servicio externo que avise si `/` no responde 200 | Sin configurar |
-| Base de datos | Supabase → Logs y Advisors | Futuro |
+| Base de datos | Supabase → Logs y Advisors. El plan gratuito se pausa tras una semana sin uso: hay que reactivarlo a mano | Semanal |
 | Automatizaciones | Tabla `automation_logs`; mensajes en estado `failed` | Futuro |
 
 Consultas para cuando exista la base de datos:
@@ -79,9 +80,9 @@ select channel_name, last_event_at from sources where status = 'active' and coal
 
 ## Copias de seguridad
 
-**Hoy** todos los datos están en Git, en dos repositorios. Recuperar una versión es volver a un commit anterior.
+El código y el catálogo inicial están en Git, en dos repositorios. **Lo que se edita en el panel solo está en Supabase.**
 
-**Con Supabase:** los planes de pago hacen una copia diaria (7 días en Pro). El gratuito no la garantiza, y Supabase recomienda exportar por cuenta propia ([documentación](https://supabase.com/docs/guides/platform/backups)). Antes de guardar allí el catálogo:
+**Con Supabase:** los planes de pago hacen una copia diaria (7 días en Pro). El gratuito no la garantiza, y Supabase recomienda exportar por cuenta propia ([documentación](https://supabase.com/docs/guides/platform/backups)). Mientras siga en el plan gratuito no hay copia automática. Hay que:
 
 1. Programar una exportación diaria con `supabase db dump`, una vez para el esquema y otra con `--data-only`, guardada cifrada fuera de Supabase y del repositorio, que es público.
 2. Conservar 7 copias diarias y 4 semanales.

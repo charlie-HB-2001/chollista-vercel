@@ -1,19 +1,15 @@
 /**
  * Capa de acceso a datos.
  *
- * Hoy lee los archivos de src/data. Para conectar Supabase, sustituye la
- * implementación de estas funciones por consultas (manteniendo las firmas)
- * y el resto de la web seguirá funcionando igual.
+ * Prepara lo que enseñan las páginas a partir del catálogo, que sale de Supabase
+ * o de src/data (ver catalog/public.ts).
  */
 import { cacheLife } from "next/cache";
-import { categoryById } from "@/data/categories";
 import { groupOf } from "@/data/category-groups";
-import { deals } from "@/data/deals";
-import { favorites } from "@/data/favorites";
-import { productById } from "@/data/products";
 import { getAmazonItems } from "./amazon-api";
-import type { Category, DealPricing, DealPublication, FavoritePublication, Product, PublicProduct } from "./types";
+import type { Category, DealPricing, DealPublication, FavoritePublication, PublicProduct } from "./types";
 import { associateTag } from "./amazon";
+import { getCatalog, type Catalog } from "./catalog/public";
 import { applyAmazonLink, applyAmazonPrice, currentPrice, hideUnverifiedPrice, priceStatus } from "./verification";
 
 export type FavoriteEntry = FavoritePublication & {
@@ -26,11 +22,10 @@ export type FavoriteEntry = FavoritePublication & {
 /** Sin la valoración ni la referencia interna, para que no lleguen al navegador. */
 export type DealEntry = Omit<DealPublication, "rating" | "sourceReference"> & { product: PublicProduct; category: Category };
 
-/** Quita los campos internos para que no lleguen al navegador. */
-export function toPublicProduct(p: Product): PublicProduct {
-  const { id, slug, name, brand, description, categoryId, subcategory, asin, linkStatus, image, status, keywords } = p;
-  return { id, slug, name, brand, description, categoryId, subcategory, asin, linkStatus, image, status, keywords };
-}
+const byId = ({ products, categories }: Catalog) => ({
+  products: new Map(products.map((p) => [p.id, p])),
+  categories: new Map(categories.map((c) => [c.id, c])),
+});
 
 /** Hora actual para comprobar caducidades, con un retraso máximo de una hora. */
 async function cachedNow(): Promise<number> {
@@ -45,33 +40,35 @@ export function isExpired(deal: Pick<DealPublication, "validUntil">, now: number
 
 /** Catálogo de Favoritos. No depende de los chollos: retirar una oferta no lo cambia. */
 export async function getFavorites(): Promise<FavoriteEntry[]> {
-  const items = await getAmazonItems();
-  return favorites
-    .filter((f) => f.status === "published" && productById[f.productId])
+  const catalog = await getCatalog();
+  const { products, categories } = byId(catalog);
+  const items = await getAmazonItems(catalog.products);
+  return catalog.favorites
+    .filter((f) => f.status === "published" && products.has(f.productId))
     .map((f) => {
-      const product = productById[f.productId];
+      const product = products.get(f.productId)!;
       const item = items[product.asin ?? ""];
-      return { ...f, product: applyAmazonLink(toPublicProduct(product), item), category: categoryById[f.categoryId], pricing: currentPrice(item) };
+      return { ...f, product: applyAmazonLink(product, item), category: categories.get(f.categoryId)!, pricing: currentPrice(item) };
     })
-    .filter((f) => f.product.status === "active")
     .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
 /** Chollos publicados, con el precio de Amazon si se ha podido consultar. */
 export async function getDeals(): Promise<DealEntry[]> {
-  const [items, now] = await Promise.all([getAmazonItems(), cachedNow()]);
-  return deals
-    .filter((d) => productById[d.productId])
+  const catalog = await getCatalog();
+  const { products, categories } = byId(catalog);
+  const [items, now] = await Promise.all([getAmazonItems(catalog.products), cachedNow()]);
+  return catalog.deals
+    .filter((d) => d.status === "published" && products.has(d.productId) && !isExpired(d, now))
     .map((d) => {
-      const product = productById[d.productId];
+      const product = products.get(d.productId)!;
       const item = items[product.asin ?? ""];
       const priced = applyAmazonPrice(d, item);
       const shown: Partial<DealPublication> & Omit<DealPublication, "rating" | "sourceReference"> = { ...(associateTag() ? hideUnverifiedPrice(priced) : priced) };
       delete shown.rating;
       delete shown.sourceReference;
-      return { ...shown, product: applyAmazonLink(toPublicProduct(product), item), category: categoryById[d.categoryId] };
+      return { ...shown, product: applyAmazonLink(product, item), category: categories.get(d.categoryId)! };
     })
-    .filter((d) => d.status === "published" && d.product.status === "active" && !isExpired(d, now))
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 

@@ -1,6 +1,14 @@
 # Panel de administración
 
-**Estado, 22 de diciembre de 2026: construido en `/admin` y probado. No está publicado.** Guarda en Supabase. La web pública todavía lee `src/data`, así que **lo que se cambia en el panel aún no se ve en la web**: falta el punto 9 de [SUPABASE.md](SUPABASE.md#plan-de-migración).
+**Está en `/admin` y guarda en Supabase, de donde también lee la web pública: lo que se guarda se ve en la web en la siguiente visita.** Cómo se leen los datos: [SUPABASE.md](SUPABASE.md#cómo-lee-la-web).
+
+Qué se ve en la web:
+
+- **Producto:** si está activo y, además, está en Favoritos o ha sido chollo.
+- **Favorito:** si está activado.
+- **Chollo:** si está publicado y no ha pasado su fecha de fin.
+- **Categoría:** si está visible. Al ocultarla desaparecen sus productos, favoritos y chollos.
+- **Precio anotado:** no se ve. Con enlaces de afiliado, Amazon solo permite enseñar precios obtenidos de su API.
 
 ## Pantallas
 
@@ -53,7 +61,7 @@ Además:
 
 ## Primera entrada del propietario
 
-1. En Vercel, crear `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` solo para **Preview** y volver a desplegar la rama. Sin ellas, `/admin` dice «Panel sin conectar» y la web funciona igual.
+1. En Vercel, crear `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en **Production** y volver a desplegar. Sin ellas, `/admin` dice «Panel sin conectar» y la web lee los archivos de `src/data`.
 2. En Supabase, Authentication, Users, «Add user», «Create new user»: su correo, una contraseña nueva y «Auto Confirm User».
 3. En el editor SQL de Supabase, darle el papel de propietario:
 
@@ -72,6 +80,6 @@ Las demás cuentas se crean igual (paso 2) y el acceso se les da desde la pantal
 
 - Las cuentas se crean en Supabase, no en el panel: hacerlo desde aquí obligaría a usar la clave secreta.
 - Los listados se filtran después de leerlos, para buscar sin tildes. La API devuelve 1.000 registros como máximo: antes de llegar ahí habrá que filtrar en la base de datos.
-- Una categoría nueva se guarda, pero el menú de la web agrupa las categorías en el código.
+- Una categoría nueva sale en las fichas y en Favoritos con un icono genérico. Para que tenga sitio en el menú hay que añadirla a un grupo en `src/data/category-groups.ts`.
 - Las fotos de los productos no se editan todavía.
 - Telegram y n8n no están conectados: la cola está vacía hasta los pasos 13 y 14.

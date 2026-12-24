@@ -25,7 +25,7 @@ export async function approvePost(_: Prev, form: FormData): Promise<ActionState>
       p_valid_until: deal.valid_until,
       p_publish: publish,
     });
-    return error ? explain(error) : { ok: true, message: publish ? "Aprobado: el chollo está publicado en la base de datos." : "Aprobado: el chollo queda en pausa." };
+    return error ? explain(error) : { ok: true, message: publish ? "Aprobado: el chollo está publicado en la web." : "Aprobado: el chollo queda en pausa." };
   });
 }
 

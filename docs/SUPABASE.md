@@ -1,22 +1,34 @@
 # Supabase: datos, permisos y migración
 
-**Estado, 22 de diciembre de 2026: existe un proyecto de prueba, `chollista-pruebas` (Fráncfort, plan gratuito), con el esquema y el catálogo cargados. La web sigue leyendo los archivos de `src/data`.**
+**La web y el panel leen y guardan en `chollista-pruebas` (Fráncfort, plan gratuito). Los archivos de `src/data` se conservan como reserva y para las pruebas.**
 
 | Parte | Estado |
 |---|---|
 | Esquema, permisos y reglas (`supabase/migrations`, 0001 a 0005) | Aplicado en el proyecto de prueba |
-| Catálogo | Cargado en el proyecto de prueba: 45 productos con su ASIN, 43 favoritos, 3 chollos y 3 precios, idénticos campo a campo a los de la web el 22/12/2026. Después se quitó «a buen precio» del texto de la crema facial en `src/data`: hay que corregirlo también en el panel |
+| Catálogo | Cargado en el proyecto de prueba: 45 productos con su ASIN, 43 favoritos, 3 chollos y 3 precios, idénticos campo a campo a los de la web el 22/12/2026. |
 | Restauración de una copia | Probada entre dos proyectos reales: 102 registros del catálogo idénticos campo a campo. Cuentas y auditoría, solo en local |
 | Permisos por rol, en la base de datos | Probados en el proyecto de prueba: 45 comprobaciones |
 | Permisos con sesiones reales, a través de la API | Probados en el proyecto de prueba con `npm run check:supabase`: 52 de 53 antes de la migración 0005; fallaba solo el registro público, que ya está cerrado. Con ella, 70 de 70 en local. Falta repetirla en el proyecto real |
 | Registro público desactivado | Hecho, comprobado en la API el 23/12/2026 |
-| Cuenta del propietario con acceso y variables de Vercel en uso | **Pendiente del propietario** |
-| Panel (`/admin`) | Construido, probado en local y abierto como propietario contra el proyecto de prueba. Ver [PANEL.md](PANEL.md) |
-| Lectura de la web desde Supabase | Pendiente, después de migrar |
+| Cuenta del propietario con acceso y variables de Vercel en uso | Hecho el 24/12/2026 |
+| Panel (`/admin`) | En uso. Ver [PANEL.md](PANEL.md) |
+| Lectura de la web desde Supabase | Hecha: ver [Cómo lee la web](#cómo-lee-la-web) |
+
+## Cómo lee la web
+
+`src/lib/catalog/public.ts` pide cuatro tablas (`categories`, `products`, `favorites` y `deals`) con la clave pública y sin sesión: solo recibe lo que ve cualquiera, nunca `deal_prices` ni notas internas.
+
+- **Cuándo se renueva:** al guardar en el panel, al momento. Un cambio hecho directamente en Supabase tarda hasta una hora, más lo que tarde la siguiente visita.
+- **Si Supabase no responde:** la web sigue con la última lectura buena, hasta 30 días.
+- **Si además no hay lectura guardada:** enseña Favoritos y fichas de `src/data`, y ningún chollo, porque alguno podría haberse retirado. Queda en los registros como `[catalogo]`.
+- **Si falla al desplegar:** el despliegue se detiene y la web se queda en la versión anterior.
+- **Sin las variables** (en local, en GitHub y en las vistas previas de Vercel): lee `src/data`.
+
+`src/data` ya no se actualiza con lo que se edita en el panel. La copia buena es la de Supabase: `supabase/consultas/exportar.sql`.
 
 ## Dónde está cada dato
 
-| Dato | Hoy | En Supabase |
+| Dato | En los archivos | En Supabase |
 |---|---|---|
 | Productos | `src/data/products.json` | `products` |
 | Categorías | `src/data/categories.ts` | `categories` |
@@ -106,7 +118,7 @@ No pegues ninguna clave ni contraseña en el chat.
    - **«Automatically expose new tables»:** desmarcada. Las migraciones ya dan los permisos justos.
    - **Plan:** el gratuito sirve para probar. [Se pausa tras una semana sin uso y no incluye copias automáticas](https://supabase.com/pricing), así que no vale para la web definitiva.
 2. En **Authentication → Sign In / Providers**, desactiva que se puedan registrar usuarios nuevos.
-3. En **Settings → API Keys**, copia la URL del proyecto y la clave **publishable** (empieza por `sb_publishable_`). En Vercel → Settings → Environment Variables, crea, solo para **Preview**:
+3. En **Settings → API Keys**, copia la URL del proyecto y la clave **publishable** (empieza por `sb_publishable_`). En Vercel → Settings → Environment Variables, crea, para **Production**:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 4. No copies en Vercel la clave secreta (`sb_secret_…` o `service_role`).
@@ -132,9 +144,9 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
 6. **Permisos:** `npm run check:supabase`, con las dos variables anteriores y el correo y la contraseña de las tres cuentas en `PRUEBA_PROPIETARIO_EMAIL`, `PRUEBA_PROPIETARIO_PASSWORD`, `PRUEBA_EDITOR_EMAIL`, `PRUEBA_EDITOR_PASSWORD`, `PRUEBA_SIN_PERMISO_EMAIL` y `PRUEBA_SIN_PERMISO_PASSWORD`. Van en `.env.local`, que no se sube a Git. Las cuentas no deben tener segundo factor: la prueba lo da de alta y lo quita.
 7. **Avisos:** Supabase → Advisors no debe mostrar errores. Hay tres advertencias aceptadas, porque una persona con sesión puede ejecutar `is_admin`, `is_owner` y `panel_users`: el panel las necesita, las dos primeras solo responden sobre quien pregunta y la tercera rechaza a quien no sea propietario. La protección contra contraseñas filtradas es de los planes de pago.
 8. **Restauración:** sacar una copia, restaurarla en una base vacía y volver a comparar ([OPERACIONES.md](OPERACIONES.md#copias-de-seguridad)).
-9. **Lectura:** en un cambio aparte, `src/lib/repository.ts` y `src/lib/product-detail.ts` leen de Supabase, primero en una vista previa. Los archivos de `src/data` se conservan.
+9. **Lectura:** con las dos variables en Vercel, la web lee de ese proyecto al volver a desplegar.
 
-**Volver atrás.** Hasta el punto 9 la web no depende de Supabase: basta con no seguir. Después, revertir ese cambio devuelve la lectura a los archivos. Lo editado en el panel desde entonces se recupera con `exportar.sql`.
+**Volver atrás.** Revertir el cambio que conecta la web devuelve la lectura a los archivos. Quitar las variables también, pero deja el panel sin conexión. Lo editado en el panel desde entonces se recupera con `exportar.sql`.
 
 ## Qué se ha probado y qué no
 

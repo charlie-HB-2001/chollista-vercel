@@ -21,7 +21,7 @@ Auditoría del 21 de diciembre de 2026 sobre el commit `fde0f8d` (rama `main`). 
 
 **Datos y Supabase, 22 de diciembre de 2026.** Completa M8: `0004_catalogo_consolidado.sql` añade los identificadores de la web, las reglas del catálogo y los límites del editor, y hay copia, carga y comparación. Probado en local; falta el proyecto real. Ver `docs/SUPABASE.md`.
 
-**Panel, 22 de diciembre de 2026.** `/admin` está construido sobre un proyecto real de prueba, con segundo factor obligatorio (`0005_panel.sql`). La web pública sigue leyendo `src/data`. Ver `docs/PANEL.md`.
+**Panel, 22 de diciembre de 2026.** `/admin` está construido sobre un proyecto real de prueba, con segundo factor obligatorio (`0005_panel.sql`). La web pública lee de ahí lo que se edita (24 de diciembre). Ver `docs/PANEL.md`.
 
 ## 1. Resumen del estado actual
 

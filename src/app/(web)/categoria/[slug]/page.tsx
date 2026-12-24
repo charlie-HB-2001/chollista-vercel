@@ -15,6 +15,9 @@ import { getDeals, getFavorites } from "@/lib/repository";
 import { withDealFilterFields, withFavoriteFilterFields } from "@/lib/search-index";
 import type { CategoryId } from "@/lib/types";
 
+// Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
+export const instant = false;
+
 export function generateStaticParams() {
   return categoryGroups.map((g) => ({ slug: g.id }));
 }
