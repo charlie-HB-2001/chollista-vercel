@@ -8,6 +8,7 @@ import { FavoritesFromUrl } from "@/components/url-params";
 import { publicProductUrl } from "@/lib/amazon";
 import { withOffers } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
+import { openGraph } from "@/lib/site";
 import { withFavoriteFilterFields } from "@/lib/search-index";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description:
     "Selección estable de productos de Amazon España: tecnología, hogar, cocina, belleza, cuidado personal y familia.",
   alternates: { canonical: "/favoritos" },
-  openGraph: { title: "Favoritos · Chollista", url: "/favoritos" },
+  openGraph: openGraph({ title: "Favoritos", path: "/favoritos" }),
 };
 
 export default async function FavoritosPage() {

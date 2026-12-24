@@ -11,11 +11,12 @@ import { SectionTitle } from "@/components/page-header";
 import { PriceDisplay, PriceStatusBadge } from "@/components/price-display";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductMedia } from "@/components/product-media";
+import { ShareButton } from "@/components/share-button";
 import { groupById, groupOf } from "@/data/category-groups";
 import { formatDate } from "@/lib/format";
 import { favoriteListing } from "@/lib/listing";
 import { getProductDetail, productSlugs } from "@/lib/product-detail";
-import { productPath, site } from "@/lib/site";
+import { openGraph, productPath, site } from "@/lib/site";
 
 // Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
 export const instant = false;
@@ -33,7 +34,8 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
     title,
     description: product.description,
     alternates: { canonical: productPath(product) },
-    openGraph: { title: `${title} · Chollista`, description: product.description, url: productPath(product) },
+    // La imagen la pone opengraph-image.tsx, en esta misma carpeta.
+    openGraph: openGraph({ title, description: product.description, path: productPath(product), ownImage: true }),
     // Son fichas breves, sin precio ni foto: de momento no se piden a los buscadores.
     robots: { index: false, follow: true },
   };
@@ -117,7 +119,10 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               )}
               {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
             </ul>
-            <AmazonButton product={product} variant="primary" className="mt-4 w-full sm:w-auto sm:min-w-56" />
+            <div className="mt-4 flex flex-wrap gap-2">
+              <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />
+              <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
+            </div>
             <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>
             <AffiliateNote className="mt-1" />
           </section>

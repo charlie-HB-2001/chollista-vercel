@@ -13,6 +13,7 @@ import { categoryGroups, groupById, type GroupId } from "@/data/category-groups"
 import { withFavorites, withOffers } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
 import { withDealFilterFields, withFavoriteFilterFields } from "@/lib/search-index";
+import { openGraph } from "@/lib/site";
 import type { CategoryId } from "@/lib/types";
 
 // Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
@@ -27,10 +28,12 @@ export async function generateMetadata({ params }: PageProps<"/categoria/[slug]"
   const { slug } = await params;
   const g = groupById[slug as GroupId];
   if (!g) return {};
+  const description = `${g.description} Productos y ofertas de ${g.name.toLowerCase()} en Amazon España.`;
   return {
     title: `${g.name}: favoritos y chollos de Amazon`,
-    description: `${g.description} Productos y ofertas de ${g.name.toLowerCase()} en Amazon España.`,
+    description,
     alternates: { canonical: `/categoria/${g.id}` },
+    openGraph: openGraph({ title: g.name, description, path: `/categoria/${g.id}` }),
   };
 }
 
