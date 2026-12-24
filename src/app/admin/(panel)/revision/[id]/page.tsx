@@ -92,7 +92,8 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
           {open && authorized && (
             <Section title={deal ? "Aprobar los cambios" : "Aprobar"} description="Redacta el texto con tus palabras: recibir el mensaje no da permiso para copiarlo.">
               <ActionForm action={approvePost} hidden={{ id: p.id, revision: p.revision }}>
-                <SelectField name="product_id" label="Producto" options={products.map(productOption)} suggested={{ label: linked.length > 0 ? "Enlazados en el mensaje" : "Parecidos al mensaje", options: suggested.map(productOption) }} defaultValue={chosen?.id} placeholder="Elige uno" />
+                {/* La clave lo rehace al volver con un producto recién creado: si no, React conserva lo que había. */}
+                <SelectField key={chosen?.id} name="product_id" label="Producto" options={products.map(productOption)} suggested={{ label: linked.length > 0 ? "Enlazados en el mensaje" : "Parecidos al mensaje", options: suggested.map(productOption) }} defaultValue={chosen?.id} placeholder="Elige uno" />
                 {chosen && !publishable && (
                   <p className="text-caption text-warning">
                     Para publicar falta comprobar su enlace o activarlo. <Link href={`/admin/productos/${chosen.id}?mensaje=${p.id}`} className="font-medium underline">Abrir su ficha</Link>. En pausa sí se puede aprobar.

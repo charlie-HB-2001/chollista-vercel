@@ -26,7 +26,7 @@ export default async function NewProductPage({ searchParams }: PageProps<"/admin
         </Section>
       )}
       <Section title="Ficha">
-        <ActionForm action={createProduct} hidden={post ? { post_id: post.id } : undefined}>
+        <ActionForm key={post?.id} action={createProduct} hidden={post ? { post_id: post.id } : undefined}>
           <TextField name="asin" label="ASIN o dirección de la ficha en Amazon España" defaultValue={asins.length === 1 ? asins[0] : undefined} hint="Déjalo vacío si no lo sabes. No valen los enlaces acortados." />
           <ProductFields categories={categories} />
           <SubmitButton>Crear producto</SubmitButton>
