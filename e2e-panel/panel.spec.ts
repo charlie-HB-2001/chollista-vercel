@@ -117,7 +117,7 @@ test("un mensaje se convierte en un producto y en un chollo que se ve en la web"
   await field("Categoría").selectOption({ index: 1 });
   await button(/Según el mensaje/).click();
   await button("Aprobar y publicar").click();
-  await expect(page.getByText("Chollo creado a partir de este mensaje")).toBeVisible();
+  await expect(page.getByText("Aprobado", { exact: true })).toBeVisible();
 
   await page.goto("/chollos");
   const card = page.locator("article").filter({ hasText: "Chollo de la báscula" });
@@ -125,6 +125,28 @@ test("un mensaje se convierte en un producto y en un chollo que se ve en la web"
   const amazon = new URL((await card.getByRole("link", { name: /Ver en Amazon/ }).getAttribute("href"))!);
   expect(amazon.pathname).toBe(`/dp/${ASIN}`);
   expect(amazon.searchParams.get("tag")).not.toBe("otra-21");
+});
+
+test("si la creadora marca el mensaje como agotado, el chollo deja de verse y la cola lo señala", async () => {
+  const { channel_post } = message(3, "AGOTADO Báscula de prueba", `https://www.amazon.es/dp/${ASIN}`);
+  const edit = { update_id: 200, edited_channel_post: { ...channel_post, edit_date: channel_post.date + 60 } };
+  expect((await telegram(edit)).status()).toBe(200);
+  await page.goto("/chollos");
+  await expect(page.getByRole("heading", { level: 1, name: "Chollos" })).toBeVisible();
+  await expect(page.getByText("Chollo de la báscula")).toHaveCount(0);
+
+  await expect(async () => {
+    await page.goto("/admin/revision");
+    await expect(page.getByText("Parece agotado")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await link(/AGOTADO/).click();
+  await expect(page.getByText("Parece que la oferta se ha acabado")).toBeVisible();
+  // La creadora se ha equivocado: se vuelve a publicar.
+  await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
+  await button("Aprobar y publicar").click();
+  await expect(page.getByText("Aprobado", { exact: true })).toBeVisible();
+  await page.goto("/chollos");
+  await expect(page.locator("article").filter({ hasText: "Chollo de la báscula" })).toBeVisible();
 });
 
 test("al retirar el chollo desaparece de la web", async () => {
