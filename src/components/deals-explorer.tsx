@@ -20,6 +20,8 @@ import {
   type ViewMode,
 } from "@/lib/deal-filters";
 import { dealListing, type DealWithFavorite } from "@/lib/listing";
+import { createSearch } from "@/lib/search";
+import { ApproximateNote } from "./approximate-note";
 import { buttonClass } from "./button";
 import { filterMenu, FilterPanel } from "./filter-panel";
 import { ProductGrid } from "./product-grid";
@@ -46,6 +48,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   const can = useMemo(() => filterAvailability(items), [items]);
   const filters = useMemo(() => applicableFilters(requested, can), [requested, can]);
   const results = useMemo(() => filterDeals(items, filters), [items, filters]);
+  const approximate = useMemo(() => createSearch(filters.query, items.map((i) => i.searchText)).approximate, [items, filters.query]);
   // Cada categoría indica cuántos chollos quedarían con el resto de filtros.
   const counts = useMemo(() => countByGroup(filterDeals(items, { ...filters, group: "all" })), [items, filters]);
 
@@ -102,6 +105,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
           />
         ) : (
           <>
+            {approximate && <ApproximateNote query={filters.query} />}
             <UnverifiedNote deals={shown} className={view === "grid" ? "mb-4" : ""} />
             <ProductGrid items={shown.map(dealListing)} view={view} />
             {shown.length < results.length && (

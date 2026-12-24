@@ -1,5 +1,6 @@
 import { groupById, type GroupId } from "@/data/category-groups";
 import { normalize } from "./format";
+import { createSearch } from "./search";
 import type { DealPricing } from "./types";
 import { priceStatus, type PriceStatus } from "./verification";
 
@@ -64,12 +65,6 @@ export function buildSearchText(parts: (string | null | undefined)[]): string {
   return normalize(parts.filter(Boolean).join(" "));
 }
 
-export function matchesQuery(searchText: string, query: string): boolean {
-  // Los signos separan palabras: «Little Live Pets - Mango» encuentra «Little Live Pets — Mango».
-  const terms = normalize(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return terms.every((t) => searchText.includes(t));
-}
-
 function inPriceRange(price: number | null, key: PriceKey): boolean {
   if (key === "all") return true;
   if (price === null) return false;
@@ -79,6 +74,8 @@ function inPriceRange(price: number | null, key: PriceKey): boolean {
 }
 
 export function filterDeals<T extends FilterableDeal>(items: T[], f: DealFilterState): T[] {
+  // Se busca en todos los chollos: elegir una categoría no cambia qué se da por parecido.
+  const search = createSearch(f.query, items.map((d) => d.searchText));
   const minDiscount = f.discount === "all" ? null : Number(f.discount);
 
   const out = items.filter((d) => {
@@ -86,7 +83,7 @@ export function filterDeals<T extends FilterableDeal>(items: T[], f: DealFilterS
     if (minDiscount !== null && (d.discountPercent ?? -1) < minDiscount) return false;
     if (!inPriceRange(d.price, f.price)) return false;
     if (f.status !== "all" && d.priceState !== f.status) return false;
-    return matchesQuery(d.searchText, f.query);
+    return search.matches(d.searchText);
   });
 
   // Los elementos sin dato van siempre al final.

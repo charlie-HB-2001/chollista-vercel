@@ -51,6 +51,12 @@ test("el buscador de una sección filtra, se guarda en la dirección y se borra"
   await expect(results(page)).toHaveText(all);
 });
 
+test("una errata enseña lo más parecido y lo dice", async ({ page }) => {
+  await page.goto("/favoritos?q=auricualres");
+  await expect(names(page)).toHaveText([/Auriculares/]);
+  await expect(page.getByText("No hay coincidencias exactas con «auricualres»")).toBeVisible();
+});
+
 test("la categoría se combina con la búsqueda y se puede limpiar", async ({ page }) => {
   await page.goto("/chollos?q=tapo");
   await expect(names(page)).toHaveCount(1);

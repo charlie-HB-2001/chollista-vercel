@@ -1,5 +1,6 @@
 import type { GroupId } from "@/data/category-groups";
-import { groupFromParams, matchesQuery } from "./deal-filters";
+import { groupFromParams } from "./deal-filters";
+import { byRelevance, createSearch, type Search } from "./search";
 
 export type FavoriteSortKey = "recommended" | "name" | "recent";
 
@@ -32,14 +33,18 @@ export function availableFavoriteSorts(items: Pick<FilterableFavorite, "publishe
   return sortOptions.filter((o) => o.value !== "recent" || hasDates);
 }
 
-export function filterFavorites<T extends FilterableFavorite>(items: T[], f: FavoriteFilterState): T[] {
+/** `search` se pasa cuando la búsqueda abarca más que estos favoritos, como en una página de categoría. */
+export function filterFavorites<T extends FilterableFavorite>(items: T[], f: FavoriteFilterState, search: Search = createSearch(f.query, items.map((i) => i.searchText))): T[] {
   const byOrder = (a: T, b: T) => a.sortOrder - b.sortOrder;
   const sorters: Record<FavoriteSortKey, (a: T, b: T) => number> = {
     recommended: byOrder,
     name: (a, b) => a.product.name.localeCompare(b.product.name, "es", { sensitivity: "base", numeric: true }) || byOrder(a, b),
     recent: (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || byOrder(a, b),
   };
-  return items.filter((i) => (f.group === "all" || i.groupId === f.group) && matchesQuery(i.searchText, f.query)).sort(sorters[f.sort]);
+  const found = items.filter((i) => (f.group === "all" || i.groupId === f.group) && search.matches(i.searchText)).sort(sorters[f.sort]);
+  if (f.sort !== "recommended" || !f.query.trim()) return found;
+  // Al buscar, «Recomendados» pone antes lo que mejor encaja.
+  return byRelevance(found.map((item) => ({ item, title: item.product.name, searchText: item.searchText })), search).map((r) => r.item);
 }
 
 /** Filtros a partir de la dirección. Los valores desconocidos se ignoran. */
