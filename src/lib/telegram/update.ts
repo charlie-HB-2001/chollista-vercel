@@ -41,6 +41,8 @@ type Json = Record<string, unknown>;
 const object = (v: unknown): Json | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Json) : null);
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const string = (v: unknown): string => (typeof v === "string" ? v : "");
+/** PostgreSQL no admite el carácter nulo: sin quitarlo, el aviso fallaría y Telegram lo repetiría sin fin. */
+const withoutNull = (s: string) => s.replaceAll("\0", "");
 const integer = (v: unknown): number | null => (Number.isSafeInteger(v) ? (v as number) : null);
 
 function findLinks(message: Json, text: string): string[] {
@@ -58,7 +60,7 @@ function findLinks(message: Json, text: string): string[] {
   for (const row of list(object(message.reply_markup)?.inline_keyboard)) {
     for (const button of list(row)) found.push(string(object(button)?.url));
   }
-  return [...new Set(found.filter((u) => u.length <= MAX_URL && /^https?:\/\/./i.test(u)))].slice(0, MAX_LINKS);
+  return [...new Set(found.map(withoutNull).filter((u) => u.length <= MAX_URL && /^https?:\/\/./i.test(u)))].slice(0, MAX_LINKS);
 }
 
 function isoDate(seconds: number): string | null {
@@ -82,7 +84,7 @@ export function parseTelegramUpdate(input: unknown): TelegramUpdate {
 
   if (membership) {
     const status = string(object(membership.new_chat_member)?.status);
-    return { kind: "membership", updateId, chatId, channelName: string(chat.title).slice(0, 255), isMember: status === "administrator" || status === "member" };
+    return { kind: "membership", updateId, chatId, channelName: withoutNull(string(chat.title)).slice(0, 255), isMember: status === "administrator" || status === "member" };
   }
 
   const messageId = integer(message?.message_id);
@@ -95,7 +97,8 @@ export function parseTelegramUpdate(input: unknown): TelegramUpdate {
     chatId,
     messageId,
     sentAt,
-    text,
+    text: withoutNull(text),
+    // Con el texto original: las posiciones de los enlaces cuentan todos los caracteres.
     links: findLinks(message, text),
     forwarded: object(message.forward_origin) !== null,
   };

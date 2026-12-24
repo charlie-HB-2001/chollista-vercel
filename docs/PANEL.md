@@ -36,6 +36,7 @@ Qué se ve en la web:
 5. Si el producto elegido ya tiene un chollo publicado, se avisa para no repetirlo.
 6. Si el mensaje dice que la oferta se ha acabado («AGOTADO», «ya no está disponible»), se señala en la cola y al abrirlo. Al editar un mensaje, su chollo deja de verse solo hasta que alguien lo revise.
 7. Con un producto sin activar o sin comprobar solo se puede «Aprobar en pausa».
+8. Lo que no es una oferta (un saludo, un sorteo) se rechaza desde la propia lista, sin abrirlo. Si el mensaje ya tiene un chollo, hay que abrirlo, porque rechazarlo también retira el chollo.
 
 ### De un mensaje pegado a un chollo
 

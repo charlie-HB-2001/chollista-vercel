@@ -70,6 +70,8 @@ test("un canal no puede enviar mensajes hasta que el propietario lo autoriza", a
   expect((await telegram(joined)).status()).toBe(200);
   expect((await telegram(message(2, "Antes de autorizar", "https://www.amazon.es/dp/B07XLML2YS"))).status()).toBe(200);
   await page.goto("/admin/revision");
+  await expect(page.getByText("No hay mensajes por revisar")).toBeVisible();
+  await page.goto("/admin/revision?estado=todos");
   await expect(page.getByText("Todavía no ha llegado ningún mensaje")).toBeVisible();
 
   await page.goto("/admin/fuentes");
@@ -163,6 +165,24 @@ test("con un enlace acortado se puede averiguar el producto y se usa al elegirlo
   await expect(field("Producto").locator("optgroup").first()).toHaveAttribute("label", "Enlazados en el mensaje");
   await link(/Crea su ficha/).click();
   await expect(field(/ASIN o dirección/)).toHaveValue(ASIN);
+});
+
+test("un mensaje que no es una oferta se rechaza desde la lista", async () => {
+  const { channel_post } = message(5, "Buenos días", "");
+  // El carácter nulo no se puede guardar: antes el aviso fallaba y Telegram lo repetía.
+  expect((await telegram({ update_id: 105, channel_post: { ...channel_post, text: "Buenos\u0000 días a todos", entities: [] } })).status()).toBe(200);
+  const row = page.getByRole("listitem").filter({ hasText: "Buenos días a todos", visible: true });
+  await expect(async () => {
+    await page.goto("/admin/revision");
+    await expect(row).toContainText("No tiene enlace", { timeout: 1000 });
+  }).toPass();
+  await row.getByRole("button", { name: "Rechazar" }).click();
+  await row.getByRole("button", { name: "Sí, continuar" }).click();
+  await expect(row).toHaveCount(0);
+  await expect(link(/Otra oferta/)).toBeVisible();
+  await page.goto("/admin/revision?estado=ignored");
+  await expect(row).toContainText("Rechazado");
+  await expect(row.getByRole("button")).toHaveCount(0);
 });
 
 test("al crear un chollo se puede partir de un mensaje pegado", async () => {
