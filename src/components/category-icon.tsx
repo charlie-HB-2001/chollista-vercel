@@ -1,4 +1,4 @@
-import { BadgePercent, CookingPot, Cpu, Droplets, House, Package, Puzzle, ShoppingBasket, Sofa, Sparkles, Star } from "lucide-react";
+import { BadgePercent, Bookmark, CookingPot, Cpu, Droplets, House, Package, Puzzle, ShoppingBasket, Sofa, Sparkles, Star } from "lucide-react";
 import { groupOf, type GroupId } from "@/data/category-groups";
 import type { CategoryId } from "@/lib/types";
 
@@ -40,7 +40,7 @@ export function categoryTone(id: CategoryId) {
   return group ? groupTone[group] : { text: "text-accent-strong", soft: "bg-accent-soft" };
 }
 
-export const sectionIcons = { inicio: House, favoritos: Star, chollos: BadgePercent };
+export const sectionIcons = { inicio: House, favoritos: Star, chollos: BadgePercent, guardados: Bookmark };
 
 export function CategoryIcon({ id, size = 18, strokeWidth = 1.75, className }: { id: CategoryId; size?: number; strokeWidth?: number; className?: string }) {
   // Una categoría creada en el panel todavía no tiene icono propio.

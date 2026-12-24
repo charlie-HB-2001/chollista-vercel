@@ -14,7 +14,7 @@ if (!base || !URL.canParse(base)) {
 const origin = new URL(base).origin;
 const tag = associateTag();
 const problems: string[] = [];
-const PAGES = ["/", "/chollos", "/favoritos", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad"];
+const PAGES = ["/", "/chollos", "/favoritos", "/guardados", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad"];
 const HEADERS = ["content-security-policy", "x-content-type-options", "x-frame-options", "referrer-policy", "permissions-policy"];
 const unescape = (s: string) => s.replaceAll("&amp;", "&");
 const get = (path: string) => fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
