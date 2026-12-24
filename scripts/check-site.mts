@@ -56,7 +56,7 @@ while (pending.length) {
 
 const missing = await get("/esta-pagina-no-existe");
 if (missing.status !== 404) problems.push(`Una página inexistente responde ${missing.status} en lugar de 404`);
-for (const path of ["/robots.txt", "/sitemap.xml"]) {
+for (const path of ["/robots.txt", "/sitemap.xml", "/chollos/rss.xml"]) {
   const res = await get(path);
   if (res.status !== 200) problems.push(`${path}: responde ${res.status}`);
 }

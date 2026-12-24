@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { DealsExplorer } from "@/components/deals-explorer";
+import { FeedLink } from "@/components/feed-link";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { DealsFromUrl } from "@/components/url-params";
-import { publicProductUrl } from "@/lib/amazon";
 import { withFavorites } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
 import { openGraph } from "@/lib/site";
 import { withDealFilterFields } from "@/lib/search-index";
+import { productPath, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Chollos de Amazon España: ofertas por categorías",
@@ -24,6 +25,7 @@ export default async function ChollosPage() {
 
   return (
     <>
+      <FeedLink />
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -34,7 +36,7 @@ export default async function ChollosPage() {
             "@type": "ListItem",
             position: i + 1,
             name: d.headline,
-            ...(publicProductUrl(d.product, null) ? { url: publicProductUrl(d.product, null) } : {}),
+            url: `${site.url}${productPath(d.product)}`,
           })),
         }}
       />
