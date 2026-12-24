@@ -22,8 +22,8 @@ export interface ProductListing {
   pricing: DealPricing | null;
   /** Solo en Chollos. */
   publishedAt: string | null;
-  /** Solo en Chollos, y null si no se sabe. */
-  validUntil: string | null;
+  /** Solo en Chollos, si se sabe. */
+  validUntil?: string | null;
   /** Solo en Favoritos. */
   offer: FavoriteOffer | null;
   /** Solo en Chollos: el producto está también en Favoritos. */
@@ -37,7 +37,7 @@ export function dealListing(d: DealWithFavorite): ProductListing {
 }
 
 export function favoriteListing(f: FavoriteWithOffer): ProductListing {
-  return { id: f.id, kind: "favorite", title: f.product.name, text: f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, validUntil: null, offer: f.offer ?? null, inFavorites: false };
+  return { id: f.id, kind: "favorite", title: f.product.name, text: f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, offer: f.offer ?? null, inFavorites: false };
 }
 
 /**
