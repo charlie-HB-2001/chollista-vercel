@@ -44,3 +44,9 @@ export function suggestProducts<T extends Candidate>(text: string, products: T[]
     .slice(0, max)
     .map((c) => c.product);
 }
+
+/** El mensaje dice que la oferta se ha acabado. «Hasta agotar existencias» o «casi agotado» no cuentan. */
+export function saysEnded(text: string): boolean {
+  const t = normalize(text).replace(/\b(?:hasta agotar\w*|casi agotad[oa]s?|antes de que se agoten?|no (?:esta |se ha )?(?:agotad[oa]|terminad[oa]|caducad[oa]))\b/g, " ");
+  return /\b(?:agotad[oa]s?|caducad[oa]s?|expirad[oa]s?|finalizad[oa]s?|sin stock|fuera de stock|ya no esta disponible|(?:oferta|chollo|promocion) terminad[oa])\b/.test(t);
+}

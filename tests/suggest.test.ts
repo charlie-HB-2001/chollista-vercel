@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkedAsins, suggestProducts } from "@/lib/telegram/suggest";
+import { linkedAsins, saysEnded, suggestProducts } from "@/lib/telegram/suggest";
 
 const catalog = [
   { id: "camara", name: "Cámara de vigilancia WiFi Tapo C200", brand: "TP-Link" },
@@ -23,5 +23,10 @@ describe("ayudas de la cola de revisión", () => {
     expect(ids("Altavoz WiFi en oferta a 20 euros")).toEqual([]);
     expect(ids("Mira https://example.com/camara-tapo-c200-wifi")).toEqual([]);
     expect(ids("")).toEqual([]);
+  });
+
+  it("reconoce que la oferta se ha acabado, pero no las frases parecidas", () => {
+    for (const text of ["❌ AGOTADO ❌ Cámara", "Oferta terminada", "Ya no está disponible", "Chollo caducado"]) expect(saysEnded(text), text).toBe(true);
+    for (const text of ["Hasta agotar existencias", "¡Casi agotado, corre!", "Antes de que se agote", "Todavía no está agotado", "Oferta de hoy"]) expect(saysEnded(text), text).toBe(false);
   });
 });
