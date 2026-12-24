@@ -11,7 +11,7 @@ import { requirePanel } from "@/lib/admin/access";
 import { endFromText } from "@/lib/admin/end-date";
 import { dealStatus, OPEN_POSTS, postStatus, reviewReason, sourceStatus } from "@/lib/admin/labels";
 import { categoryOptions, one, productList, productOption, readParams, rows } from "@/lib/admin/queries";
-import { linkedAsins, suggestProducts } from "@/lib/telegram/suggest";
+import { linkedAsins, saysEnded, suggestProducts } from "@/lib/telegram/suggest";
 
 export const metadata: Metadata = { title: "Mensaje" };
 export const instant = false;
@@ -88,6 +88,11 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
             </Link>
           )}
           {deal && <Rows label="Chollo creado"><RowItem href={`/admin/chollos/${deal.id}`} title={deal.headline} detail="Chollo creado a partir de este mensaje" badges={<Badge {...dealStatus[deal.status]} />} /></Rows>}
+          {open && saysEnded(p.text) && (
+            <Notice tone="warning">
+              Parece que la oferta se ha acabado. {deal ? `Su chollo ya no se ve en la web: con «El creador lo ha borrado» queda retirado.` : "Si es así, recházalo."}
+            </Notice>
+          )}
           {open && !authorized && <Notice tone="warning">El canal no está autorizado ahora mismo, así que este mensaje no se puede aprobar.</Notice>}
           {open && authorized && (
             <Section title={deal ? "Aprobar los cambios" : "Aprobar"} description="Redacta el texto con tus palabras: recibir el mensaje no da permiso para copiarlo.">

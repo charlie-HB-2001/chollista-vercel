@@ -34,7 +34,8 @@ Qué se ve en la web:
 3. En la ficha nueva se comprueba el enlace y se activa el producto en el mismo paso. «Volver al mensaje» lo deja ya elegido.
 4. Si el mensaje dice hasta cuándo dura («hasta el 26/12», «solo hoy»), se ofrece esa fecha como atajo. Hay que pulsarla: no se rellena sola.
 5. Si el producto elegido ya tiene un chollo publicado, se avisa para no repetirlo.
-6. Con un producto sin activar o sin comprobar solo se puede «Aprobar en pausa».
+6. Si el mensaje dice que la oferta se ha acabado («AGOTADO», «ya no está disponible»), se señala en la cola y al abrirlo. Al editar un mensaje, su chollo deja de verse solo hasta que alguien lo revise.
+7. Con un producto sin activar o sin comprobar solo se puede «Aprobar en pausa».
 
 ## Permisos
 
