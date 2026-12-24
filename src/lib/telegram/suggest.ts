@@ -1,5 +1,6 @@
 /** Ayudas para decidir sobre un mensaje: a qué producto del catálogo se parece y qué fichas enlaza. */
 import { parseAmazonUrl } from "../catalog/validators";
+import { isValidAsin } from "../amazon";
 import { normalize } from "../format";
 
 /** ASIN de los enlaces que llevan a una ficha de Amazon España, sin repetir. No sigue los acortados. */
@@ -9,6 +10,9 @@ export function linkedAsins(links: string[]): string[] {
 
 // Las palabras de hasta 2 letras se descartan aparte.
 const COMMON = new Set("amazon antes ahora chollo color como con cupon del descuento desde envio euros euro gratis hasta hoy las los mas minimo negro blanco oferta ofertas para pero por precio prime sin solo son sus tiene una unos unidades".split(" "));
+
+/** ASIN que llegan en la dirección de la página (`?asin=`) tras averiguar los enlaces acortados. */
+export const asinsFromParam = (value: string): string[] => [...new Set(value.split(",").filter(isValidAsin))];
 
 /** Palabras que distinguen un producto. Un modelo como «C200» cuenta, un precio como «19,99» no. */
 const terms = (text: string) =>

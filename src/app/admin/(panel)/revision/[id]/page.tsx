@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { approvePost, dismissPost } from "@/app/admin/_acciones/cola";
+import { approvePost, dismissPost, findLinkedProducts } from "@/app/admin/_acciones/cola";
 import { DealFields } from "@/components/admin/deal-fields";
-import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/admin/form";
+import { ActionButton, ActionForm, SelectField, SubmitButton, TextField } from "@/components/admin/form";
 import { RecordHistory } from "@/components/admin/history";
 import { AdminHeader, Badge, Details, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
 import { buttonClass } from "@/components/button";
@@ -11,7 +11,8 @@ import { requirePanel } from "@/lib/admin/access";
 import { endFromText } from "@/lib/admin/end-date";
 import { dealStatus, OPEN_POSTS, postStatus, reviewReason, sourceStatus } from "@/lib/admin/labels";
 import { categoryOptions, one, productList, productOption, readParams, rows } from "@/lib/admin/queries";
-import { linkedAsins, saysEnded, suggestProducts } from "@/lib/telegram/suggest";
+import { isShortLink } from "@/lib/telegram/short-links";
+import { asinsFromParam, linkedAsins, saysEnded, suggestProducts } from "@/lib/telegram/suggest";
 
 export const metadata: Metadata = { title: "Mensaje" };
 export const instant = false;
@@ -19,7 +20,7 @@ export const instant = false;
 export default async function PostPage({ params, searchParams }: PageProps<"/admin/revision/[id]">) {
   const { db, role } = await requirePanel();
   const { id } = await params;
-  const { producto } = await readParams(searchParams, "producto");
+  const { producto, asin } = await readParams(searchParams, "producto", "asin");
   const [result, categories, products] = await Promise.all([
     db.from("source_posts").select("*, sources(channel_name, external_chat_id, status, authorized_at), products(id, category_id), deals(id, headline, summary, status, category_id, product_id, valid_until)").eq("id", id).maybeSingle(),
     categoryOptions(db),
@@ -35,7 +36,8 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
   const next = open ? null : rows(await db.from("source_posts").select("id").in("status", OPEN_POSTS).neq("id", p.id).order("received_at").limit(1))[0];
   // `producto` llega al volver de crear su ficha desde este mensaje.
   const chosen = products.find((x) => x.id === (deal?.product_id ?? p.product_id ?? producto));
-  const asins = linkedAsins(p.links);
+  const resolved = asinsFromParam(asin);
+  const asins = [...new Set([...linkedAsins(p.links), ...resolved])];
   const linked = products.filter((x) => x.asin && asins.includes(x.asin));
   const suggested = linked.length > 0 ? linked : suggestProducts(p.text, products);
   // Otros chollos publicados del mismo producto: dos a la vez confunden en la web.
@@ -53,6 +55,14 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
               <div className="mt-4 text-label">
                 <p className="text-caption text-muted">Enlaces del mensaje. Se muestran como texto: pueden llevar la etiqueta de otra persona.</p>
                 <ul className="mt-1 space-y-1">{p.links.map((l) => <li key={l} className="break-all font-mono text-caption">{l}</li>)}</ul>
+                {resolved.length > 0 ? (
+                  <p className="mt-3">Los enlaces acortados llevan a: <span className="font-mono">{resolved.join(", ")}</span></p>
+                ) : open && p.links.some(isShortLink) && (
+                  <div className="mt-3">
+                    <ActionButton action={findLinkedProducts} fields={{ id: p.id }}>Averiguar a qué producto llevan</ActionButton>
+                    <p className="mt-1.5 text-caption text-muted">Lee la dirección del acortador, sin abrir Amazon.</p>
+                  </div>
+                )}
               </div>
             )}
           </Section>
@@ -105,7 +115,7 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
                   </p>
                 )}
                 <p className="text-caption text-muted">
-                  ¿No está en la lista? <Link href={`/admin/productos/nuevo?mensaje=${p.id}`} className="font-medium text-accent-strong hover:underline">Crea su ficha a partir de este mensaje</Link>.
+                  ¿No está en la lista? <Link href={`/admin/productos/nuevo?mensaje=${p.id}${resolved.length > 0 ? `&asin=${resolved.join(",")}` : ""}`} className="font-medium text-accent-strong hover:underline">Crea su ficha a partir de este mensaje</Link>.
                 </p>
                 {repeated.length > 0 && (
                   <p className="text-caption text-warning">

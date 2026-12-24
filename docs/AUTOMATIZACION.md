@@ -37,7 +37,7 @@ Nada se publica solo: todo mensaje espera a una persona.
 
 Hoy es imposible, porque falta la API de Amazon. Además, la base de datos **no tiene ninguna función que permita publicar a la automatización**: habrá que añadirla en una migración propia cuando la revisión manual lleve un tiempo funcionando bien.
 
-Los enlaces acortados (`amzn.to`, `amzlink.to`) no se siguen: van a revisión.
+Los enlaces acortados (`amzn.to`, `amzlink.to`) van siempre a revisión y no se siguen solos. Quien revisa puede pulsar «Averiguar a qué producto llevan»: la web pregunta al acortador y lee la dirección a la que redirige, sin abrir Amazon (`src/lib/telegram/short-links.ts`).
 
 ## Ediciones y eliminaciones
 

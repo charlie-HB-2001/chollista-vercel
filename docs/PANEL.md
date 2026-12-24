@@ -30,7 +30,7 @@ Qué se ve en la web:
 ### De un mensaje a un chollo
 
 1. Al abrir un mensaje, la lista de productos empieza por los que enlaza o, si no se reconoce ninguno, por los que comparten palabras con el texto. Es una ayuda: no se elige ninguno por su cuenta.
-2. Si no está en el catálogo, «Crea su ficha a partir de este mensaje» abre el alta con el ASIN del enlace ya puesto y el mensaje a la vista. Los enlaces acortados no se siguen, así que con ellos hay que pegar la dirección de la ficha.
+2. Si no está en el catálogo, «Crea su ficha a partir de este mensaje» abre el alta con el ASIN del enlace ya puesto y el mensaje a la vista. Si el enlace está acortado (`amzn.to`, `amzlink.to`), pulsa antes «Averiguar a qué producto llevan».
 3. En la ficha nueva se comprueba el enlace y se activa el producto en el mismo paso. «Volver al mensaje» lo deja ya elegido.
 4. Si el mensaje dice hasta cuándo dura («hasta el 26/12», «solo hoy»), se ofrece esa fecha como atajo. Hay que pulsarla: no se rellena sola.
 5. Si el producto elegido ya tiene un chollo publicado, se avisa para no repetirlo.

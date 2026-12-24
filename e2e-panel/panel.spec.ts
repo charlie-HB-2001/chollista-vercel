@@ -149,6 +149,22 @@ test("si la creadora marca el mensaje como agotado, el chollo deja de verse y la
   await expect(page.locator("article").filter({ hasText: "Chollo de la báscula" })).toBeVisible();
 });
 
+test("con un enlace acortado se puede averiguar el producto y se usa al elegirlo", async () => {
+  expect((await telegram(message(4, "Otra oferta", "https://amzn.to/inventado"))).status()).toBe(200);
+  await expect(async () => {
+    await page.goto("/admin/revision");
+    await expect(link(/Otra oferta/)).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await link(/Otra oferta/).click();
+  await expect(button("Averiguar a qué producto llevan")).toBeVisible();
+  // No se pulsa, porque saldría a internet: se abre la dirección a la que vuelve.
+  await page.goto(`${new URL(page.url()).pathname}?asin=${ASIN},no-es-un-asin`);
+  await expect(page.getByText(`Los enlaces acortados llevan a: ${ASIN}`)).toBeVisible();
+  await expect(field("Producto").locator("optgroup").first()).toHaveAttribute("label", "Enlazados en el mensaje");
+  await link(/Crea su ficha/).click();
+  await expect(field(/ASIN o dirección/)).toHaveValue(ASIN);
+});
+
 test("al retirar el chollo desaparece de la web", async () => {
   await page.goto("/admin/chollos");
   await link("Chollo de la báscula").click();

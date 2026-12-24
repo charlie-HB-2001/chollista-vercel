@@ -5,16 +5,16 @@ import { ProductFields } from "@/components/admin/product-fields";
 import { AdminHeader, Section } from "@/components/admin/ui";
 import { requirePanel } from "@/lib/admin/access";
 import { categoryOptions, linkedPost, readParams } from "@/lib/admin/queries";
-import { linkedAsins } from "@/lib/telegram/suggest";
+import { asinsFromParam, linkedAsins } from "@/lib/telegram/suggest";
 
 export const metadata: Metadata = { title: "Añadir producto" };
 export const instant = false;
 
 export default async function NewProductPage({ searchParams }: PageProps<"/admin/productos/nuevo">) {
   const { db } = await requirePanel();
-  const { mensaje } = await readParams(searchParams, "mensaje");
+  const { mensaje, asin } = await readParams(searchParams, "mensaje", "asin");
   const [categories, post] = await Promise.all([categoryOptions(db), linkedPost(db, mensaje)]);
-  const asins = post ? linkedAsins(post.links) : [];
+  const asins = post ? [...new Set([...linkedAsins(post.links), ...asinsFromParam(asin)])] : [];
   return (
     <div className="max-w-3xl">
       <AdminHeader title="Añadir producto" back={post ? { href: `/admin/revision/${post.id}`, label: "Volver al mensaje" } : { href: "/admin/productos", label: "Productos" }} description="Entra por revisar y con el enlace sin verificar. Después podrás comprobarlo y activarlo." />
@@ -22,7 +22,7 @@ export default async function NewProductPage({ searchParams }: PageProps<"/admin
         <Section title="Mensaje del que sale" description="Para consultarlo mientras rellenas la ficha. No copies el texto: recibirlo no da permiso para usarlo." className="mb-5">
           <p className="max-h-60 overflow-y-auto whitespace-pre-wrap break-words rounded-control bg-subtle p-3 text-label" tabIndex={0}>{post.text || "Sin texto"}</p>
           {asins.length > 1 && <p className="mt-3 text-label">Enlaza varias fichas: <span className="font-mono">{asins.join(", ")}</span></p>}
-          {asins.length === 0 && post.links.length > 0 && <p className="mt-3 text-label text-muted">Su enlace no dice qué producto es. Busca el producto en Amazon España y pega aquí la dirección de la ficha.</p>}
+          {asins.length === 0 && post.links.length > 0 && <p className="mt-3 text-label text-muted">Su enlace no dice qué producto es. Si está acortado, vuelve al mensaje y averigua a qué producto lleva. Si no, busca el producto en Amazon España y pega aquí la dirección de la ficha.</p>}
         </Section>
       )}
       <Section title="Ficha">
