@@ -11,6 +11,7 @@ import { SectionTitle } from "@/components/page-header";
 import { PriceDisplay, PriceStatusBadge } from "@/components/price-display";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductMedia } from "@/components/product-media";
+import { SaveButton } from "@/components/save-button";
 import { groupById, groupOf } from "@/data/category-groups";
 import { formatDate } from "@/lib/format";
 import { favoriteListing } from "@/lib/listing";
@@ -117,7 +118,10 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               )}
               {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
             </ul>
-            <AmazonButton product={product} variant="primary" className="mt-4 w-full sm:w-auto sm:min-w-56" />
+            <div className="mt-4 flex flex-wrap gap-2">
+              <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />
+              <SaveButton productId={product.id} name={product.name} withText className="max-sm:w-full" />
+            </div>
             <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>
             <AffiliateNote className="mt-1" />
           </section>

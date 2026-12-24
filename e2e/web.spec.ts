@@ -98,7 +98,26 @@ test("en móvil, el menú de categorías se abre y navega", async ({ page, isMob
   await expect(menu).toBeHidden();
 });
 
-for (const path of ["/", "/chollos", "/favoritos", "/producto/tapo-c200"])
+test("un producto se guarda, se conserva al volver y se puede quitar", async ({ page }) => {
+  await page.goto("/guardados");
+  await expect(page.getByText("Todavía no has guardado nada")).toBeVisible();
+
+  await page.goto("/producto/tapo-c200");
+  await page.getByRole("button", { name: /^Guardar .*Tapo C200/ }).first().click();
+  await expect(page.getByRole("button", { name: /^Guardado .*Tapo C200/ })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/producto/soundcore-p31i-anker");
+  await page.getByRole("button", { name: /^Guardar .*P31i/ }).first().click();
+
+  await page.goto("/guardados");
+  await expect(names(page)).toHaveText([/P31i/, /Tapo C200/]);
+  await page.getByRole("main").getByRole("button", { name: /^Guardar .*P31i/ }).click();
+  await expect(names(page)).toHaveText([/Tapo C200/]);
+  await page.getByRole("button", { name: "Vaciar la lista" }).click();
+  await page.getByRole("button", { name: "Sí, vaciar" }).click();
+  await expect(page.getByText("Todavía no has guardado nada")).toBeVisible();
+});
+
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200"])
   test(`${path} no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

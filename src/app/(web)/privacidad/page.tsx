@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { OwnerDetails } from "@/components/owner-details";
 import { ProseArticle } from "@/components/prose-article";
@@ -52,6 +53,10 @@ export default function PrivacidadPage() {
             Chollista no instala cookies propias ni de terceros para medir visitas o mostrar publicidad. Amazon puede usar
             las suyas cuando entras en su web. Si esto cambia, lo indicaremos aquí y pediremos tu consentimiento cuando
             haga falta.
+          </p>
+          <p>
+            Si guardas productos en <Link href="/guardados">Guardados</Link>, la lista se queda en el almacenamiento de tu navegador para poder
+            enseñártela otra vez. No la recibimos ni la usamos para nada más. Se borra al vaciarla o al borrar los datos de navegación.
           </p>
           <p>
             La zona de administración, reservada al equipo de Chollista, usa cookies técnicas para mantener la sesión iniciada.

@@ -8,6 +8,7 @@ import { categoryTone } from "./category-icon";
 import { FavoritePrice, OfferHint } from "./favorite-extras";
 import { PriceDisplay, PriceStatusBadge } from "./price-display";
 import { ProductMedia } from "./product-media";
+import { SaveButton } from "./save-button";
 
 type Media = "tile" | "photo";
 
@@ -82,7 +83,10 @@ function DealRow({ item }: { item: ProductListing }) {
         <FavoriteLink item={item} className="md:mt-1" />
       </div>
       <DealStatus item={item} className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:col-span-1 md:col-start-2 md:mt-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:flex-col xl:items-start" />
-      <AmazonButton product={item.product} variant="primary" className="relative col-span-2 md:col-span-1 md:col-start-3 md:row-span-3 md:row-start-1 xl:col-start-4 xl:row-span-2 xl:row-start-1" />
+      <div className="col-span-2 flex items-center gap-1 md:col-span-1 md:col-start-3 md:row-span-3 md:row-start-1 xl:col-start-4 xl:row-span-2 xl:row-start-1">
+        <AmazonButton product={item.product} variant="primary" className="relative max-md:flex-1" />
+        <SaveButton productId={item.product.id} name={item.title} className="relative" />
+      </div>
     </article>
   );
 }
@@ -100,7 +104,10 @@ function DealCard({ item, media }: { item: ProductListing; media: Media }) {
       <p className="mb-3 mt-3 line-clamp-3 text-label text-muted">{item.text}</p>
       <DealStatus item={item} className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5" />
       <FavoriteLink item={item} className="mt-2" />
-      <AmazonButton product={item.product} variant="primary" className="relative mt-3 w-full" />
+      <div className="mt-3 flex items-center gap-1">
+        <AmazonButton product={item.product} variant="primary" className="relative flex-1" />
+        <SaveButton productId={item.product.id} name={item.title} className="relative -mr-2" />
+      </div>
       <DealNotice className="mt-2.5" />
     </article>
   );
@@ -110,7 +117,7 @@ function DealCard({ item, media }: { item: ProductListing; media: Media }) {
  * Un favorito. En móvil siempre es una fila corta, para recorrer el catálogo
  * deprisa; desde 768 px, una tarjeta compacta o una fila con descripción.
  */
-function FavoriteItem({ item, view, media, showCategory }: { item: ProductListing; view: "card" | "row"; media: Media; showCategory: boolean }) {
+function FavoriteItem({ item, view, media, showCategory, saveOnMobile = false }: { item: ProductListing; view: "card" | "row"; media: Media; showCategory: boolean; saveOnMobile?: boolean }) {
   const card = view === "card";
   const photo = card && media === "photo";
   const full = card ? "col-span-full" : "col-span-full md:col-span-1 md:col-start-2";
@@ -136,8 +143,9 @@ function FavoriteItem({ item, view, media, showCategory }: { item: ProductListin
         </div>
       )}
       {/* En móvil el botón va junto al nombre y su texto visible es más corto. */}
-      <div className={`max-md:col-start-3 max-md:row-start-1 ${card ? "md:col-span-full md:border-t md:border-line md:pt-2" : "md:col-start-3 md:row-span-2 md:row-start-1"}`}>
+      <div className={`flex items-center max-md:col-start-3 max-md:row-start-1 ${card ? "justify-between md:col-span-full md:border-t md:border-line md:pt-2" : "md:col-start-3 md:row-span-2 md:row-start-1"}`}>
         <AmazonButton product={item.product} shortLabel="Amazon" variant={card ? "soft-md-ghost" : "soft"} className={`relative ${card ? "max-md:px-3 md:-ml-3 md:px-3" : "max-md:px-3"}`} />
+        <SaveButton productId={item.product.id} name={item.title} className={`relative -mr-2 md:h-10 md:w-10 ${saveOnMobile ? "" : "max-md:hidden"}`} />
       </div>
     </article>
   );
@@ -148,6 +156,8 @@ interface ProductCardProps {
   media?: Media;
   /** En un listado ya agrupado por categoría no hace falta repetirla. */
   showCategory?: boolean;
+  /** Botón de guardar también en las filas cortas del móvil. */
+  saveOnMobile?: boolean;
 }
 
 /** Tarjeta para la vista de cuadrícula. */
@@ -156,6 +166,6 @@ export function ProductCard({ item, media = "tile", showCategory = true }: Produ
 }
 
 /** El mismo producto en una fila, para la vista de lista. */
-export function ProductRow({ item, showCategory = true }: ProductCardProps) {
-  return item.kind === "deal" ? <DealRow item={item} /> : <FavoriteItem item={item} view="row" media="tile" showCategory={showCategory} />;
+export function ProductRow({ item, showCategory = true, saveOnMobile }: ProductCardProps) {
+  return item.kind === "deal" ? <DealRow item={item} /> : <FavoriteItem item={item} view="row" media="tile" showCategory={showCategory} saveOnMobile={saveOnMobile} />;
 }

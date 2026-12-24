@@ -1,12 +1,26 @@
 import { groupOf } from "@/data/category-groups";
 import { getAmazonItems } from "./amazon-api";
 import { getCatalog } from "./catalog/public";
+import { dealListing, favoriteListing, type ProductListing } from "./listing";
 import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
 import type { Category, DealPricing, PublicProduct } from "./types";
 import { applyAmazonLink, currentPrice } from "./verification";
 
 export async function productSlugs(): Promise<string[]> {
   return (await getCatalog()).products.map((p) => p.slug);
+}
+
+/** Todos los productos con ficha: como chollo si lo son ahora, si no como favorito, y si no como ficha suelta. */
+export async function getAllListings(): Promise<ProductListing[]> {
+  const [{ products, categories }, deals, favorites] = await Promise.all([getCatalog(), getDeals(), getFavorites()]);
+  return products.map((product) => {
+    const deal = deals.find((d) => d.productId === product.id);
+    if (deal) return dealListing(deal);
+    const favorite = favorites.find((f) => f.productId === product.id);
+    if (favorite) return favoriteListing(favorite);
+    const categoryName = categories.find((c) => c.id === product.categoryId)?.name ?? "";
+    return { id: product.id, kind: "favorite", title: product.name, text: product.description, categoryName, product, pricing: null, publishedAt: null, offer: null, inFavorites: false };
+  });
 }
 
 export interface ProductDetail {

@@ -38,6 +38,7 @@ Están en `src/components`.
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría, con su tono y su recuento |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
 | `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. El chollo es una fila ancha o una tarjeta; el favorito, una tarjeta compacta o una fila, y siempre fila corta en móvil |
+| `SaveButton`, `SavedList` | `save-button.tsx`, `saved-list.tsx` | Marcador para guardar un producto y lista de `/guardados`. Los datos están en `src/lib/saved.ts` |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
@@ -70,6 +71,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Filtros de Chollos en la dirección:** `q`, `categoria`, `orden`, `precio`, `descuento` y `estado`. Los valores desconocidos o sin datos detrás se ignoran.
 - **Filtros de Favoritos en la dirección:** `q`, `categoria` y `orden` (`name` o `recent`). «Incorporación reciente» solo aparece si los favoritos tienen fechas distintas.
 - **Recuentos por categoría:** salen siempre de `countByGroup` (`src/lib/category-counts.ts`). Cuenta productos: uno que esté en Favoritos y en Chollos suma una vez.
+- **Guardados:** la lista solo existe en el navegador de quien la hace; el servidor no la conoce, así que `useSaved` devuelve `null` hasta que carga la página. En móvil, las filas cortas de Favoritos no llevan marcador por falta de sitio: se guarda desde la ficha.
 - **Favoritos no es un listado de ofertas:** nunca muestra precio anterior ni descuento. El precio y «También en Chollos» solo aparecen con datos de Amazon de menos de 24 horas.
 - **Portada:** `getHomeSelection` (`src/lib/repository.ts`) elige hasta 3 chollos y 4 favoritos de categorías distintas, sin repetir productos. El título «Últimos chollos verificados» solo aparece si lo están; si no hay ninguno, se titula «Últimos chollos».
 - **Listados largos:** Chollos muestra 24 ofertas y añade otras 24 con «Mostrar más».

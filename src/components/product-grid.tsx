@@ -13,13 +13,13 @@ const columns = {
  * Listado de productos en cuadrícula o en lista. Las tarjetas reservan el marco
  * grande de foto solo si algún producto del listado la tiene.
  */
-export function ProductGrid({ items, view = "grid", layout = "auto", showCategory }: { items: ProductListing[]; view?: ViewMode; layout?: keyof typeof columns; showCategory?: boolean }) {
+export function ProductGrid({ items, view = "grid", layout = "auto", showCategory, saveOnMobile }: { items: ProductListing[]; view?: ViewMode; layout?: keyof typeof columns; showCategory?: boolean; /** Los favoritos, que en móvil son filas cortas, enseñan también ahí el botón de guardar. */ saveOnMobile?: boolean }) {
   if (view === "list") {
     return (
       <ul className={rows}>
         {items.map((i) => (
           <li key={i.id}>
-            <ProductRow item={i} showCategory={showCategory} />
+            <ProductRow item={i} showCategory={showCategory} saveOnMobile={saveOnMobile} />
           </li>
         ))}
       </ul>
