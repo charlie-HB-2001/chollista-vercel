@@ -8,6 +8,7 @@ import { AdminHeader, Badge, Details, Notice, RowItem, Rows, Section } from "@/c
 import { buttonClass } from "@/components/button";
 import { formatDateTime } from "@/lib/format";
 import { requirePanel } from "@/lib/admin/access";
+import { endFromText } from "@/lib/admin/end-date";
 import { dealStatus, OPEN_POSTS, postStatus, reviewReason, sourceStatus } from "@/lib/admin/labels";
 import { categoryOptions, one, productList, productOption, readParams, rows } from "@/lib/admin/queries";
 import { linkedAsins, suggestProducts } from "@/lib/telegram/suggest";
@@ -37,6 +38,8 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
   const asins = linkedAsins(p.links);
   const linked = products.filter((x) => x.asin && asins.includes(x.asin));
   const suggested = linked.length > 0 ? linked : suggestProducts(p.text, products);
+  // Otros chollos publicados del mismo producto: dos a la vez confunden en la web.
+  const repeated = open && chosen ? rows(await db.from("deals").select("id, headline").eq("product_id", chosen.id).eq("status", "published")).filter((x) => x.id !== deal?.id) : [];
   const publishable = chosen && chosen.status === "active" && chosen.link_status !== "pending_review";
 
   return (
@@ -98,7 +101,12 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
                 <p className="text-caption text-muted">
                   ¿No está en la lista? <Link href={`/admin/productos/nuevo?mensaje=${p.id}`} className="font-medium text-accent-strong hover:underline">Crea su ficha a partir de este mensaje</Link>.
                 </p>
-                <DealFields deal={deal ?? { category_id: p.products?.category_id }} categories={categories} />
+                {repeated.length > 0 && (
+                  <p className="text-caption text-warning">
+                    Ya hay un chollo publicado de este producto: <Link href={`/admin/chollos/${repeated[0].id}`} className="font-medium underline">{repeated[0].headline}</Link>. Si es el mismo, cambia ese y rechaza este mensaje.
+                  </p>
+                )}
+                <DealFields deal={deal ?? { category_id: p.products?.category_id }} categories={categories} suggestedEnd={endFromText(p.text, p.last_event_at)} />
                 <div className="flex flex-wrap gap-2">
                   <SubmitButton intent="publish">Aprobar y publicar</SubmitButton>
                   <SubmitButton intent="draft" variant="outline">Aprobar en pausa</SubmitButton>
