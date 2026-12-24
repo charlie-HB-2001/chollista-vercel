@@ -27,6 +27,12 @@ describe("lectura de avisos de Telegram", () => {
     expect(post({ text: "Hola", entities: [], reply_markup: { inline_keyboard: [[{ text: "Ver", url }]] } }).links).toEqual([url]);
   });
 
+  it("quita el carácter nulo, que la base de datos no admite, sin descolocar los enlaces", () => {
+    const result = post({ text: `a\0b ${url}`, entities: [{ type: "url", offset: 4, length: url.length }, { type: "text_link", url: `${url}\0` }] });
+    expect(result.text).toBe(`ab ${url}`);
+    expect(result.links).toEqual([url]);
+  });
+
   it("limita el texto y el número de enlaces", () => {
     const entities = Array.from({ length: 50 }, (_, i) => ({ type: "text_link", url: `https://a.es/${i}` }));
     const result = post({ text: "a".repeat(10_000), entities });
