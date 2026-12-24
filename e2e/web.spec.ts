@@ -110,5 +110,7 @@ test("sin sesión, el panel solo enseña la entrada y no se indexa", async ({ pa
     await expect(page, path).toHaveURL("/admin/entrar");
     expect(response?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
     expect(response?.headers()["cache-control"]).toContain("no-store");
+    // Safari anota como error de JavaScript una precarga cortada al cambiar de página.
+    await page.waitForLoadState("networkidle");
   }
 });
