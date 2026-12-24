@@ -144,11 +144,11 @@ export function CheckField({ name, label, hint, defaultChecked }: FieldProps & {
 type Variant = Parameters<typeof buttonClass>[0];
 
 /** Botón de envío. Con `intent` indica al servidor cuál de las opciones se ha elegido. */
-export function SubmitButton({ children, intent, ...style }: { children: React.ReactNode; intent?: string } & NonNullable<Variant>) {
+export function SubmitButton({ children, intent, busy = "Guardando…", ...style }: { children: React.ReactNode; intent?: string; /** Lo que pone mientras se espera. */ busy?: string } & NonNullable<Variant>) {
   const { pending } = useContext(FormContext);
   return (
     <button type="submit" disabled={pending} {...(intent ? { name: "intent", value: intent } : {})} className={buttonClass({ ...style, className: style.className ?? "self-start" })}>
-      {pending ? "Guardando…" : children}
+      {pending ? busy : children}
     </button>
   );
 }

@@ -57,7 +57,7 @@ export async function categoryOptions(db: Db) {
 }
 
 export async function productList(db: Db) {
-  return rows(await db.from("products").select("id, name, asin, brand, status, link_status").order("name"));
+  return rows(await db.from("products").select("id, name, asin, brand, category_id, status, link_status").order("name"));
 }
 
 export const productOption = (p: { id: string; name: string; asin: string | null }) => ({ value: p.id, label: p.asin ? `${p.name} (${p.asin})` : p.name });

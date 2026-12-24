@@ -4,7 +4,12 @@ import { redirect } from "next/navigation";
 import { LIMITS } from "@/lib/catalog/validators";
 import { categoryIds, explain, failed, invalid, run, written } from "@/lib/admin/action";
 import type { Db } from "@/lib/admin/access";
+import { endFromText } from "@/lib/admin/end-date";
 import { readDeal, readHighlights, readProduct, slugify, type ActionState } from "@/lib/admin/forms";
+import { productList, withParams } from "@/lib/admin/queries";
+import { linksInText } from "@/lib/telegram/paste";
+import { resolveShortLinks } from "@/lib/telegram/short-links";
+import { linkedAsins, suggestProducts } from "@/lib/telegram/suggest";
 
 type Prev = ActionState | null;
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
@@ -159,6 +164,33 @@ async function publishable(db: Db, productId: string, validUntil: string | null)
   if (!data || data.status !== "active") return failed("El producto no está activo. Actívalo antes de publicar el chollo.");
   if (data.link_status === "pending_review") return failed("El enlace del producto está sin verificar. Compruébalo antes de publicar el chollo.");
   return null;
+}
+
+/** Busca el producto de un mensaje pegado y lleva al formulario que toca, con lo que se haya reconocido. No guarda nada. */
+export async function startDeal(_: Prev, form: FormData): Promise<ActionState> {
+  let target = "";
+  const state = await run("editor", form, async ({ db }, f) => {
+    const text = f.text("message", { max: 4096 });
+    if (!f.valid) return invalid(f);
+    const links = linksInText(text);
+    const direct = linkedAsins(links);
+    const asins = direct.length > 0 ? direct : await resolveShortLinks(links);
+    const fin = endFromText(text, new Date().toISOString()) ?? "";
+    const products = await productList(db);
+    const known = products.filter((p) => p.asin && asins.includes(p.asin));
+    if (known.length === 1 && asins.length === 1) {
+      target = withParams("/admin/chollos/nuevo", { producto: known[0].id, fin });
+    } else if (asins.length === 1) {
+      target = withParams("/admin/productos/nuevo", { asin: asins[0] });
+    } else {
+      const similar = asins.length > 1 ? known : suggestProducts(text, products);
+      if (similar.length === 0) return failed(asins.length > 1 ? "Enlaza varios productos y ninguno está en el catálogo. Pega el enlace de uno solo." : "No se ha reconocido el producto. Elígelo en la lista o añádelo al catálogo.");
+      target = withParams("/admin/chollos/nuevo", { parecidos: similar.slice(0, 5).map((p) => p.id).join(","), fin });
+    }
+    return { ok: true, message: "" };
+  });
+  if (target) redirect(target);
+  return state;
 }
 
 export async function createDeal(_: Prev, form: FormData): Promise<ActionState> {

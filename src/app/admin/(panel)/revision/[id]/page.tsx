@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { approvePost, dismissPost, findLinkedProducts } from "@/app/admin/_acciones/cola";
 import { DealFields } from "@/components/admin/deal-fields";
-import { ActionButton, ActionForm, SelectField, SubmitButton, TextField } from "@/components/admin/form";
+import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/admin/form";
 import { RecordHistory } from "@/components/admin/history";
 import { AdminHeader, Badge, Details, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
 import { buttonClass } from "@/components/button";
@@ -59,7 +59,9 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
                   <p className="mt-3">Los enlaces acortados llevan a: <span className="font-mono">{resolved.join(", ")}</span></p>
                 ) : open && p.links.some(isShortLink) && (
                   <div className="mt-3">
-                    <ActionButton action={findLinkedProducts} fields={{ id: p.id }}>Averiguar a qué producto llevan</ActionButton>
+                    <ActionForm action={findLinkedProducts} hidden={{ id: p.id }} className="flex flex-col gap-2">
+                      <SubmitButton size="sm" variant="outline" busy="Averiguando…">Averiguar a qué producto llevan</SubmitButton>
+                    </ActionForm>
                     <p className="mt-1.5 text-caption text-muted">Lee la dirección del acortador, sin abrir Amazon.</p>
                   </div>
                 )}

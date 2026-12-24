@@ -165,6 +165,24 @@ test("con un enlace acortado se puede averiguar el producto y se usa al elegirlo
   await expect(field(/ASIN o dirección/)).toHaveValue(ASIN);
 });
 
+test("al crear un chollo se puede partir de un mensaje pegado", async () => {
+  await page.goto("/admin/chollos/nuevo");
+  await field("Mensaje o enlace").fill("Hola");
+  await button("Buscar el producto").click();
+  await expect(page.getByText("No se ha reconocido el producto").filter({ visible: true })).toBeVisible();
+
+  await field("Mensaje o enlace").fill(`¡Báscula rebajada solo hoy! amazon.es/dp/${ASIN}?tag=otra-21`);
+  await button("Buscar el producto").click();
+  await expect(field("Producto").locator("option:checked")).toHaveText(`Báscula inventada (${ASIN})`);
+  await expect(page.getByText("Ya hay un chollo publicado de este producto")).toBeVisible();
+  await button(/Según el mensaje/).click();
+  await expect(field("Termina")).toHaveValue(/T23:59$/);
+
+  await field("Mensaje o enlace").fill("https://www.amazon.es/dp/B0PRUEBA02");
+  await button("Buscar el producto").click();
+  await expect(field(/ASIN o dirección/)).toHaveValue("B0PRUEBA02");
+});
+
 test("al retirar el chollo desaparece de la web", async () => {
   await page.goto("/admin/chollos");
   await link("Chollo de la báscula").click();

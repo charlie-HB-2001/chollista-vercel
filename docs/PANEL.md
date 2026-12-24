@@ -37,6 +37,16 @@ Qué se ve en la web:
 6. Si el mensaje dice que la oferta se ha acabado («AGOTADO», «ya no está disponible»), se señala en la cola y al abrirlo. Al editar un mensaje, su chollo deja de verse solo hasta que alguien lo revise.
 7. Con un producto sin activar o sin comprobar solo se puede «Aprobar en pausa».
 
+### De un mensaje pegado a un chollo
+
+Sirve mientras el bot no está conectado, o para una oferta que has visto en otro sitio. En «Crear chollo» se pega el mensaje entero, o solo el enlace de Amazon:
+
+- Si el producto está en el catálogo, sale ya elegido, y la fecha de fin que diga el mensaje se ofrece como atajo.
+- Si no está, se abre «Añadir producto» con el ASIN puesto.
+- Si no hay enlace, la lista empieza por los productos parecidos al texto.
+
+El texto pegado no se guarda ni pasa al chollo: hay que redactarlo.
+
 ## Permisos
 
 | | Público | Con sesión, sin permiso | Editor | Propietario |

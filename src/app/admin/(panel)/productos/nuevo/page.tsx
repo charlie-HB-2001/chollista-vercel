@@ -14,7 +14,7 @@ export default async function NewProductPage({ searchParams }: PageProps<"/admin
   const { db } = await requirePanel();
   const { mensaje, asin } = await readParams(searchParams, "mensaje", "asin");
   const [categories, post] = await Promise.all([categoryOptions(db), linkedPost(db, mensaje)]);
-  const asins = post ? [...new Set([...linkedAsins(post.links), ...asinsFromParam(asin)])] : [];
+  const asins = [...new Set([...linkedAsins(post?.links ?? []), ...asinsFromParam(asin)])];
   return (
     <div className="max-w-3xl">
       <AdminHeader title="Añadir producto" back={post ? { href: `/admin/revision/${post.id}`, label: "Volver al mensaje" } : { href: "/admin/productos", label: "Productos" }} description="Entra por revisar y con el enlace sin verificar. Después podrás comprobarlo y activarlo." />
@@ -26,7 +26,7 @@ export default async function NewProductPage({ searchParams }: PageProps<"/admin
         </Section>
       )}
       <Section title="Ficha">
-        <ActionForm key={post?.id} action={createProduct} hidden={post ? { post_id: post.id } : undefined}>
+        <ActionForm key={`${post?.id} ${asin}`} action={createProduct} hidden={post ? { post_id: post.id } : undefined}>
           <TextField name="asin" label="ASIN o dirección de la ficha en Amazon España" defaultValue={asins.length === 1 ? asins[0] : undefined} hint="Déjalo vacío si no lo sabes. No valen los enlaces acortados." />
           <ProductFields categories={categories} />
           <SubmitButton>Crear producto</SubmitButton>
