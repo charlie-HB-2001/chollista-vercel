@@ -66,6 +66,10 @@ Además:
 - Cambiar un ASIN deja su enlace sin verificar. Un enlace de afiliado no se puede escribir a mano.
 - La cola se aprueba con `approve_source_post`: crea el chollo y saca el mensaje de la cola, o no hace nada. Se niega si el creador lo ha editado mientras tanto o si su canal no está autorizado.
 
+## Compartir un chollo en Telegram
+
+La ficha de un chollo publicado da un texto listo para pegar, sin precio y marcado como publicidad. El primero enlaza con la ficha en Chollista. El segundo lleva el enlace de afiliado y la declaración literal: Amazon exige que el canal esté dado de alta en la cuenta de Afiliados antes de poner enlaces en él. Nada se envía solo.
+
 ## Primera entrada del propietario
 
 1. En Vercel, crear `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en **Production** y volver a desplegar. Sin ellas, `/admin` dice «Panel sin conectar» y la web lee los archivos de `src/data`.
