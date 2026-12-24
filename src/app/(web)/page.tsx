@@ -3,6 +3,7 @@ import { BadgePercent, CircleDollarSign, HandCoins, ListChecks, Star } from "luc
 import { AffiliateNote } from "@/components/affiliate-note";
 import { buttonClass } from "@/components/button";
 import { CategoryCard } from "@/components/category-card";
+import { FeedLink } from "@/components/feed-link";
 import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-grid";
@@ -31,6 +32,8 @@ export default async function HomePage() {
 
   return (
     <>
+      <FeedLink />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, inLanguage: "es" }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
       <section className="mb-9">

@@ -6,6 +6,7 @@ import { AffiliateNote } from "@/components/affiliate-note";
 import { buttonClass } from "@/components/button";
 import { CategoryExplorer } from "@/components/category-explorer";
 import { GroupIcon, groupTone } from "@/components/category-icon";
+import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states";
 import { CategoryFromUrl } from "@/components/url-params";
@@ -13,6 +14,7 @@ import { categoryGroups, groupById, type GroupId } from "@/data/category-groups"
 import { withFavorites, withOffers } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
 import { withDealFilterFields, withFavoriteFilterFields } from "@/lib/search-index";
+import { site } from "@/lib/site";
 import type { CategoryId } from "@/lib/types";
 
 // Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
@@ -47,6 +49,13 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [{ name: "Inicio", href: "/" }, { name: g.name, href: `/categoria/${g.id}` }].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: `${site.url}${t.href}` })),
+        }}
+      />
       <PageHeader icon={<GroupIcon id={g.id} size={22} />} iconClassName={`${tone.soft} ${tone.text}`} title={g.name} description={g.description} />
       <AffiliateNote />
       {deals.length + items.length === 0 ? (
