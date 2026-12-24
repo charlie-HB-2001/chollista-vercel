@@ -80,16 +80,14 @@ select channel_name, last_event_at from sources where status = 'active' and coal
 
 ## Copias de seguridad
 
-El código y el catálogo inicial están en Git, en dos repositorios. **Lo que se edita en el panel solo está en Supabase.**
+El código y el catálogo inicial están en Git, en dos repositorios. Lo que se edita en el panel se guarda en Supabase, no en Git.
 
-**Con Supabase:** los planes de pago hacen una copia diaria (7 días en Pro). El gratuito no la garantiza, y Supabase recomienda exportar por cuenta propia ([documentación](https://supabase.com/docs/guides/platform/backups)). Mientras siga en el plan gratuito no hay copia automática. Hay que:
+**Lo que hay en Supabase** se copia cada noche en un repositorio privado del propietario, `chollista-copias`, que guarda una versión por cada día con cambios. Incluye catálogo, precios, notas y auditoría, pero no las cuentas del panel ni sus contraseñas. Su README explica cómo recuperar un dato suelto o el catálogo entero, y GitHub avisa por correo si una copia falla. Se activó el 24 de diciembre de 2026, y la primera copia se restauró en una base local con los mismos datos.
 
-1. Programar una exportación diaria con `supabase db dump`, una vez para el esquema y otra con `--data-only`, guardada cifrada fuera de Supabase y del repositorio, que es público.
-2. Conservar 7 copias diarias y 4 semanales.
-3. Cada tres meses, restaurar la última en un proyecto vacío, contar productos y comparar los ASIN. Una copia que no se ha restaurado no cuenta.
+Cada tres meses, restaurar la última en un proyecto vacío, contar productos y comparar los ASIN. Una copia que no se ha restaurado no cuenta. Si se cambia la contraseña de la base de datos, hay que actualizar el secreto `SUPABASE_DB_URL` de ese repositorio.
 
 Para restaurar: proyecto nuevo, aplicar el esquema, cargar los datos, comprobar y cambiar las variables en Vercel. No restaurar encima del proyecto dañado.
 
-La copia guarda también las cuentas del panel, con sus contraseñas cifradas: trátala como un secreto.
+Las cuentas del panel se vuelven a crear a mano ([guía](PANEL.md#primera-entrada-del-propietario)).
 
 El 22 de diciembre de 2026 se probó con `supabase db dump --data-only` sobre un Supabase completo en local: copia, base vaciada, esquema aplicado, datos restaurados y catálogo, cuentas y auditoría iguales. Ese mismo día se restauró el catálogo entre dos proyectos reales, con 102 registros idénticos.
