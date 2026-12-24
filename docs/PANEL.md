@@ -27,6 +27,10 @@ Qué se ve en la web:
 | Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
 | Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
 
+### Compartir un chollo en Telegram
+
+La ficha de un chollo publicado da un texto listo para pegar, sin precio y marcado como publicidad. El primero enlaza con la ficha en Chollista. El segundo lleva el enlace de afiliado y la declaración literal: Amazon exige que el canal esté dado de alta en la cuenta de Afiliados antes de poner enlaces en él. Nada se envía solo.
+
 ## Permisos
 
 | | Público | Con sesión, sin permiso | Editor | Propietario |

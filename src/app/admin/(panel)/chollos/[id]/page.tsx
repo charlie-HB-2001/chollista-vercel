@@ -3,7 +3,9 @@ import { addPrice, setDealStatus, updateDeal } from "@/app/admin/_acciones/catal
 import { DealExtraFields, DealFields } from "@/components/admin/deal-fields";
 import { ActionButton, ActionForm, CheckField, SubmitButton, TextField } from "@/components/admin/form";
 import { RecordHistory } from "@/components/admin/history";
+import { CopyText } from "@/components/admin/copy-text";
 import { AdminHeader, Badge, Empty, RowItem, Rows, Section } from "@/components/admin/ui";
+import { announcement } from "@/lib/admin/announcement";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { requirePanel } from "@/lib/admin/access";
 import { dealStatus, linkStatus, priceSource, productStatus } from "@/lib/admin/labels";
@@ -16,12 +18,14 @@ export default async function DealPage({ params }: PageProps<"/admin/chollos/[id
   const { db, role } = await requirePanel();
   const { id } = await params;
   const [result, categories] = await Promise.all([
-    db.from("deals").select("*, products(id, name, status, link_status)").eq("id", id).maybeSingle(),
+    db.from("deals").select("*, products(id, name, slug, asin, status, link_status)").eq("id", id).maybeSingle(),
     categoryOptions(db),
   ]);
   const d = one(result);
   const prices = rows(await db.from("deal_prices").select("*").eq("deal_id", d.id).order("observed_at", { ascending: false }).order("created_at", { ascending: false }));
   const version = { id: d.id, updated_at: d.updated_at };
+  const visible = d.status === "published" && d.products.status === "active";
+  const amazonText = visible && d.products.link_status !== "pending_review" ? announcement(d, d.products, "amazon") : null;
   const closed = d.status === "unavailable" || d.status === "rejected";
 
   return (
@@ -49,6 +53,23 @@ export default async function DealPage({ params }: PageProps<"/admin/chollos/[id
             <RowItem href={`/admin/productos/${d.products.id}`} title={d.products.name} detail="Producto" badges={<><Badge {...linkStatus[d.products.link_status]} /><Badge {...productStatus[d.products.status]} /></>} />
             {d.source_post_id && <RowItem href={`/admin/revision/${d.source_post_id}`} title="Mensaje original" detail="Cola de revisión" />}
           </Rows>
+          <Section title="Texto para Telegram" description="Listo para pegar en un canal. Puedes retocarlo aquí: los retoques no se guardan.">
+            {visible ? (
+              <>
+                {/* La clave rehace el texto cuando se guarda el chollo. */}
+                <CopyText key={d.updated_at} label="Con enlace a la ficha en Chollista" text={announcement(d, d.products, "web")!} />
+                {amazonText && (
+                  <details className="mt-4 border-t border-line pt-3">
+                    <summary className="min-h-11 cursor-pointer py-2.5 text-label font-medium text-accent-strong md:min-h-0">Con enlace directo a Amazon</summary>
+                    <p className="mb-3 mt-1 text-caption text-warning">Antes de usarlo, el canal tiene que estar dado de alta en tu cuenta de Afiliados de Amazon.</p>
+                    <CopyText key={d.updated_at} label="Con tu enlace de afiliado" text={amazonText} />
+                  </details>
+                )}
+              </>
+            ) : (
+              <p className="text-label text-muted">Aparece cuando el chollo está publicado y su producto, activo.</p>
+            )}
+          </Section>
           <Section title="Precios anotados" description="El historial no se puede corregir: si uno está mal, anota otro.">
             {prices.length === 0 ? <Empty>Sin precios.</Empty> : (
               <ul className="divide-y divide-line text-label">
