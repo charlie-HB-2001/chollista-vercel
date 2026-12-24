@@ -218,6 +218,24 @@ test("si se corta la conexión al guardar, no se pierde lo escrito", async () =>
   await expect(page.getByRole("heading", { level: 1, name: "Chollo sin conexión" })).toBeVisible();
 });
 
+test("una palabra muy larga no ensancha la página en el móvil", async () => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/admin/chollos/nuevo");
+  await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
+  await field("Titular").fill("Larguísima".repeat(12));
+  await field("Resumen").fill("Interminable".repeat(20));
+  await field("Categoría").selectOption({ index: 1 });
+  await button("Crear en pausa").click();
+  await expect(page.getByRole("heading", { level: 1, name: /Larguísima/ })).toBeVisible();
+  for (const path of [new URL(page.url()).pathname, "/admin/chollos"]) {
+    await page.goto(path);
+    await expect(page.getByRole("main").getByText(/Larguísima/).filter({ visible: true }).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
+  }
+  await page.setViewportSize(size);
+});
+
 test("al retirar el chollo desaparece de la web", async () => {
   await page.goto("/admin/chollos");
   await link("Chollo de la báscula").click();
