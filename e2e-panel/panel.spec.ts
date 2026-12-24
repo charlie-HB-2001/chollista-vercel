@@ -117,7 +117,7 @@ test("un mensaje se convierte en un producto y en un chollo que se ve en la web"
   await field("Categoría").selectOption({ index: 1 });
   await button(/Según el mensaje/).click();
   await button("Aprobar y publicar").click();
-  await expect(page.getByText("Aprobado", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aprobado", { exact: true }).filter({ visible: true })).toBeVisible();
 
   await page.goto("/chollos");
   const card = page.locator("article").filter({ hasText: "Chollo de la báscula" });
@@ -144,7 +144,7 @@ test("si la creadora marca el mensaje como agotado, el chollo deja de verse y la
   // La creadora se ha equivocado: se vuelve a publicar.
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
   await button("Aprobar y publicar").click();
-  await expect(page.getByText("Aprobado", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aprobado", { exact: true }).filter({ visible: true })).toBeVisible();
   await page.goto("/chollos");
   await expect(page.locator("article").filter({ hasText: "Chollo de la báscula" })).toBeVisible();
 });
