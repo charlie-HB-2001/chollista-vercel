@@ -13,7 +13,9 @@ const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid"
 
 export async function createProduct(_: Prev, form: FormData): Promise<ActionState> {
   let id = "";
+  let postId = "";
   const state = await run("editor", form, async ({ db }, f) => {
+    if (f.raw("post_id")) postId = f.id("post_id");
     const values = readProduct(f, await categoryIds(db));
     const asin = f.asin("asin");
     const slug = slugify(values.name);
@@ -30,7 +32,7 @@ export async function createProduct(_: Prev, form: FormData): Promise<ActionStat
     id = data.id;
     return { ok: true, message: "Producto creado." };
   });
-  if (state.ok) redirect(`/admin/productos/${id}`);
+  if (state.ok) redirect(`/admin/productos/${id}${postId ? `?mensaje=${postId}` : ""}`);
   return state;
 }
 
@@ -66,17 +68,18 @@ export async function verifyLink(_: Prev, form: FormData): Promise<ActionState> 
   return run("editor", form, async ({ db }, f) => {
     const id = f.id("id");
     const reference = f.text("reference", { max: LIMITS.reference });
+    const activate = f.checked("activate");
     if (!f.checked("confirmed")) f.fail("confirmed", "Confirma que has abierto la ficha");
     if (!f.valid) return invalid(f);
     return written(
       await db
         .from("products")
-        .update({ link_status: "verified", verification_method: "manual", verified_on: today(), verification_reference: reference })
+        .update({ link_status: "verified", verification_method: "manual", verified_on: today(), verification_reference: reference, ...(activate && { status: "active" as const }) })
         .eq("id", id)
         .eq("updated_at", f.raw("updated_at"))
         .not("asin", "is", null)
         .select("id"),
-      "Enlace marcado como verificado.",
+      activate ? "Enlace verificado y producto activo." : "Enlace marcado como verificado.",
     );
   });
 }

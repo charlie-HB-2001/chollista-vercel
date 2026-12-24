@@ -4,30 +4,40 @@ import { addFavorite, changeAsin, unverifyLink, updateProduct, verifyLink } from
 import { ActionButton, ActionForm, CheckField, SelectField, SubmitButton, TextField } from "@/components/admin/form";
 import { RecordHistory } from "@/components/admin/history";
 import { ProductFields } from "@/components/admin/product-fields";
-import { AdminHeader, Badge, Details, RowItem, Rows, Section } from "@/components/admin/ui";
+import { AdminHeader, Badge, Details, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
 import { buttonClass } from "@/components/button";
 import { amazonProductUrl } from "@/lib/amazon";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { requirePanel } from "@/lib/admin/access";
 import { dealStatus, favoriteStatus, linkStatus, productStatus } from "@/lib/admin/labels";
-import { categoryOptions, one } from "@/lib/admin/queries";
+import { categoryOptions, linkedPost, one, readParams } from "@/lib/admin/queries";
 
 export const metadata: Metadata = { title: "Producto" };
 export const instant = false;
 
-export default async function ProductPage({ params }: PageProps<"/admin/productos/[id]">) {
+export default async function ProductPage({ params, searchParams }: PageProps<"/admin/productos/[id]">) {
   const { db, role } = await requirePanel();
   const { id } = await params;
-  const [result, categories] = await Promise.all([
+  const { mensaje } = await readParams(searchParams, "mensaje");
+  const [result, categories, post] = await Promise.all([
     db.from("products").select("*, favorites(id, status), deals(id, headline, status)").eq("id", id).maybeSingle(),
     categoryOptions(db),
+    linkedPost(db, mensaje),
   ]);
   const p = one(result);
   const version = { id: p.id, updated_at: p.updated_at };
 
+  const publishable = p.status === "active" && p.link_status !== "pending_review";
+
   return (
     <>
       <AdminHeader title={p.name} back={{ href: "/admin/productos", label: "Productos" }} description={`Actualizado el ${formatDateTime(p.updated_at)}`} action={<div className="flex gap-1.5"><Badge {...linkStatus[p.link_status]} /><Badge {...productStatus[p.status]} /></div>} />
+      {post && (
+        <Notice tone={publishable ? "positive" : "warning"}>
+          {publishable ? "Este producto ya se puede publicar." : "Para publicar su chollo, comprueba el enlace de Amazon y activa el producto."}{" "}
+          <Link href={`/admin/revision/${post.id}?producto=${p.id}`} className="font-medium underline">Volver al mensaje</Link>
+        </Notice>
+      )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Section title="Ficha">
           <ActionForm action={updateProduct} hidden={version}>
@@ -55,6 +65,7 @@ export default async function ProductPage({ params }: PageProps<"/admin/producto
               <ActionForm action={verifyLink} hidden={version} className="mt-5 flex flex-col gap-3 border-t border-line pt-4">
                 <TextField name="reference" label="Qué has comprobado" hint="Por ejemplo: título y foto coinciden." />
                 <CheckField name="confirmed" label="He abierto la ficha en Amazon y es este producto" />
+                {p.status === "pending_review" && <CheckField name="activate" label="Activar también el producto" />}
                 <SubmitButton size="sm">Marcar como verificado</SubmitButton>
               </ActionForm>
             )}
