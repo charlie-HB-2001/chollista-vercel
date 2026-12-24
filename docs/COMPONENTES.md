@@ -41,6 +41,7 @@ Están en `src/components`.
 | `SaveButton`, `SavedList` | `save-button.tsx`, `saved-list.tsx` | Marcador para guardar un producto y lista de `/guardados`. Los datos están en `src/lib/saved.ts` |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
+| `DealEnding` | `deal-ending.tsx` | Cuándo termina un chollo: la fecha, «Termina hoy», «Termina mañana» u «Oferta terminada». Sin fecha no se muestra |
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
 | `ShareButton` | `share-button.tsx` | Abre el menú de compartir del móvil o copia la dirección de la ficha. Nunca comparte el enlace de afiliado |
 | `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |

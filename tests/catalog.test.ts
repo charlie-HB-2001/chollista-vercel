@@ -9,7 +9,7 @@ import { importReport, planImport, readCsv, readJson, type ImportOptions } from 
 import { qualityReport } from "@/lib/catalog/quality";
 import { loadCatalog, restoreCatalog, saveCatalog } from "@/lib/catalog/storage";
 import { isIsoDate, parseAmazonUrl, parseCategory, parseDate, parsePrice, validateAsin, validateCatalog, validatePrice, validateProduct } from "@/lib/catalog/validators";
-import { isExpired } from "@/lib/repository";
+import { isExpired } from "@/lib/ending";
 
 const now = new Date("2026-12-21T20:00:00Z");
 const tapo = productById["p-tapo-c200"];
