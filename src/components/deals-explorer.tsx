@@ -19,6 +19,7 @@ import {
   type FilterableDeal,
   type ViewMode,
 } from "@/lib/deal-filters";
+import { isExpired } from "@/lib/ending";
 import { dealListing, type DealWithFavorite } from "@/lib/listing";
 import { buttonClass } from "./button";
 import { filterMenu, FilterPanel } from "./filter-panel";
@@ -42,7 +43,8 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   const [view, setView] = useState<ViewMode>("list");
   const now = useNow();
 
-  const items = useMemo(() => deals.map((d) => ({ ...d, ...verifiedFields(d.pricing, now) })), [deals, now]);
+  // La página puede llevar un rato guardada: los que terminan mientras tanto se quitan aquí.
+  const items = useMemo(() => deals.filter((d) => now === null || !isExpired(d, now)).map((d) => ({ ...d, ...verifiedFields(d.pricing, now) })), [deals, now]);
   const can = useMemo(() => filterAvailability(items), [items]);
   const filters = useMemo(() => applicableFilters(requested, can), [requested, can]);
   const results = useMemo(() => filterDeals(items, filters), [items, filters]);
@@ -53,7 +55,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   const clear = () => update(defaultFilters);
   const isFiltered = filtersToParams(filters).size > 0;
 
-  if (deals.length === 0) {
+  if (items.length === 0) {
     return (
       <EmptyState
         title="Ahora mismo no hay chollos publicados"

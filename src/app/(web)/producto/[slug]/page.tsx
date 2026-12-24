@@ -5,6 +5,7 @@ import { BadgePercent, CalendarDays, ChevronRight, CircleHelp, Star } from "luci
 import { AffiliateNote } from "@/components/affiliate-note";
 import { AmazonButton } from "@/components/amazon-button";
 import { categoryTone } from "@/components/category-icon";
+import { DealEnding } from "@/components/deal-ending";
 import { FavoritePrice } from "@/components/favorite-extras";
 import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
@@ -107,7 +108,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               {deal && (
                 <Fact icon={<BadgePercent {...iconProps} />}>
                   Publicado en <Link href={`/chollos?q=${encodeURIComponent(deal.headline)}`} className="font-medium text-accent-strong underline">Chollos</Link> el {formatDate(deal.publishedAt)}
-                  {deal.validUntil ? `, hasta el ${formatDate(deal.validUntil)}.` : ". No sabemos hasta cuándo dura la oferta."}
+                  {deal.validUntil ? <>. <DealEnding validUntil={deal.validUntil} /></> : ". No sabemos hasta cuándo dura la oferta."}
                 </Fact>
               )}
               {favorite && (

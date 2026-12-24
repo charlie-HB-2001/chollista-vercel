@@ -40,6 +40,7 @@ Están en `src/components`.
 | `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. El chollo es una fila ancha o una tarjeta; el favorito, una tarjeta compacta o una fila, y siempre fila corta en móvil |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
+| `DealEnding` | `deal-ending.tsx` | Cuándo termina un chollo: la fecha, «Termina hoy», «Termina mañana» u «Oferta terminada». Sin fecha no se muestra |
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
 | `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |

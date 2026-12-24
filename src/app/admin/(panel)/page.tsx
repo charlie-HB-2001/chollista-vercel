@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AdminHeader, Badge, Empty, Notice, RowItem, Rows } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/format";
 import { requirePanel } from "@/lib/admin/access";
+import { endingFilter, type EndingFilter } from "@/lib/admin/ending";
 import { logStatus, OPEN_POSTS } from "@/lib/admin/labels";
 import { readParams, rows } from "@/lib/admin/queries";
 
@@ -39,8 +40,8 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
   const allDeals = rows(deals);
   const published = allDeals.filter((d) => d.status === "published");
   const now = new Date().getTime();
-  const overdue = published.filter((d) => d.valid_until && Date.parse(d.valid_until) <= now);
-  const openEnded = published.filter((d) => !d.valid_until).length;
+  const withEnding = (state: EndingFilter) => published.filter((d) => endingFilter(d.valid_until, now) === state).length;
+  const [overdue, ending, openEnded] = [withEnding("pasada"), withEnding("pronto"), withEnding("sin-fecha")];
   const toReview = allDeals.filter((d) => d.status === "pending_review").length;
   const channels = rows(sources);
   const unauthorized = channels.filter((s) => s.status === "pending").length;
@@ -49,8 +50,9 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
   const tasks = [
     queue > 0 && { href: "/admin/revision", text: `${queue} ${queue === 1 ? "mensaje espera" : "mensajes esperan"} revisión` },
     toReview > 0 && { href: "/admin/chollos?estado=pending_review", text: `${toReview} ${toReview === 1 ? "chollo está" : "chollos están"} por revisar` },
-    overdue.length > 0 && { href: "/admin/chollos?estado=published", text: `${overdue.length} ${overdue.length === 1 ? "chollo publicado ha" : "chollos publicados han"} pasado su fecha de fin` },
-    openEnded > 0 && { href: "/admin/chollos?estado=published", text: `${openEnded} ${openEnded === 1 ? "chollo publicado no tiene" : "chollos publicados no tienen"} fecha de fin` },
+    overdue > 0 && { href: "/admin/chollos?fin=pasada", text: `${overdue} ${overdue === 1 ? "chollo publicado ha" : "chollos publicados han"} pasado su fecha de fin` },
+    ending > 0 && { href: "/admin/chollos?fin=pronto", text: `${ending} ${ending === 1 ? "chollo publicado termina" : "chollos publicados terminan"} en las próximas 24 horas` },
+    openEnded > 0 && { href: "/admin/chollos?fin=sin-fecha", text: `${openEnded} ${openEnded === 1 ? "chollo publicado no tiene" : "chollos publicados no tienen"} fecha de fin` },
     unlinked > 0 && { href: "/admin/productos?enlace=pending_review", text: `${unlinked} ${unlinked === 1 ? "producto tiene" : "productos tienen"} el enlace sin verificar` },
     unauthorized > 0 && { href: "/admin/fuentes", text: `${unauthorized} ${unauthorized === 1 ? "canal espera" : "canales esperan"} autorización` },
     ...silent.map((s) => ({ href: "/admin/fuentes", text: `El canal «${s.channel_name}» lleva más de 3 días sin mensajes` })),

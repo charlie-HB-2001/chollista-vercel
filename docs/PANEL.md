@@ -18,7 +18,7 @@ Qué se ve en la web:
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar |
-| Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios |
+| Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
 | Enlaces de afiliado | `/admin/enlaces` | Ver la dirección de cada producto y registrarla |

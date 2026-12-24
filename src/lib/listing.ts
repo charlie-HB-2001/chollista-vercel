@@ -22,6 +22,8 @@ export interface ProductListing {
   pricing: DealPricing | null;
   /** Solo en Chollos. */
   publishedAt: string | null;
+  /** Solo en Chollos, y null si no se sabe. */
+  validUntil: string | null;
   /** Solo en Favoritos. */
   offer: FavoriteOffer | null;
   /** Solo en Chollos: el producto está también en Favoritos. */
@@ -31,11 +33,11 @@ export interface ProductListing {
 export type DealWithFavorite = DealEntry & { inFavorites?: boolean };
 
 export function dealListing(d: DealWithFavorite): ProductListing {
-  return { id: d.id, kind: "deal", title: d.headline, text: d.summary, categoryName: d.category.name, product: d.product, pricing: d.pricing, publishedAt: d.publishedAt, offer: null, inFavorites: d.inFavorites ?? false };
+  return { id: d.id, kind: "deal", title: d.headline, text: d.summary, categoryName: d.category.name, product: d.product, pricing: d.pricing, publishedAt: d.publishedAt, validUntil: d.validUntil, offer: null, inFavorites: d.inFavorites ?? false };
 }
 
 export function favoriteListing(f: FavoriteWithOffer): ProductListing {
-  return { id: f.id, kind: "favorite", title: f.product.name, text: f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, offer: f.offer ?? null, inFavorites: false };
+  return { id: f.id, kind: "favorite", title: f.product.name, text: f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, validUntil: null, offer: f.offer ?? null, inFavorites: false };
 }
 
 /**

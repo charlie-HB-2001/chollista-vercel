@@ -5,6 +5,7 @@ import type { ProductListing } from "@/lib/listing";
 import { productPath } from "@/lib/site";
 import { AmazonButton } from "./amazon-button";
 import { categoryTone } from "./category-icon";
+import { DealEnding } from "./deal-ending";
 import { FavoritePrice, OfferHint } from "./favorite-extras";
 import { PriceDisplay, PriceStatusBadge } from "./price-display";
 import { ProductMedia } from "./product-media";
@@ -36,7 +37,7 @@ function Meta({ item, category = true }: { item: ProductListing; category?: bool
   );
 }
 
-/** Precio con su estado, o solo el estado si no hay precio que enseñar, y la fecha de publicación. */
+/** Precio con su estado, o solo el estado si no hay precio que enseñar, y las fechas de publicación y de fin. */
 function DealStatus({ item, className = "" }: { item: ProductListing; className?: string }) {
   if (!item.pricing) return null;
   return (
@@ -48,6 +49,7 @@ function DealStatus({ item, className = "" }: { item: ProductListing; className?
           Publicado el {formatDate(item.publishedAt)}
         </time>
       )}
+      {item.validUntil && <DealEnding validUntil={item.validUntil} />}
     </div>
   );
 }
