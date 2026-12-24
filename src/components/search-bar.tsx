@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
 import { formatPrice } from "@/lib/format";
-import { matchesQuery } from "@/lib/deal-filters";
+import { byRelevance, createSearch } from "@/lib/search";
 import type { SearchItem } from "@/lib/search-index";
 import { productPath } from "@/lib/site";
 import type { CategoryId } from "@/lib/types";
@@ -27,19 +27,20 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
 
   useSearchShortcut(inputRef);
 
-  const options = useMemo<Option[]>(() => {
+  const { options, approximate } = useMemo<{ options: Option[]; approximate: boolean }>(() => {
     const q = query.trim();
-    if (!q) return [];
-    const hits = index.filter((i) => matchesQuery(i.searchText, q));
+    if (!q) return { options: [], approximate: false };
+    const search = createSearch(q, index.map((i) => i.searchText));
+    const hits = byRelevance(index.filter((i) => search.matches(i.searchText)), search);
     const deals = hits.filter((h) => h.kind === "deal").slice(0, 4);
     const favs = hits.filter((h) => h.kind === "favorite").slice(0, 5);
     const enc = encodeURIComponent(q);
-    return [
+    return { approximate: search.approximate, options: [
       ...deals.map((d) => ({ key: d.id, kind: "deal" as const, href: productPath(d), label: d.title, sub: d.category, item: d })),
       ...favs.map((f) => ({ key: f.id, kind: "favorite" as const, href: productPath(f), label: f.title, sub: [f.brand, f.category].filter(Boolean).join(" · "), item: f })),
       { key: "all-deals", kind: "all" as const, href: `/chollos?q=${enc}`, label: `Buscar «${q}» en Chollos`, sub: "" },
       { key: "all-favs", kind: "all" as const, href: `/favoritos?q=${enc}`, label: `Buscar «${q}» en Favoritos`, sub: "" },
-    ];
+    ] };
   }, [index, query]);
 
   const open = focused && query.trim() !== "";
@@ -119,6 +120,7 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
 
       {open && (
         <div id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-50 max-h-[70vh] animate-pop-in overflow-y-auto rounded-b-field border border-t-0 border-line-field bg-panel pb-2 shadow-pop">
+          {hasResults && approximate && <p className="px-4 pt-3 text-label text-muted">No hay coincidencias exactas. Quizá buscabas:</p>}
           {!hasResults && <p className="px-5 py-4 text-label text-muted">Sin coincidencias directas.</p>}
           {group("deal", "Chollos")}
           {group("favorite", "Favoritos")}
