@@ -203,6 +203,21 @@ test("al crear un chollo se puede partir de un mensaje pegado", async () => {
   await expect(field(/ASIN o dirección/)).toHaveValue("B0PRUEBA02");
 });
 
+test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
+  await page.goto("/admin/chollos/nuevo");
+  await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
+  await field("Titular").fill("Chollo sin conexión");
+  await field("Categoría").selectOption({ index: 1 });
+  await page.context().setOffline(true);
+  await button("Crear en pausa").click();
+  await expect(page.getByText("No ha llegado la respuesta").filter({ visible: true })).toBeVisible();
+  await page.context().setOffline(false);
+  await expect(field("Titular")).toHaveValue("Chollo sin conexión");
+  // Al recuperarla, el mismo formulario se envía y lleva a la ficha del chollo.
+  await button("Crear en pausa").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Chollo sin conexión" })).toBeVisible();
+});
+
 test("al retirar el chollo desaparece de la web", async () => {
   await page.goto("/admin/chollos");
   await link("Chollo de la báscula").click();
