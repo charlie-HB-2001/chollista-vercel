@@ -27,6 +27,13 @@ Qué se ve en la web:
 | Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
 | Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
 
+### De un mensaje a un chollo
+
+1. Al abrir un mensaje, la lista de productos empieza por los que enlaza o, si no se reconoce ninguno, por los que comparten palabras con el texto. Es una ayuda: no se elige ninguno por su cuenta.
+2. Si no está en el catálogo, «Crea su ficha a partir de este mensaje» abre el alta con el ASIN del enlace ya puesto y el mensaje a la vista. Los enlaces acortados no se siguen, así que con ellos hay que pegar la dirección de la ficha.
+3. En la ficha nueva se comprueba el enlace y se activa el producto en el mismo paso. «Volver al mensaje» lo deja ya elegido.
+4. Con un producto sin activar o sin comprobar solo se puede «Aprobar en pausa».
+
 ## Permisos
 
 | | Público | Con sesión, sin permiso | Editor | Propietario |
