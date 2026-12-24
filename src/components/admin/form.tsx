@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
 import { createContext, startTransition, useActionState, useContext, useId, useState } from "react";
 import type { ActionState } from "@/lib/admin/forms";
 import { buttonClass } from "../button";
@@ -17,9 +18,30 @@ export function FormMessage({ state }: { state: ActionState | null }) {
   );
 }
 
+/**
+ * Si se corta la conexión, la acción lanza un error y Next.js cambiaría la página por la de
+ * error, con lo escrito perdido. Aquí se convierte en un aviso dentro del formulario.
+ */
+export function keepOnFailure(action: FormAction): FormAction {
+  return async (state, form) => {
+    try {
+      return await action(state, form);
+    } catch (e) {
+      unstable_rethrow(e); // las redirecciones también llegan como errores
+      console.error(e);
+      return {
+        ok: false,
+        message: unstable_isUnrecognizedActionError(e)
+          ? "La web se ha actualizado mientras tenías esta página abierta. Copia lo que has escrito y recárgala."
+          : "No ha llegado la respuesta. Lo que has escrito sigue aquí: comprueba la conexión y, antes de repetirlo, mira si se había guardado.",
+      };
+    }
+  };
+}
+
 /** Formulario del panel. Conserva lo escrito si el servidor lo rechaza y no se puede enviar dos veces. */
 export function ActionForm({ action, hidden = {}, children, className = "flex flex-col gap-4", label }: { action: FormAction; hidden?: Record<string, string | number>; children: React.ReactNode; className?: string; label?: string }) {
-  const [state, dispatch, pending] = useActionState(action, null);
+  const [state, dispatch, pending] = useActionState(keepOnFailure(action), null);
   return (
     <form
       aria-label={label}
