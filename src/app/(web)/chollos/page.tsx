@@ -8,6 +8,7 @@ import { DealsFromUrl } from "@/components/url-params";
 import { publicProductUrl } from "@/lib/amazon";
 import { withFavorites } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
+import { openGraph } from "@/lib/site";
 import { withDealFilterFields } from "@/lib/search-index";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description:
     "Ofertas de Amazon España con buscador, categorías y fecha de publicación. Consulta el precio actual en Amazon.",
   alternates: { canonical: "/chollos" },
-  openGraph: { title: "Chollos · Chollista", url: "/chollos" },
+  openGraph: openGraph({ title: "Chollos", path: "/chollos" }),
 };
 
 export default async function ChollosPage() {

@@ -42,6 +42,7 @@ Están en `src/components`.
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
+| `ShareButton` | `share-button.tsx` | Abre el menú de compartir del móvil o copia la dirección de la ficha. Nunca comparte el enlace de afiliado |
 | `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
@@ -67,6 +68,8 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Fotos:** en cuanto un producto del listado tiene `image`, las tarjetas de ese listado pasan al marco de foto 4:3. La foto se ve completa, sin recortar ni deformar.
 - **Iconos de producto:** son orientativos. Los productos nuevos usan el de su categoría hasta que se añadan a `product-icon.tsx`.
 - **`LoadingState`:** todavía no lo usa ninguna página, porque todas se sirven ya generadas. Un `loading.tsx` en `/chollos` o `/favoritos` escondería el contenido hasta que cargue JavaScript.
+- **Al compartir un enlace:** las fichas generan su imagen (`src/lib/social-image.tsx`) y el resto usa `src/app/opengraph-image.png`. Las páginas con `openGraph` propio tienen que crearlo con `openGraph()` de `src/lib/site.ts`, porque Next.js no lo combina con el general.
+- **Pantalla de inicio del móvil:** `src/app/manifest.ts`. Sus iconos están en `public/iconos`.
 - **Tamaños de pantalla:** menú lateral desde 1024 px, secciones en la cabecera entre 768 y 1023 px y barra inferior por debajo.
 - **Filtros de precio y descuento, y sus órdenes:** solo aparecen si algún chollo tiene ese dato comprobado en Amazon hace menos de 24 horas. Lo decide `filterAvailability` (`src/lib/deal-filters.ts`).
 - **Filtros de Chollos en la dirección:** `q`, `categoria`, `orden`, `precio`, `descuento` y `estado`. Los valores desconocidos o sin datos detrás se ignoran.

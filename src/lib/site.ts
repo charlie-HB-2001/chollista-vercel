@@ -26,5 +26,19 @@ export const nav = [
   { href: "/sobre-nosotros", label: "Sobre nosotros" },
 ] as const;
 
+/**
+ * Datos para compartir una página. Next.js no combina `openGraph` con el de la página
+ * superior, sino que lo sustituye: por eso se repiten aquí el nombre, el idioma y la imagen.
+ */
+export const openGraph = (page: { title: string; description?: string; path: string; /** La página tiene su propio opengraph-image.tsx. */ ownImage?: boolean }) => ({
+  type: "website" as const,
+  locale: site.locale,
+  siteName: site.name,
+  title: `${page.title} · ${site.name}`,
+  ...(page.description && { description: page.description }),
+  url: page.path,
+  ...(!page.ownImage && { images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Chollista: favoritos y chollos de Amazon España" }] }),
+});
+
 /** Dirección de la ficha de un producto. */
 export const productPath = (product: { slug: string }) => `/producto/${product.slug}`;
