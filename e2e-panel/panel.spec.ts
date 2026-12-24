@@ -1,0 +1,157 @@
+import { createHmac } from "node:crypto";
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Código de 6 cifras de una aplicación de autenticación (RFC 6238). */
+function totp(secret: string): string {
+  const bits = [...secret].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hash = createHmac("sha1", Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)))).update(counter).digest();
+  return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+const SECRET = process.env.TELEGRAM_WEBHOOK_SECRET!;
+const CHANNEL = { id: -1001234567890, type: "channel", title: "Canal de prueba" };
+const ASIN = "B0PRUEBA01";
+
+test.describe.configure({ mode: "serial" });
+let page: Page;
+const errors: string[] = [];
+
+test.beforeAll(async ({ browser }) => {
+  // Un contexto propio: axe no admite las páginas sueltas.
+  page = await (await browser.newContext()).newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  // Nada sale a Amazon ni a Telegram.
+  await page.route((url) => url.hostname !== "localhost", (route) => route.abort());
+});
+test.afterEach(() => expect(errors, "errores de JavaScript en la página").toEqual([]));
+test.afterAll(() => page.context().close());
+
+// Next.js conserva oculta la página anterior: solo cuenta lo que se ve.
+const button = (name: string | RegExp) => page.getByRole("button", { name, exact: true }).filter({ visible: true });
+const link = (name: string | RegExp) => page.getByRole("link", { name }).filter({ visible: true });
+const field = (label: string | RegExp) => page.getByLabel(label, { exact: true }).filter({ visible: true });
+
+const telegram = (update: object, secret = SECRET) => page.request.post("/api/telegram", { data: update, headers: { "X-Telegram-Bot-Api-Secret-Token": secret } });
+const message = (id: number, text: string, url: string) => ({
+  update_id: 100 + id,
+  channel_post: { message_id: id, chat: CHANNEL, date: Math.floor(Date.now() / 1000), text: `${text} ${url}`, entities: [{ type: "url", offset: text.length + 1, length: url.length }] },
+});
+
+test("se entra con contraseña y segundo factor", async () => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/entrar/);
+  await field("Correo").fill(process.env.PANEL_EMAIL!);
+  await field("Contraseña").fill("incorrecta-del-todo");
+  await button("Entrar").click();
+  await expect(page.getByRole("status").filter({ hasText: /\S/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/entrar/);
+
+  await field("Contraseña").fill(process.env.PANEL_PASSWORD!);
+  await button("Entrar").click();
+  await expect(page).toHaveURL(/\/admin\/verificacion/);
+  // Con la contraseña sola no se ve nada del panel.
+  await page.goto("/admin/productos");
+  await expect(page).toHaveURL(/\/admin\/verificacion/);
+
+  await button("Configurar el código").click();
+  await page.getByText("No puedo escanearlo").click();
+  const secret = (await page.locator("details .font-mono").innerText()).trim();
+  await field("Código de 6 cifras").fill(totp(secret));
+  await button("Continuar").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Resumen" })).toBeVisible();
+});
+
+test("un canal no puede enviar mensajes hasta que el propietario lo autoriza", async () => {
+  expect((await telegram(message(1, "Sin clave", "https://www.amazon.es/dp/B07XLML2YS"), "otra")).status()).toBe(401);
+  const joined = { update_id: 1, my_chat_member: { chat: CHANNEL, new_chat_member: { status: "administrator" } } };
+  expect((await telegram(joined)).status()).toBe(200);
+  expect((await telegram(message(2, "Antes de autorizar", "https://www.amazon.es/dp/B07XLML2YS"))).status()).toBe(200);
+  await page.goto("/admin/revision");
+  await expect(page.getByText("Todavía no ha llegado ningún mensaje")).toBeVisible();
+
+  await page.goto("/admin/fuentes");
+  await expect(page.getByText("Lista para guardar mensajes")).toBeVisible();
+  const creator = page.locator("section").filter({ has: page.getByRole("heading", { name: "Añadir un creador" }) });
+  await creator.getByLabel("Nombre").fill("Creadora de prueba");
+  await creator.getByLabel("Permiso escrito").fill("Acuerdo de prueba");
+  await creator.getByRole("button", { name: "Añadir creador" }).click();
+  await expect(page.getByText("Con permiso anotado")).toBeVisible();
+
+  await page.locator("summary").filter({ hasText: CHANNEL.title }).click();
+  const channel = page.getByRole("form", { name: `Editar ${CHANNEL.title}` });
+  await channel.getByLabel("Creador").selectOption({ label: "Creadora de prueba" });
+  await channel.getByLabel("Estado").selectOption({ label: "Autorizado" });
+  await channel.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText(/Autorizado el/)).toBeVisible();
+});
+
+test("un mensaje se convierte en un producto y en un chollo que se ve en la web", async () => {
+  expect((await telegram(message(3, "Báscula de prueba hasta mañana", `https://www.amazon.es/dp/${ASIN}?tag=otra-21`))).status()).toBe(200);
+  // El análisis va después de responder a Telegram.
+  await expect(async () => {
+    await page.goto("/admin/revision");
+    await expect(page.getByText("El producto no está en el catálogo")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await link(/Báscula de prueba/).click();
+  await link(/Crea su ficha/).click();
+
+  await expect(field(/ASIN o dirección/)).toHaveValue(ASIN);
+  await field("Título").fill("Báscula inventada");
+  await field("Descripción").fill("Texto de prueba.");
+  await field("Categoría").selectOption({ index: 1 });
+  await button("Crear producto").click();
+  await expect(page.getByText("Para publicar su chollo, comprueba el enlace")).toBeVisible();
+
+  await field("Qué has comprobado").fill("Prueba automática");
+  await field(/He abierto la ficha/).check();
+  await field("Activar también el producto").check();
+  await button("Marcar como verificado").click();
+  await expect(page.getByText("Este producto ya se puede publicar")).toBeVisible();
+  await page.getByText("Este producto ya se puede publicar").getByRole("link").click();
+
+  await expect(field("Producto").locator("option:checked")).toHaveText(`Báscula inventada (${ASIN})`);
+  await field("Titular").fill("Chollo de la báscula");
+  await field("Categoría").selectOption({ index: 1 });
+  await button(/Según el mensaje/).click();
+  await button("Aprobar y publicar").click();
+  await expect(page.getByText("Chollo creado a partir de este mensaje")).toBeVisible();
+
+  await page.goto("/chollos");
+  const card = page.locator("article").filter({ hasText: "Chollo de la báscula" });
+  await expect(card).toContainText("Termina mañana a las 23:59");
+  const amazon = new URL((await card.getByRole("link", { name: /Ver en Amazon/ }).getAttribute("href"))!);
+  expect(amazon.pathname).toBe(`/dp/${ASIN}`);
+  expect(amazon.searchParams.get("tag")).not.toBe("otra-21");
+});
+
+test("al retirar el chollo desaparece de la web", async () => {
+  await page.goto("/admin/chollos");
+  await link("Chollo de la báscula").click();
+  await expect(page.getByLabel("Con enlace a la ficha en Chollista")).toHaveValue(/Chollo de la báscula[\s\S]*#publicidad/);
+  await button("Retirar").click();
+  await button("Sí, continuar").click();
+  await expect(page.getByText("Retirado", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await page.goto("/chollos");
+  await expect(page.getByRole("heading", { level: 1, name: "Chollos" })).toBeVisible();
+  await expect(page.getByText("Chollo de la báscula")).toHaveCount(0);
+});
+
+test("las pantallas del panel cumplen las normas de accesibilidad que se pueden comprobar solas", async () => {
+  test.setTimeout(120_000);
+  const lists = ["productos", "favoritos", "chollos", "revision?estado=todos"];
+  const details: string[] = [];
+  for (const list of lists) {
+    await page.goto(`/admin/${list}`);
+    details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
+  }
+  const others = ["", "/productos/nuevo", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`), path).toEqual([]);
+  }
+});

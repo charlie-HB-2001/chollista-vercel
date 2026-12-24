@@ -27,9 +27,10 @@ npm run test:e2e                                 # Chromium (GitHub prueba adem√
 npm start                                        # en otra terminal
 npm run check:site -- http://localhost:3000
 npm run test:db                                  # necesita un PostgreSQL local con pg_dump
+npm run test:panel                               # necesita Docker y psql. Levanta un Supabase local: no toca el real
 ```
 
-GitHub ejecuta lo mismo en cada cambio que se sube, en cualquier rama (`.github/workflows/comprobaciones.yml`).
+GitHub ejecuta lo mismo en cada cambio que se sube, en cualquier rama (`.github/workflows/comprobaciones.yml`). La del panel (`panel`) no es obligatoria para publicar: depende de descargar Supabase. Si sale en rojo, hay que mirarla antes.
 
 ### Qu√© impide publicar un cambio con errores
 

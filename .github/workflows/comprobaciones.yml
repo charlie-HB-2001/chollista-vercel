@@ -69,6 +69,21 @@ jobs:
           sudo apt-get install -y -qq postgresql-client-17
       - run: npm run test:db
 
+  # El panel y la entrada de Telegram contra un Supabase local. Descarga imágenes de terceros,
+  # así que no está entre las exigidas: si falla, conviene mirarlo antes de publicar.
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:panel
+
   # Única comprobación que exige la regla de main (.github/regla-main.json).
   # Con always(), un trabajo fallido, cancelado u omitido la deja en rojo:
   # GitHub da por buena una comprobación obligatoria que se omite.

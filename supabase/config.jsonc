@@ -1,0 +1,11 @@
+{
+  // Solo para el Supabase local de `npm run test:panel`. El proyecto real se configura en su panel.
+  "project_id": "chollista",
+  "db": { "major_version": 17 },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:3108",
+    "enable_signup": false,
+    "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
+  }
+}
