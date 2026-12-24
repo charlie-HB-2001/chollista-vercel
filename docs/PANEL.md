@@ -82,4 +82,4 @@ Las demás cuentas se crean igual (paso 2) y el acceso se les da desde la pantal
 - Los listados se filtran después de leerlos, para buscar sin tildes. La API devuelve 1.000 registros como máximo: antes de llegar ahí habrá que filtrar en la base de datos.
 - Una categoría nueva sale en las fichas y en Favoritos con un icono genérico. Para que tenga sitio en el menú hay que añadirla a un grupo en `src/data/category-groups.ts`.
 - Las fotos de los productos no se editan todavía.
-- Telegram y n8n no están conectados: la cola está vacía hasta los pasos 13 y 14.
+- Telegram está construido pero sin conectar: la cola está vacía hasta poner las claves y pulsar «Conectar el bot» en «Creadores y canales» ([pasos](AUTOMATIZACION.md#conectarlo)).

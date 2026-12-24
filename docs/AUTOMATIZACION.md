@@ -1,8 +1,10 @@
 # Automatización de Telegram
 
-**Estado: sin conectar. No hay bot, webhook ni n8n.** El [panel](PANEL.md) y su cola de revisión existen, y el proyecto de prueba de Supabase también. La lectura de mensajes y las reglas de revisión están escritas y probadas con avisos inventados; el esquema se ha probado en un PostgreSQL local.
+**Estado: construido y sin conectar.** La web sabe recibir mensajes, guardarlos y dejarlos en la cola de revisión. Se ha probado con avisos inventados y un Supabase local, no con mensajes reales. Falta poner las claves, aplicar la migración `0006` y conectar el bot. n8n no está conectado ni hace falta para recibir.
 
-## Cómo funcionará
+Nada se publica solo: todo mensaje espera a una persona.
+
+## Cómo funciona
 
 1. El creador firma el permiso y añade el bot a su canal como administrador, sin más permisos que los imprescindibles.
 2. Telegram avisa de que el bot ha entrado (`my_chat_member`). El canal queda registrado como **pendiente**: todavía no se guarda ningún mensaje.
@@ -18,7 +20,11 @@
 | Decisión: publicar, revisar o descartar | `src/lib/telegram/review.ts` |
 | Tablas, cola, permisos y funciones | `supabase/migrations/0003_permisos_y_automatizacion.sql` |
 | Cola de revisión | `/admin/revision` |
-| Webhook y flujos de n8n | Sin construir |
+| Webhook | `src/app/api/telegram/route.ts` y `src/lib/telegram/webhook.ts` |
+| Análisis de lo recibido | `src/lib/telegram/process.ts` |
+| Acceso restringido a la base de datos | `src/lib/telegram/queue.ts` y `supabase/migrations/0006_telegram.sql` |
+| Conectar y desconectar el bot | `/admin/fuentes` (`src/lib/telegram/bot.ts`) |
+| Flujos de n8n | Sin construir |
 
 ## Cuándo se podrá publicar sin revisión
 
@@ -47,21 +53,41 @@ Un mensaje solo puede dar lugar a un chollo; lo garantiza un índice único.
 
 ## Webhook
 
-Se recomienda una ruta propia en la web (`/api/telegram`) en lugar del Telegram Trigger de n8n, para que el secreto, los límites y la prevención de duplicados se prueben con el resto del código. Al construirla:
+La ruta `/api/telegram` de la web recibe los avisos. Sin configurar, responde 404.
 
-- `setWebhook` con `secret_token` (de 1 a 256 caracteres: letras, números, `_` y `-`) y `allowed_updates` con los tres tipos de `ALLOWED_UPDATES`.
-- Comprobar la cabecera `X-Telegram-Bot-Api-Secret-Token` en tiempo constante antes de leer el cuerpo. Si no coincide, responder 401.
-- Rechazar cuerpos de más de 256 KB.
-- Responder 200 a lo que se ignora o ya se ha recibido. Responder 500 solo si no se ha podido guardar, para que Telegram lo reintente.
+- Comprueba la cabecera `X-Telegram-Bot-Api-Secret-Token` en tiempo constante antes de leer el cuerpo. Si no coincide, responde 401.
+- Rechaza cuerpos de más de 256 KB.
+- Responde 200 a lo que guarda, ignora o ya había recibido. Responde 500 solo si no ha podido guardar, para que Telegram lo reintente.
+- Analiza el mensaje después de responder. Si falla, lo vuelve a intentar con el siguiente aviso que llegue, pasada la espera.
+- Las fotos no se guardan ni se descargan. Del pie de foto se leen el texto y los enlaces.
 - Telegram conserva los avisos sin entregar 24 horas como máximo: una caída más larga pierde mensajes.
-- Un bot solo admite un webhook. Para probar hace falta **otro bot y otra base de datos**.
+- Un bot solo admite un webhook: conectarlo a otra dirección lo desconecta de esta.
+
+### Conectarlo
+
+1. Aplicar `supabase/migrations/0006_telegram.sql`.
+2. Crear en el editor SQL de Supabase el usuario de la web, con una contraseña de letras y números que solo se guarda en Vercel:
+
+   ```sql
+   create role chollista_web login password 'LA_CONTRASEÑA' in role chollista_automation connection limit 10;
+   alter role chollista_web set statement_timeout = '10s';
+   ```
+
+3. Poner en Vercel, solo en Production y como Sensitive:
+   - `TELEGRAM_BOT_TOKEN`: la clave que da @BotFather.
+   - `TELEGRAM_WEBHOOK_SECRET`: entre 32 y 256 letras, números, `_` o `-`, al azar.
+   - `AUTOMATION_DATABASE_URL`: la dirección «Transaction pooler» de Supabase (puerto 6543), cambiando `postgres.` por `chollista_web.` y con la contraseña anterior.
+4. Volver a desplegar y pulsar «Conectar el bot» en `/admin/fuentes`.
+5. Añadir el bot como administrador del canal. Aparece como «Sin autorizar»: hay que asignarle un creador con el permiso anotado y activarlo.
+
+Para cortar la recepción: «Desconectar» en esa misma pantalla, o pausar solo un canal. Si la clave del bot se filtra, `/revoke` en @BotFather y cambiarla en Vercel.
 
 ## Flujos de n8n
 
 | Flujo | Se inicia | Qué hace | Funciones que usa |
 |---|---|---|---|
 | Recepción | Webhook de la web, no n8n | Guarda el aviso | `ingest_channel_post`, `record_bot_membership` |
-| Validación | Cada minuto | Reserva mensajes, los analiza y los manda a revisión | `claim_source_posts`, `send_to_review`, `retry_source_post` |
+| Validación | Tras cada aviso, en la web | Reserva mensajes, los analiza y los manda a revisión | `claim_source_posts`, `send_to_review`, `retry_source_post` |
 | Revisión | Cada mañana | Avisa de cuántos mensajes esperan | Falta por crear |
 | Publicación | Desactivado | Requiere la migración descrita arriba | Ninguna |
 | Errores | Error Trigger de n8n | Registra el fallo y avisa al propietario | `log_automation` |

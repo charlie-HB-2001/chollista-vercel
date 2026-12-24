@@ -1,0 +1,157 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { processPending } from "@/lib/telegram/process";
+import type { ClaimedPost, Queue } from "@/lib/telegram/queue";
+import { receiveUpdate } from "@/lib/telegram/webhook";
+
+vi.mock("server-only", () => ({}));
+
+// Avisos y claves inventados. Nada de esto sale a la red.
+const SECRET = "clave-inventada-para-las-pruebas-0123456789";
+const url = "https://www.amazon.es/dp/B07XLML2YS";
+const channelPost = { message_id: 7, chat: { id: -100123, type: "channel", title: "Canal" }, date: 1797800000, text: url, entities: [{ type: "url", offset: 0, length: url.length }] };
+
+function fakeQueue(extra: Partial<Queue> = {}) {
+  return {
+    membership: vi.fn(async () => "pending"),
+    ingest: vi.fn(async () => "recorded" as const),
+    claim: vi.fn(async () => [] as ClaimedPost[]),
+    products: vi.fn(async () => []),
+    sendToReview: vi.fn(async () => {}),
+    retry: vi.fn(async () => {}),
+    ...extra,
+  };
+}
+
+function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as string | null, headers = {} as Record<string, string> } = {}) {
+  const onPending = vi.fn();
+  const onRetired = vi.fn();
+  const request = new Request("https://ejemplo.test/api/telegram", {
+    method: "POST",
+    headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired }).then((r) => ({ status: r.status, onPending, onRetired, queue }));
+}
+
+describe("entrada de avisos de Telegram", () => {
+  beforeEach(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
+  afterEach(() => vi.restoreAllMocks());
+
+  it("rechaza sin tocar la base de datos lo que no trae la clave", async () => {
+    for (const secret of [null, "", "otra", `${SECRET}x`]) {
+      const { status, queue } = await send({ update_id: 1, channel_post: channelPost }, { secret });
+      expect(status).toBe(401);
+      expect(queue.ingest).not.toHaveBeenCalled();
+    }
+  });
+
+  it("rechaza cuerpos enormes o que no son JSON", async () => {
+    expect((await send("a".repeat(256 * 1024 + 1))).status).toBe(413);
+    expect((await send("{")).status).toBe(400);
+  });
+
+  it("guarda una publicación y pide analizarla", async () => {
+    const r = await send({ update_id: 1, channel_post: channelPost });
+    expect(r.status).toBe(200);
+    expect(r.queue.ingest).toHaveBeenCalledWith(expect.objectContaining({ kind: "post", chatId: -100123, messageId: 7, links: [url] }));
+    expect(r.onPending).toHaveBeenCalledOnce();
+    expect(r.onRetired).not.toHaveBeenCalled();
+  });
+
+  it("no analiza nada de un canal sin autorizar", async () => {
+    const r = await send({ update_id: 1, channel_post: channelPost }, { queue: fakeQueue({ ingest: async () => "unauthorized" }) });
+    expect(r.status).toBe(200);
+    expect(r.onPending).not.toHaveBeenCalled();
+  });
+
+  it("actualiza la web cuando una edición puede haber retirado un chollo", async () => {
+    const r = await send({ update_id: 2, edited_channel_post: { ...channelPost, edit_date: 1797800060 } }, { queue: fakeQueue({ ingest: async () => "updated" }) });
+    expect(r.onRetired).toHaveBeenCalledOnce();
+  });
+
+  it("apunta la entrada del bot en un canal, e ignora chats privados y fotos sin texto", async () => {
+    const member = await send({ update_id: 3, my_chat_member: { chat: channelPost.chat, new_chat_member: { status: "administrator" } } });
+    expect(member.queue.membership).toHaveBeenCalledOnce();
+    for (const body of [{ update_id: 4, message: channelPost }, { update_id: 5, channel_post: { ...channelPost, text: undefined, entities: undefined } }]) {
+      const r = await send(body);
+      expect(r.status).toBe(200);
+      expect(r.queue.ingest).not.toHaveBeenCalled();
+    }
+  });
+
+  it("pide a Telegram que lo repita solo si no se ha podido guardar", async () => {
+    const r = await send({ update_id: 1, channel_post: channelPost }, { queue: fakeQueue({ ingest: async () => { throw new Error("sin conexión"); } }) });
+    expect(r.status).toBe(500);
+    expect(r.onPending).not.toHaveBeenCalled();
+  });
+});
+
+describe("análisis de los mensajes", () => {
+  const claimed = (extra: Partial<ClaimedPost> = {}): ClaimedPost => ({ id: "a", revision: 1, autoPublish: false, text: url, links: [url], forwarded: false, ...extra });
+
+  it("deja siempre el mensaje en revisión, aunque el canal tuviera publicación automática", async () => {
+    const products = async () => [{ id: "p", asin: "B07XLML2YS", status: "active" as const, linkStatus: "verified" as const }];
+    const queue = fakeQueue({ claim: async () => [claimed({ autoPublish: true })], products });
+    await processPending(queue);
+    expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "B07XLML2YS", ["sin_precio_de_amazon"]);
+  });
+
+  it("no adivina el producto de un enlace acortado", async () => {
+    const queue = fakeQueue({ claim: async () => [claimed({ links: ["https://amzn.to/abc"] })] });
+    await processPending(queue);
+    expect(queue.products).not.toHaveBeenCalled();
+    expect(queue.sendToReview).toHaveBeenCalledWith(expect.anything(), null, ["canal_con_revision_manual", "enlace_no_reconocido"]);
+  });
+
+  it("si uno falla lo deja para luego y sigue con los demás", async () => {
+    const products = vi.fn().mockRejectedValueOnce(new Error("sin conexión")).mockResolvedValue([]);
+    const queue = fakeQueue({ claim: async () => [claimed(), claimed({ id: "b" })], products });
+    await processPending(queue);
+    expect(queue.retry).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "sin conexión");
+    expect(queue.sendToReview).toHaveBeenCalledOnce();
+  });
+});
+
+describe("conexión del bot", () => {
+  const TOKEN = "123456789:clave-inventada-del-bot";
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://ejemplo.test");
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", TOKEN);
+    vi.stubEnv("TELEGRAM_WEBHOOK_SECRET", SECRET);
+    vi.stubEnv("AUTOMATION_DATABASE_URL", "postgresql://u:c@ejemplo.test:6543/postgres");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("registra la dirección con la clave y solo los avisos que se usan", async () => {
+    const fetchMock = vi.fn(async (...args: [string, RequestInit]) => Response.json({ ok: args.length > 0, result: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { connectBot } = await import("@/lib/telegram/bot");
+    expect(await connectBot()).toEqual({ ok: true, result: true });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
+      url: "https://ejemplo.test/api/telegram",
+      secret_token: SECRET,
+      allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member"],
+      max_connections: 1,
+    });
+  });
+
+  it("no enseña la clave del bot cuando algo falla", async () => {
+    const { botStatus } = await import("@/lib/telegram/bot");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error(`fallo en https://api.telegram.org/bot${TOKEN}/getMe`); }));
+    expect(JSON.stringify(await botStatus())).not.toContain(TOKEN);
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ok: false, description: `error con ${TOKEN}` }, { status: 400 })));
+    expect(JSON.stringify(await botStatus())).not.toContain(TOKEN);
+  });
+
+  it("no acepta una clave de webhook corta y dice qué variable falta", async () => {
+    vi.stubEnv("TELEGRAM_WEBHOOK_SECRET", "corta");
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
+    const { botStatus, connectBot } = await import("@/lib/telegram/bot");
+    expect((await botStatus()).missing).toEqual(["TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET"]);
+    expect((await connectBot()).ok).toBe(false);
+  });
+});

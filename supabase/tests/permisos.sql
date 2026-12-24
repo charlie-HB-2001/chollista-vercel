@@ -80,6 +80,7 @@ reset request.jwt.claim.sub;
 set role chollista_automation;
 select pg_temp.denied('select * from products');
 select pg_temp.denied('update deals set status = ''published''');
+select pg_temp.equal('del catálogo solo ve lo que pide', (select count(*) from products_for_review('{B000000001,NOEXISTE00}')), 1::bigint);
 select pg_temp.equal('canal desconocido', ingest_channel_post(1, -100, 1, 'post', now(), 'x', '{}', false), 'unauthorized');
 select pg_temp.equal('añadir el bot no autoriza', record_bot_membership(-100, 'Canal', true), 'pending');
 select pg_temp.equal('canal pendiente', ingest_channel_post(2, -100, 1, 'post', now(), 'x', '{}', false), 'unauthorized');

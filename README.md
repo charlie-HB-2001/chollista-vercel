@@ -96,7 +96,7 @@ Las fichas muestran un icono del tipo de producto hasta que haya imágenes autor
 ## Seguridad y automatización
 
 - [`docs/OPERACIONES.md`](docs/OPERACIONES.md): variables, publicación, vigilancia y copias de seguridad.
-- [`docs/AUTOMATIZACION.md`](docs/AUTOMATIZACION.md): Telegram y n8n. Diseño, sin conectar.
+- [`docs/AUTOMATIZACION.md`](docs/AUTOMATIZACION.md): Telegram: cómo se reciben los mensajes y cómo conectarlo. n8n, solo diseño.
 - [`docs/PANEL.md`](docs/PANEL.md): panel de administración (`/admin`): pantallas, permisos y primera entrada.
 
 ## Estado de los enlaces

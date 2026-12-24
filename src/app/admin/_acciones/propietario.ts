@@ -3,6 +3,7 @@
 import { amazonProductUrl, associateTag } from "@/lib/amazon";
 import { explain, failed, invalid, run, written } from "@/lib/admin/action";
 import type { ActionState, FormReader } from "@/lib/admin/forms";
+import { connectBot, disconnectBot } from "@/lib/telegram/bot";
 
 type Prev = ActionState | null;
 
@@ -69,6 +70,18 @@ export async function updateSource(_: Prev, form: FormData): Promise<ActionState
       if (!authorized_at || source.data.status === "revoked" || source.data.creator_id !== creator_id) authorized_at = new Date().toISOString();
     }
     return written(await db.from("sources").update({ status, creator_id, authorized_at }).eq("id", id).select("id"), "Canal guardado.");
+  });
+}
+
+// ---------- Bot de Telegram ----------
+
+export async function setBotConnection(_: Prev, form: FormData): Promise<ActionState> {
+  return run("owner", form, async (_panel, f) => {
+    const connect = f.oneOf("intent", ["connect", "disconnect"]) === "connect";
+    if (!f.valid) return invalid(f);
+    const result = await (connect ? connectBot() : disconnectBot());
+    if (!result.ok) return failed(`${result.description}.`);
+    return { ok: true, message: connect ? "Bot conectado. Solo se aceptan mensajes de los canales autorizados." : "Bot desconectado. No llegará ningún mensaje." };
   });
 }
 

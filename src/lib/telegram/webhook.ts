@@ -1,0 +1,71 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import type { Queue } from "./queue";
+import { parseTelegramUpdate } from "./update";
+
+const MAX_BODY = 256 * 1024;
+const digest = (s: string) => createHash("sha256").update(s).digest();
+
+/** Lee el cuerpo sin pasar del límite, aunque la cabecera mienta sobre su tamaño. */
+async function readBody(request: Request): Promise<string | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  for (let part = await reader?.read(); part && !part.done; part = await reader?.read()) {
+    size += part.value.byteLength;
+    if (size > MAX_BODY) {
+      await reader?.cancel();
+      return null;
+    }
+    chunks.push(part.value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+export interface WebhookDeps {
+  secret: string;
+  queue: () => Queue;
+  /** Hay mensajes por analizar. Se hace después de responder a Telegram. */
+  onPending: (queue: Queue) => void;
+  /** Una edición ha retirado un chollo publicado: la web tiene que dejar de enseñarlo. */
+  onRetired: () => void;
+}
+
+/**
+ * Recibe un aviso de Telegram. Responde 200 a lo que se guarda, se ignora o ya se
+ * tenía, y 500 solo si no se ha podido guardar, para que Telegram lo reintente.
+ */
+export async function receiveUpdate(request: Request, deps: WebhookDeps): Promise<Response> {
+  const reply = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
+  const given = request.headers.get("x-telegram-bot-api-secret-token") ?? "";
+  if (!timingSafeEqual(digest(given), digest(deps.secret))) return reply(401);
+
+  const body = await readBody(request);
+  if (body === null) return reply(413);
+  let json: unknown;
+  try {
+    json = JSON.parse(body);
+  } catch {
+    return reply(400);
+  }
+
+  const update = parseTelegramUpdate(json);
+  if (update.kind === "ignored") return reply(200);
+  // En un álbum, Telegram envía cada foto aparte y solo una lleva el texto.
+  if (update.kind === "post" && !update.text.trim() && update.links.length === 0) return reply(200);
+
+  try {
+    const queue = deps.queue();
+    if (update.kind === "membership") {
+      await queue.membership(update);
+      return reply(200);
+    }
+    const result = await queue.ingest(update);
+    if (result === "updated") deps.onRetired();
+    if (result !== "unauthorized") deps.onPending(queue);
+    return reply(200);
+  } catch (e) {
+    console.error(`[telegram] No se ha podido guardar un aviso: ${e instanceof Error ? e.message : "error desconocido"}`);
+    return reply(500);
+  }
+}

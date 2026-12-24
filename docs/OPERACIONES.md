@@ -12,9 +12,9 @@ Se definen en Vercel (Settings → Environment Variables), nunca en el repositor
 | `AMAZON_CREATORS_CREDENTIAL_ID` | Sí | Cuando Amazon dé acceso a la API |
 | `AMAZON_CREATORS_CREDENTIAL_SECRET` | Sí | Cuando Amazon dé acceso a la API |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No: las protegen los permisos de la base de datos | Las usan el panel ([guía](PANEL.md)) y el catálogo de la web ([guía](SUPABASE.md#cómo-lee-la-web)) |
-| `AUTOMATION_DATABASE_URL` | Sí | Futura, con el webhook. Usuario con el rol `chollista_automation` |
-| `TELEGRAM_WEBHOOK_SECRET` | Sí | Futura, con el webhook |
-| `TELEGRAM_BOT_TOKEN` | Sí | Futura. Solo hace falta al configurar el bot; la web no la necesita para recibir |
+| `AUTOMATION_DATABASE_URL` | Sí | Recibir mensajes de Telegram. Usuario con el rol `chollista_automation` |
+| `TELEGRAM_WEBHOOK_SECRET` | Sí | Reconocer los avisos de Telegram |
+| `TELEGRAM_BOT_TOKEN` | Sí | Conectar y desconectar el bot desde el panel |
 
 Si una clave se filtra: revocarla donde se creó, crear otra, cambiarla en Vercel y volver a desplegar. Borrarla del repositorio no basta.
 

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { createCreator, createSource, updateCreator, updateSource } from "@/app/admin/_acciones/propietario";
-import { ActionForm, CheckField, SelectField, SubmitButton, TextField } from "@/components/admin/form";
-import { AdminHeader, Badge, Empty, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
+import { createCreator, createSource, setBotConnection, updateCreator, updateSource } from "@/app/admin/_acciones/propietario";
+import { ActionButton, ActionForm, CheckField, SelectField, SubmitButton, TextField } from "@/components/admin/form";
+import { AdminHeader, Badge, Details, Empty, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
 import type { Row } from "@/lib/admin/database.types";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { requirePanel } from "@/lib/admin/access";
 import { sourceStatus } from "@/lib/admin/labels";
 import { rows } from "@/lib/admin/queries";
+import { botStatus, type BotStatus } from "@/lib/telegram/bot";
 
 export const metadata: Metadata = { title: "Creadores y canales" };
 export const instant = false;
@@ -27,12 +28,41 @@ function CreatorFields({ creator }: { creator?: Row<"creators"> }) {
   );
 }
 
+function BotSection({ bot }: { bot: BotStatus }) {
+  const label = bot.connected ? { label: "Conectado", tone: "positive" as const } : { label: bot.missing.length ? "Sin configurar" : "Sin conectar", tone: "warning" as const };
+  return (
+    <Section title="Bot de Telegram" description="Recibe los mensajes nuevos y editados de los canales autorizados y los deja en la cola de revisión. No publica nada." className="mb-8">
+      <Details
+        items={[
+          ["Estado", <Badge key="estado" {...label} />],
+          ["Bot", bot.username && `@${bot.username}`],
+          ["Mensajes por llegar", bot.connected ? String(bot.pending) : null],
+          ["Último problema", bot.problem],
+        ]}
+      />
+      {bot.missing.length > 0 ? (
+        <p className="mt-4 text-label text-ink-soft">
+          Falta configurar en Vercel: {bot.missing.join(", ")}. No escribas aquí sus valores.
+        </p>
+      ) : (
+        <div className="mt-4">
+          {bot.connected ? (
+            <ActionButton action={setBotConnection} fields={{ intent: "disconnect" }} confirm="¿Dejar de recibir mensajes?">Desconectar</ActionButton>
+          ) : (
+            <ActionButton action={setBotConnection} fields={{ intent: "connect" }} variant="primary">Conectar el bot</ActionButton>
+          )}
+        </div>
+      )}
+    </Section>
+  );
+}
+
 const summary = (s: Row<"sources">) => [s.authorized_at ? `Autorizado el ${formatDate(s.authorized_at)}` : "Nunca autorizado", s.last_event_at ? `Último mensaje: ${formatDateTime(s.last_event_at)}` : "Sin mensajes"].join(" · ");
 
 export default async function SourcesPage() {
   const { db, role } = await requirePanel();
   const owner = role === "owner";
-  const [sourceRows, creatorRows] = await Promise.all([db.from("sources").select("*").order("channel_name"), owner ? db.from("creators").select("*").order("name") : null]);
+  const [sourceRows, creatorRows, bot] = await Promise.all([db.from("sources").select("*").order("channel_name"), owner ? db.from("creators").select("*").order("name") : null, owner ? botStatus() : null]);
   const sources = rows(sourceRows);
   const creators = creatorRows ? rows(creatorRows) : [];
 
@@ -40,8 +70,9 @@ export default async function SourcesPage() {
     <div className="max-w-4xl">
       <AdminHeader title="Creadores y canales" description="De quién se aceptan mensajes. Un canal solo se puede autorizar con el permiso escrito de su creador." />
       {!owner && <Notice>Puedes consultar los canales. Autorizarlos, y ver los datos de los creadores, es cosa del propietario.</Notice>}
+      {bot && <BotSection bot={bot} />}
       <h2 className="mb-3 text-heading font-semibold">Canales</h2>
-      {sources.length === 0 && <Empty>No hay ningún canal registrado. Telegram se conecta en un paso posterior.</Empty>}
+      {sources.length === 0 && <Empty>No hay ningún canal registrado. Aparecen solos al añadir el bot a un canal, siempre sin autorizar.</Empty>}
       {!owner && sources.length > 0 && <Rows label="Canales">{sources.map((s) => <RowItem key={s.id} title={s.channel_name} detail={summary(s)} badges={<Badge {...sourceStatus[s.status]} />} />)}</Rows>}
       {owner && (
         <ul className="space-y-3">

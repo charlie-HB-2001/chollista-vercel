@@ -37,7 +37,7 @@ export interface Decision {
 }
 
 export function reviewPost(
-  post: ChannelPost,
+  post: Pick<ChannelPost, "links" | "forwarded">,
   source: ChannelSource | null,
   products: Pick<Product, "id" | "asin" | "status" | "linkStatus">[],
   amazonItem: (asin: string) => AmazonItem | undefined,

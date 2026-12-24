@@ -103,7 +103,7 @@ RLS está activo en las 13 tablas. La base de datos aplica estos permisos aunque
 | `approve_source_post`, `dismiss_source_post` | Editor y propietario | Decidir en la cola. Usan los permisos de quien las llama |
 | `panel_users` | Propietario | Cuentas y su acceso, con el correo |
 | `private.product_is_listed` | Público | Decide si un producto está publicado. La API no expone el esquema `private` |
-| `record_bot_membership`, `ingest_channel_post`, `claim_source_posts`, `send_to_review`, `retry_source_post`, `log_automation` | Solo `chollista_automation` | Recibir y analizar mensajes. Ninguna publica |
+| `record_bot_membership`, `ingest_channel_post`, `claim_source_posts`, `send_to_review`, `retry_source_post`, `log_automation`, `products_for_review` | Solo `chollista_automation` | Recibir y analizar mensajes. Ninguna publica |
 | `record_audit`, `set_updated_at`, `keep_one_owner` | Nadie: son disparadores | Auditoría, fecha de cambio y último propietario |
 
 `supabase/tests/estructura.sql` falla si una migración futura abre una tabla, una columna o una función por descuido.

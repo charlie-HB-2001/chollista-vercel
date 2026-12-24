@@ -1,7 +1,7 @@
 /**
  * Lectura de los avisos («updates») que envía Telegram Bot API.
  *
- * Todavía no hay bot ni dirección que los reciba: ver docs/AUTOMATIZACION.md.
+ * Los recibe src/app/api/telegram: ver docs/AUTOMATIZACION.md.
  * Un aviso llega de fuera, así que se valida campo a campo y solo se conserva lo
  * necesario. No se guarda la firma del autor ni ningún otro dato de personas.
  */

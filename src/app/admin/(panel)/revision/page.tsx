@@ -33,7 +33,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/revi
         ]}
       />
       {items.length === 0 ? (
-        <Empty>{rows(posts).length === 0 ? "Todavía no ha llegado ningún mensaje. Telegram se conecta en un paso posterior." : "Ningún mensaje coincide con el filtro."}</Empty>
+        <Empty>{rows(posts).length === 0 ? "Todavía no ha llegado ningún mensaje. El estado del bot está en Creadores y canales." : "Ningún mensaje coincide con el filtro."}</Empty>
       ) : (
         <Rows label="Mensajes">
           {items.map((p) => (
