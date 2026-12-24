@@ -21,6 +21,8 @@ export interface ClaimedPost {
 export type ReviewProduct = Pick<Product, "id" | "asin" | "status" | "linkStatus">;
 
 export interface Queue {
+  /** Lanza un error si no se puede conectar o si faltan funciones o permisos. No escribe nada. */
+  check(): Promise<void>;
   membership(m: BotMembership): Promise<string>;
   ingest(p: ChannelPost): Promise<IngestResult>;
   claim(limit: number): Promise<ClaimedPost[]>;
@@ -35,6 +37,16 @@ const isLocal = (url: string) => /@(localhost|127\.0\.0\.1)[:/]/.test(url);
 export function openQueue(databaseUrl: string): Queue {
   const sql = postgres(databaseUrl, { max: 1, prepare: false, idle_timeout: 10, connect_timeout: 10, ssl: isLocal(databaseUrl) ? false : "require", onnotice: () => {} });
   return {
+    async check() {
+      const [row] = await sql`
+        select bool_and(has_function_privilege(f, 'execute')) as allowed
+        from unnest(array[
+          'public.ingest_channel_post(bigint, bigint, bigint, text, timestamptz, text, text[], boolean)',
+          'public.claim_source_posts(integer)',
+          'public.products_for_review(text[])'
+        ]) as f`;
+      if (!row.allowed) throw Object.assign(new Error("Faltan permisos"), { code: "42501" });
+    },
     async membership(m) {
       const [row] = await sql`select public.record_bot_membership(${m.chatId}::bigint, ${m.channelName}, ${m.isMember}) as result`;
       return row.result;

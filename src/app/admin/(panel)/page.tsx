@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { AdminHeader, Badge, Empty, Notice, RowItem, Rows } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/format";
 import { requirePanel } from "@/lib/admin/access";
 import { logStatus, OPEN_POSTS } from "@/lib/admin/labels";
 import { readParams, rows } from "@/lib/admin/queries";
+import { databaseProblem } from "@/lib/telegram/bot";
+import { telegramConfig } from "@/lib/telegram/config";
 
 export const metadata: Metadata = { title: "Resumen" };
 export const instant = false;
@@ -21,8 +24,20 @@ function Stat({ href, value, label, detail, alert = false }: { href: string; val
   );
 }
 
+/** Telegram solo guarda 24 horas lo que no puede entregar: un fallo aquí hace perder mensajes. */
+async function BotAlert() {
+  const { botToken, databaseUrl } = telegramConfig();
+  const problem = botToken && databaseUrl ? await databaseProblem() : null;
+  if (!problem) return null;
+  return (
+    <Notice tone="danger">
+      Los mensajes de Telegram no se están guardando. {problem}. <Link href="/admin/fuentes" className="font-medium underline">Ver el bot</Link>
+    </Notice>
+  );
+}
+
 export default async function SummaryPage({ searchParams }: PageProps<"/admin">) {
-  const { db } = await requirePanel();
+  const { db, role } = await requirePanel();
   const { aviso } = await readParams(searchParams, "aviso");
   const [posts, products, favorites, deals, sources, logs] = await Promise.all([
     db.from("source_posts").select("id").in("status", OPEN_POSTS),
@@ -60,6 +75,11 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
     <>
       <AdminHeader title="Resumen" />
       {aviso === "propietario" && <Notice tone="warning">Esa página es solo para el propietario.</Notice>}
+      {role === "owner" && (
+        <Suspense>
+          <BotAlert />
+        </Suspense>
+      )}
       <Notice>
         Lo que guardas aquí <strong>se ve en la web pública al momento</strong>. Solo se enseña lo activo y publicado; los borradores, las notas y los precios anotados se quedan en el panel.
       </Notice>
