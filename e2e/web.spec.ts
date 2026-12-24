@@ -99,16 +99,21 @@ test("en móvil, el menú de categorías se abre y navega", async ({ page, isMob
 });
 
 test("un producto se guarda, se conserva al volver y se puede quitar", async ({ page }) => {
-  await page.goto("/guardados");
+  // Safari anota como error de JavaScript una precarga cortada al cambiar de página.
+  const visit = async (path: string) => {
+    await page.waitForLoadState("networkidle");
+    await page.goto(path);
+  };
+  await visit("/guardados");
   await expect(page.getByText("Todavía no has guardado nada")).toBeVisible();
 
-  await page.goto("/producto/tapo-c200");
+  await visit("/producto/tapo-c200");
   await page.getByRole("button", { name: /^Guardar .*Tapo C200/ }).first().click();
   await expect(page.getByRole("button", { name: /^Guardado .*Tapo C200/ })).toHaveAttribute("aria-pressed", "true");
-  await page.goto("/producto/soundcore-p31i-anker");
+  await visit("/producto/soundcore-p31i-anker");
   await page.getByRole("button", { name: /^Guardar .*P31i/ }).first().click();
 
-  await page.goto("/guardados");
+  await visit("/guardados");
   await expect(names(page)).toHaveText([/P31i/, /Tapo C200/]);
   await page.getByRole("main").getByRole("button", { name: /^Guardar .*P31i/ }).click();
   await expect(names(page)).toHaveText([/Tapo C200/]);
