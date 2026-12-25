@@ -13,6 +13,8 @@ export interface BulkProduct {
   updatedAt: string;
   /** Categoría que se deduce del nombre; «otros» si no se deduce ninguna. */
   suggestedCategory: string;
+  /** Marca que se reconoce en el nombre. */
+  suggestedBrand: string | null;
   values: BulkValues;
 }
 
@@ -120,6 +122,12 @@ export function BulkEditor({ products, categories, statuses }: { products: BulkP
     setStatus("");
   };
 
+  // Solo rellena huecos: nunca cambia una marca ni una categoría ya puestas, ni lo que se esté escribiendo.
+  const valueOf = (p: BulkProduct, field: BulkField) => edits[p.id]?.values[field] ?? p.values[field];
+  const withoutBrand = products.filter((p) => p.suggestedBrand && !valueOf(p, "brand").trim());
+  const withoutCategory = products.filter((p) => p.suggestedCategory !== "otros" && valueOf(p, "category_id") === "otros" && edits[p.id]?.values.category_id === undefined);
+  const categoryName = Object.fromEntries(categories.map((c) => [c.value, c.label]));
+
   const save = () => {
     if (pending) return;
     const form = new FormData();
@@ -164,6 +172,24 @@ export function BulkEditor({ products, categories, statuses }: { products: BulkP
           Aplicar a los marcados
         </button>
       </fieldset>
+
+      {(withoutBrand.length > 0 || withoutCategory.length > 0) && (
+        <div className="mb-4 rounded-card bg-subtle px-4 py-3">
+          <p className="mb-2 text-label text-ink-soft">Propuestas a partir del nombre. Se rellenan aquí y no se guardan hasta que pulses «Guardar».</p>
+          <div className="flex flex-wrap gap-2">
+            {withoutBrand.length > 0 && (
+              <button type="button" onClick={() => edit(withoutBrand.map((product) => ({ product, values: { brand: product.suggestedBrand! } })))} className={buttonClass({ variant: "outline", size: "sm" })}>
+                {withoutBrand.length === 1 ? `Poner la marca ${withoutBrand[0].suggestedBrand}` : `Poner ${withoutBrand.length} marcas`}
+              </button>
+            )}
+            {withoutCategory.length > 0 && (
+              <button type="button" onClick={() => edit(withoutCategory.map((product) => ({ product, values: { category_id: product.suggestedCategory } })))} className={buttonClass({ variant: "outline", size: "sm" })}>
+                {withoutCategory.length === 1 ? `Pasar 1 de «Otros» a ${categoryName[withoutCategory[0].suggestedCategory]}` : `Sacar ${withoutCategory.length} de «Otros»`}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="rounded-card border border-line bg-panel">
         <div aria-hidden className={`hidden border-b border-line px-4 py-2 text-caption text-muted ${columns}`}>

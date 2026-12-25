@@ -49,6 +49,7 @@ En «Productos», «Editar varios» abre la misma lista, con los mismos filtros,
 
 - Solo se envían los campos que han cambiado. Si alguno no vale, no se guarda ninguno y se señala cuál.
 - Si otra persona ha cambiado un producto mientras tanto, ese no se guarda y los demás sí.
+- Si el nombre lleva una marca conocida, o palabras de una categoría, y ese dato falta, se ofrece rellenarlo en todos a la vez. Se revisa antes de guardar. Las marcas salen del catálogo y de una lista corta (`src/lib/admin/brands.ts`); «para Garmin» o «compatible con Samsung» no cuentan.
 - El cambio de categoría pasa también a su Favorito y a sus chollos, igual que en la ficha.
 - Al salir con cambios sin guardar, pregunta antes.
 

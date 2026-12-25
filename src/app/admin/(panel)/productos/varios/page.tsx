@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BulkEditor } from "@/components/admin/bulk-editor";
 import { AdminHeader, Empty, Filters, Pager } from "@/components/admin/ui";
 import { requirePanel } from "@/lib/admin/access";
+import { brandFinder } from "@/lib/admin/brands";
 import { productStatus } from "@/lib/admin/labels";
 import { filteredProducts } from "@/lib/admin/product-list";
 import { paginate, withParams } from "@/lib/admin/queries";
@@ -12,7 +13,8 @@ export const instant = false;
 
 export default async function BulkEditPage({ searchParams }: PageProps<"/admin/productos/varios">) {
   const { db } = await requirePanel();
-  const { categories, found, filters, pagina, selects } = await filteredProducts(db, searchParams);
+  const { brands, categories, found, filters, pagina, selects } = await filteredProducts(db, searchParams);
+  const findBrand = brandFinder(brands);
   const { items, page, pages } = paginate(found, pagina);
 
   return (
@@ -30,6 +32,7 @@ export default async function BulkEditPage({ searchParams }: PageProps<"/admin/p
           products={items.map((p) => ({
             id: p.id,
             updatedAt: p.updated_at,
+            suggestedBrand: findBrand(p.name),
             suggestedCategory: guessCategory(p.name),
             values: { name: p.name, brand: p.brand ?? "", category_id: p.category_id, status: p.status, description: p.description, keywords: p.keywords.join(", ") },
           }))}

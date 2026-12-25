@@ -24,11 +24,14 @@ export async function filteredProducts(db: Db, searchParams: Parameters<typeof r
         .range(from, to),
     ),
   ]);
+  const all = rows(products);
   return {
+    /** Marcas de todo el catálogo, sin filtrar. */
+    brands: [...new Set(all.map((p) => p.brand))],
     categories,
     filters,
     pagina,
-    found: rows(products).filter(
+    found: all.filter(
       (p) => (!estado || p.status === estado) && (!enlace || p.link_status === enlace) && (!categoria || p.category_id === categoria) && (!falta || missing(p).includes(falta as Gap)) && (!isPeriod(alta) || inPeriod(p.created_at, alta, now)) && matches(q, p.name, p.brand, p.asin, ...p.keywords),
     ),
     selects: [

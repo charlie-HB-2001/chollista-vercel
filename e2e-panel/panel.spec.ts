@@ -621,6 +621,28 @@ test("los Favoritos de una categoría se ordenan con botones y la web los enseñ
   await page.waitForLoadState("networkidle");
 });
 
+test("la marca y la categoría que dice el nombre se proponen y se guardan juntas", async () => {
+  await page.goto("/admin/preparar");
+  await button("Vaciar").click();
+  await field("Enlaces de Amazon").fill("https://www.amazon.es/Cecotec-Freidora-Propuesta/dp/B0MARCA001");
+  await button("Preparar enlaces").click();
+  await field("Categoría").selectOption({ label: "Otros" });
+  await button("Publicar en Favoritos").click();
+  await expect(page.getByText("1 producto publicado en Favoritos.")).toBeVisible();
+
+  await page.goto("/admin/productos/varios?q=propuesta");
+  const row = page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: "Cecotec Freidora Propuesta", visible: true });
+  await button("Poner la marca Cecotec").click();
+  await button("Pasar 1 de «Otros» a Cocina").click();
+  await expect(row.getByLabel(/^Marca de/)).toHaveValue("Cecotec");
+  await expect(page.getByText("Propuestas a partir del nombre", { exact: false })).toHaveCount(0);
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
+  await page.goto("/favoritos?q=cecotec+propuesta&categoria=cocina");
+  await expect(page.getByRole("link", { name: "Cecotec Freidora Propuesta", exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
