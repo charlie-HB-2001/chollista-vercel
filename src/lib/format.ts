@@ -20,3 +20,7 @@ export const formatInt = (n: number) => intFmt.format(n);
 export function normalize(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
+
+const monthDayFmt = new Intl.DateTimeFormat("en-CA", { month: "2-digit", day: "2-digit", timeZone: TZ });
+/** Mes y día en Madrid, como «01-06», para comparar temporadas que se repiten cada año. */
+export const formatMonthDay = (time: number) => monthDayFmt.format(time);

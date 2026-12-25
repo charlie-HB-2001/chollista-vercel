@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function PrivacidadPage() {
   return (
     <>
-      <PageHeader icon={<LockKeyhole size={22} strokeWidth={1.75} />} title="Privacidad y cookies" description="Chollista no tiene registro, formularios ni herramientas de analítica." />
+      <PageHeader icon={<LockKeyhole size={22} strokeWidth={1.75} />} title="Privacidad y cookies" description="Chollista no tiene registro ni formularios, y no sigue lo que hace cada visitante." />
       <ProseArticle>
         {ownerComplete && (
           <section>
@@ -36,6 +36,11 @@ export default function PrivacidadPage() {
             el tiempo necesario para atender tu consulta. La base legal es el interés legítimo en contestarte.
           </p>
           )}
+          <p>
+            <strong>Si pulsas un enlace a Amazon.</strong> Sumamos una pulsación al total del día de ese producto y de la
+            página en la que está, para saber qué resulta útil. Guardamos solo ese total: ni quién pulsa, ni la hora, ni la
+            dirección IP, ni el navegador, así que no podemos saber qué ha hecho una persona. No usa cookies.
+          </p>
           <p>
             <strong>Si escribes en nuestro grupo de Telegram.</strong> Un programa lee los mensajes para encontrar enlaces de
             Amazon y contesta con la ficha del producto. Guardamos el producto y su nombre, pero no quién lo pide ni el texto
@@ -61,7 +66,7 @@ export default function PrivacidadPage() {
         <section>
           <h2>Cookies</h2>
           <p>
-            Chollista no instala cookies propias ni de terceros para medir visitas o mostrar publicidad. Amazon puede usar
+            Chollista no instala cookies propias ni de terceros para contar pulsaciones, medir visitas o mostrar publicidad. Amazon puede usar
             las suyas cuando entras en su web. Si esto cambia, lo indicaremos aquí y pediremos tu consentimiento cuando
             haga falta.
           </p>

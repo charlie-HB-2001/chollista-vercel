@@ -5,6 +5,7 @@ import { BreadcrumbData } from "@/components/breadcrumbs";
 import { GuideList } from "@/components/guide-list";
 import { PageHeader } from "@/components/page-header";
 import { guides } from "@/data/guides";
+import { REYES_PATH, REYES_TITLE } from "@/data/reyes";
 import { openGraph } from "@/lib/site";
 
 const description = "Guías breves para comprar mejor: qué mirar antes de elegir, qué dicen las normas y cómo hacer las cuentas. Con las fuentes a la vista.";
@@ -29,6 +30,10 @@ export default function GuiasPage() {
       <p className="mt-8 text-label text-muted">
         <Link href="/sobre-nosotros#guias" className="font-medium text-accent-strong underline">
           Cómo hacemos las guías
+        </Link>
+        {" · "}
+        <Link href={REYES_PATH} className="font-medium text-accent-strong underline">
+          {REYES_TITLE}
         </Link>
       </p>
     </>
