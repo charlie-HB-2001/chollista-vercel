@@ -1,6 +1,6 @@
 /**
  * Cola de mensajes en Supabase. Usa un usuario propio que no puede leer ni escribir
- * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006, 0007, 0008 y 0009.
+ * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 a 0009 y 0011.
  */
 import "server-only";
 import postgres from "postgres";
@@ -32,6 +32,12 @@ export interface ChannelResult {
   replyTo: ReplyTarget | null;
 }
 
+export interface SeveralResult {
+  outcome: "done" | "outdated" | "manual";
+  items: { asin: string; outcome: "published" | "existing" | "needs_name" | "blocked" | "limit"; slug: string | null; name: string | null }[];
+  replyTo: ReplyTarget | null;
+}
+
 export interface Queue {
   /** Lanza un error si no se puede conectar o si faltan funciones o permisos. No escribe nada. */
   check(): Promise<void>;
@@ -44,6 +50,8 @@ export interface Queue {
   /** Descarta el mensaje: no da nada que publicar. */
   skip(post: ClaimedPost, reasons: string[]): Promise<void>;
   publishChannelProduct(post: ClaimedPost, p: GroupProduct): Promise<ChannelResult>;
+  /** Lo mismo con varios productos de un mismo mensaje. Si alguno queda sin publicar por nombre o por límite, el mensaje no sale de la cola. */
+  publishChannelProducts(post: ClaimedPost, products: GroupProduct[]): Promise<SeveralResult>;
   /** Anota un fallo donde el propietario lo ve: Automatizaciones, en el panel. */
   logError(message: string): Promise<void>;
   alertState(): Promise<AlertState>;
@@ -109,6 +117,11 @@ export function openQueue(databaseUrl: string): Queue {
         from public.publish_channel_product(${post.id}::uuid, ${post.revision}::int, ${p.asin}, ${p.name}::text, ${p.slug}::text, ${p.categoryId})`;
       const replyTo = row.chat_id === null ? null : { chatId: Number(row.chat_id), messageId: Number(row.message_id) };
       return { outcome: row.outcome, slug: row.product_slug, name: row.product_name, replyTo };
+    },
+    async publishChannelProducts(post, products) {
+      const wanted = products.map((p) => ({ asin: p.asin, name: p.name, slug: p.slug, category_id: p.categoryId }));
+      const [row] = await sql`select outcome, items, chat_id, message_id from public.publish_channel_products(${post.id}::uuid, ${post.revision}::int, ${sql.json(wanted)}::jsonb)`;
+      return { outcome: row.outcome, items: row.items, replyTo: row.chat_id === null ? null : { chatId: Number(row.chat_id), messageId: Number(row.message_id) } };
     },
     async logError(message) {
       await sql`select public.log_automation('telegram', 'error', ${message})`;

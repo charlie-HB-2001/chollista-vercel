@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleGroupMessage, MAX_PRODUCTS, type GroupDeps } from "@/lib/telegram/group";
-import { askedProduct, askedProducts } from "@/lib/telegram/replies";
+import { askedProducts } from "@/lib/telegram/replies";
 import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 
 // Mensajes inventados. Nada sale a la red.
@@ -98,8 +98,8 @@ describe("varios productos en un mensaje", () => {
   });
 
   it("una pregunta por varios no se confunde con la de uno solo", () => {
-    expect(askedProduct(`¿Qué es? (ref. ${A} ${B})`)).toBeNull();
-    expect(askedProduct(`¿Qué es? (ref. ${A})`)).toBe(A);
+    expect(askedProducts(`¿Qué es? (ref. ${A} ${B})`)).toEqual([A, B]);
+    expect(askedProducts(`¿Qué es? (ref. ${A})`)).toEqual([A]);
     expect(askedProducts("hola")).toEqual([]);
   });
 

@@ -17,11 +17,8 @@ export type Reply = (to: ReplyTarget, text: string, options?: ReplyOptions) => P
 const REF = /\(ref\. ([A-Z0-9]{10}(?: [A-Z0-9]{10})*)\)\s*$/;
 /** Productos por los que preguntaba un mensaje del bot, en orden; vacío si no era una pregunta. */
 export const askedProducts = (text: string): string[] => REF.exec(text)?.[1].split(" ") ?? [];
-/** Lo mismo cuando solo preguntaba por uno. */
-export const askedProduct = (text: string): string | null => {
-  const asked = askedProducts(text);
-  return asked.length === 1 ? asked[0] : null;
-};
+/** Líneas de una respuesta a varios nombres. Se admite que vayan numeradas. */
+export const answerLines = (text: string): string[] => text.split("\n").map((l) => l.replace(/^\s*(?:\d{1,2}[.)]|[-•])\s+/, "").trim()).filter(Boolean);
 
 export const askName = (asin: string) => `¿Qué producto es? Responde a este mensaje con su nombre, por ejemplo «Botella térmica de acero de 1 litro», y lo añado a Chollista. (ref. ${asin})`;
 export const badName = (asin: string) => `Ese nombre no me vale. Responde a este mensaje solo con el nombre del producto: al menos dos palabras, sin precios, enlaces ni preguntas. (ref. ${asin})`;

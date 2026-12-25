@@ -108,3 +108,32 @@ update sources set replies = false where external_chat_id = -9;
 select pg_temp.equal('sin respuestas', pg_temp.post(2, 'D000000001'), 'existing');
 update sources set auto_publish = false where external_chat_id = -9;
 select pg_temp.equal('con revisión no publica', pg_temp.post(4, 'D000000004'), 'manual');
+
+-- Varios productos en un mensaje de un canal
+update sources set auto_publish = true, replies = true where external_chat_id = -9;
+insert into source_posts (id, source_id, message_id, text, status, last_event_at, last_update_id) select ('50000000-0000-0000-0000-00000000000' || n)::uuid, '30000000-0000-0000-0000-000000000001', 50 + n, 'x', 'processing', now(), 50 + n from generate_series(1, 4) n;
+create function pg_temp.several(n int, asins text[], revision int default 1) returns text language sql as $$
+  select outcome || coalesce(':' || message_id, '') || ' ' || coalesce((select string_agg(i->>'outcome', ' ' order by o) from jsonb_array_elements(items) with ordinality x(i, o)), '')
+  from publish_channel_products(('50000000-0000-0000-0000-00000000000' || n)::uuid, revision,
+    -- Un producto que empieza por S llega sin nombre.
+    (select jsonb_agg(jsonb_build_object('asin', a, 'name', case when a like 'S%' then null else 'Cafetera de prueba' end, 'slug', 'cafetera-' || lower(a), 'category_id', 'otros')) from unnest(asins) a));
+$$;
+create function pg_temp.post_status(n int) returns text language sql as $$ select status::text from source_posts where message_id = 50 + n $$;
+set role chollista_automation;
+select pg_temp.equal('varios: mensaje editado', pg_temp.several(1, '{E000000001}', 2), 'outdated ');
+select pg_temp.equal('varios: publica los nuevos y reconoce los demás', pg_temp.several(1, '{E000000001,D000000001,E000000002}'), 'done:51 published existing published');
+select pg_temp.equal('varios: una sola vez', pg_temp.several(1, '{E000000001}'), 'outdated ');
+select pg_temp.equal('varios: falta un nombre', pg_temp.several(2, '{S000000001,E000000003}'), 'done:52 needs_name published');
+select pg_temp.equal('varios: lo que falta va a revisión', send_to_review('50000000-0000-0000-0000-000000000002', 1, 'S000000001', '{producto_sin_nombre}'), true);
+reset role;
+select pg_temp.equal('varios: sale de la cola si está todo', pg_temp.post_status(1), 'processed');
+select pg_temp.equal('varios: espera si falta algo', pg_temp.post_status(2), 'pending_review');
+update products set status = 'archived' where asin in ('E000000001', 'E000000002');
+select pg_temp.equal('varios: no republica lo retirado', pg_temp.several(3, '{E000000001,E000000002}'), 'done:53 blocked blocked');
+select pg_temp.equal('varios: sin nada publicado no se da por hecho', pg_temp.post_status(3), 'processing');
+update source_posts set revision = 2 where message_id = 53;
+select pg_temp.equal('varios: una edición sin novedades no contesta', pg_temp.several(3, '{D000000001}', 2), 'done existing');
+update sources set auto_publish = false where external_chat_id = -9;
+select pg_temp.equal('varios: con revisión no publica', pg_temp.several(4, '{E000000004}'), 'manual ');
+select pg_temp.equal('varios: nada creado', (select count(*) from products where asin = 'E000000004'), 0::bigint);
+select pg_temp.equal('varios: solo la automatización', has_function_privilege('authenticated', 'publish_channel_products(uuid, int, jsonb)', 'execute') or has_function_privilege('anon', 'publish_channel_products(uuid, int, jsonb)', 'execute'), false);
