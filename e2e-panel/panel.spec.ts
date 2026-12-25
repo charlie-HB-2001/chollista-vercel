@@ -274,6 +274,39 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   await page.waitForLoadState("networkidle");
 });
 
+test("el bot avisa en privado de sus averías solo cuando se le pide, y una vez", async () => {
+  const group = { id: -500600, type: "supergroup", title: "Grupo de prueba" };
+  const url = "https://www.amazon.raro.es/lo-que-sea";
+  const unknown = async (id: number) => expect((await telegram({ update_id: 900 + id, message: { message_id: id, chat: group, date: Math.floor(Date.now() / 1000), text: url, entities: [{ type: "url", offset: 0, length: url.length }], from: { id: 5, is_bot: false } } })).status()).toBe(200);
+  const alerts = () => sentTo(1).filter((t) => t.includes("El bot de Chollista tiene"));
+  for (const id of [901, 902, 903]) await unknown(id);
+
+  await page.goto("/admin/fuentes");
+  await expect(page.getByText("Desactivados", { exact: true })).toBeVisible();
+  await button("Enviar uno de prueba").click();
+  await expect(page.getByText("Enviado a una persona.")).toBeVisible();
+  expect(sentTo(1).at(-1)).toContain("Así te avisaré");
+  expect(sentTo(2), "a otros bots no").toEqual([]);
+  expect(alerts()).toEqual([]);
+
+  await button("Activar avisos").click();
+  await expect(page.getByText("Activados", { exact: true })).toBeVisible();
+  await unknown(904);
+  await expect.poll(() => alerts().length).toBe(1);
+  expect(alerts()[0]).toMatch(/No ha reconocido 4 enlaces/);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/avisos.png`, fullPage: true });
+
+  await page.goto("/admin/automatizaciones");
+  await expect(page.getByText("Enlace no reconocido: www.amazon.raro.es").first()).toBeVisible();
+  await page.goto("/admin/fuentes");
+  await button("Desactivar avisos").click();
+  await expect(page.getByText("Desactivados", { exact: true })).toBeVisible();
+  await unknown(905);
+  expect((await page.request.get("/api/telegram/revision")).status()).toBe(204);
+  await page.waitForTimeout(1500);
+  expect(alerts()).toHaveLength(1);
+});
+
 test("si la creadora marca el mensaje como agotado, el chollo deja de verse y la cola lo señala", async () => {
   const { channel_post } = message(3, "AGOTADO Báscula de prueba", `https://www.amazon.es/dp/${ASIN}`);
   const edit = { update_id: 200, edited_channel_post: { ...channel_post, edit_date: channel_post.date + 60 } };

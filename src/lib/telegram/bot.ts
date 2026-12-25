@@ -75,6 +75,19 @@ export async function isGroupAdmin(chatId: number, userId: number): Promise<bool
   return member?.ok ? member.result.status === "creator" || member.result.status === "administrator" : null;
 }
 
+/** Personas que administran un grupo, sin los bots. Vacío si Telegram no lo dice. */
+export async function groupAdmins(chatId: number): Promise<number[]> {
+  const { botToken } = telegramConfig();
+  const list = botToken ? await call<{ user?: { id?: number; is_bot?: boolean } }[]>(botToken, "getChatAdministrators", { chat_id: chatId }) : null;
+  return list?.ok && Array.isArray(list.result) ? list.result.flatMap(({ user }) => (user?.id && !user.is_bot ? [user.id] : [])) : [];
+}
+
+/** Escribe a una persona. Telegram solo lo permite si ha abierto antes el chat del bot. */
+export async function sendPrivate(userId: number, text: string): Promise<boolean> {
+  const { botToken } = telegramConfig();
+  return !!botToken && (await call(botToken, "sendMessage", { chat_id: userId, text, link_preview_options: { is_disabled: true } })).ok;
+}
+
 /** Órdenes que enseña Telegram al escribir «/», según quién escriba. En los canales no se usan. */
 const COMMAND_LISTS = [
   { scope: { type: "all_group_chats" }, commands: COMMANDS },
@@ -112,6 +125,19 @@ export interface BotStatus {
   database: string | null;
 }
 
+type WebhookInfo = { url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number; allowed_updates?: string[] };
+
+/** Qué falla ahora mismo al entregar los mensajes; null si nada. Desconectado a propósito no es una avería. */
+export async function connectionProblem(): Promise<string | null> {
+  const { botToken } = telegramConfig();
+  const hook = botToken ? await call<WebhookInfo>(botToken, "getWebhookInfo") : null;
+  if (!hook?.ok) return null;
+  const { url, pending_update_count: pending = 0, last_error_message, last_error_date = 0 } = hook.result;
+  if (url && url !== webhookUrl()) return "Está conectado a otra dirección, así que los mensajes no llegan a Chollista";
+  if (pending === 0 || Date.now() / 1000 - last_error_date > 3600) return null;
+  return `Telegram no consigue entregar ${pending === 1 ? "un mensaje" : `${pending} mensajes`}${last_error_message ? `: ${last_error_message}` : ""}`;
+}
+
 export async function botStatus(): Promise<BotStatus> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   const missing = [!botToken && "TELEGRAM_BOT_TOKEN", !webhookSecret && "TELEGRAM_WEBHOOK_SECRET", !databaseUrl && "AUTOMATION_DATABASE_URL"].filter((v) => v !== false);
@@ -119,7 +145,7 @@ export async function botStatus(): Promise<BotStatus> {
   const [database, me, hook, commands] = await Promise.all([
     databaseUrl ? databaseProblem() : null,
     botToken ? call<{ username?: string }>(botToken, "getMe") : null,
-    botToken ? call<{ url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number; allowed_updates?: string[] }>(botToken, "getWebhookInfo") : null,
+    botToken ? call<WebhookInfo>(botToken, "getWebhookInfo") : null,
     botToken ? call<{ command: string }[]>(botToken, "getMyCommands", { scope: FULL_LIST.scope }) : null,
   ]);
   status.database = database;

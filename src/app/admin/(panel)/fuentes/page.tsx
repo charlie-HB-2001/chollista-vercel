@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { createCreator, createSource, setBotConnection, updateCreator, updateSource } from "@/app/admin/_acciones/propietario";
+import { createCreator, createSource, setBotAlerts, setBotConnection, updateCreator, updateSource } from "@/app/admin/_acciones/propietario";
 import { ActionButton, ActionForm, CheckField, SelectField, SubmitButton, TextField } from "@/components/admin/form";
 import { AdminHeader, Badge, Details, Empty, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
 import type { Row } from "@/lib/admin/database.types";
@@ -25,6 +25,34 @@ function CreatorFields({ creator }: { creator?: Row<"creators"> }) {
         <CheckField name="can_republish_images" label="Permite publicar sus imágenes" defaultChecked={creator?.can_republish_images} />
       </div>
     </>
+  );
+}
+
+function AlertsSection({ ready, alerts }: { /** false: falta la migración 0009. */ ready: boolean; /** null: no se han activado nunca. */ alerts: Row<"bot_alerts"> | null }) {
+  return (
+    <Section title="Avisos de averías" description="Un mensaje privado del bot a quienes administran tus grupos, si hay mensajes sin procesar, enlaces que no reconoce o falla la conexión. Agrupados, sin repetir lo mismo en 24 horas." className="mb-8">
+      {!ready ? (
+        <p className="text-label text-ink-soft">Todavía no se pueden activar: falta aplicar la migración 0009 en Supabase.</p>
+      ) : (
+        <>
+          <Details
+            items={[
+              ["Estado", <Badge key="estado" {...(alerts?.enabled ? { label: "Activados", tone: "positive" as const } : { label: "Desactivados", tone: "neutral" as const })} />],
+              ["Último aviso", alerts?.last_sent_at && formatDateTime(alerts.last_sent_at)],
+            ]}
+          />
+          <p className="mt-4 text-label text-ink-soft">Telegram solo deja escribir a quien ha abierto antes el chat del bot y ha pulsado «Iniciar».</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {alerts?.enabled ? (
+              <ActionButton key="off" action={setBotAlerts} fields={{ intent: "off" }}>Desactivar avisos</ActionButton>
+            ) : (
+              <ActionButton key="on" action={setBotAlerts} fields={{ intent: "on" }} variant="primary">Activar avisos</ActionButton>
+            )}
+            <ActionButton action={setBotAlerts} fields={{ intent: "test" }}>Enviar uno de prueba</ActionButton>
+          </div>
+        </>
+      )}
+    </Section>
   );
 }
 
@@ -72,7 +100,7 @@ const isOldNumber = (s: Row<"sources">, all: Row<"sources">[]) => s.kind === "gr
 export default async function SourcesPage() {
   const { db, role } = await requirePanel();
   const owner = role === "owner";
-  const [sourceRows, creatorRows, bot] = await Promise.all([db.from("sources").select("*").order("channel_name"), owner ? db.from("creators").select("*").order("name") : null, owner ? botStatus() : null]);
+  const [sourceRows, creatorRows, bot, alerts] = await Promise.all([db.from("sources").select("*").order("channel_name"), owner ? db.from("creators").select("*").order("name") : null, owner ? botStatus() : null, owner ? db.from("bot_alerts").select("*").maybeSingle() : null]);
   const sources = rows(sourceRows);
   const creators = creatorRows ? rows(creatorRows) : [];
 
@@ -81,6 +109,7 @@ export default async function SourcesPage() {
       <AdminHeader title="Creadores y canales" description="De quién se aceptan mensajes. Un canal solo se puede autorizar con el permiso escrito de su creador. Un grupo tuyo no lo necesita." />
       {!owner && <Notice>Puedes consultar los canales. Autorizarlos, y ver los datos de los creadores, es cosa del propietario.</Notice>}
       {bot && <BotSection bot={bot} />}
+      {alerts && bot?.missing.length === 0 && <AlertsSection ready={!alerts.error} alerts={alerts.data} />}
       <h2 className="mb-3 text-heading font-semibold">Canales y grupos</h2>
       {sources.length === 0 && <Empty>No hay ningún canal ni grupo registrado. Aparecen solos al añadir el bot, siempre sin autorizar.</Empty>}
       {!owner && sources.length > 0 && <Rows label="Canales">{sources.map((s) => <RowItem key={s.id} title={s.channel_name} detail={summary(s)} badges={<Badge {...sourceStatus[s.status]} />} />)}</Rows>}

@@ -24,6 +24,9 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     skip: vi.fn(async () => {}),
     publishChannelProduct: vi.fn(async (): Promise<ChannelResult> => channelResult("published")),
     logError: vi.fn(async () => {}),
+    alertState: vi.fn(async () => ({ enabled: false, groupIds: [], stuck: 0, unknownLinks: 0 })),
+    claimAlert: vi.fn(async () => false),
+    reportUnknownLink: vi.fn(async () => {}),
     moveGroup: vi.fn(async () => {}),
     groupIsActive: vi.fn(async () => true),
     correctGroupProduct: vi.fn(async () => ({ outcome: "retired" as const, name: "Botella" })),
@@ -207,6 +210,15 @@ describe("análisis de los mensajes", () => {
     await processPending(queue, { reply: vi.fn(), onPublished: vi.fn() });
     expect(products).toHaveBeenCalledWith(["B07XLML2YS"]);
     expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ links: ["https://amzn.to/abc"] }), "B07XLML2YS", ["canal_con_revision_manual", "sin_precio_de_amazon"]);
+  });
+
+  it("anota solo el servidor de un enlace que no entiende, una vez, y contesta aunque no se pueda anotar", async () => {
+    const link = "https://www.amazon.raro.es/algo?quien=yo";
+    const queue = fakeQueue({ reportUnknownLink: vi.fn(async () => Promise.reject(new Error("falta la 0009"))) });
+    const r = await send({ update_id: 9, message: { message_id: 1, chat: { id: -5, type: "supergroup" }, from: { id: 9, is_bot: false }, text: `${link} ${link}2`, entities: [{ type: "url", offset: 0, length: link.length }, { type: "url", offset: link.length + 1, length: link.length + 1 }] } }, { queue });
+    expect(queue.reportUnknownLink).toHaveBeenCalledExactlyOnceWith(-5, "www.amazon.raro.es");
+    expect(r.reply).toHaveBeenCalledOnce();
+    expect(r.status).toBe(200);
   });
 
   it("no adivina el producto si el acortador no responde", async () => {

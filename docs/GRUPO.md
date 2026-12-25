@@ -85,6 +85,22 @@ Solo alcanza a lo que ha añadido el grupo, nunca a la selección propia. Necesi
 
 De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto. Con las órdenes de administrador se pregunta a Telegram si quien escribe administra el grupo; la respuesta tampoco se guarda.
 
+## Avisos de averías
+
+El bot puede escribir en privado a quienes administran los grupos autorizados cuando algo falla. **Vienen desactivados**: los enciende el propietario en `/admin/fuentes`, donde también se puede enviar uno de prueba. Necesitan la migración `0009_avisos_del_bot.sql`; sin ella, el panel lo dice y lo demás funciona igual.
+
+| Avisa de | Cuándo |
+|---|---|
+| Mensajes de canales sin procesar | Llevan más de 30 minutos esperando, o han fallado del todo en las últimas 24 horas |
+| Enlaces no reconocidos | 3 o más que parecían de Amazon en 24 horas. En Automatizaciones queda el servidor de cada uno, sin el mensaje ni quién lo envió |
+| Conexión con Telegram | Hay mensajes que Telegram no consigue entregar, o el bot está conectado a otra dirección |
+| Base de datos | No responde en dos intentos seguidos. Como mucho, un aviso cada 12 horas |
+
+- **Agrupados:** un solo mensaje con todo lo que pasa. Lo mismo no se repite en 24 horas, y si aparece algo nuevo se espera al menos 6.
+- **Cuándo se comprueba:** al llegar mensajes, como mucho cada 10 minutos, y una vez al día (`/api/telegram/revision`, programada en `vercel.json`). Si no llega ningún mensaje, una avería puede tardar hasta un día en avisarse.
+- **A quién:** se pregunta a Telegram en cada envío quién administra el grupo. No se guarda. Telegram solo deja escribir a quien ha abierto antes el chat del bot y ha pulsado «Iniciar».
+- **Lo que no puede avisar:** si se cae Vercel entero o el token del bot deja de valer, no hay quien envíe el mensaje. De la web avisa por correo la revisión diaria de GitHub.
+
 ## Normas de Amazon
 
 [Requisitos de participación](https://afiliados.amazon.es/help/operating/policies): no comprar con los enlaces propios, ni pedir, incentivar o permitir que lo hagan amigos, familiares, empleados o socios (6u); no ofrecer nada a cambio de usarlos (6g). El bot no invita a comprar y avisa de que el enlace es de afiliado.

@@ -9,6 +9,6 @@ globalThis.fetch = async (input, init) => {
   const body = JSON.parse(init?.body ?? "{}");
   appendFileSync(process.env.TELEGRAM_FALSO, `${JSON.stringify({ method, ...body })}\n`);
   // La persona 1 administra todos los grupos.
-  const results = { getMe: { username: "Chollista_Bot" }, getWebhookInfo: {}, getMyCommands: [], getChatMember: { status: body.user_id === 1 ? "administrator" : "member" } };
+  const results = { getMe: { username: "Chollista_Bot" }, getWebhookInfo: {}, getMyCommands: [], getChatAdministrators: [{ user: { id: 1, is_bot: false } }, { user: { id: 2, is_bot: true } }], getChatMember: { status: body.user_id === 1 ? "administrator" : "member" } };
   return Response.json({ ok: true, result: results[method] ?? true });
 };

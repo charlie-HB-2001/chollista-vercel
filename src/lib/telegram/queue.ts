@@ -1,11 +1,12 @@
 /**
  * Cola de mensajes en Supabase. Usa un usuario propio que no puede leer ni escribir
- * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006, 0007 y 0008.
+ * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006, 0007, 0008 y 0009.
  */
 import "server-only";
 import postgres from "postgres";
 import type { Product } from "../types";
 import type { GroupOutcome, GroupProduct } from "./group";
+import type { AlertState } from "./alerts";
 import type { ReplyTarget } from "./replies";
 import type { Correction, CorrectionResult } from "./moderation";
 import type { BotMembership, ChannelPost, GroupMessage, GroupMove } from "./update";
@@ -45,6 +46,11 @@ export interface Queue {
   publishChannelProduct(post: ClaimedPost, p: GroupProduct): Promise<ChannelResult>;
   /** Anota un fallo donde el propietario lo ve: Automatizaciones, en el panel. */
   logError(message: string): Promise<void>;
+  alertState(): Promise<AlertState>;
+  /** Reserva un aviso de avería; false si no toca enviarlo. */
+  claimAlert(problems: string): Promise<boolean>;
+  /** Anota el servidor de un enlace que el bot no ha entendido. */
+  reportUnknownLink(chatId: number, host: string): Promise<void>;
   moveGroup(m: GroupMove): Promise<void>;
   groupIsActive(chatId: number): Promise<boolean>;
   correctGroupProduct(chatId: number, c: Correction): Promise<CorrectionResult>;
@@ -106,6 +112,17 @@ export function openQueue(databaseUrl: string): Queue {
     },
     async logError(message) {
       await sql`select public.log_automation('telegram', 'error', ${message})`;
+    },
+    async alertState() {
+      const [row] = await sql`select enabled, group_ids, stuck, unknown_links from public.bot_alert_state()`;
+      return { enabled: row.enabled, groupIds: row.group_ids.map(Number), stuck: row.stuck, unknownLinks: row.unknown_links };
+    },
+    async claimAlert(problems) {
+      const [row] = await sql`select public.claim_bot_alert(${problems}) as claimed`;
+      return row.claimed;
+    },
+    async reportUnknownLink(chatId, host) {
+      await sql`select public.report_unknown_link(${chatId}::bigint, ${host})`;
     },
     async moveGroup(m) {
       await sql`select public.move_bot_group(${m.from}::bigint, ${m.to}::bigint)`;

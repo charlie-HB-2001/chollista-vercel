@@ -23,6 +23,8 @@ export interface GroupDeps {
   active(chatId: number): Promise<boolean>;
   publish(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
   reply: Reply;
+  /** Enlaces que parecen de Amazon y el bot no ha entendido, para saber si hay que enseñarle un acortador nuevo. */
+  onUnknown(links: string[]): Promise<void>;
   /** Hay un producto nuevo: la web tiene que enseñarlo antes de enviar su enlace. */
   onPublished(): void;
 }
@@ -100,15 +102,20 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
   const lookalike = links.length === 0 && asked.length === 0 && m.links.some(looksLikeAmazon);
   if (links.length === 0 && asked.length === 0 && !lookalike) return;
   if (!(await deps.active(m.chatId))) return;
-  if (lookalike) return deps.reply(m, TEXT.unknown);
+  if (lookalike) {
+    if (!m.edited) await deps.onUnknown(m.links.filter(looksLikeAmazon));
+    return deps.reply(m, TEXT.unknown);
+  }
 
   let wanted: Wanted[];
   const problems: Problem[] = [];
   if (asked.length) wanted = answeredNames(asked, m.text);
   else {
-    const read = await Promise.all(links.map(async ({ link, text }) => ({ text, ...(await readLink(link)) })));
+    const read = await Promise.all(links.map(async ({ link, text }) => ({ link, text, ...(await readLink(link)) })));
     wanted = wantedProducts(read.filter((r) => r.ok), m.text);
     problems.push(...read.flatMap((r) => (r.ok || !r.problem ? [] : [r.problem])));
+    const unknown = read.flatMap((r) => (!r.ok && (r.problem === "unknown" || r.problem === "noAnswer") ? [r.link] : []));
+    if (unknown.length && !m.edited) await deps.onUnknown(unknown);
     if (wanted.length === 0) return problems.length ? deps.reply(m, TEXT[problems[0]]) : undefined;
   }
 

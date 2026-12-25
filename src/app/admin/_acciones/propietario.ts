@@ -3,6 +3,8 @@
 import { amazonProductUrl, associateTag } from "@/lib/amazon";
 import { explain, failed, invalid, run, written } from "@/lib/admin/action";
 import type { ActionState, FormReader } from "@/lib/admin/forms";
+import { botMemory, delivery } from "@/lib/telegram/alert-deps";
+import { TEST_TEXT, deliver, forgetAlertState } from "@/lib/telegram/alerts";
 import { connectBot, disconnectBot } from "@/lib/telegram/bot";
 
 type Prev = ActionState | null;
@@ -89,6 +91,25 @@ export async function setBotConnection(_: Prev, form: FormData): Promise<ActionS
     const result = await (connect ? connectBot() : disconnectBot());
     if (!result.ok) return failed(`${result.description}.`);
     return { ok: true, message: connect ? "Bot conectado. Solo se aceptan mensajes de los canales y grupos autorizados." : "Bot desconectado. No llegará ningún mensaje." };
+  });
+}
+
+/** Avisos privados de averías a quien administra los grupos. */
+export async function setBotAlerts(_: Prev, form: FormData): Promise<ActionState> {
+  return run("owner", form, async ({ db }, f) => {
+    const intent = f.oneOf("intent", ["on", "off", "test"]);
+    if (!f.valid) return invalid(f);
+    if (intent === "test") {
+      const groups = await db.from("sources").select("external_chat_id").eq("platform", "telegram").eq("kind", "group").eq("status", "active");
+      if (groups.error) return explain(groups.error);
+      if (groups.data.length === 0) return failed("No hay ningún grupo autorizado.");
+      const received = await deliver(groups.data.map((g) => g.external_chat_id), TEST_TEXT, delivery);
+      if (received === 0) return failed("No le ha llegado a nadie. Quien administra el grupo tiene que abrir el chat del bot en Telegram y pulsar «Iniciar».");
+      return { ok: true, message: received === 1 ? "Enviado a una persona." : `Enviado a ${received} personas.` };
+    }
+    const saved = written(await db.from("bot_alerts").upsert({ id: true, enabled: intent === "on" }).select("id"), intent === "on" ? "Avisos activados." : "Avisos desactivados.");
+    if (saved.ok) await forgetAlertState(botMemory());
+    return saved;
   });
 }
 

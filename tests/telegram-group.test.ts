@@ -18,6 +18,7 @@ async function run(m: GroupMessage, extra: Partial<Pick<GroupDeps, "active" | "p
     publish: vi.fn<GroupDeps["publish"]>(async (_, p) => (p.name ? { outcome: "published", slug: p.slug, name: p.name } : { outcome: "needs_name", slug: null, name: null })),
     reply: vi.fn<GroupDeps["reply"]>(async () => {}),
     onPublished: vi.fn(),
+    onUnknown: vi.fn<GroupDeps["onUnknown"]>(async () => {}),
   };
   await handleGroupMessage(m, { ...deps, ...extra });
   return { ...deps, text: deps.reply.mock.calls[0]?.[1] ?? null };

@@ -100,6 +100,10 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
         publish: (m, p) => queue.publishGroupProduct(m, p),
         reply: deps.reply,
         onPublished: deps.onPublished,
+        // Es solo una nota: si falla (o falta la migración 0009), el mensaje se atiende igual.
+        onUnknown: async (links) => {
+          for (const host of new Set(links.map((l) => new URL(l).hostname))) await queue.reportUnknownLink(update.chatId, host).catch(() => {});
+        },
       });
       return reply(200);
     }
