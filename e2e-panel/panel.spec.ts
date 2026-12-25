@@ -676,6 +676,46 @@ test("una palabra muy larga no ensancha la página en el móvil", async () => {
   await page.setViewportSize(size);
 });
 
+test("los chollos y Favoritos marcados cambian a la vez, y el que ha cambiado mientras tanto dice por qué no", async () => {
+  await page.goto("/admin/chollos?q=bascula");
+  const bar = page.getByRole("form", { name: "Cambiar los marcados" });
+  await expect(bar).toHaveCount(0);
+  await page.getByLabel("Marcar Chollo de la báscula").check();
+  await bar.getByLabel("Fecha de fin para los marcados").selectOption({ label: "Mañana a las 23:59" });
+  await bar.getByLabel("Estado para los marcados").selectOption({ label: "Pausar" });
+  await bar.getByRole("button", { name: "Aplicar a 1" }).click();
+  await expect(page.getByText("1 chollo cambiado.")).toBeVisible();
+  const row = page.getByRole("list", { name: "Chollos" }).getByRole("listitem").filter({ hasText: "Chollo de la báscula" });
+  await expect(row.getByText("En pausa")).toBeVisible();
+  await expect(row.getByText(/Termina el .*23:59/)).toBeVisible();
+  await expect(page.getByLabel("Marcar Chollo de la báscula")).not.toBeChecked();
+
+  // Se publica en otra pestaña: esta ya no tiene la última versión.
+  const other = await page.context().newPage();
+  await other.goto("/admin/chollos?q=bascula");
+  await other.getByLabel("Marcar Chollo de la báscula").check();
+  await other.getByLabel("Estado para los marcados").selectOption({ label: "Publicar" });
+  await other.getByRole("button", { name: "Aplicar a 1" }).click();
+  await expect(other.getByText("1 chollo cambiado.")).toBeVisible();
+  await other.close();
+  await page.getByLabel("Marcar Chollo de la báscula").check();
+  await bar.getByLabel("Estado para los marcados").selectOption({ label: "Retirar" });
+  await bar.getByRole("button", { name: "Aplicar a 1" }).click();
+  await expect(page.getByText("1 sin cambiar: el motivo está en su fila.")).toBeVisible();
+  await expect(row.getByText("Ha cambiado desde que abriste esta página", { exact: false })).toBeVisible();
+  await page.goto("/chollos?q=bascula");
+  await expect(page.getByText("Chollo de la báscula").first()).toBeVisible();
+
+  await page.goto("/admin/favoritos?q=propuesta");
+  await page.getByLabel("Marcar todos").check();
+  await bar.getByLabel("Estado para los marcados").selectOption({ label: "Desactivar" });
+  await bar.getByRole("button", { name: "Aplicar a 1" }).click();
+  await expect(page.getByText("1 Favorito cambiado.")).toBeVisible();
+  await page.goto("/favoritos?q=cecotec+propuesta");
+  await expect(page.getByRole("link", { name: "Cecotec Freidora Propuesta", exact: true })).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+});
+
 test("al retirar el chollo desaparece de la web", async () => {
   await page.goto("/admin/chollos");
   await link("Chollo de la báscula").click();

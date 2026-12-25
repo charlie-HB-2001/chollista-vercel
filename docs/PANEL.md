@@ -87,6 +87,14 @@ En «Auditoría» y al pie de cada ficha, el propietario marca uno o varios camb
 - Si un campo se ha vuelto a cambiar después, ese registro no se toca y se avisa.
 - Deshacer también queda anotado en la auditoría, así que se puede deshacer a su vez.
 
+### Cambiar los marcados
+
+En «Chollos» y «Favoritos», al marcar filas aparece abajo una barra para cambiarlas a la vez: fecha de fin y estado en los chollos; activar, desactivar y destacar en los Favoritos.
+
+- Para publicar un chollo valen las mismas normas que en su ficha: producto activo, enlace verificado y fecha sin pasar. Si se elige también una fecha nueva, cuenta la nueva.
+- El que no se pueda cambiar se queda marcado con el motivo en su fila. Los demás se guardan.
+- Cada cambio sale en la auditoría por separado y se puede deshacer allí.
+
 ### De un mensaje a un chollo
 
 1. Al abrir un mensaje, la lista de productos empieza por los que enlaza o, si no se reconoce ninguno, por los que comparten palabras con el texto. Es una ayuda: no se elige ninguno por su cuenta.

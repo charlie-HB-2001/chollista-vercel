@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { addFavorite, setFavoriteStatus } from "@/app/admin/_acciones/catalogo";
+import { addFavorite, setFavoriteStatus, updateFavorites } from "@/app/admin/_acciones/catalogo";
 import { ActionButton, ActionForm, SelectField, SubmitButton } from "@/components/admin/form";
-import { AdminHeader, Badge, Empty, Filters, Pager, RowItem, Rows } from "@/components/admin/ui";
+import { MarkedRows } from "@/components/admin/marked-rows";
+import { AdminHeader, Badge, Empty, Filters, Pager } from "@/components/admin/ui";
 import { buttonClass } from "@/components/button";
 import { allRows } from "@/lib/all-rows";
 import { requirePanel } from "@/lib/admin/access";
@@ -43,22 +44,27 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/admin/
         ]}
       />
       {items.length === 0 ? <Empty>Ningún Favorito coincide con la búsqueda.</Empty> : (
-        <Rows label="Favoritos">
-          {items.map((x) => (
-            <RowItem
-              key={x.id}
-              href={`/admin/favoritos/${x.id}`}
-              title={x.products.name}
-              detail={[x.origin === "editorial" ? `Orden ${x.sort_order}` : `${favoriteOrigin[x.origin]}, ${formatDateTime(x.created_at)}`, names[x.category_id], x.featured && "Destacado"].filter(Boolean).join(" · ")}
-              badges={<>{x.products.status !== "active" && <Badge label={`Producto: ${productStatus[x.products.status].label.toLowerCase()}`} tone="warning" />}<Badge {...favoriteStatus[x.status]} /></>}
-              actions={
-                <ActionButton action={setFavoriteStatus} describe={x.products.name} fields={{ id: x.id, updated_at: x.updated_at, status: x.status === "published" ? "archived" : "published" }}>
-                  {x.status === "published" ? "Desactivar" : "Activar"}
-                </ActionButton>
-              }
-            />
-          ))}
-        </Rows>
+        <MarkedRows
+          label="Favoritos"
+          action={updateFavorites}
+          choices={[
+            { name: "status", label: "Estado", options: [{ value: "published", label: "Activar" }, { value: "archived", label: "Desactivar" }] },
+            { name: "featured", label: "Portada", options: [{ value: "si", label: "Destacar" }, { value: "no", label: "Quitar de destacados" }] },
+          ]}
+          rows={items.map((x) => ({
+            id: x.id,
+            updatedAt: x.updated_at,
+            href: `/admin/favoritos/${x.id}`,
+            title: x.products.name,
+            detail: [x.origin === "editorial" ? `Orden ${x.sort_order}` : `${favoriteOrigin[x.origin]}, ${formatDateTime(x.created_at)}`, names[x.category_id], x.featured && "Destacado"].filter(Boolean).join(" · "),
+            badges: <>{x.products.status !== "active" && <Badge label={`Producto: ${productStatus[x.products.status].label.toLowerCase()}`} tone="warning" />}<Badge {...favoriteStatus[x.status]} /></>,
+            actions: (
+              <ActionButton action={setFavoriteStatus} describe={x.products.name} fields={{ id: x.id, updated_at: x.updated_at, status: x.status === "published" ? "archived" : "published" }}>
+                {x.status === "published" ? "Desactivar" : "Activar"}
+              </ActionButton>
+            ),
+          }))}
+        />
       )}
       <Pager page={page} pages={pages} href={(n) => withParams("/admin/favoritos", { q, estado, categoria, origen, orden, pagina: n })} />
       <section className="mt-8 max-w-xl">

@@ -8,7 +8,8 @@ import type { Db } from "@/lib/admin/access";
 import { differentNote } from "@/lib/admin/completeness";
 import { MAX_CHANGES, parseChanges, readPatch } from "@/lib/admin/bulk";
 import { endFromText } from "@/lib/admin/end-date";
-import { readDeal, readHighlights, readProduct, slugify, type ActionState } from "@/lib/admin/forms";
+import { FormReader, readDeal, readHighlights, readProduct, slugify, type ActionState } from "@/lib/admin/forms";
+import { MAX_MARKED, dealChange, dealStatusChoices, endChoices, readMarked, whyNotPublishable, type DealStatusChoice, type Marked } from "@/lib/admin/marked";
 import { newOrders } from "@/lib/admin/reorder";
 import { productList, withParams } from "@/lib/admin/queries";
 import { linksInText } from "@/lib/telegram/paste";
@@ -99,6 +100,32 @@ export async function updateProducts(_: BulkState | null, form: FormData): Promi
     const count = saved.length === 1 ? "1 producto guardado." : `${saved.length} productos guardados.`;
     // Con algo guardado la web tiene que actualizarse aunque otro haya fallado.
     return { ok: saved.length > 0, message: [saved.length > 0 && count, failures > 0 && `${failures} con problemas: están marcados.`].filter(Boolean).join(" ") };
+  });
+  return { ...state, saved, rowErrors };
+}
+
+type RowChange = (item: Marked) => PromiseLike<string | { data: unknown[] | null; error: { code?: string; message: string } | null }>;
+
+/** Aplica el mismo cambio a cada registro marcado. `prepare` lee lo elegido y devuelve cómo se guarda cada uno, o el motivo para no empezar. */
+async function changeMarked(form: FormData, [one, many]: [string, string], prepare: (db: Db, f: FormReader, items: Marked[]) => Promise<ActionState | RowChange>): Promise<BulkState> {
+  const saved: string[] = [];
+  const rowErrors: Record<string, Record<string, string>> = {};
+  const state = await run("editor", form, async ({ db }, f) => {
+    const items = readMarked(f.raw("items"));
+    if (!items) return failed("No se han entendido los cambios. Recarga la página y vuelve a intentarlo.");
+    if (items.length === 0) return failed("No has marcado ninguno.");
+    if (items.length > MAX_MARKED) return failed(`Cambia como mucho ${MAX_MARKED} cada vez.`);
+    const change = await prepare(db, f, items);
+    if (typeof change !== "function") return change;
+    const apply = async (item: Marked) => {
+      const result = await change(item);
+      const problem = typeof result === "string" ? result : result.error ? explain(result.error).message : result.data?.length ? null : "Ha cambiado desde que abriste esta página. Recárgala y vuelve a intentarlo.";
+      if (problem) rowErrors[item.id] = { row: problem };
+      else saved.push(item.id);
+    };
+    for (let i = 0; i < items.length; i += 10) await Promise.all(items.slice(i, i + 10).map(apply));
+    const failures = items.length - saved.length;
+    return { ok: saved.length > 0, message: [saved.length > 0 && `${saved.length} ${saved.length === 1 ? one : many}.`, failures > 0 && `${failures} sin cambiar: el motivo está en su fila.`].filter(Boolean).join(" ") };
   });
   return { ...state, saved, rowErrors };
 }
@@ -217,6 +244,26 @@ export async function setFavoriteStatus(_: Prev, form: FormData): Promise<Action
   });
 }
 
+/** Activa, desactiva o destaca los Favoritos marcados. */
+export async function updateFavorites(_: BulkState | null, form: FormData): Promise<BulkState> {
+  return changeMarked(form, ["Favorito cambiado", "Favoritos cambiados"], async (db, f, items) => {
+    const status = f.oneOf("status", ["", "published", "archived"]);
+    const featured = f.oneOf("featured", ["", "si", "no"]);
+    if (!f.valid || (!status && !featured)) return failed("Elige qué quieres cambiar.");
+    const { data, error } = await db.from("favorites").select("id, published_at").in("id", items.map((x) => x.id));
+    if (error) return explain(error);
+    const publishedAt = new Map(data.map((x) => [x.id, x.published_at]));
+    const now = new Date().toISOString();
+    return async ({ id, updatedAt }) =>
+      db
+        .from("favorites")
+        .update({ ...(status && { status, published_at: publishedAt.get(id) ?? (status === "published" ? now : null) }), ...(featured && { featured: featured === "si" }) })
+        .eq("id", id)
+        .eq("updated_at", updatedAt)
+        .select("id");
+  });
+}
+
 export async function updateFavorite(_: Prev, form: FormData): Promise<ActionState> {
   return run("editor", form, async ({ db }, f) => {
     const id = f.id("id");
@@ -263,14 +310,11 @@ export async function arrangeFavorites(_: Prev, form: FormData): Promise<ActionS
 
 // ---------- Chollos ----------
 
-/** Un chollo solo se publica si su producto se puede enseñar y no ha caducado. */
 async function publishable(db: Db, productId: string, validUntil: string | null): Promise<ActionState | null> {
-  if (validUntil && Date.parse(validUntil) <= Date.now()) return failed("La fecha de fin ya ha pasado. Cámbiala antes de publicar.");
   const { data, error } = await db.from("products").select("status, link_status").eq("id", productId).maybeSingle();
   if (error) return explain(error);
-  if (!data || data.status !== "active") return failed("El producto no está activo. Actívalo antes de publicar el chollo.");
-  if (data.link_status === "pending_review") return failed("El enlace del producto está sin verificar. Compruébalo antes de publicar el chollo.");
-  return null;
+  const problem = whyNotPublishable(data, validUntil, Date.now());
+  return problem ? failed(problem) : null;
 }
 
 /** Busca el producto de un mensaje pegado y lleva al formulario que toca, con lo que se haya reconocido. No guarda nada. */
@@ -343,6 +387,26 @@ export async function setDealStatus(_: Prev, form: FormData): Promise<ActionStat
     }
     const published_at = status === "published" ? (deal.published_at ?? new Date().toISOString()) : deal.published_at;
     return written(await db.from("deals").update({ status, published_at }).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), dealMessages[status]);
+  });
+}
+
+/** Fecha de fin y estado de los chollos marcados. El que no se pueda cambiar se queda como estaba y los demás se guardan. */
+export async function updateDeals(_: BulkState | null, form: FormData): Promise<BulkState> {
+  return changeMarked(form, ["chollo cambiado", "chollos cambiados"], async (db, f, items) => {
+    const end = f.oneOf("end", ["", ...endChoices.map((c) => c.value)]);
+    const status = f.oneOf("status", ["", ...dealStatusChoices.map((c) => c.value)] as ("" | DealStatusChoice)[]);
+    if (!f.valid || (!end && !status)) return failed("Elige qué quieres cambiar.");
+    const { data, error } = await db.from("deals").select("id, published_at, valid_until, products(status, link_status)").in("id", items.map((x) => x.id));
+    if (error) return explain(error);
+    const deals = new Map(data.map((d) => [d.id, d]));
+    const now = Date.now();
+    return async ({ id, updatedAt }) => {
+      const deal = deals.get(id);
+      if (!deal) return "El chollo ya no existe.";
+      const change = dealChange(deal, { end, status }, now);
+      if (!change.patch) return change.error;
+      return db.from("deals").update(change.patch).eq("id", id).eq("updated_at", updatedAt).select("id");
+    };
   });
 }
 

@@ -62,18 +62,22 @@ export function Rows({ children, label }: { children: React.ReactNode; label: st
   );
 }
 
-export function RowItem({ title, href, detail, badges, actions }: { title: React.ReactNode; href?: string; detail?: React.ReactNode; badges?: React.ReactNode; actions?: React.ReactNode }) {
+export function RowItem({ mark, title, href, detail, badges, actions }: { /** Casilla para marcar la fila. */ mark?: React.ReactNode; title: React.ReactNode; href?: string; detail?: React.ReactNode; badges?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <li className="flex flex-col gap-3 px-4 py-3 md:flex-row md:items-center">
-      <div className="min-w-0 flex-1">
-        {href ? (
-          <Link href={href} className="inline-flex min-h-11 items-center font-medium text-ink hover:text-accent-strong hover:underline md:min-h-0">
-            {title}
-          </Link>
-        ) : (
-          <p className="font-medium">{title}</p>
-        )}
-        {detail && <div className="text-caption text-muted">{detail}</div>}
+      {/* Con casilla, texto y casilla van en la misma línea y toda su altura se puede pulsar. */}
+      <div className="flex min-w-0 flex-1 items-start gap-1">
+        {mark && <label className="-ml-3 flex size-11 shrink-0 items-center justify-center md:-my-2 md:self-center">{mark}</label>}
+        <div className="min-w-0 flex-1">
+          {href ? (
+            <Link href={href} className="inline-flex min-h-11 items-center font-medium text-ink hover:text-accent-strong hover:underline md:min-h-0">
+              {title}
+            </Link>
+          ) : (
+            <p className="font-medium">{title}</p>
+          )}
+          {detail && <div className="text-caption text-muted">{detail}</div>}
+        </div>
       </div>
       {/* En el móvil, estado y acciones comparten línea. */}
       {(badges || actions) && (
