@@ -8,7 +8,7 @@ import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 const ASIN = "B07XLML2YS";
 const page = `https://www.amazon.es/dp/${ASIN}`;
 const named = `https://www.amazon.es/Botella-T%C3%A9rmica-Acero-Inoxidable/dp/${ASIN}/ref=sr_1?tag=otra-21`;
-const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], linkTexts: [], replyToBot: null, ...extra });
+const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], linkTexts: [], replyToBot: null, command: null, ...extra });
 const redirect = (to: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: to } })));
 
 /** Se comporta como la función de la base de datos con un producto nuevo. */

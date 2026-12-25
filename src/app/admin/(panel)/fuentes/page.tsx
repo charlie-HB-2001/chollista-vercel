@@ -49,7 +49,7 @@ function BotSection({ bot }: { bot: BotStatus }) {
         <div className="mt-4">
           {bot.outdated && (
             <div className="mb-3">
-              <p className="mb-2 text-label text-ink-soft">El bot se conectó antes de que supiera leer grupos. Actualiza la conexión para que le lleguen sus mensajes.</p>
+              <p className="mb-2 text-label text-ink-soft">El bot sabe hacer más cosas que cuando se conectó. Actualiza la conexión para activarlas.</p>
               <ActionButton action={setBotConnection} fields={{ intent: "connect" }} variant="primary">Actualizar la conexión</ActionButton>
             </div>
           )}

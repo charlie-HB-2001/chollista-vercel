@@ -2,6 +2,7 @@
 import "server-only";
 import { cache } from "react";
 import { site } from "../site";
+import { COMMANDS } from "./commands";
 import { telegramConfig, WEBHOOK_PATH } from "./config";
 import { databaseUrlProblem, explainDatabaseError, projectRef } from "./diagnosis";
 import { openQueue } from "./queue";
@@ -44,6 +45,20 @@ export async function sendReply(to: ReplyTarget, text: string, { ask, noPreview 
   return result.ok ? null : result.description;
 }
 
+let username: string | null = null;
+/** Nombre del bot, sin la @. No cambia: se pregunta una vez. */
+export async function botUsername(): Promise<string | null> {
+  const { botToken } = telegramConfig();
+  if (!username && botToken) {
+    const me = await call<{ username?: string }>(botToken, "getMe");
+    username = me.ok ? (me.result.username ?? null) : null;
+  }
+  return username;
+}
+
+/** Dónde enseña Telegram las órdenes al escribir «/». En los canales no se usan. */
+const COMMAND_SCOPES = [{ type: "all_group_chats" }, { type: "all_private_chats" }] as const;
+
 /** Por qué no se pueden guardar los mensajes; null si la base de datos está lista. */
 export const databaseProblem = cache(async (): Promise<string | null> => {
   const { databaseUrl } = telegramConfig();
@@ -63,7 +78,7 @@ export interface BotStatus {
   missing: string[];
   username: string | null;
   connected: boolean;
-  /** Está conectado desde antes de que leyera grupos: hay que volver a conectarlo. */
+  /** Está conectado con una versión anterior: le faltan avisos u órdenes y hay que volver a conectarlo. */
   outdated: boolean;
   pending: number;
   /** Último fallo al entregar un mensaje, según Telegram. */
@@ -76,22 +91,24 @@ export async function botStatus(): Promise<BotStatus> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   const missing = [!botToken && "TELEGRAM_BOT_TOKEN", !webhookSecret && "TELEGRAM_WEBHOOK_SECRET", !databaseUrl && "AUTOMATION_DATABASE_URL"].filter((v) => v !== false);
   const status: BotStatus = { missing, username: null, connected: false, outdated: false, pending: 0, problem: null, database: null };
-  const [database, me, hook] = await Promise.all([
+  const [database, me, hook, commands] = await Promise.all([
     databaseUrl ? databaseProblem() : null,
     botToken ? call<{ username?: string }>(botToken, "getMe") : null,
     botToken ? call<{ url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number; allowed_updates?: string[] }>(botToken, "getWebhookInfo") : null,
+    botToken ? call<{ command: string }[]>(botToken, "getMyCommands", { scope: COMMAND_SCOPES[0] }) : null,
   ]);
   status.database = database;
   if (!me || !hook) return status;
   if (!me.ok) return { ...status, problem: me.description };
   if (!hook.ok) return { ...status, username: me.result.username ?? null, problem: hook.description };
   const { url, pending_update_count = 0, last_error_message, last_error_date = 0, allowed_updates = [] } = hook.result;
+  const noCommands = commands?.ok === true && Array.isArray(commands.result) && COMMANDS.some((c) => !commands.result.some((r) => r.command === c.command));
   const recent = Date.now() / 1000 - last_error_date < 24 * 3600;
   return {
     ...status,
     username: me.result.username ?? null,
     connected: url === webhookUrl(),
-    outdated: url === webhookUrl() && ALLOWED_UPDATES.some((u) => !allowed_updates.includes(u)),
+    outdated: url === webhookUrl() && (noCommands || ALLOWED_UPDATES.some((u) => !allowed_updates.includes(u))),
     pending: pending_update_count,
     problem: url && url !== webhookUrl() ? "El bot está conectado a otra dirección" : recent ? (last_error_message ?? null) : null,
   };
@@ -105,7 +122,10 @@ export async function connectBot(): Promise<ApiResult<boolean>> {
   // Sin base de datos, Telegram descartaría los mensajes a las 24 horas.
   const problem = await databaseProblem();
   if (problem) return { ok: false, description: problem };
-  return call<boolean>(botToken, "setWebhook", { url: webhookUrl(), secret_token: webhookSecret, allowed_updates: ALLOWED_UPDATES, max_connections: 1 });
+  const connected = await call<boolean>(botToken, "setWebhook", { url: webhookUrl(), secret_token: webhookSecret, allowed_updates: ALLOWED_UPDATES, max_connections: 1 });
+  // Sin la lista de órdenes el bot funciona igual: solo dejan de sugerirse. El panel avisa y se puede repetir.
+  if (connected.ok) await Promise.all(COMMAND_SCOPES.map((scope) => call(botToken, "setMyCommands", { commands: COMMANDS, scope })));
+  return connected;
 }
 
 export async function disconnectBot(): Promise<ApiResult<boolean>> {

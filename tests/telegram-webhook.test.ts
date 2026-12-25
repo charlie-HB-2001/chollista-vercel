@@ -41,7 +41,7 @@ function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as 
     headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, reply, botId: 99 }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, reply, queue }));
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, reply, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot" }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, reply, queue }));
 }
 
 describe("entrada de avisos de Telegram", () => {
@@ -109,6 +109,19 @@ describe("mensajes de un grupo", () => {
     expect(r.onPublished).toHaveBeenCalledOnce();
     expect(r.reply).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500, messageId: 7 }), expect.stringContaining("/producto/x-b07xlml2ys"));
     expect(r.queue.ingest).not.toHaveBeenCalled();
+  });
+
+  it("contesta a las órdenes solo en grupos autorizados, y en privado sin tocar la base de datos", async () => {
+    const order = { ...message, text: "/buscar manta", entities: [] };
+    const asked = await send({ update_id: 9, message: order });
+    expect(asked.reply).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500 }), expect.stringContaining("«manta»"), { noPreview: true });
+    expect((await send({ update_id: 9, message: order }, { queue: fakeQueue({ groupIsActive: async () => false }) })).reply).not.toHaveBeenCalled();
+    const direct = await send({ update_id: 9, message: { ...order, chat: { id: 5, type: "private" }, text: "manta" } }, { queue: fakeQueue({ groupIsActive: async () => { throw new Error("sin conexión"); } }) });
+    expect(direct.status).toBe(200);
+    expect(direct.reply).toHaveBeenCalledOnce();
+    // Una orden con un enlace es un producto que añadir.
+    const both = await send({ update_id: 9, message: { ...message, text: `/ayuda ${url}`, entities: [{ type: "url", offset: 7, length: url.length }] } });
+    expect(both.queue.publishGroupProduct).toHaveBeenCalledOnce();
   });
 
   it("registra la entrada en un grupo y el cambio de número", async () => {
@@ -242,6 +255,20 @@ describe("conexión del bot", () => {
       allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message"],
       max_connections: 1,
     });
+    // Después, las órdenes que Telegram sugiere al escribir «/».
+    const orders = fetchMock.mock.calls.slice(1).map(([address, init]) => ({ method: address.split("/").at(-1), ...JSON.parse(init.body as string) }));
+    expect(orders.map((o) => [o.method, o.scope.type])).toEqual([["setMyCommands", "all_group_chats"], ["setMyCommands", "all_private_chats"]]);
+    expect(orders[0].commands).toContainEqual({ command: "buscar", description: expect.any(String) });
+  });
+
+  it("pide actualizar la conexión si a Telegram le faltan órdenes", async () => {
+    const { botStatus } = await import("@/lib/telegram/bot");
+    const telegram = (commands: string[]) =>
+      vi.stubGlobal("fetch", vi.fn(async (address: string) => Response.json({ ok: true, result: address.endsWith("/getMyCommands") ? commands.map((command) => ({ command })) : address.endsWith("/getMe") ? { username: "Chollista_Bot" } : { url: "https://ejemplo.test/api/telegram", allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message"] } })));
+    telegram([]);
+    expect(await botStatus()).toMatchObject({ connected: true, outdated: true });
+    telegram(["buscar", "ultimos", "ayuda"]);
+    expect(await botStatus()).toMatchObject({ connected: true, outdated: false });
   });
 
   it("no enseña la clave del bot cuando algo falla", async () => {

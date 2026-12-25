@@ -1,0 +1,110 @@
+/**
+ * Consultas al bot: órdenes en un grupo autorizado y cualquier mensaje en su chat privado.
+ * Solo leen el catálogo público. No se guarda quién pregunta ni qué busca.
+ */
+import { readLink } from "./amazon-link";
+import { latestProducts, searchProducts, type BotProduct } from "./catalog";
+import { AFFILIATE_SEVERAL, listReply, productReply, type Reply, type ReplyTarget } from "./replies";
+import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
+import type { BotCommand, PrivateMessage } from "./update";
+import { site } from "../site";
+
+const SHOWN = 5;
+const MAX_QUERY = 100;
+
+/** Las que enseña Telegram al escribir «/». Se registran al conectar el bot. */
+export const COMMANDS = [
+  { command: "buscar", description: "Buscar un producto en Chollista" },
+  { command: "ultimos", description: "Ver los últimos productos añadidos" },
+  { command: "ayuda", description: "Cómo funciona el bot" },
+] as const;
+
+type Known = (typeof COMMANDS)[number]["command"];
+const ALIASES: Record<string, Known> = { buscar: "buscar", busca: "buscar", ultimos: "ultimos", ultimo: "ultimos", nuevos: "ultimos", ayuda: "ayuda", help: "ayuda", start: "ayuda" };
+
+export interface CommandDeps {
+  catalog(): Promise<BotProduct[]>;
+  /** Nombre del bot, sin la @; null si no se sabe. Solo se pide cuando la orden nombra a uno. */
+  username(): Promise<string | null>;
+  reply: Reply;
+}
+
+/** Orden de este bot que lleva el mensaje; null si es de otro o no se conoce. */
+export async function knownCommand(command: BotCommand | null, deps: Pick<CommandDeps, "username">): Promise<Known | null> {
+  const known = command && Object.hasOwn(ALIASES, command.name) ? ALIASES[command.name] : null;
+  if (!known || !command?.bot) return known;
+  return (await deps.username())?.toLowerCase() === command.bot.toLowerCase() ? known : null;
+}
+
+const HELP_GROUP = `Envía aquí el enlace de un producto de Amazon España y lo añado a Chollista. Puedes poner hasta 10 en el mismo mensaje, con enlaces largos o cortos.
+
+/buscar cafetera: busca en lo que ya tenemos
+/ultimos: lo último que se ha añadido
+
+La web: ${site.url}`;
+
+const HELP_PRIVATE = `Hola. Escribe qué producto buscas, por ejemplo «cafetera», y te digo si está en Chollista.
+
+/ultimos: lo último que se ha añadido
+
+Para añadir un producto, envía su enlace en nuestro grupo: en este chat solo puedo buscar.
+
+La web: ${site.url}`;
+
+const NO_CATALOG = "Ahora mismo no puedo consultar el catálogo. Prueba dentro de un rato.";
+
+type Answer = { text: string; preview?: boolean };
+
+function searchAnswer(items: BotProduct[], raw: string, inGroup: boolean): Answer {
+  const query = raw.replace(/\s+/g, " ").trim().slice(0, MAX_QUERY);
+  if (!/[\p{L}\p{N}]/u.test(query)) return { text: "Escribe qué buscas detrás de la orden, por ejemplo: /buscar cafetera" };
+  const { found, approximate } = searchProducts(items, query);
+  if (found.length === 0) return { text: `No tenemos nada con «${query}». ${inGroup ? "Si lo encuentras en Amazon España, envía aquí su enlace y lo añado." : "Si lo encuentras en Amazon España, envía su enlace en nuestro grupo y lo añado."}` };
+  const title = approximate ? `No hay nada con «${query}» tal cual. Lo más parecido` : `Para «${query}» tenemos`;
+  const more = found.length > SHOWN ? `Hay ${found.length - SHOWN} más: ${site.url}/favoritos?q=${encodeURIComponent(query)}` : null;
+  return { text: [listReply(title, found.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more, AFFILIATE_SEVERAL].filter(Boolean).join("\n\n") };
+}
+
+const latestAnswer = (items: BotProduct[]): Answer => ({
+  text: [listReply("Lo último en Chollista", latestProducts(items).slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), AFFILIATE_SEVERAL].join("\n\n"),
+});
+
+/** En privado no se añade nada, porque no hay un grupo que lo autorice. Si el producto ya está, se enseña. */
+async function linkAnswer(link: string, deps: CommandDeps): Promise<Answer> {
+  const read = await readLink(link);
+  const item = read.ok ? (await deps.catalog()).find((p) => p.asin === read.asin) : null;
+  if (item) return { text: productReply(false, item.title, item.slug), preview: true };
+  return { text: read.ok ? "Ese producto todavía no está en Chollista. Envía el enlace en nuestro grupo y lo añado." : "Ese enlace no lleva a un producto de Amazon España. Prueba con el de su ficha en amazon.es, o escribe qué buscas." };
+}
+
+/** Un fallo al consultar no se devuelve a Telegram: repetiría la pregunta durante horas. */
+async function answer(to: ReplyTarget, deps: CommandDeps, build: () => Answer | Promise<Answer>): Promise<void> {
+  let result: Answer;
+  try {
+    result = await build();
+  } catch (e) {
+    console.error(`[telegram] No se ha podido consultar el catálogo: ${e instanceof Error ? e.message : "error desconocido"}`);
+    result = { text: NO_CATALOG };
+  }
+  await deps.reply(to, result.text, result.preview ? {} : { noPreview: true });
+}
+
+const commandAnswer = (command: Known, args: string, inGroup: boolean, deps: CommandDeps) => async (): Promise<Answer> => {
+  if (command === "ayuda") return { text: inGroup ? HELP_GROUP : HELP_PRIVATE };
+  const items = await deps.catalog();
+  return command === "ultimos" ? latestAnswer(items) : searchAnswer(items, args, inGroup);
+};
+
+export const handleGroupCommand = (to: ReplyTarget, command: Known, args: string, deps: CommandDeps) => answer(to, deps, commandAnswer(command, args, true, deps));
+
+export async function handlePrivateMessage(m: PrivateMessage, deps: CommandDeps): Promise<void> {
+  const link = m.links.find((l) => isAmazonHost(l) || isShortLink(l) || looksLikeAmazon(l));
+  if (link) return answer(m, deps, () => linkAnswer(link, deps));
+  if (m.command) {
+    const known = await knownCommand(m.command, deps);
+    return answer(m, deps, commandAnswer(known ?? "ayuda", m.command.args, false, deps));
+  }
+  // Una foto, un sticker o un saludo: se explica para qué sirve.
+  if (!/[\p{L}\p{N}]/u.test(m.text) || /^\s*(?:hola|buenas|hey|ayuda)\b[\s!.,]*(?:buenos dias|tardes|noches)?[\s!.,]*$/i.test(m.text)) return answer(m, deps, () => ({ text: HELP_PRIVATE }));
+  return answer(m, deps, commandAnswer("buscar", m.text, false, deps));
+}

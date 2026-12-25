@@ -1,5 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { explainDatabaseError } from "./diagnosis";
+import type { BotProduct } from "./catalog";
+import { handleGroupCommand, handlePrivateMessage, knownCommand } from "./commands";
 import { handleGroupMessage } from "./group";
 import type { Queue } from "./queue";
 import type { Reply } from "./replies";
@@ -37,6 +39,10 @@ export interface WebhookDeps {
   /** Un grupo ha publicado un producto. */
   onPublished: () => void;
   reply: Reply;
+  /** Productos que enseña la web, para contestar a las consultas. */
+  catalog: () => Promise<BotProduct[]>;
+  /** Nombre del bot, sin la @. */
+  username: () => Promise<string | null>;
 }
 
 /**
@@ -63,12 +69,22 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
   if (update.kind === "post" && !update.text.trim() && update.links.length === 0) return reply(200);
 
   try {
+    // No necesita la base de datos de la automatización: solo lee lo que ya es público.
+    if (update.kind === "private") {
+      await handlePrivateMessage(update, deps);
+      return reply(200);
+    }
     const queue = deps.queue();
     if (update.kind === "move") {
       await queue.moveGroup(update);
       return reply(200);
     }
     if (update.kind === "group") {
+      const command = update.links.length === 0 ? await knownCommand(update.command, deps) : null;
+      if (command) {
+        if (await queue.groupIsActive(update.chatId)) await handleGroupCommand(update, command, update.command!.args, deps);
+        return reply(200);
+      }
       await handleGroupMessage(update, {
         active: (id) => queue.groupIsActive(id),
         publish: (m, p) => queue.publishGroupProduct(m, p),

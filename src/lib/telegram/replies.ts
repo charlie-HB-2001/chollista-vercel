@@ -27,10 +27,12 @@ export const askName = (asin: string) => `¿Qué producto es? Responde a este me
 export const badName = (asin: string) => `Ese nombre no me vale. Responde a este mensaje solo con el nombre del producto: al menos dos palabras, sin precios, enlaces ni preguntas. (ref. ${asin})`;
 
 const AFFILIATE = "El botón de la ficha lleva a Amazon con nuestro enlace de afiliado: si compras, recibimos una comisión y tú pagas lo mismo.";
-const AFFILIATE_SEVERAL = AFFILIATE.replace("de la ficha", "de cada ficha");
+export const AFFILIATE_SEVERAL = AFFILIATE.replace("de la ficha", "de cada ficha");
 const pageUrl = (slug: string) => `${site.url}${productPath({ slug })}`;
 
 export const productReply = (isNew: boolean, name: string, slug: string) => `${isNew ? "Ya está en Chollista" : "Lo tenemos en Chollista"}: ${name}\n${pageUrl(slug)}\n\n${AFFILIATE}`;
+
+export const listReply = (title: string, items: { name: string; slug: string }[]) => `${title}:\n${items.map((p) => `• ${p.name}\n${pageUrl(p.slug)}`).join("\n")}`;
 
 export interface Summary {
   added: { name: string; slug: string }[];
@@ -43,7 +45,7 @@ export interface Summary {
 
 /** Respuesta a un mensaje con varios productos: una sola, para no llenar el grupo. */
 export function summaryReply({ added, existing, unnamed, problems }: Summary): string {
-  const list = (title: string, items: Summary["added"]) => (items.length ? `${title}:\n${items.map((p) => `• ${p.name}\n${pageUrl(p.slug)}`).join("\n")}` : null);
+  const list = (title: string, items: Summary["added"]) => (items.length ? listReply(title, items) : null);
   const ask =
     unnamed.length === 0
       ? null

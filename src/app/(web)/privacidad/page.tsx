@@ -42,6 +42,10 @@ export default function PrivacidadPage() {
             del mensaje. Lo que publiques en el grupo lo trata Telegram según su propia política. La base legal es el interés
             legítimo en atender lo que se pide.
           </p>
+          <p>
+            <strong>Si preguntas a nuestro bot de Telegram.</strong> Un programa lee lo que le escribes solo para buscar en
+            nuestro catálogo y contestarte. No guardamos quién pregunta ni qué busca.
+          </p>
           <p>No vendemos datos, no hacemos perfiles y no tomamos decisiones automatizadas.</p>
         </section>
         <section>

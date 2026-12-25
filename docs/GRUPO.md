@@ -36,6 +36,18 @@ En un canal el bot solo escribe dos cosas: la ficha del producto o, si falta el 
 
 Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario, en `supabase/migrations/0007_grupo.sql`.
 
+## Consultas
+
+| Dónde | Qué se escribe | Qué contesta el bot |
+|---|---|---|
+| Grupo autorizado | `/buscar cafetera` | Hasta 5 productos del catálogo, con las mismas reglas que el buscador de la web |
+| Grupo autorizado | `/ultimos` | Los 5 últimos añadidos |
+| Grupo autorizado | `/ayuda` | Cómo se usa |
+| Chat privado con el bot | Cualquier texto, con o sin orden | Lo busca |
+| Chat privado con el bot | Un enlace de Amazon | La ficha, si ya está. Si no, pide enviarlo en el grupo |
+
+En privado no se añade nada: puede escribirle cualquiera y no hay un grupo que lo autorice. Las consultas leen el catálogo público y no se guardan (`src/lib/telegram/commands.ts`). Telegram sugiere las órdenes al escribir «/» después de pulsar «Actualizar la conexión» en `/admin/fuentes`; sin pulsarlo funcionan igual.
+
 ## Productos vistos en canales de otras personas
 
 No se leen canales ajenos de forma automática, ni con un programa ni por `t.me/s/`. Las condiciones de Telegram lo prohíben: el acceso al contenido de los usuarios es solo para su [uso normal](https://telegram.org/tos/content-licensing), y las de los bots ponen como ejemplo prohibido [extraer el contenido de canales públicos](https://telegram.org/tos/bot-developers) (4.3).

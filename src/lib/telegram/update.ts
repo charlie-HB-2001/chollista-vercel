@@ -23,6 +23,14 @@ export interface ChannelPost {
   forwarded: boolean;
 }
 
+/** Orden al principio de un mensaje: «/buscar@Bot cafetera». */
+export interface BotCommand {
+  name: string;
+  /** Bot al que va dirigida, si lo dice. */
+  bot: string | null;
+  args: string;
+}
+
 /** Mensaje de un grupo. No incluye a quien lo escribe, y nada de esto se guarda: ver group.ts. */
 export interface GroupMessage {
   kind: "group";
@@ -35,6 +43,17 @@ export interface GroupMessage {
   linkTexts: string[];
   /** Si contesta a un mensaje de este mismo bot, el texto de ese mensaje. */
   replyToBot: string | null;
+  command: BotCommand | null;
+}
+
+/** Mensaje en el chat privado del bot. Nada de esto se guarda, tampoco quién lo escribe: ver commands.ts. */
+export interface PrivateMessage {
+  kind: "private";
+  chatId: number;
+  messageId: number;
+  text: string;
+  links: string[];
+  command: BotCommand | null;
 }
 
 /** Telegram ha cambiado el número de un grupo al ampliarlo. */
@@ -54,7 +73,7 @@ export interface BotMembership {
   isGroup: boolean;
 }
 
-export type TelegramUpdate = ChannelPost | BotMembership | GroupMessage | GroupMove | { kind: "ignored" };
+export type TelegramUpdate = ChannelPost | BotMembership | GroupMessage | PrivateMessage | GroupMove | { kind: "ignored" };
 
 /** Tipos de aviso que hay que pedir en setWebhook (allowed_updates). */
 export const ALLOWED_UPDATES = ["channel_post", "edited_channel_post", "my_chat_member", "message"] as const;
@@ -102,6 +121,21 @@ function isoDate(seconds: number): string | null {
 
 const isGroupChat = (chat: Json | null) => chat?.type === "group" || chat?.type === "supergroup";
 
+function parseCommand(message: Json, text: string): BotCommand | null {
+  // Reenviar un mensaje que empieza por una orden no es pedirla.
+  const match = object(message.forward_origin) ? null : /^\/([a-z0-9_]{1,32})(?:@([a-z0-9_]{1,64}))?(?:\s+([\s\S]*))?$/i.exec(text.trim());
+  return match && { name: match[1].toLowerCase(), bot: match[2] ?? null, args: match[3] ?? "" };
+}
+
+function parsePrivateMessage(message: Json): PrivateMessage | null {
+  const chat = object(message.chat);
+  const chatId = integer(chat?.id);
+  const messageId = integer(message.message_id);
+  if (chat?.type !== "private" || chatId === null || messageId === null || object(message.from)?.is_bot === true) return null;
+  const text = withoutNull((string(message.text) || string(message.caption)).slice(0, MAX_TEXT));
+  return { kind: "private", chatId, messageId, text, links: findLinks(message, text).map((l) => l.url), command: parseCommand(message, text) };
+}
+
 function parseGroupMessage(message: Json, updateId: number, botId: number | null): GroupMessage | GroupMove | null {
   const chat = object(message.chat);
   const chatId = integer(chat?.id);
@@ -123,11 +157,12 @@ function parseGroupMessage(message: Json, updateId: number, botId: number | null
     links: links.map((l) => l.url),
     linkTexts: textByLink(text, links).map(withoutNull),
     replyToBot: isOwn ? string(answered?.text) : null,
+    command: parseCommand(message, withoutNull(text)),
   };
 }
 
 /**
- * Devuelve `ignored` para los chats privados y lo que no tenga el formato esperado.
+ * Devuelve `ignored` para lo que no tenga el formato esperado.
  * `botId` es el número de este bot: sirve para reconocer las respuestas a sus mensajes.
  */
 export function parseTelegramUpdate(input: unknown, botId: number | null = null): TelegramUpdate {
@@ -137,7 +172,7 @@ export function parseTelegramUpdate(input: unknown, botId: number | null = null)
   if (!update || updateId === null) return ignored;
 
   const inGroup = object(update.message);
-  if (inGroup) return parseGroupMessage(inGroup, updateId, botId) ?? ignored;
+  if (inGroup) return parseGroupMessage(inGroup, updateId, botId) ?? parsePrivateMessage(inGroup) ?? ignored;
 
   const membership = object(update.my_chat_member);
   const edit = object(update.edited_channel_post);
