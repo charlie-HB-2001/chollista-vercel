@@ -8,6 +8,7 @@ export const mainNav = [
 ] as const;
 
 export const infoNav = [
+  { href: "/pedidos", label: "Pedidos del grupo" },
   { href: "/sobre-nosotros", label: "Sobre nosotros" },
   { href: "/transparencia", label: "Transparencia" },
   { href: "/aviso-legal", label: "Aviso legal" },

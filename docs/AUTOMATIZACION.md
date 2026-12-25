@@ -2,7 +2,7 @@
 
 **Estado: construido y sin conectar.** La web sabe recibir mensajes, guardarlos y dejarlos en la cola de revisión. Se ha probado con avisos inventados y un Supabase local, no con mensajes reales. Falta poner las claves, aplicar la migración `0006` y conectar el bot. n8n no está conectado ni hace falta para recibir.
 
-Nada se publica solo: todo mensaje espera a una persona.
+Nada de un canal se publica solo: todo mensaje espera a una persona. La única excepción son los productos que se piden en un grupo autorizado: ver [GRUPO.md](GRUPO.md).
 
 ## Cómo funciona
 

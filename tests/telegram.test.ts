@@ -46,7 +46,7 @@ describe("lectura de avisos de Telegram", () => {
     expect(member("kicked")).toMatchObject({ kind: "membership", isMember: false });
   });
 
-  it("ignora grupos, chats privados y datos mal formados", () => {
+  it("ignora chats privados, publicaciones que no son de un canal y datos mal formados", () => {
     const ignored = [
       null, "texto", [], {}, { update_id: "1", channel_post: message() },
       { update_id: 1, message: message() },

@@ -19,6 +19,9 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     products: vi.fn(async () => []),
     sendToReview: vi.fn(async () => {}),
     retry: vi.fn(async () => {}),
+    moveGroup: vi.fn(async () => {}),
+    groupIsActive: vi.fn(async () => true),
+    publishGroupProduct: vi.fn(async () => ({ outcome: "duplicate" as const, slug: null, name: null })),
     ...extra,
   };
 }
@@ -26,12 +29,14 @@ function fakeQueue(extra: Partial<Queue> = {}) {
 function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as string | null, headers = {} as Record<string, string> } = {}) {
   const onPending = vi.fn();
   const onRetired = vi.fn();
+  const replyInGroup = vi.fn(async () => {});
+  const onPublished = vi.fn();
   const request = new Request("https://ejemplo.test/api/telegram", {
     method: "POST",
     headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired }).then((r) => ({ status: r.status, onPending, onRetired, queue }));
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, replyInGroup, botId: 99 }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, replyInGroup, queue }));
 }
 
 describe("entrada de avisos de Telegram", () => {
@@ -84,6 +89,34 @@ describe("entrada de avisos de Telegram", () => {
     const r = await send({ update_id: 1, channel_post: channelPost }, { queue: fakeQueue({ ingest: async () => { throw new Error("sin conexión"); } }) });
     expect(r.status).toBe(500);
     expect(r.onPending).not.toHaveBeenCalled();
+  });
+});
+
+describe("mensajes de un grupo", () => {
+  const groupChat = { id: -500, type: "supergroup", title: "Grupo" };
+  const message = { ...channelPost, chat: groupChat, from: { id: 5, is_bot: false, first_name: "Ana" } };
+
+  it("publica el producto, actualiza la web y contesta, sin pasar por la cola", async () => {
+    const publishGroupProduct = vi.fn(async () => ({ outcome: "published" as const, slug: "x-b07xlml2ys", name: "Botella térmica" }));
+    const r = await send({ update_id: 9, message }, { queue: fakeQueue({ publishGroupProduct }) });
+    expect(r.status).toBe(200);
+    expect(JSON.stringify(publishGroupProduct.mock.calls)).not.toContain("Ana");
+    expect(r.onPublished).toHaveBeenCalledOnce();
+    expect(r.replyInGroup).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500, messageId: 7 }), expect.stringContaining("/producto/x-b07xlml2ys"));
+    expect(r.queue.ingest).not.toHaveBeenCalled();
+  });
+
+  it("registra la entrada en un grupo y el cambio de número", async () => {
+    const joined = await send({ update_id: 1, my_chat_member: { chat: groupChat, new_chat_member: { status: "administrator" } } });
+    expect(joined.queue.membership).toHaveBeenCalledWith(expect.objectContaining({ isGroup: true, isMember: true }));
+    const moved = await send({ update_id: 2, message: { message_id: 1, chat: { id: -4, type: "group" }, date: 1, migrate_to_chat_id: -1004 } });
+    expect(moved.queue.moveGroup).toHaveBeenCalledWith({ kind: "move", from: -4, to: -1004 });
+  });
+
+  it("si la base de datos falla, no contesta y Telegram lo repite", async () => {
+    const r = await send({ update_id: 9, message }, { queue: fakeQueue({ publishGroupProduct: async () => { throw new Error("sin conexión"); } }) });
+    expect(r.status).toBe(500);
+    expect(r.replyInGroup).not.toHaveBeenCalled();
   });
 });
 
@@ -161,7 +194,7 @@ describe("conexión del bot", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
       url: "https://ejemplo.test/api/telegram",
       secret_token: SECRET,
-      allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member"],
+      allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message"],
       max_connections: 1,
     });
   });

@@ -18,7 +18,7 @@ begin
   if found is distinct from 'categories.description categories.id categories.is_active categories.name categories.sort_order '
     'deals.app_id deals.category_id deals.headline deals.highlights deals.id deals.product_id deals.published_at deals.status deals.summary deals.valid_until '
     'favorites.app_id favorites.category_id favorites.editorial_note favorites.featured favorites.id favorites.product_id favorites.published_at favorites.sort_order favorites.status '
-    'products.app_id products.asin products.brand products.category_id products.description products.id products.image_alt products.image_source products.image_url products.keywords products.link_status products.name products.slug products.status products.subcategory'
+    'products.app_id products.asin products.brand products.category_id products.community_at products.description products.id products.image_alt products.image_source products.image_url products.keywords products.link_status products.name products.slug products.status products.subcategory'
   then raise exception 'Han cambiado las columnas públicas: %', found; end if;
 
   select string_agg(oid::regprocedure::text, ', ') into found from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute');

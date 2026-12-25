@@ -411,6 +411,7 @@ export type Database = {
           asin: string | null;
           brand: string | null;
           category_id: string;
+          community_at: string | null;
           created_at: string;
           description: string;
           id: string;
@@ -438,6 +439,7 @@ export type Database = {
           asin?: string | null;
           brand?: string | null;
           category_id: string;
+          community_at?: string | null;
           created_at?: string;
           description: string;
           id?: string;
@@ -464,6 +466,7 @@ export type Database = {
           asin?: string | null;
           brand?: string | null;
           category_id?: string;
+          community_at?: string | null;
           created_at?: string;
           description?: string;
           id?: string;
@@ -622,6 +625,7 @@ export type Database = {
           creator_id: string | null;
           external_chat_id: number;
           id: string;
+          kind: string;
           last_event_at: string | null;
           platform: string;
           status: Database["public"]["Enums"]["source_status"];
@@ -635,6 +639,7 @@ export type Database = {
           creator_id?: string | null;
           external_chat_id: number;
           id?: string;
+          kind?: string;
           last_event_at?: string | null;
           platform?: string;
           status?: Database["public"]["Enums"]["source_status"];
@@ -647,6 +652,7 @@ export type Database = {
           creator_id?: string | null;
           external_chat_id?: number;
           id?: string;
+          kind?: string;
           last_event_at?: string | null;
           platform?: string;
           status?: Database["public"]["Enums"]["source_status"];

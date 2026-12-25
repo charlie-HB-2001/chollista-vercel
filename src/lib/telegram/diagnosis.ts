@@ -40,7 +40,7 @@ export function explainDatabaseError(error: unknown): string {
   if (/tenant|no such project/i.test(message)) return "Supabase no reconoce el usuario. Revisa que sea chollista_web, un punto y el identificador del proyecto, y la región del servidor";
   if (code === "28P01") return "Supabase rechaza la contraseña de chollista_web, o ese usuario no está creado. La contraseña tiene que ser la que se le puso al crearlo";
   if (code === "28000" || code === "3D000") return "El usuario chollista_web no existe o no puede entrar";
-  if (code === "42883" || code === "3F000") return "Falta aplicar la migración 0006 en Supabase";
+  if (code === "42883" || code === "3F000") return "Falta aplicar la migración 0006 o la 0007 en Supabase";
   if (code === "42501") return "El usuario no tiene el rol chollista_automation";
   if (code === "53300" || /max.*clients|remaining connection/i.test(message)) return "La base de datos no admite más conexiones ahora mismo";
   if (["CONNECT_TIMEOUT", "ENOTFOUND", "ECONNREFUSED", "ECONNRESET", "EAI_AGAIN", "CONNECTION_CLOSED"].includes(code)) return "El servidor de la base de datos no responde. Revisa la dirección y que el proyecto de Supabase no esté en pausa";

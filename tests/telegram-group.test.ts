@@ -1,0 +1,95 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { handleGroupMessage, type GroupDeps } from "@/lib/telegram/group";
+import { checkName, guessCategory, nameInUrl } from "@/lib/telegram/group-rules";
+import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
+
+// Mensajes inventados. Nada sale a la red.
+const ASIN = "B07XLML2YS";
+const page = `https://www.amazon.es/dp/${ASIN}`;
+const named = `https://www.amazon.es/Botella-T%C3%A9rmica-Acero-Inoxidable/dp/${ASIN}/ref=sr_1?tag=otra-21`;
+const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], replyToBot: null, ...extra });
+const redirect = (to: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: to } })));
+
+/** Se comporta como la función de la base de datos con un producto nuevo. */
+async function run(m: GroupMessage, extra: Partial<Pick<GroupDeps, "active" | "publish">> = {}) {
+  const deps = {
+    active: vi.fn(async () => true),
+    publish: vi.fn<GroupDeps["publish"]>(async (_, p) => (p.name ? { outcome: "published", slug: p.slug, name: p.name } : { outcome: "needs_name", slug: null, name: null })),
+    reply: vi.fn<GroupDeps["reply"]>(async () => {}),
+    onPublished: vi.fn(),
+  };
+  await handleGroupMessage(m, { ...deps, ...extra });
+  return { ...deps, text: deps.reply.mock.calls[0]?.[1] ?? null };
+}
+
+describe("grupo de Telegram", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("publica con el nombre que trae la dirección y contesta con la ficha", async () => {
+    const r = await run(msg({ links: [named] }));
+    expect(r.publish).toHaveBeenCalledWith(expect.anything(), { asin: ASIN, name: "Botella Térmica Acero Inoxidable", slug: "botella-termica-acero-inoxidable-b07xlml2ys", categoryId: "cocina" });
+    expect(r.onPublished).toHaveBeenCalledBefore(r.reply);
+    expect(r.text).toContain("/producto/botella-termica-acero-inoxidable-b07xlml2ys");
+    expect(r.text).toContain("afiliado");
+    expect(r.text).not.toMatch(/amazon\.es|otra-21/);
+  });
+
+  it("averigua los enlaces acortados y conserva el nombre de la dirección", async () => {
+    redirect(named);
+    expect((await run(msg({ links: ["https://amzn.eu/d/abc"] }))).publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ asin: ASIN, name: "Botella Térmica Acero Inoxidable" }));
+  });
+
+  it("si no hay nombre lo pregunta, y publica con la respuesta", async () => {
+    const asked = await run(msg({ text: `Quiero esto ${page}`, links: [page] }));
+    expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`), true);
+    expect(asked.onPublished).not.toHaveBeenCalled();
+    const answered = await run(msg({ text: "botella térmica de 1 litro", replyToBot: asked.text }));
+    expect(answered.text).toContain("Ya está en Chollista: Botella térmica de 1 litro");
+    // Un nombre que no pasa los filtros se vuelve a pedir.
+    const bad = await run(msg({ text: "a 5 € botella térmica", replyToBot: asked.text }));
+    expect(bad.publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: null }));
+    expect(bad.text).toContain(`(ref. ${ASIN})`);
+  });
+
+  it("no contesta a la conversación normal ni en grupos sin autorizar", async () => {
+    const chat = await run(msg({ text: "hola", links: ["https://ejemplo.com/x"], replyToBot: null }));
+    expect(chat.active).not.toHaveBeenCalled();
+    expect(chat.reply).not.toHaveBeenCalled();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const other = await run(msg({ links: ["https://amzn.eu/d/abc"] }), { active: async () => false });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(other.reply).not.toHaveBeenCalled();
+  });
+
+  it("explica lo que no puede publicar", async () => {
+    expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/Amazon España/);
+    expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toMatch(/uno en uno/);
+    const topic = await run(msg({ links: [`https://www.amazon.es/Escopeta-Airsoft-Muelle/dp/${ASIN}`] }));
+    expect(topic.publish).not.toHaveBeenCalled();
+    expect(topic.text).toMatch(/no se publica/);
+    expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "blocked", slug: null, name: null }) })).text).toMatch(/no está disponible/);
+    expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "duplicate", slug: null, name: null }) })).reply).not.toHaveBeenCalled();
+  });
+
+  it("filtra los nombres", () => {
+    for (const name of ["Nintendo Switch OLED", "Botella térmica 1 L", "Cámara TP-Link Tapo C200", "  Pistola   de silicona 🔥 ", "Conos de tráfico"]) expect(checkName(name), name).toMatchObject({ ok: true });
+    expect(checkName("  pistola   de silicona 🔥 ")).toEqual({ ok: true, name: "Pistola de silicona" });
+    for (const name of ["Botella", "a b", "¿Me lo compras?", "Botella a 5 euros", "Botella muy barata", "Mira www.x.es ya", "Entra en midominio.com ahora", "Llama al 612 345 678", "Sigue a @alguien ya", "x".repeat(130), "12345 67890", "العربية نص"]) expect(checkName(name), name).toEqual({ ok: false, reason: "invalid" });
+    for (const name of ["Vaper desechable sabor menta", "Navaja automática negra", "Menuda PUTA mierda"]) expect(checkName(name), name).toEqual({ ok: false, reason: "topic" });
+  });
+
+  it("lee el nombre de la dirección y elige categoría", () => {
+    expect(nameInUrl(page)).toBeNull();
+    expect(nameInUrl("https://www.amazon.es/%E0%A4%A/dp/B07XLML2YS")).toBeNull();
+    expect(guessCategory("Auriculares Bluetooth inalámbricos")).toBe("tecnologia");
+    expect(guessCategory("Cosa rarísima sin pistas")).toBe("otros");
+  });
+
+  it("reconoce solo las respuestas a sus propios mensajes, sin guardar quién escribe", () => {
+    const update = (from: number) => ({ update_id: 1, message: { message_id: 2, chat: { id: -5, type: "group" }, from: { id: 5, first_name: "Ana" }, text: "Botella", reply_to_message: { from: { id: from, is_bot: true }, text: `Hola (ref. ${ASIN})` } } });
+    expect(parseTelegramUpdate(update(99), 99)).toEqual(msg({ messageId: 2, text: "Botella", replyToBot: `Hola (ref. ${ASIN})` }));
+    expect(parseTelegramUpdate(update(98), 99)).toMatchObject({ replyToBot: null });
+    expect(parseTelegramUpdate({ update_id: 1, message: { message_id: 2, chat: { id: -5, type: "group" }, from: { id: 6, is_bot: true }, text: "x" } }, 99)).toEqual({ kind: "ignored" });
+  });
+});

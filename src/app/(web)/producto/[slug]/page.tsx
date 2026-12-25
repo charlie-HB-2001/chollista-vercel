@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgePercent, CalendarDays, ChevronRight, CircleHelp, Star } from "lucide-react";
+import { BadgePercent, CalendarDays, ChevronRight, CircleHelp, MessageCircle, Star } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { AmazonButton } from "@/components/amazon-button";
 import { categoryTone } from "@/components/category-icon";
@@ -57,10 +57,10 @@ const iconProps = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const;
 export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
   const detail = await getProductDetail((await params).slug);
   if (!detail) notFound();
-  const { product, category, pricing, favorite, deal, related } = detail;
+  const { product, category, pricing, favorite, deal, communityAt, related } = detail;
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];
-  const trail = [{ name: "Inicio", href: "/" }, group ? { name: group.name, href: `/categoria/${group.id}` } : { name: "Favoritos", href: "/favoritos" }];
+  const trail = [{ name: "Inicio", href: "/" }, group ? { name: group.name, href: `/categoria/${group.id}` } : communityAt && !favorite ? { name: "Pedidos del grupo", href: "/pedidos" } : { name: "Favoritos", href: "/favoritos" }];
 
   return (
     <>
@@ -119,7 +119,12 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
                   En <Link href={`/favoritos?q=${encodeURIComponent(product.name)}`} className="font-medium text-accent-strong underline">Favoritos</Link> desde el {formatDate(favorite.publishedAt)}.
                 </Fact>
               )}
-              {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
+              {communityAt && (
+                <Fact icon={<MessageCircle {...iconProps} />}>
+                  Añadido el {formatDate(communityAt)} porque lo pidieron en nuestro grupo de Telegram. No es una recomendación ni una oferta.
+                </Fact>
+              )}
+              {!deal && !favorite && !communityAt && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />

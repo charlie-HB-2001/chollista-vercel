@@ -129,6 +129,47 @@ test("un mensaje se convierte en un producto y en un chollo que se ve en la web"
   expect(amazon.searchParams.get("tag")).not.toBe("otra-21");
 });
 
+test("un producto pedido en un grupo autorizado se publica solo y se puede retirar", async () => {
+  const chat = { id: -500600, type: "supergroup", title: "Grupo de prueba" };
+  const url = "https://www.amazon.es/Botella-Termica-Inventada/dp/B0GRUPO001";
+  const ask = (id: number) => telegram({ update_id: 500 + id, message: { message_id: id, chat, from: { id: 1, is_bot: false }, date: Math.floor(Date.now() / 1000), text: url, entities: [{ type: "url", offset: 0, length: url.length }] } });
+  const path = "/producto/botella-termica-inventada-b0grupo001";
+  expect((await telegram({ update_id: 500, my_chat_member: { chat, new_chat_member: { status: "administrator" } } })).status()).toBe(200);
+  expect((await ask(1)).status()).toBe(200);
+  // Se visita antes de que exista: la respuesta guardada no puede taparla después.
+  await page.goto(path);
+  await expect(page.getByRole("heading", { name: "Botella Termica Inventada" })).toHaveCount(0);
+
+  await page.goto("/admin/fuentes");
+  await page.locator("summary").filter({ hasText: chat.title }).click();
+  const group = page.getByRole("form", { name: `Editar ${chat.title}` });
+  await expect(group.getByLabel("Creador")).toHaveCount(0);
+  await group.getByLabel("Estado").selectOption({ label: "Autorizado" });
+  await group.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText("Grupo guardado.")).toBeVisible();
+
+  expect((await ask(2)).status()).toBe(200);
+  await page.goto(path);
+  await expect(page.getByRole("heading", { name: "Botella Termica Inventada" })).toBeVisible();
+  await expect(page.getByText("lo pidieron en nuestro grupo de Telegram")).toBeVisible();
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/ficha.png` });
+  await page.goto("/pedidos");
+  await expect(page.getByRole("link", { name: "Botella Termica Inventada", exact: true })).toBeVisible();
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/pedidos.png` });
+
+  // Archivarla la quita de la web, y el grupo no puede volver a publicarla.
+  await page.goto("/admin/productos?q=B0GRUPO001");
+  await link(/Botella Termica Inventada/).first().click();
+  await field("Estado").selectOption({ label: "Archivado" });
+  await button("Guardar").first().click();
+  await expect(page.getByRole("status").filter({ hasText: /guardad/i }).first()).toBeVisible();
+  expect((await ask(3)).status()).toBe(200);
+  await page.goto("/pedidos");
+  await expect(page.getByText("Todavía no hay pedidos")).toBeVisible();
+  // Que terminen las precargas del menú: si no, se cruzan con el cambio de la prueba siguiente.
+  await page.waitForLoadState("networkidle");
+});
+
 test("si la creadora marca el mensaje como agotado, el chollo deja de verse y la cola lo señala", async () => {
   const { channel_post } = message(3, "AGOTADO Báscula de prueba", `https://www.amazon.es/dp/${ASIN}`);
   const edit = { update_id: 200, edited_channel_post: { ...channel_post, edit_date: channel_post.date + 60 } };

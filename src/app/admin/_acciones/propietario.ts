@@ -50,18 +50,23 @@ export async function createSource(_: Prev, form: FormData): Promise<ActionState
   });
 }
 
-/** Autorizar exige un creador con su permiso escrito identificado. */
+/** Autorizar un canal exige un creador con su permiso escrito identificado. Un grupo es propio y no lo necesita. */
 export async function updateSource(_: Prev, form: FormData): Promise<ActionState> {
   return run("owner", form, async ({ db }, f) => {
     const id = f.id("id");
     const status = f.oneOf("status", ["pending", "active", "paused", "revoked"]);
     const creator_id = f.raw("creator_id") ? f.id("creator_id") : null;
-    if (status === "active" && !creator_id) f.fail("creator_id", "Un canal autorizado necesita su creador");
     if (!f.valid) return invalid(f);
-    const source = await db.from("sources").select("status, authorized_at, creator_id").eq("id", id).maybeSingle();
+    const source = await db.from("sources").select("status, authorized_at, creator_id, kind").eq("id", id).maybeSingle();
     if (source.error) return explain(source.error);
     if (!source.data) return failed("El canal no existe.");
     let authorized_at = source.data.authorized_at;
+    if (source.data.kind === "group") {
+      if (status === "active" && source.data.status !== "active") authorized_at = new Date().toISOString();
+      return written(await db.from("sources").update({ status, authorized_at }).eq("id", id).select("id"), "Grupo guardado.");
+    }
+    if (status === "active" && !creator_id) f.fail("creator_id", "Un canal autorizado necesita su creador");
+    if (!f.valid) return invalid(f);
     if (status === "active") {
       const creator = await db.from("creators").select("agreement_reference").eq("id", creator_id!).maybeSingle();
       if (creator.error) return explain(creator.error);
@@ -81,7 +86,7 @@ export async function setBotConnection(_: Prev, form: FormData): Promise<ActionS
     if (!f.valid) return invalid(f);
     const result = await (connect ? connectBot() : disconnectBot());
     if (!result.ok) return failed(`${result.description}.`);
-    return { ok: true, message: connect ? "Bot conectado. Solo se aceptan mensajes de los canales autorizados." : "Bot desconectado. No llegará ningún mensaje." };
+    return { ok: true, message: connect ? "Bot conectado. Solo se aceptan mensajes de los canales y grupos autorizados." : "Bot desconectado. No llegará ningún mensaje." };
   });
 }
 

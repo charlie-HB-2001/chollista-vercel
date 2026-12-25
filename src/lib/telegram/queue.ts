@@ -1,11 +1,12 @@
 /**
  * Cola de mensajes en Supabase. Usa un usuario propio que no puede leer ni escribir
- * tablas: solo ejecutar las funciones de supabase/migrations/0003 y 0006.
+ * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 y 0007.
  */
 import "server-only";
 import postgres from "postgres";
 import type { Product } from "../types";
-import type { BotMembership, ChannelPost } from "./update";
+import type { GroupOutcome, GroupProduct } from "./group";
+import type { BotMembership, ChannelPost, GroupMessage, GroupMove } from "./update";
 
 export type IngestResult = "recorded" | "updated" | "unchanged" | "outdated" | "duplicate" | "unauthorized";
 
@@ -29,6 +30,9 @@ export interface Queue {
   products(asins: string[]): Promise<ReviewProduct[]>;
   sendToReview(post: ClaimedPost, asin: string | null, reasons: string[]): Promise<void>;
   retry(post: ClaimedPost, error: string): Promise<void>;
+  moveGroup(m: GroupMove): Promise<void>;
+  groupIsActive(chatId: number): Promise<boolean>;
+  publishGroupProduct(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
 }
 
 const isLocal = (url: string) => /@(localhost|127\.0\.0\.1)[:/]/.test(url);
@@ -43,12 +47,15 @@ export function openQueue(databaseUrl: string): Queue {
         from unnest(array[
           'public.ingest_channel_post(bigint, bigint, bigint, text, timestamptz, text, text[], boolean)',
           'public.claim_source_posts(integer)',
-          'public.products_for_review(text[])'
+          'public.products_for_review(text[])',
+          'public.publish_group_product(bigint, bigint, bigint, text, text, text, text)'
         ]) as f`;
       if (!row.allowed) throw Object.assign(new Error("Faltan permisos"), { code: "42501" });
     },
     async membership(m) {
-      const [row] = await sql`select public.record_bot_membership(${m.chatId}::bigint, ${m.channelName}, ${m.isMember}) as result`;
+      const [row] = m.isGroup
+        ? await sql`select public.record_bot_group(${m.chatId}::bigint, ${m.channelName}, ${m.isMember}) as result`
+        : await sql`select public.record_bot_membership(${m.chatId}::bigint, ${m.channelName}, ${m.isMember}) as result`;
       return row.result;
     },
     async ingest(p) {
@@ -70,6 +77,19 @@ export function openQueue(databaseUrl: string): Queue {
     },
     async retry(post, error) {
       await sql`select public.retry_source_post(${post.id}::uuid, ${post.revision}::int, ${error})`;
+    },
+    async moveGroup(m) {
+      await sql`select public.move_bot_group(${m.from}::bigint, ${m.to}::bigint)`;
+    },
+    async groupIsActive(chatId) {
+      const [row] = await sql`select public.group_is_active(${chatId}::bigint) as active`;
+      return row.active;
+    },
+    async publishGroupProduct(m, p) {
+      const [row] = await sql`
+        select outcome, product_slug, product_name
+        from public.publish_group_product(${m.updateId}::bigint, ${m.chatId}::bigint, ${m.messageId}::bigint, ${p.asin}, ${p.name}::text, ${p.slug}::text, ${p.categoryId})`;
+      return { outcome: row.outcome, slug: row.product_slug, name: row.product_name };
     },
   };
 }

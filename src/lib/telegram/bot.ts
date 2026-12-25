@@ -5,7 +5,7 @@ import { site } from "../site";
 import { telegramConfig, WEBHOOK_PATH } from "./config";
 import { databaseUrlProblem, explainDatabaseError, projectRef } from "./diagnosis";
 import { openQueue } from "./queue";
-import { ALLOWED_UPDATES } from "./update";
+import { ALLOWED_UPDATES, type GroupMessage } from "./update";
 
 export const webhookUrl = () => `${site.url}${WEBHOOK_PATH}`;
 
@@ -29,6 +29,19 @@ async function call<T>(token: string, method: string, body?: object): Promise<Ap
   }
 }
 
+/** Contesta a un mensaje de un grupo. Si Telegram falla no se repite: el producto ya está publicado. */
+export async function replyInGroup(m: GroupMessage, text: string, ask = false): Promise<void> {
+  const { botToken } = telegramConfig();
+  if (!botToken) return;
+  const result = await call(botToken, "sendMessage", {
+    chat_id: m.chatId,
+    text,
+    reply_parameters: { message_id: m.messageId, allow_sending_without_reply: true },
+    ...(ask && { reply_markup: { force_reply: true, selective: true, input_field_placeholder: "Nombre del producto" } }),
+  });
+  if (!result.ok) console.error(`[telegram] No se ha podido contestar en un grupo: ${result.description}`);
+}
+
 /** Por qué no se pueden guardar los mensajes; null si la base de datos está lista. */
 export const databaseProblem = cache(async (): Promise<string | null> => {
   const { databaseUrl } = telegramConfig();
@@ -48,6 +61,8 @@ export interface BotStatus {
   missing: string[];
   username: string | null;
   connected: boolean;
+  /** Está conectado desde antes de que leyera grupos: hay que volver a conectarlo. */
+  outdated: boolean;
   pending: number;
   /** Último fallo al entregar un mensaje, según Telegram. */
   problem: string | null;
@@ -58,22 +73,23 @@ export interface BotStatus {
 export async function botStatus(): Promise<BotStatus> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   const missing = [!botToken && "TELEGRAM_BOT_TOKEN", !webhookSecret && "TELEGRAM_WEBHOOK_SECRET", !databaseUrl && "AUTOMATION_DATABASE_URL"].filter((v) => v !== false);
-  const status: BotStatus = { missing, username: null, connected: false, pending: 0, problem: null, database: null };
+  const status: BotStatus = { missing, username: null, connected: false, outdated: false, pending: 0, problem: null, database: null };
   const [database, me, hook] = await Promise.all([
     databaseUrl ? databaseProblem() : null,
     botToken ? call<{ username?: string }>(botToken, "getMe") : null,
-    botToken ? call<{ url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number }>(botToken, "getWebhookInfo") : null,
+    botToken ? call<{ url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number; allowed_updates?: string[] }>(botToken, "getWebhookInfo") : null,
   ]);
   status.database = database;
   if (!me || !hook) return status;
   if (!me.ok) return { ...status, problem: me.description };
   if (!hook.ok) return { ...status, username: me.result.username ?? null, problem: hook.description };
-  const { url, pending_update_count = 0, last_error_message, last_error_date = 0 } = hook.result;
+  const { url, pending_update_count = 0, last_error_message, last_error_date = 0, allowed_updates = [] } = hook.result;
   const recent = Date.now() / 1000 - last_error_date < 24 * 3600;
   return {
     ...status,
     username: me.result.username ?? null,
     connected: url === webhookUrl(),
+    outdated: url === webhookUrl() && ALLOWED_UPDATES.some((u) => !allowed_updates.includes(u)),
     pending: pending_update_count,
     problem: url && url !== webhookUrl() ? "El bot está conectado a otra dirección" : recent ? (last_error_message ?? null) : null,
   };

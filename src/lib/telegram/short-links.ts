@@ -29,13 +29,13 @@ const asinOf = (raw: string): string | null => {
   return result.ok ? result.value.asin : null;
 };
 
-/** ASIN de la ficha de Amazon España a la que lleva; null si lleva a otro sitio o no responde. */
-export async function resolveShortLink(raw: string, request: typeof fetch = fetch): Promise<string | null> {
+/** Dirección de la ficha de Amazon España a la que lleva; null si lleva a otro sitio o no responde. */
+export async function resolveShortUrl(raw: string, request: typeof fetch = fetch): Promise<string | null> {
   let next = shortUrl(raw);
   for (let hop = 0; next && hop < MAX_HOPS; hop++) {
     // amzlink.to pasa por una página suya que lleva la dirección final en `btn_url`: ya no hace falta pedirla.
     const inside = next.searchParams.get("btn_url");
-    if (inside) return asinOf(inside);
+    if (inside) return asinOf(inside) ? inside : null;
     let location: string | null;
     try {
       const response = await request(next, { redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -46,11 +46,16 @@ export async function resolveShortLink(raw: string, request: typeof fetch = fetc
     }
     if (!location || !URL.canParse(location, next)) return null;
     const target = new URL(location, next).toString();
-    const asin = asinOf(target);
-    if (asin) return asin;
+    if (asinOf(target)) return target;
     next = shortUrl(target);
   }
   return null;
+}
+
+/** ASIN de la ficha a la que lleva; null si no se puede averiguar. */
+export async function resolveShortLink(raw: string, request: typeof fetch = fetch): Promise<string | null> {
+  const url = await resolveShortUrl(raw, request);
+  return url && asinOf(url);
 }
 
 /** Cambia cada enlace acortado por la ficha a la que lleva. Los que no se averiguan quedan igual. */

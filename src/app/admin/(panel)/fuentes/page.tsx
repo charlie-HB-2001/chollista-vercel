@@ -31,7 +31,7 @@ function CreatorFields({ creator }: { creator?: Row<"creators"> }) {
 function BotSection({ bot }: { bot: BotStatus }) {
   const label = bot.connected && bot.database ? { label: "Conectado, pero no guarda mensajes", tone: "danger" as const } : bot.connected ? { label: "Conectado", tone: "positive" as const } : { label: bot.missing.length ? "Sin configurar" : "Sin conectar", tone: "warning" as const };
   return (
-    <Section title="Bot de Telegram" description="Recibe los mensajes nuevos y editados de los canales autorizados y los deja en la cola de revisión. No publica nada." className="mb-8">
+    <Section title="Bot de Telegram" description="Recibe los mensajes nuevos y editados de los canales autorizados y los deja en la cola de revisión. En los grupos autorizados publica solo los productos que se piden." className="mb-8">
       <Details
         items={[
           ["Estado", <Badge key="estado" {...label} />],
@@ -47,6 +47,12 @@ function BotSection({ bot }: { bot: BotStatus }) {
         </p>
       ) : (
         <div className="mt-4">
+          {bot.outdated && (
+            <div className="mb-3">
+              <p className="mb-2 text-label text-ink-soft">El bot se conectó antes de que supiera leer grupos. Actualiza la conexión para que le lleguen sus mensajes.</p>
+              <ActionButton action={setBotConnection} fields={{ intent: "connect" }} variant="primary">Actualizar la conexión</ActionButton>
+            </div>
+          )}
           {bot.connected ? (
             <ActionButton action={setBotConnection} fields={{ intent: "disconnect" }} confirm="¿Dejar de recibir mensajes?">Desconectar</ActionButton>
           ) : (
@@ -69,11 +75,11 @@ export default async function SourcesPage() {
 
   return (
     <div className="max-w-4xl">
-      <AdminHeader title="Creadores y canales" description="De quién se aceptan mensajes. Un canal solo se puede autorizar con el permiso escrito de su creador." />
+      <AdminHeader title="Creadores y canales" description="De quién se aceptan mensajes. Un canal solo se puede autorizar con el permiso escrito de su creador. Un grupo tuyo no lo necesita." />
       {!owner && <Notice>Puedes consultar los canales. Autorizarlos, y ver los datos de los creadores, es cosa del propietario.</Notice>}
       {bot && <BotSection bot={bot} />}
-      <h2 className="mb-3 text-heading font-semibold">Canales</h2>
-      {sources.length === 0 && <Empty>No hay ningún canal registrado. Aparecen solos al añadir el bot a un canal, siempre sin autorizar.</Empty>}
+      <h2 className="mb-3 text-heading font-semibold">Canales y grupos</h2>
+      {sources.length === 0 && <Empty>No hay ningún canal ni grupo registrado. Aparecen solos al añadir el bot, siempre sin autorizar.</Empty>}
       {!owner && sources.length > 0 && <Rows label="Canales">{sources.map((s) => <RowItem key={s.id} title={s.channel_name} detail={summary(s)} badges={<Badge {...sourceStatus[s.status]} />} />)}</Rows>}
       {owner && (
         <ul className="space-y-3">
@@ -88,10 +94,14 @@ export default async function SourcesPage() {
                 <div className="border-t border-line p-4">
                   <ActionForm action={updateSource} hidden={{ id: s.id }} label={`Editar ${s.channel_name}`}>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <SelectField name="creator_id" label="Creador" placeholder="Sin asignar" options={creators.map((c) => ({ value: c.id, label: c.name }))} defaultValue={s.creator_id ?? ""} />
+                      {s.kind === "channel" && <SelectField name="creator_id" label="Creador" placeholder="Sin asignar" options={creators.map((c) => ({ value: c.id, label: c.name }))} defaultValue={s.creator_id ?? ""} />}
                       <SelectField name="status" label="Estado" options={Object.entries(sourceStatus).map(([value, { label }]) => ({ value, label }))} defaultValue={s.status} />
                     </div>
-                    <p className="text-caption text-muted">Canal {s.external_chat_id}. Todos sus mensajes pasan por la revisión de una persona.</p>
+                    <p className="text-caption text-muted">
+                      {s.kind === "group"
+                        ? `Grupo ${s.external_chat_id}. Los productos que se piden se publican sin revisión, si pasan los filtros. Para retirar uno, archívalo en Productos: el grupo no podrá volver a publicarlo.`
+                        : `Canal ${s.external_chat_id}. Todos sus mensajes pasan por la revisión de una persona.`}
+                    </p>
                     <SubmitButton>Guardar</SubmitButton>
                   </ActionForm>
                 </div>

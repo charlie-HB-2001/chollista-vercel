@@ -77,6 +77,10 @@ export default function TransparenciaPage() {
             Los productos y las ofertas proceden de listas y canales dedicados a Amazon. No hemos probado todos los
             productos ni presentamos la selección como una opinión propia.
           </p>
+          <p>
+            Los <Link href="/pedidos">pedidos del grupo</Link> los añade un programa cuando alguien envía un enlace de Amazon en
+            nuestro grupo de Telegram. Pasan unos filtros automáticos, pero nadie los revisa antes: no son recomendaciones ni ofertas.
+          </p>
         </section>
 
         <section>
