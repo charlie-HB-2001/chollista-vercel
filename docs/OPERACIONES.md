@@ -80,6 +80,14 @@ where status = 'failed' or (status = 'pending_review' and received_at < now() - 
 select channel_name, last_event_at from sources where status = 'active' and coalesce(last_event_at, authorized_at) < now() - interval '7 days';
 ```
 
+### Aviso a Bing y a otros buscadores
+
+La revisión diaria avisa sola, por [IndexNow](https://www.indexnow.org/documentation), de las páginas con fecha de ayer o de hoy en el mapa del sitio. Google no usa IndexNow: para Google está el apartado siguiente. Que lo reciban no garantiza que enseñen la página.
+
+- La primera vez, o si pasan días entre preparar y publicar unas guías: GitHub → Actions → «Revisión diaria de la web» → Run workflow, marcando «Avisar a los buscadores de todas las páginas».
+- La clave es pública a propósito y está en `public/<clave>.txt` y en `src/lib/indexnow.ts`.
+- Si el aviso falla, sale una advertencia en esa ejecución y la revisión no se da por fallida.
+
 ### Google Search Console
 
 Es la herramienta gratuita de Google que dice qué páginas enseña, con qué búsquedas y qué errores ve. Para darla de alta:
