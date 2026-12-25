@@ -25,7 +25,8 @@ export function dealSearchText(d: DealEntry) {
 
 export function favoriteSearchText(f: FavoriteEntry) {
   const group = groupOf(f.categoryId);
-  return buildSearchText([f.product.name, f.product.brand, f.product.description, ...(f.product.keywords ?? []), f.category.name, group && groupById[group].name]);
+  // El texto de los que llegan de Telegram es el mismo en todos: buscar «grupo» o «precio» los traería todos.
+  return buildSearchText([f.product.name, f.product.brand, f.origin ? null : f.product.description, ...(f.product.keywords ?? []), f.category.name, group && groupById[group].name]);
 }
 
 /** Índice ligero para el buscador global de la barra superior. */

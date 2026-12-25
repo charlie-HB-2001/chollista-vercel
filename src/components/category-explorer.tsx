@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { CategoryGroup } from "@/data/category-groups";
 import { countByGroup } from "@/lib/category-counts";
 import type { ViewMode } from "@/lib/deal-filters";
-import { availableFavoriteSorts, defaultFavoriteFilters, filterFavorites, type FavoriteFilterState } from "@/lib/favorite-filters";
+import { availableFavoriteSorts, defaultFavoriteFilters, favoriteFiltersToParams, filterFavorites, type FavoriteFilterState } from "@/lib/favorite-filters";
 import { dealListing, favoriteListing } from "@/lib/listing";
 import { createSearch } from "@/lib/search";
 import { ApproximateNote } from "./approximate-note";
@@ -12,6 +12,7 @@ import { buttonClass } from "./button";
 import type { ExplorerDeal } from "./deals-explorer";
 import { favoritesCodec, type ExplorerFavorite } from "./favorites-explorer";
 import { filterMenu, FilterPanel } from "./filter-panel";
+import { LimitedGrid } from "./limited-grid";
 import { SectionTitle } from "./page-header";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
@@ -67,7 +68,7 @@ export function CategoryExplorer({ group, deals, items, urlQuery = "" }: { group
       {favs.length > 0 && (
         <section className="mt-6">
           <SectionTitle title="Favoritos" count={favs.length} href={`/favoritos?categoria=${group.id}`} linkLabel="Filtrar en Favoritos" />
-          <ProductGrid items={favs.map(favoriteListing)} view={view} showCategory={false} />
+          <LimitedGrid key={favoriteFiltersToParams(filters).toString()} items={favs.map(favoriteListing)} view={view} showCategory={false} />
         </section>
       )}
     </div>

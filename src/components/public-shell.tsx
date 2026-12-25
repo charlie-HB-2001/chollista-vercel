@@ -5,7 +5,6 @@ import { SiteHeader } from "@/components/site-header";
 import { categoryGroups } from "@/data/category-groups";
 import { countByGroup } from "@/lib/category-counts";
 import { getDeals, getFavorites } from "@/lib/repository";
-import { getSearchIndex } from "@/lib/search-index";
 import { site } from "@/lib/site";
 
 async function navCounts(): Promise<Record<string, number>> {
@@ -19,11 +18,11 @@ async function navCounts(): Promise<Record<string, number>> {
 
 /** Cabecera, menú y pie de la web pública. El panel (/admin) no los usa. */
 export async function PublicShell({ children }: { children: React.ReactNode }) {
-  const [counts, index] = await Promise.all([navCounts(), getSearchIndex()]);
+  const counts = await navCounts();
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, description: site.description, inLanguage: "es-ES" }} />
-      <SiteHeader index={index} counts={counts} />
+      <SiteHeader counts={counts} />
       <div className="mx-auto max-w-[100rem] lg:flex">
         <aside className="sticky top-17 hidden h-[calc(100dvh-4.25rem)] w-58 shrink-0 overflow-y-auto px-3 pb-6 pt-2 lg:block">
           <SidebarNav counts={counts} />

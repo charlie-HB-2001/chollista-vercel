@@ -30,7 +30,7 @@ export default async function FavoritosPage() {
           "@type": "ItemList",
           name: "Favoritos de Chollista",
           numberOfItems: items.length,
-          itemListElement: items.map((f, i) => ({
+          itemListElement: items.slice(0, 100).map((f, i) => ({
             "@type": "ListItem",
             position: i + 1,
             name: f.product.brand ? `${f.product.brand} ${f.product.name}` : f.product.name,
