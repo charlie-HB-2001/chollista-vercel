@@ -22,6 +22,8 @@ export async function POST(request: Request): Promise<Response> {
     const problem = await sendReply(to, text, options);
     if (!problem) return;
     console.error(`[telegram] No se ha podido contestar: ${problem}`);
+    // En privado suele ser que esa persona ha bloqueado al bot: no es un fallo que haya que mirar.
+    if (to.chatId > 0) return;
     // Que no se pueda anotar tampoco debe hacer que Telegram repita el aviso.
     await getQueue().logError(`El bot no ha podido contestar: ${problem}`).catch(() => {});
   };
