@@ -1,6 +1,21 @@
 /** Qué texto de un mensaje habla de cada uno de sus enlaces. */
 import { nameInText } from "./group-rules";
 
+/** Dónde está cada enlace en un texto ya guardado; null si alguno no se ve, porque va debajo de unas palabras o en un botón. */
+export function visibleSpans(text: string, links: string[]): LinkSpan[] | null {
+  const spans = links.map((url) => {
+    for (const shown of [url, url.replace(/^https?:\/\//i, "")]) {
+      for (let start = text.indexOf(shown); start !== -1; start = text.indexOf(shown, start + 1)) {
+        const end = start + shown.length;
+        // «amzn.to/ab» no es el principio de «amzn.to/abc».
+        if (!/[\p{L}\p{N}/?&=%_-]/u.test(text.slice(end, end + 1))) return { url, start, end };
+      }
+    }
+    return null;
+  });
+  return spans.every((s) => s !== null) ? spans : null;
+}
+
 export interface LinkSpan {
   url: string;
   /** Posición en el texto. Si el enlace va debajo de unas palabras, la de esas palabras. */

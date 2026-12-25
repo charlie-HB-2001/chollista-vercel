@@ -7,7 +7,7 @@
  */
 import { namedPage } from "./group-rules";
 import { textByLink, type LinkSpan } from "./link-text";
-import { askedProduct } from "./replies";
+import { answerLines, askedProducts } from "./replies";
 
 export interface ChannelPost {
   kind: "post" | "edit";
@@ -215,8 +215,9 @@ export function parseTelegramUpdate(input: unknown, botId: number | null = null)
   // Con el texto original: las posiciones de los enlaces cuentan todos los caracteres.
   const links = findLinks(message, text).map((l) => l.url);
   // En un canal solo escriben sus administradores: contestar a una pregunta del bot da nombre al producto.
-  const asked = askedProduct(string(object(message.reply_to_message)?.text));
-  if (asked && links.length === 0) links.push(namedPage(asked, text));
+  const asked = links.length === 0 ? askedProducts(string(object(message.reply_to_message)?.text)).slice(0, MAX_LINKS) : [];
+  const names = asked.length === 1 ? [text] : answerLines(text);
+  links.push(...asked.map((asin, i) => namedPage(asin, names[i] ?? "")));
   return {
     kind: edit ? "edit" : "post",
     updateId,

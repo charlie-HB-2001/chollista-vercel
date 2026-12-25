@@ -21,21 +21,21 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 | Grupo o canal autorizado en `/admin/fuentes` | Calla | No se guarda |
 | Lleva un enlace de Amazon, largo o corto (`amzn.to`, `amzn.eu`, `a.co`, `link.amazon`, `amzlinks.in`, `amzlink.to`, `bit.ly`) | Calla. Si parece de Amazon pero no se conoce, pide el enlace correcto, sin abrirlo | Se descarta |
 | Es una ficha de amazon.es | Explica qué le pasa: es de otro país, no es un producto o el enlace corto no responde | Queda en la cola |
-| Es un solo producto | Añade hasta 10 y contesta una vez, con todos | Queda en la cola |
+| Cuántos productos lleva | Añade hasta 10 y contesta una vez, con todos | Se publican todos y contesta una vez, con 10 fichas como mucho. Necesita la migración `0011_varios_productos_en_un_canal.sql` |
 | No dice que esté agotado | — | Se descarta |
 | No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que no se publica | Se descarta |
 | No lo ha retirado una persona | Dice que no está disponible | Se descarta |
-| Hay un nombre válido | Lo pregunta. Si faltan varios, en un solo mensaje: se contesta con un nombre por línea | Queda en la cola |
+| Hay un nombre válido | Lo pregunta. Si faltan varios, en un solo mensaje: se contesta con un nombre por línea | Lo pregunta igual y, mientras, el mensaje queda en la cola |
 | Quien lo pide lleva menos de 15 productos nuevos hoy. Los administradores no tienen este máximo | Pide probar mañana. Si el producto ya estaba, enseña su ficha | — |
 | Menos de 40 productos nuevos en 24 horas, entre todos | Pide probar mañana | Queda en la cola |
 
-Con varios productos en un mensaje, el nombre de cada uno sale de su dirección o del texto que lo acompaña: en su misma línea, encima o debajo (`src/lib/telegram/link-text.ts`). Lo que no se puede añadir se explica en la misma respuesta y no detiene al resto.
+Con varios productos en un mensaje, el nombre de cada uno sale de su dirección o del texto que lo acompaña: en su misma línea, encima o debajo (`src/lib/telegram/link-text.ts`). En un canal, si algún enlace va debajo de unas palabras o en un botón, no se sabe qué texto le toca: el nombre sale solo de las direcciones. Lo que no se puede añadir no detiene al resto; en el grupo, además, se explica en la misma respuesta.
 
 Si alguien edita su mensaje para añadir un enlace o corregir un nombre, el bot lo atiende y solo contesta si así añade algo nuevo. Necesita «Actualizar la conexión» en `/admin/fuentes`.
 
 La cola de revisión es opcional: guarda lo que se podría completar a mano. Para exigir revisión en un canal, desmarcar «Publicar solo, sin revisión» en `/admin/fuentes`.
 
-En un canal el bot solo escribe dos cosas: la ficha del producto o, si falta el nombre, la pregunta. Necesita ser administrador **con permiso para publicar mensajes**, y lo leen todos los suscriptores. Para que solo lea, desmarcar «Contestar en el canal» en `/admin/fuentes`. Si no puede contestar, el motivo sale en `/admin/automatizaciones`.
+En un canal el bot solo escribe dos cosas: las fichas de los productos o, si falta algún nombre, la pregunta. Necesita ser administrador **con permiso para publicar mensajes**, y lo leen todos los suscriptores. Para que solo lea, desmarcar «Contestar en el canal» en `/admin/fuentes`. Si no puede contestar, el motivo sale en `/admin/automatizaciones`.
 
 Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario común, en `supabase/migrations/0007_grupo.sql`.
 

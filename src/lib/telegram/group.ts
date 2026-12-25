@@ -7,7 +7,7 @@
 import { MAX_PER_PERSON, type Allowance } from "./allowance";
 import { readLink } from "./amazon-link";
 import { checkName, guessCategory, productName, productSlug } from "./group-rules";
-import { askedProducts, askName, badName, productReply, summaryReply, type Reply, type Summary } from "./replies";
+import { answerLines, askedProducts, askName, badName, productReply, summaryReply, type Reply, type Summary } from "./replies";
 import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
 import type { GroupMessage } from "./update";
 
@@ -58,14 +58,14 @@ const SHORT = {
 };
 type Problem = keyof typeof SHORT;
 
-interface Wanted {
+export interface Wanted {
   asin: string;
   name: string | null;
   topic: boolean;
 }
 
 /** Une los enlaces que llevan al mismo producto y busca su nombre. */
-function wantedProducts(found: { asin: string; sourceUrl: string; text: string }[], whole: string): Wanted[] {
+export function wantedProducts(found: { asin: string; sourceUrl: string; text: string }[], whole: string): Wanted[] {
   const asins = [...new Set(found.map((f) => f.asin))];
   return asins.map((asin) => {
     const own = found.filter((f) => f.asin === asin);
@@ -83,7 +83,7 @@ const nameOf = (raw: string): Omit<Wanted, "asin"> => {
 /** Un nombre por línea, en el orden en que se preguntaron. Se admite que vayan numerados. */
 function answeredNames(asked: string[], text: string): Wanted[] {
   if (asked.length === 1) return [{ asin: asked[0], ...nameOf(text) }];
-  const lines = text.split("\n").map((l) => l.replace(/^\s*(?:\d{1,2}[.)]|[-•])\s+/, "").trim()).filter(Boolean);
+  const lines = answerLines(text);
   return asked.map((asin, i) => ({ asin, ...nameOf(lines[i] ?? "") }));
 }
 

@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { GroupProduct } from "@/lib/telegram/group";
+import { visibleSpans } from "@/lib/telegram/link-text";
 import { processPending } from "@/lib/telegram/process";
-import type { ChannelResult, ClaimedPost, Queue } from "@/lib/telegram/queue";
+import type { ChannelResult, ClaimedPost, Queue, SeveralResult } from "@/lib/telegram/queue";
+import { parseTelegramUpdate } from "@/lib/telegram/update";
 import { receiveUpdate } from "@/lib/telegram/webhook";
 
 vi.mock("server-only", () => ({}));
@@ -23,6 +26,11 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     retry: vi.fn(async () => {}),
     skip: vi.fn(async () => {}),
     publishChannelProduct: vi.fn(async (): Promise<ChannelResult> => channelResult("published")),
+    publishChannelProducts: vi.fn(async (_: ClaimedPost, products: GroupProduct[]): Promise<SeveralResult> => ({
+      outcome: "done",
+      items: products.map((p) => ({ asin: p.asin, outcome: p.name ? "published" : "needs_name", slug: p.slug, name: p.name })),
+      replyTo: { chatId: -100123, messageId: 7 },
+    })),
     logError: vi.fn(async () => {}),
     alertState: vi.fn(async () => ({ enabled: false, groupIds: [], stuck: 0, unknownLinks: 0 })),
     claimAlert: vi.fn(async () => false),
@@ -192,7 +200,70 @@ describe("análisis de los mensajes", () => {
     expect(noName.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("(ref. B07XLML2YS)"));
     expect((await auto({ text: named, links: [named] }, { publishChannelProduct: async () => ({ ...channelResult("published"), replyTo: null }) })).reply).not.toHaveBeenCalled();
     expect((await auto({ links: ["https://chollista-vercel.vercel.app/producto/x"] })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["sin_enlace"]);
-    expect((await auto({ links: [url, "https://www.amazon.es/dp/B0CPMDY8GL"] })).queue.sendToReview).toHaveBeenCalledWith(expect.anything(), null, ["varios_productos"]);
+  });
+
+  describe("varios productos en un mensaje de un canal", () => {
+    const [one, two] = ["https://www.amazon.es/dp/B0CANAL001", "https://www.amazon.es/dp/B0CANAL002"];
+    const names = (queue: ReturnType<typeof fakeQueue>) => vi.mocked(queue.publishChannelProducts).mock.calls[0][1].map((p) => [p.asin, p.name]);
+
+    it("los publica todos con su nombre y contesta una sola vez", async () => {
+      const text = `Chollos del día\nFreidora de aire Cecotec por 39,99 €\n${one}\nBáscula de cocina digital\n${two}`;
+      const { queue, reply, onPublished } = await auto({ text, links: [one, two, "https://t.me/canal"] });
+      expect(names(queue)).toEqual([["B0CANAL001", "Freidora de aire Cecotec"], ["B0CANAL002", "Báscula de cocina digital"]]);
+      expect(onPublished).toHaveBeenCalledBefore(reply);
+      expect(reply).toHaveBeenCalledOnce();
+      expect(reply).toHaveBeenCalledWith({ chatId: -100123, messageId: 7 }, expect.stringMatching(/^Ya en Chollista:[^]*Freidora[^]*Báscula[^]*afiliado/), { noPreview: true });
+      expect(queue.sendToReview).not.toHaveBeenCalled();
+      expect(queue.publishChannelProduct).not.toHaveBeenCalled();
+    });
+
+    it("si un enlace no se ve en el texto, no adivina de qué producto habla cada línea", async () => {
+      const { queue, reply } = await auto({ text: `Freidora de aire Cecotec\n${one}\nBáscula de cocina digital aquí`, links: [one, "https://www.amazon.es/Bascula-Digital-Cocina/dp/B0CANAL002"] });
+      expect(names(queue)).toEqual([["B0CANAL001", null], ["B0CANAL002", "Bascula Digital Cocina"]]);
+      expect(queue.sendToReview).toHaveBeenCalledWith(expect.anything(), "B0CANAL001", ["producto_sin_nombre"]);
+      expect(reply).toHaveBeenCalledWith(expect.anything(), expect.stringMatching(/\(ref\. B0CANAL001\)$/), { noPreview: true });
+    });
+
+    it("aparta los temas excluidos sin perder el resto", async () => {
+      const text = `Vaper desechable\n${one}\nBáscula de cocina digital\n${two}`;
+      expect(names((await auto({ text, links: [one, two] })).queue)).toEqual([["B0CANAL002", "Báscula de cocina digital"]]);
+      const hidden = await auto({ text: "Vaper desechable y más cosas", links: [one, two] });
+      expect(hidden.queue.skip).toHaveBeenCalledWith(expect.anything(), ["tema_excluido"]);
+      expect(hidden.queue.publishChannelProducts).not.toHaveBeenCalled();
+    });
+
+    it("deja en la cola lo que se queda fuera por el límite, y no contesta si no hay nada que enseñar", async () => {
+      const item = (asin: string, outcome: "limit" | "blocked") => ({ asin, outcome, slug: null, name: null });
+      const result = (...items: SeveralResult["items"]) => ({ publishChannelProducts: async () => ({ outcome: "done" as const, items, replyTo: { chatId: -1, messageId: 7 } }) });
+      const limited = await auto({ text: "", links: [one, two] }, result(item("B0CANAL001", "limit"), item("B0CANAL002", "limit")));
+      expect(limited.queue.sendToReview).toHaveBeenCalledWith(expect.anything(), null, ["limite_diario"]);
+      expect(limited.reply).not.toHaveBeenCalled();
+      const blocked = await auto({ text: "", links: [one, two] }, result(item("B0CANAL001", "blocked"), item("B0CANAL002", "blocked")));
+      expect(blocked.queue.skip).toHaveBeenCalledWith(expect.anything(), ["producto_no_activo"]);
+      expect(blocked.reply).not.toHaveBeenCalled();
+      const changed = await auto({ text: "", links: [one, two] }, { publishChannelProducts: async () => ({ outcome: "outdated", items: [], replyTo: null }) });
+      expect(changed.queue.skip).not.toHaveBeenCalled();
+      expect(changed.queue.sendToReview).not.toHaveBeenCalled();
+    });
+
+    it("la respuesta cabe en un mensaje de Telegram aunque traiga veinte", async () => {
+      const links = Array.from({ length: 20 }, (_, i) => `https://www.amazon.es/${"Cafetera-express-automatica-".repeat(4)}x/dp/B0CANAL0${10 + i}`);
+      const { queue, reply } = await auto({ text: links.join("\n"), links });
+      expect(names(queue)).toHaveLength(20);
+      const [[, sent]] = reply.mock.calls as unknown as [[unknown, string]];
+      expect(sent.length).toBeLessThan(4096);
+    });
+
+    it("encuentra cada enlace aunque uno sea el principio de otro", () => {
+      const text = "amzn.to/abc y https://amzn.to/ab.";
+      expect(visibleSpans(text, ["https://amzn.to/ab", "https://amzn.to/abc"])?.map((s) => text.slice(s.start, s.end))).toEqual(["https://amzn.to/ab", "amzn.to/abc"]);
+      expect(visibleSpans(text, ["https://amzn.to/a"])).toBeNull();
+    });
+
+    it("al contestar a la pregunta con un nombre por línea, cada producto recibe el suyo", () => {
+      const post = parseTelegramUpdate({ update_id: 1, channel_post: { message_id: 9, date: 1, chat: { id: -1, type: "channel" }, text: "1. Báscula de cocina\n2. Freidora de aire", reply_to_message: { text: "Me faltan (ref. B0CANAL001 B0CANAL002)" } } });
+      expect(post).toMatchObject({ links: ["https://www.amazon.es/B%C3%A1scula-de-cocina/dp/B0CANAL001", "https://www.amazon.es/Freidora-de-aire/dp/B0CANAL002"] });
+    });
   });
 
   it("si el canal exige revisión, el mensaje espera en la cola", async () => {
