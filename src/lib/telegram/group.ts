@@ -6,7 +6,7 @@
  */
 import { checkName, guessCategory, productName, productSlug } from "./group-rules";
 import { askedProduct, askName, badName, productReply, type Reply } from "./replies";
-import { isAmazonHost, isShortLink, linkedProducts } from "./short-links";
+import { isAmazonHost, isShortLink, linkedProducts, looksLikeAmazon } from "./short-links";
 import type { GroupMessage } from "./update";
 
 export type GroupOutcome = "published" | "existing" | "needs_name" | "blocked" | "limit" | "duplicate" | "unauthorized";
@@ -40,8 +40,10 @@ const isGenericShort = (link: string) => new URL(link).hostname === "bit.ly";
 export async function handleGroupMessage(m: GroupMessage, deps: GroupDeps): Promise<void> {
   const links = m.links.filter((l) => isAmazonHost(l) || isShortLink(l));
   const askedFor = links.length === 0 && m.replyToBot ? askedProduct(m.replyToBot) : null;
-  if (links.length === 0 && !askedFor) return;
+  const lookalike = links.length === 0 && !askedFor && m.links.some(looksLikeAmazon);
+  if (links.length === 0 && !askedFor && !lookalike) return;
   if (!(await deps.active(m.chatId))) return;
+  if (lookalike) return deps.reply(m, TEXT.unknown);
 
   let asin: string;
   let name: string | null;

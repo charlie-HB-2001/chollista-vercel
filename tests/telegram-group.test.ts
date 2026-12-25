@@ -63,6 +63,24 @@ describe("grupo de Telegram", () => {
     expect(other.reply).not.toHaveBeenCalled();
   });
 
+  it("admite los enlaces link.amazon, y no confunde su código con un producto", async () => {
+    redirect(named);
+    const short = "https://link.amazon/B0bqTNTqz";
+    expect((await run(msg({ links: [short] }))).publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ asin: ASIN }));
+    redirect("https://ejemplo.com/otra");
+    const lost = await run(msg({ links: ["https://link.amazon/B0ABCDEFGH"] }));
+    expect(lost.publish).not.toHaveBeenCalled();
+    expect(lost.text).toMatch(/No reconozco ese enlace/);
+  });
+
+  it("avisa, sin abrirlo, de un enlace desconocido que parece de Amazon", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    for (const link of ["https://amzlinks.in/x", "https://amzn.asia/d/x", "https://www.amazon-ofertas.net/x"]) expect((await run(msg({ links: [link] }))).text, link).toMatch(/No reconozco ese enlace/);
+    expect((await run(msg({ links: ["https://amzlinks.in/x"] }), { active: async () => false })).reply).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("explica lo que no puede publicar", async () => {
     expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/Amazon España/);
     expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toMatch(/uno en uno/);

@@ -9,7 +9,7 @@ import { amazonProductUrl } from "../amazon";
 import { parseAmazonUrl, type AmazonUrl } from "../catalog/validators";
 
 /** Únicos servidores a los que se pregunta. Los enlaces llegan de fuera: ampliar la lista con cuidado. */
-const HOSTS = new Set(["amzn.to", "amzn.eu", "a.co", "amzlink.to", "r.amzlink.to", "bit.ly"]);
+const HOSTS = new Set(["amzn.to", "amzn.eu", "a.co", "link.amazon", "amzlink.to", "r.amzlink.to", "bit.ly"]);
 const MAX_HOPS = 3;
 const MAX_LINKS = 5;
 const TIMEOUT_MS = 4000;
@@ -24,6 +24,9 @@ function shortUrl(raw: string): URL | null {
 
 /** Cualquier página de Amazon, también de otros países. */
 export const isAmazonHost = (raw: string): boolean => URL.canParse(raw) && /(^|\.)amazon\.[a-z.]{2,6}$/.test(new URL(raw).hostname);
+
+/** Su nombre recuerda a Amazon, pero no es suyo o no se conoce: nunca se abre, solo sirve para avisar a quien lo envía. */
+export const looksLikeAmazon = (raw: string): boolean => URL.canParse(raw) && /(^|[.-])(?:amazon|amzn|amzl)/.test(new URL(raw).hostname);
 
 export const isShortLink = (raw: string): boolean => shortUrl(raw) !== null;
 

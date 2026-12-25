@@ -19,7 +19,7 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 | Filtro | En el grupo, el bot | En un canal, el mensaje |
 |---|---|---|
 | Grupo o canal autorizado en `/admin/fuentes` | Calla | No se guarda |
-| Lleva un enlace | Calla | Se descarta |
+| Lleva un enlace de Amazon, largo o corto (`amzn.to`, `amzn.eu`, `a.co`, `link.amazon`, `amzlink.to`, `bit.ly`) | Calla. Si parece de Amazon pero no se conoce, pide el enlace correcto, sin abrirlo | Se descarta |
 | Es una ficha de amazon.es | Pide el enlace correcto | Queda en la cola |
 | Es un solo producto | Pide enviarlos de uno en uno | Queda en la cola |
 | No dice que esté agotado | — | Se descarta |
