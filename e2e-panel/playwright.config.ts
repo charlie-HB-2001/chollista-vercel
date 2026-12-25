@@ -18,5 +18,5 @@ export default defineConfig({
     screenshot: "only-on-failure",
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
-  webServer: { command: `npm start -- -p ${port}`, cwd: "..", url: `http://localhost:${port}/admin/entrar`, reuseExistingServer: false },
+  webServer: { command: `npm start -- -p ${port}`, cwd: "..", url: `http://localhost:${port}/admin/entrar`, reuseExistingServer: false, env: { NODE_OPTIONS: "--import ./e2e-panel/telegram-falso.mjs" } },
 });

@@ -88,6 +88,7 @@ RLS está activo en todas las tablas. La base de datos aplica estos permisos aun
 | `sources`, `affiliate_links` | Nada | Nada | Lee | Todo |
 | `source_events`, `automation_logs` | Nada | Nada | Lee | Lee |
 | `creators`, `admin_users` | Nada | Nada | Nada | Todo |
+| `bot_alerts` | Nada | Nada | Nada | Lee y enciende o apaga |
 | `audit_log` | Nada | Nada | Nada | Lee |
 
 - El público ve un producto si está activo y, además, está en Favoritos o ha llegado a ser chollo. Es la misma regla que decide qué fichas tiene la web.
@@ -166,4 +167,4 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
 - Supabase entrega como mucho 1000 filas por lectura y no avisa. Toda lectura que pueda pasar de ahí usa `allRows` (`src/lib/all-rows.ts`).
 - Las fichas llegadas de Telegram no se preparan al compilar: se generan en su primera visita.
 - El buscador lee `/buscador.json`, que se pide al entrar en la caja. No se incluye en las páginas.
-- Pendiente para cuando haya claves de la API de Amazon: `amazon-api.ts` consulta el catálogo entero de una vez, a unos 10 productos por segundo, y repite la consulta al añadir un producto. Con cientos de productos hay que repartirla antes de activarla.
+- Los precios de Amazon se piden por tandas y ninguna página espera a Amazon (`src/lib/amazon-prices.ts`). Al añadir un producto solo se pregunta por él. Con el límite inicial de Amazon (8640 peticiones al día, de 10 productos cada una) se pueden renovar cada hora hasta unos 3600 productos: con más, subir `REFRESH_AFTER`.

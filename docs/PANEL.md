@@ -14,18 +14,24 @@ Qué se ve en la web:
 
 | Pantalla | Dirección | Para qué |
 |---|---|---|
-| Resumen | `/admin` | Pendientes, recuentos y últimos errores |
+| Resumen | `/admin` | Lo pendiente para hoy y lo que puede esperar, recuentos, productos nuevos de hoy, de ayer o de la semana, y últimos errores |
+| Buscar | `/admin/buscar` | Productos y chollos a la vez, desde la barra de cualquier pantalla. Un enlace de Amazon o un ASIN abre su producto |
 | Preparar enlaces | `/admin/preparar` | Pegar muchos enlaces de Amazon de una vez, copiarlos con la etiqueta propia y publicarlos en Favoritos |
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
+| Editar varios productos | `/admin/productos/varios` | Corregir nombre, marca, categoría, estado, descripción y palabras clave de hasta 50 productos y guardarlo todo de una vez |
+| Completar fichas | `/admin/completar` | Qué le falta a cada producto y cuáles parecen repetidos |
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar. Filtra por origen (panel, grupo o canal) y por los más recientes |
+| Ordenar Favoritos | `/admin/favoritos/ordenar` | Subir y bajar los de cada categoría y elegir cuáles pueden salir en la portada, sin escribir números |
 | Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
 | Pulsaciones | `/admin/pulsaciones` | Cuántas veces se ha pulsado «Ver en Amazon», por producto y por página |
+| Mensaje para grupos | `/admin/mensaje` | Escribir un texto con varios productos para pegarlo en un grupo o en un canal |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
 | Enlaces de afiliado | `/admin/enlaces` | Ver la dirección de cada producto y registrarla |
 | Automatizaciones | `/admin/automatizaciones` | Últimas ejecuciones y fallos |
-| Auditoría | `/admin/auditoria` | Quién ha cambiado qué. También al pie de cada ficha. Solo propietario |
+| Ayuda | `/admin/ayuda` | Guía corta para usar el panel, sin tecnicismos. Si cambia una pantalla, hay que cambiarla también |
+| Auditoría | `/admin/auditoria` | Quién ha cambiado qué, y deshacer cambios. También al pie de cada ficha. Solo propietario |
 | Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
 | Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
 
@@ -48,6 +54,73 @@ En «Preparar enlaces» se pegan hasta 50 enlaces de Amazon España, largos o co
 - Un producto retirado, en borrador o con el enlace sin comprobar no se publica desde aquí: se cambia en su ficha.
 - Los enlaces copiados son para la web y para los canales dados de alta en la cuenta de Afiliados.
 - Lo pegado se conserva en la pestaña hasta vaciarlo, para poder ir y volver de la aplicación de Amazon en el móvil.
+
+### Editar muchos productos a la vez
+
+En «Productos», «Editar varios» abre la misma lista, con los mismos filtros, y cada campo se corrige ahí mismo. También se pueden marcar varios y ponerles la misma categoría o el mismo estado; «La que sugiere el nombre» usa las mismas palabras que la [publicación automática](GRUPO.md).
+
+- Solo se envían los campos que han cambiado. Si alguno no vale, no se guarda ninguno y se señala cuál.
+- Si otra persona ha cambiado un producto mientras tanto, ese no se guarda y los demás sí.
+- Si el nombre lleva una marca conocida, o palabras de una categoría, y ese dato falta, se ofrece rellenarlo en todos a la vez. Se revisa antes de guardar. Las marcas salen del catálogo y de una lista corta (`src/lib/admin/brands.ts`); «para Garmin» o «compatible con Samsung» no cuentan.
+- El cambio de categoría pasa también a su Favorito y a sus chollos, igual que en la ficha.
+- Al salir con cambios sin guardar, pregunta antes.
+
+### Fichas incompletas y productos repetidos
+
+«Completar fichas» cuenta los productos sin comprobar, con la descripción automática, en «Otros», sin marca o sin palabras clave. Cada fila abre esos productos en «Editar varios». El mismo filtro, «Ficha», está en «Productos». Lo archivado y lo descartado no cuenta.
+
+Los posibles duplicados salen de comparar nombres, no de mirar Amazon: dos ASIN distintos con casi las mismas palabras y las mismas cifras. Decide una persona:
+
+- **Archivar este:** deja de verse en la web y Telegram no puede volver a publicarlo. Se recupera cambiando su estado en la ficha.
+- **Son distintos:** se anota «Distinto de …» en las notas internas del primero y la pareja no vuelve a salir. Borrar esa línea lo deshace.
+
+### Lo que ha entrado hoy
+
+El resumen enseña los productos nuevos de hoy, de ayer o de los últimos 7 días (en hora de Madrid), de dónde ha venido cada uno y qué le falta. «Desactivar» lo quita de Favoritos sin salir de ahí, y Telegram no puede volver a publicarlo. «Corregirlos a la vez» los abre en «Editar varios». El mismo filtro, «Alta», está en «Productos».
+
+### Buscar desde cualquier pantalla
+
+El buscador de la barra superior (la lupa, en el móvil) mira a la vez en productos y chollos. Si se pega un enlace de Amazon España, largo o corto, o un ASIN, se abre directamente su producto. Si no está en el catálogo, ofrece llevarlo a «Preparar enlaces». De un enlace corto solo se lee a qué dirección lleva: Amazon no se abre.
+
+### Instalar el panel en el móvil y usar «Compartir»
+
+El panel se instala aparte de la web. En Android, con Chrome: abrir `/admin`, menú, «Añadir a pantalla de inicio», «Instalar». Desde entonces «Panel Chollista» sale en el menú «Compartir» de cualquier aplicación. Al compartir un producto desde Amazon se abre «Preparar enlaces» con ese producto ya preparado, y solo falta revisar el nombre y publicarlo. No se publica nada solo.
+
+- El iPhone deja instalarlo, pero [no permite que una web aparezca en «Compartir»](https://caniuse.com/mdn-manifests_webapp_share_target): allí se copia el enlace y se pulsa «Pegar».
+- Lo compartido se va sumando a la lista de la pestaña hasta pulsar «Vaciar».
+- Si la sesión ha caducado, después de entrar se vuelve a la página que se había pedido, con el enlace. Pasa igual al abrir cualquier dirección del panel sin sesión.
+- El archivo es `public/panel.webmanifest`. Está fuera de `/admin` porque el navegador lo pide sin la sesión.
+
+### Deshacer cambios
+
+En «Auditoría» y al pie de cada ficha, el propietario marca uno o varios cambios (hasta 50) y los deshace a la vez. Sirve, por ejemplo, si se ha puesto la categoría equivocada a muchos productos.
+
+- Se pueden deshacer las correcciones de textos, categoría, estado, orden y visibilidad de productos, Favoritos, chollos y categorías. Lo que no tiene casilla no se deshace desde aquí: altas, borrados, ASIN, verificación del enlace, canales y accesos.
+- Un chollo pausado o retirado vuelve a publicarse solo si su producto está activo, su enlace está comprobado, la fecha no ha pasado y su creador no ha retirado el mensaje.
+- Si un campo se ha vuelto a cambiar después, ese registro no se toca y se avisa.
+- Deshacer también queda anotado en la auditoría, así que se puede deshacer a su vez.
+
+### Cambiar los marcados
+
+En «Chollos» y «Favoritos», al marcar filas aparece abajo una barra para cambiarlas a la vez: fecha de fin y estado en los chollos; activar, desactivar y destacar en los Favoritos.
+
+- Para publicar un chollo valen las mismas normas que en su ficha: producto activo, enlace verificado y fecha sin pasar. Si se elige también una fecha nueva, cuenta la nueva.
+- El que no se pueda cambiar se queda marcado con el motivo en su fila. Los demás se guardan.
+- Cada cambio sale en la auditoría por separado y se puede deshacer allí.
+
+### Un mensaje con varios productos
+
+«Mensaje para grupos» escribe un texto con los productos marcados en «Favoritos» o «Chollos», o con lo que ha entrado hoy, ayer o en 7 días. Se copia, se abre en WhatsApp o se comparte desde el móvil.
+
+- Lleva a las fichas de Chollista, no a Amazon, y no dice precios.
+- Solo entra lo que se ve en la web en ese momento, hasta 15 productos.
+- No envía nada: lo manda una persona. Los retoques no se guardan.
+
+### Con miles de productos
+
+Al elegir un producto en «Crear chollo», «Cola de revisión» y «Favoritos» se puede escribir parte del nombre o el ASIN. La lista enseña como mucho 100; si solo queda uno, se elige solo.
+
+Medido el 2026-12-25 con 3000 productos en una base de datos local: las pantallas principales del panel responden en unos 0,3 segundos como mucho.
 
 ### De un mensaje a un chollo
 

@@ -3,6 +3,7 @@
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
 import { createContext, startTransition, useActionState, useContext, useId, useState } from "react";
 import type { ActionState } from "@/lib/admin/forms";
+import { normalize } from "@/lib/format";
 import { buttonClass } from "../button";
 
 export type FormAction = (state: ActionState | null, form: FormData) => Promise<ActionState>;
@@ -142,6 +143,66 @@ export function SelectField({ name, label, hint, className, options, suggested, 
           items(options)
         )}
       </select>
+    </Frame>
+  );
+}
+
+const MAX_SHOWN = 100;
+
+/** Desplegable de una lista larga con un buscador encima. Si solo queda una opción, se elige sola. */
+export function SearchSelectField({ name, label, hint, className, options, suggested, defaultValue = "", placeholder }: FieldProps & { options: Option[]; suggested?: { label: string; options: Option[] }; defaultValue?: string; placeholder: string }) {
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(defaultValue);
+  const matching = (text: string) => {
+    const words = normalize(text).split(/\s+/).filter(Boolean);
+    return options.filter((o) => words.every((w) => normalize(o.label).includes(w)));
+  };
+  const found = matching(query);
+  // La elegida puede haber salido de la lista al guardar.
+  const value = options.some((o) => o.value === selected) ? selected : "";
+  const first = suggested?.options ?? [];
+  const shown = found.filter((o) => !first.some((s) => s.value === o.value)).slice(0, MAX_SHOWN);
+  const current = [...first, ...shown].some((o) => o.value === value) ? undefined : options.find((o) => o.value === value);
+  const count = query.trim() ? (found.length === 0 ? "Ninguno coincide." : `${found.length} ${found.length === 1 ? "coincide" : "coinciden"}.`) : "";
+  const cut = shown.length === MAX_SHOWN ? `Se enseñan ${MAX_SHOWN}: escribe más para encontrar otros.` : "";
+  const help = [hint, count, cut].filter(Boolean).join(" ");
+  const { error, attributes } = useField(name, help);
+  const items = (list: Option[]) =>
+    list.map((o) => (
+      <option key={o.value} value={o.value}>
+        {o.label}
+      </option>
+    ));
+  return (
+    <Frame id={attributes.id} label={label} hint={help} error={error} className={className}>
+      <div className="flex flex-wrap gap-2">
+        {/* Sin `name`: no se envía. Intro no envía el formulario a medias. */}
+        <input
+          type="search"
+          aria-label={`Buscar en la lista: ${label}`}
+          placeholder="Buscar por nombre o ASIN"
+          value={query}
+          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            const only = e.target.value.trim() ? matching(e.target.value) : [];
+            if (only.length === 1) setSelected(only[0].value);
+          }}
+          className={`h-11 min-w-0 flex-1 basis-44 md:h-10 ${control} ${border()}`}
+        />
+        <select {...attributes} value={value} onChange={(e) => setSelected(e.target.value)} className={`h-11 min-w-0 flex-[2] basis-64 md:h-10 ${control} ${border(error)}`}>
+          <option value="">{placeholder}</option>
+          {current && items([current])}
+          {first.length > 0 ? (
+            <>
+              <optgroup label={suggested!.label}>{items(first)}</optgroup>
+              <optgroup label="Todos">{items(shown)}</optgroup>
+            </>
+          ) : (
+            items(shown)
+          )}
+        </select>
+      </div>
     </Frame>
   );
 }

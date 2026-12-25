@@ -41,7 +41,7 @@ export function checkName(raw: string): NameCheck {
   const plain = normalize(name);
   if (blocked.test(plain)) return { ok: false, reason: "topic" };
   const words = plain.split(/[^a-z0-9]+/).filter((w) => /[a-z]{2}/.test(w));
-  const bad = name.length < MIN_NAME || name.length > MAX_NAME || words.length < 2 || /[?¿!¡]/.test(name) || hasLink(name) || CONTACT.test(plain) || PRICE_CLAIM.test(plain);
+  const bad = name.length < MIN_NAME || name.length > MAX_NAME || words.length < 2 || /[?¿!¡]/.test(name) || hasLink(name) || CONTACT.test(plain) || PRICE_CLAIM.test(plain.replace(/\b100 ?%/g, ""));
   return bad ? { ok: false, reason: "invalid" } : { ok: true, name: name[0].toUpperCase() + name.slice(1) };
 }
 
@@ -57,8 +57,19 @@ export function nameInUrl(url: string): string | null {
 }
 
 /** Palabras de conversación o de anuncio: si aparecen, la frase no es el nombre de un producto. */
-const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buenas|gracias|mirad?|miren|esto|esta|este|estos|estas|eso|me|os|nos|te|se|yo|tu|he|ha|hay|es|son|tengo|tienes?|compro|comprar|compra|comprado|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|opinais|enlace|link|aqui|amazon|precio|minimo|historico|hoy|ahora|publicidad|publi|disponible|envio|resenas?|valoraciones|ultimas?|bajada|bajon|brutal|increible|ventas|canal|unete|suscribete)\b/;
-const PRICE = /(?:(?<!\p{L})(?:antes|ahora|por|de|a|solo|desde)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*\d+\s*%)/giu;
+const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buen[oa]s|gracias|saludos?|abrazos?|feliz|felices|mirad?|miren|vistazo|esto|esta|este|estos|estas|eso|que|me|os|nos|te|se|yo|tu|mi|mis|lo|nuestr[oa]s?|todos|he|ha|hay|es|son|era|tengo|tiene|teneis|tienes?|uso|usado|encanta|gusta|mola|ideal|genial|perfect[oa]|pasada|locura|compro|comprar|compra|comprado|regalado|regalar|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|recomendable|opinais|opiniones|estrellas|enlace|link|aqui|amazon|precio|calidad precio|minimo|historico|hoy|ayer|ahora|publicidad|publi|disponible|envio|vendido|codigo|tramitar|resenas?|valoracion(?:es)?|ultimas?|bajada|bajon|brutal|increible|ventas|canal|grupo|unete|suscribete|anade|anadir|anadid|producto|articulo|quedamos|quedais|quedar|llamad|llamame|llamadme|llamar|vemos|vienes?|venis)\b/;
+/** Nombres de productos que contienen alguna de esas palabras. */
+const NOT_CHATTY = /\btp[ -]?link\b|\bamazon (?=basics|echo|fire|kindle|essentials|eero|smart)|\b(?:de|para) amazon$|\bcompra (?=plegable|con ruedas|reutilizable)|\bde la compra\b|\bpara (?:el )?te\b|\bde te\b|\bte (?=verde|negro|rojo|matcha|blanco)|\bmi (?=band|smart|box|tv)|\bmulti ?canal\b/g;
+/** «100 %» habla de la composición, no de un descuento. */
+const PRICE = /(?:(?<!\p{L})(?:antes|ahora|por|de|a|solo|desde|pvpr?:?)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*(?!100\s*%)\b\d+\s*%(?:\s*(?:dto|dcto|descuento)\b\.?)?)/giu;
+
+/** Lo que se dice antes de nombrar un producto: «Quiero esta…», «Mirad qué…», «Producto:». */
+const LABEL = /^(?:producto|articulo|nombre|titulo|anade|anadir|anadid|enlace)\s*:\s*/;
+const GREETING = /^(?:hola|buen[oa]s(?: (?:dias|tardes|noches))?)(?: a todos)?[\s,.!]+/;
+const LEAD = /^(?:(?:yo |me )?(?:quiero|quisiera|queria|busco|necesito|compro|gustaria|interesa|recomiendo)|(?:os|te) (?:paso|dejo|recomiendo|comparto)|mirad?|anade|anadid|anadir|he visto|he encontrado) (?:(?:este|esta|estos|estas|un|una|unos|unas|el|la|los|las) )?/;
+/** Ningún producto empieza así: es un trozo de frase. */
+const MID_SENTENCE = /^(?:para|con|de|por|en|muy|mas|tan|y|o|si|no|ya|al?|pero|porque|como|cuando)\b/;
+const LINKING = new Set(["de", "del", "la", "el", "los", "las", "un", "una", "para", "por", "con", "sin", "en", "y", "o", "a", "al"]);
 
 const ENOUGH = 25;
 const MAX_FROM_TEXT = 80;
@@ -73,6 +84,29 @@ function shortTitle(line: string): string {
   return title.length <= MAX_FROM_TEXT ? title : title.slice(0, MAX_FROM_TEXT + 1).replace(/\s+\S*$/, "");
 }
 
+/** Quita de una línea lo que no es el nombre. `loose` si ha habido que interpretar la frase. */
+function trimLine(line: string): { text: string; loose: boolean } {
+  // Sin tildes ni mayúsculas mide lo mismo, así que las posiciones valen para el original.
+  let text = line.normalize("NFC").replace(/#\S+/g, " ").replace(/^\s*[([][^)\]]*[)\]]/, " ").replace(/^[^\p{L}\p{N}]+/u, "").replace(/[!¡]+\s*$/, "");
+  let loose = text.trim() !== line.trim() && /[!¡]/.test(line);
+  const cut = (pattern: RegExp) => {
+    const plain = normalize(text);
+    const found = plain.length === text.length ? pattern.exec(plain) : null;
+    if (found) text = text.slice(found[0].length);
+    return found !== null;
+  };
+  cut(LABEL);
+  loose = cut(GREETING) || loose;
+  loose = cut(LEAD) || loose;
+  // «Mira lo que he encontrado: Freidora…»
+  const colon = text.indexOf(": ");
+  if (colon > 0 && chatty(text.slice(0, colon))) return { text: text.slice(colon + 2), loose: true };
+  return { text, loose };
+}
+
+const chatty = (text: string) => CHATTY.test(normalize(text).replace(NOT_CHATTY, " "));
+const meaningful = (name: string) => normalize(name).split(/[^a-z0-9]+/).filter((w) => w && !LINKING.has(w)).length;
+
 /**
  * Primera línea de un mensaje que parece el nombre de un producto. Ante la duda, null.
  * También vale para los reenviados: solo se toma el nombre corto del producto, nada de lo que escribe quien lo publicó.
@@ -80,8 +114,12 @@ function shortTitle(line: string): string {
 export function nameInText(text: string): string | null {
   for (const line of text.split(/\n+/)) {
     const clean = line.replace(/(?:https?:\/\/|\b(?:www\.|amzn\.|amzlink\.|amzlinks\.|link\.amazon|amazon\.))\S+/gi, " ").replace(PRICE, " ");
-    const check = checkName(shortTitle(clean.trim()));
-    if (check.ok && !CHATTY.test(normalize(check.name)) && check.name.split(" ").length >= 3) return check.name;
+    const { text: rest, loose } = trimLine(clean.trim());
+    const check = checkName(shortTitle(rest.trim()));
+    if (!check.ok || chatty(check.name) || MID_SENTENCE.test(normalize(check.name))) continue;
+    // Con pocas palabras, o si viene de una frase, tiene que nombrar algo conocido: «cafetera Philips» sí, «regalo para el abuelo» no.
+    const enough = loose ? meaningful(check.name) >= 3 : check.name.split(" ").length >= 3;
+    if (enough || guessCategory(check.name) !== "otros") return check.name;
   }
   return null;
 }
@@ -107,17 +145,23 @@ export const productSlug = (name: string | null, asin: string): string | null =>
 
 /** Palabras que deciden la categoría. Gana la que tenga más; con empate, la primera. */
 const CATEGORY_WORDS: [CategoryId, RegExp][] = [
-  ["ninos-familia", /\b(?:bebes?|ninos?|ninas?|infantil(?:es)?|juguetes?|lego|playmobil|puzzles?|munecas?|peluches?|panales|biberon(?:es)?|chupetes?|carrito de bebe|juego de mesa|play doh|plastilinas?|hot wheels|barbie|juegos? de construccion|juegos? de cartas|triciclos?|disfraz(?:es)?)\b/g],
-  ["cocina", /\b(?:cocina|sarten(?:es)?|ollas?|cafeteras?|cafe|batidoras?|freidoras?|horno|cuchillos?|vajillas?|platos|vasos?|tazas?|botellas?|termos?|tuppers?|fiambreras?|microondas|tostadoras?|hervidor|molde|bascula de cocina|mandolinas?|embutidos|picadoras?|ralladores?|sandwicheras?|cubiertos|tabla de (?:cortar|descongelacion)|especias|delantal(?:es)?)\b/g],
-  ["belleza", /\b(?:maquillaje|serum|crema facial|crema hidratante|labial(?:es)?|pintalabios|rimel|perfumes?|colonias?|esmalte|mascarilla facial|protector solar|contorno de ojos|(?<!depiladora |afeitadora )facial(?:es)?|cream|crema de manos|hidratantes?|mascarilla(?! (?:ffp2|quirurgica|higienica|capilar))|vinyl ink)\b/g],
-  ["cuidado-personal", /\b(?:champu|gel de ducha|desodorantes?|cepillo de dientes|dental(?:es)?|dentifrico|afeitadoras?|afeitar|depiladoras?|cortapelos|secador de pelo|plancha de pelo|irrigador|compresas|tampones|masajeador(?:es)?|cuero cabelludo|cabello|capilar(?:es)?|recortadoras?|oneblade|oral b|cepillo electrico(?! (?:de limpieza|limpiador))|maquinillas?)\b/g],
-  ["basicos-casa", /\b(?:detergentes?|suavizantes?|lavavajillas|papel higienico|papel de cocina|lejia|bolsas de basura|pilas|limpiahogar|capsulas de lavadora|quitamanchas|toallitas|dodot|ariel|fairy|servilletas|ambientador(?:es)?)\b/g],
-  ["limpieza-hogar", /\b(?:aspirador(?:a|as|es)?|cepillos? (?:\w+ )?de limpieza|fregonas?|escobas?|mopas?|plancha de vapor|almohadas?|sabanas|edredon(?:es)?|mantas?|toallas?|lamparas?|cortinas?|alfombras?|organizador(?:es)?|perchas?|estanterias?|humidificador|ventilador(?:es)?|calefactor(?:es)?|herramientas?|taladro|microfibra|plumeros?|cepillos para juntas|limpiacristales|limpiador(?:es)?|cubo|tendederos?|quitapelusas)\b/g],
-  ["tecnologia", /\b(?:auriculares|cargador(?:es)?|cables?|usb|bluetooth|wifi|moviles|movil|smartphones?|iphone|samsung|xiaomi|tablets?|portatil(?:es)?|ordenador(?:es)?|monitor(?:es)?|teclados?|raton|altavoz|altavoces|televisor(?:es)?|smart tv|camaras?|smartwatch|powerbank|ssd|disco duro|memoria|videojuegos?|consolas?|nintendo|playstation|xbox|mando|bateria externa|mah|fire tv|chromecast|proyector(?:es)?|router|impresoras?|webcam|microfonos?|kindle|echo dot|reloj inteligente|enchufes? inteligentes?|bombillas? inteligentes?|arrancador(?:es)?)\b/g],
+  ["ninos-familia", /\b(?:bebes?|ninos?|ninas?|infantil(?:es)?|juguetes?|lego|playmobil|puzzles?|munecas?|peluches?|panales|biberon(?:es)?|chupetes?|carrito de bebe|juego de mesa|play doh|plastilinas?|hot wheels|barbie|juegos? de construccion|juegos? de cartas|triciclos?|disfraz(?:es)?|monopoly|parchis|escolar(?:es)?|patinete infantil|trona|cunas?|cochecito|silla de (?:coche|paseo)|teledirigid[oa]s?|rotuladores lavables|ceras lavables|crayola|nenuco|pinypon|nerf|funko|sonajeros?|mordedor(?:es)?|vigilabebes|orinal|andador|bebe toallitas|toallitas (?:de |para )?bebe|cuentos?|play mat|correpasillos|peppa|patrulla canina|disney|pokemon|marioneta|bloques magneticos|sin pedales|cartas mattel|tren de madera|brio)\b/g],
+  ["cocina", /\b(?:cocina|sarten(?:es)?|ollas?|cafeteras?|cafe|batidoras?|freidoras?|horno|cuchillos?|vajillas?|platos|vasos?|tazas?|botellas?|termos?|tuppers?|fiambreras?|microondas|tostadoras?|hervidor|molde|bascula de cocina|mandolinas?|embutidos|picadoras?|ralladores?|sandwicheras?|cubiertos|tabla de (?:cortar|descongelacion)|especias|delantal(?:es)?|bateria de cocina|bascula (?:digital )?de alimentos|robot de cocina|aceiteras?|wok|exprimidor(?:es)?|escurridor(?:es)?|escurreplatos|cuberteria|licuadoras?|panificadora|bandejas?|fuente de cristal|pyrex|nespresso|dolce gusto|paellas?|paellera|abrelatas|sacacorchos|envasadora|copas?|plancha de asar|grill|barbacoa|afilador(?:es)?|cazos?|cacerolas?|cazuelas?|sartenes|espatulas?|cucharones|cucharas?|tenedores|jarras?|cantimploras?|tetera|yogurtera|heladera|gofrera|amasadora|vitroceramica|induccion|portavelas de cocina|especieros?|rallador|pelador(?:es)?|moldes|tazones?|cuencos?|ensaladera|manteles?|cafetera italiana|molinillo|hervidores|tarros?|hermetic[oa]s?|maquina de (?:hacer )?pasta|bol(?:es)?|colador(?:es)?|dispensador de agua|machacador|prensa ?ajos)\b/g],
+  ["belleza", /\b(?:maquillaje|serum|crema facial|crema hidratante|labial(?:es)?|pintalabios|rimel|perfumes?|colonias?|esmalte|mascarilla facial|protector solar|contorno de ojos|(?<!depiladora |afeitadora )facial(?:es)?|cream|crema de manos|hidratantes?|mascarilla(?! (?:ffp2|quirurgica|higienica|capilar))|vinyl ink|sombras? de ojos|mascara de pestanas|pestanas|base de maquillaje|agua micelar|antiarrugas|antiedad|brochas|pintaunas|esmaltes|corporal|barra de labios|labios|corrector|colorete|iluminador|limpiador facial|cerave|acido hialuronico|retinol|vitamina c serum|tonico facial|exfoliante|contorno|manicura|perfume|bronceador|autobronceador|desmaquillante|la roche posay|crema nivea|manos y unas|unas|crema (?:de )?(?:dia|noche)|parches de colageno|colageno facial)\b/g],
+  ["cuidado-personal", /\b(?:champu|gel de ducha|desodorantes?|cepillo de dientes|dental(?:es)?|dentifrico|afeitadoras?|afeitar|depiladoras?|cortapelos|secador de pelo|plancha de pelo|irrigador|compresas|tampones|masajeador(?:es)?|cuero cabelludo|cabello|capilar(?:es)?|recortadoras?|oneblade|oral b|cepillo electrico(?! (?:de limpieza|limpiador))|maquinillas?|dientes|colutorio|enjuague bucal|cortar el pelo|corta ?barbas|barbero|secador(?! de (?:ropa|manos))|bascula de bano|bascula (?:grasa|corporal)|cuchillas|gillette|champus|acondicionador|rizador|alisador|pistola de masaje|cera depilatoria|epilador|jabon de manos|gel de bano|compresa|copa menstrual|colgate|blanqueador dental|sensodyne|oral-b|listerine|depilacion)\b/g],
+  ["basicos-casa", /\b(?:detergentes?|suavizantes?|lavavajillas|papel higienico|papel de cocina|lejia|bolsas de basura|pilas|limpiahogar|capsulas de lavadora|quitamanchas|toallitas|dodot|ariel|fairy|servilletas|ambientador(?:es)?|rollos? de (?:papel|cocina)|lavados|finish|estropajos?|insecticidas?|cucarachas|mosquitos|hormigas|antipolillas|bolsas de (?:congelacion|basura)|papel de (?:aluminio|horno)|film transparente|limpiasuelos|limpiador friegasuelos|friegasuelos (?:liquido|perfumado|concentrado)|desatascador|desengrasante|multiusos|amoniaco|recambios? (?:de )?(?:mopa|fregona)|percarbonato|skip|vileda recambio|somat|calgon|kh 7|fregasuelos|guantes (?:de )?(?:nitrilo|latex|desechables|fregar)|bayetas?(?: de microfibra)?|inodoros?|panuelos|kleenex)\b/g],
+  ["limpieza-hogar", /\b(?:aspirador(?:a|as|es)?|cepillos? (?:\w+ )?de limpieza|fregonas?|escobas?|mopas?|plancha de vapor|almohadas?|sabanas|edredon(?:es)?|mantas?|toallas?|lamparas?|cortinas?|alfombras?|organizador(?:es)?|perchas?|estanterias?|humidificador|ventilador(?:es)?|calefactor(?:es)?|herramientas?|taladro|microfibra|plumeros?|cepillos para juntas|limpiacristales|limpiador(?:es)?|cubo|tendederos?|quitapelusas|roomba|vaporeta|colchon(?:es)?|topper|fundas? (?:nordica|de almohada|de sofa|de colchon|de cojin)s?|nordicos?|cojin(?:es)?|deshumidificador(?:es)?|purificador(?:es)?|zapateros?|cajas? de almacenaje|almacenaje|tiras? led|bombillas?|luces led|guirnalda|destornilladores?|atornillador|llaves allen|alicates|martillo|caja de herramientas|silla (?:de )?(?:escritorio|oficina)|sillas? plegables?|mesas?|mesita|escritorio|radiador(?:es)?|estufa|felpudos?|espejos?|cubo de basura|papelera|protector de colchon|tabla de planchar|plancha de ropa|plancha vertical|centro de planchado|sofa|cama|canape|armarios?|cestos?|cestas?|persianas?|estores?|cuadros?|jarron(?:es)?|velas?|albornoz|alfombrilla de bano|cortina de ducha|escaleras?|burlete|cinta adhesiva|candados?|manta sofa|robot (?:aspirador y )?friegasuelos|aire acondicionado|reloj de pared|arbol de navidad|adornos|marco de fotos(?! digital)|cajoneras?|colgador(?:es)?|percheros?|difusor(?:es)?|llaves? inglesas?)\b/g],
+  ["tecnologia", /\b(?:auriculares|cargador(?:es)?|cables?|usb|bluetooth|wifi|moviles|movil|smartphones?|iphone|samsung|xiaomi|tablets?|(?<!(?:acondicionado|irrigador|irrigador bucal|electrica|ventilador|aspirador) )portatil(?:es)?|ordenador(?:es)?|monitor(?:es)?|teclados?|raton|altavoz|altavoces|televisor(?:es)?|smart tv|camaras?|smartwatch|powerbank|ssd|disco duro|memoria|videojuegos?|consolas?|nintendo|playstation|xbox|mando|bateria externa|mah|fire tv|chromecast|proyector(?:es)?|router|impresoras?|webcam|microfonos?|kindle|echo dot|reloj inteligente|enchufes? inteligentes?|bombillas? inteligentes?|arrancador(?:es)?|cascos (?:inalambricos|bluetooth|gaming)|auricular|airpods|earbuds|apple watch|ipad|macbook|protector(?:es)? de pantalla|raton inalambrico|alfombrilla (?:de |para )?raton|gaming|regletas?|tarjetas? (?:de )?(?:memoria|sd|microsd)|microsd|pulsera de actividad|smartband|band|barra de sonido|soporte (?:de |para )?(?:movil|tablet|portatil)|ps5|ps4|dualsense|alexa|echo|repetidor(?:es)?|amplificador wifi|vigilancia|television(?:es)?|televisores|hub|airtag|localizador(?:es)?|gps|hdmi|inalambricos? bluetooth|lector de libros|ebook|pantalla|drones?|dron|dashcam|pendrive|memoria usb|google pixel|oneplus|realme|powerbanks?|magsafe|lightning|garmin|fitbit|gopro|estabilizador|tripode|walkie talkies?|tp link|logitech|anker|soundcore|jbl|sony|bose|marco (?:de fotos )?digital|tableta|base de carga|estacion de carga|router wifi|switch|mini pc|chromebook)\b/g],
 ];
+
+/** Mascotas, deporte, coche, jardín… no tienen sección: una palabra suelta («cama», «mochila») los llevaría a otra. */
+const NO_CATEGORY = /\b(?:perros?|gatos?|mascotas?|acuario|jardin|cesped|senderismo|camping|yoga|gimnasio|mancuernas?|bicicletas?|ciclismo|moto|futbol|padel|running|saco de dormir|neumaticos?|(?:para|del?) (?:el )?coche(?! grupo))\b/;
+/** Lo que es del coche o de deporte, pero también de una sección. */
+const STILL_CATEGORY = /\b(?:silla de coche|sin pedales|soporte|cargador|dashcam|camaras?|auricular(?:es)?|movil|aspirador(?:a|es)?|bluetooth)\b/;
 
 export function guessCategory(name: string): CategoryId {
   const plain = normalize(name);
+  if (NO_CATEGORY.test(plain) && !STILL_CATEGORY.test(plain)) return "otros";
   let best: { id: CategoryId; hits: number } = { id: "otros", hits: 0 };
   for (const [id, words] of CATEGORY_WORDS) {
     const hits = plain.match(words)?.length ?? 0;

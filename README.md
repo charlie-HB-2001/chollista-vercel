@@ -76,9 +76,11 @@ La web consulta los precios en la API oficial de Amazon para afiliados (Creators
 
 - Un chollo que Amazon da como no disponible se retira hasta que vuelva a estarlo.
 - Si el título de una ficha no menciona la marca esperada, se avisa en los registros de Vercel (`[amazon] Revisar enlace`).
-- Si Amazon falla, el chollo se queda sin precio y se reintenta a los pocos minutos.
+- Las páginas no esperan a Amazon: enseñan la última respuesta guardada y piden por detrás lo que falta, en tandas de 80 productos como máximo y a una petición por segundo. Tras la primera activación, los precios van apareciendo con las visitas.
+- Si Amazon falla, se conservan los precios de menos de 12 horas y se reintenta a los 10 minutos.
+- Las respuestas se guardan en la caché de Vercel (Runtime Cache), que caduca sola. Nunca en la base de datos.
 
-Para activarla hacen falta `AMAZON_CREATORS_CREDENTIAL_ID` y `AMAZON_CREATORS_CREDENTIAL_SECRET` en Vercel. Amazon exige una cuenta de afiliado aceptada y 10 ventas en los últimos 30 días. **No se ha probado todavía con credenciales reales**, solo con respuestas simuladas.
+Para activarla hacen falta `AMAZON_CREATORS_CREDENTIAL_ID` y `AMAZON_CREATORS_CREDENTIAL_SECRET` en Vercel. Amazon exige una cuenta de afiliado aceptada y 10 ventas en los últimos 30 días. **No se ha probado todavía con credenciales reales ni con la caché de Vercel**, solo en local y con respuestas simuladas: tras activarla, mirar los registros `[amazon]` y que aparezcan precios en Chollos.
 
 ### Imágenes
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { accountEmails, History } from "@/components/admin/history";
+import { accountEmails, auditSubjects, History } from "@/components/admin/history";
 import { AdminHeader, Filters, Pager } from "@/components/admin/ui";
 import { requirePanel } from "@/lib/admin/access";
 import { actionLabel, tableLabel } from "@/lib/admin/labels";
@@ -21,7 +21,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
   const { items, page, pages } = paginate(rows(await query), pagina);
   return (
     <>
-      <AdminHeader title="Auditoría" description="Quién ha cambiado qué. La escribe la base de datos y nadie la puede modificar desde el panel. Se muestran los últimos 1000 cambios." />
+      <AdminHeader title="Auditoría" description="Quién ha cambiado qué. La escribe la base de datos y nadie la puede modificar desde el panel. Se muestran los últimos 1000 cambios. Marca los que quieras deshacer: vuelven a como estaban, y eso también queda anotado." />
       <Filters
         action="/admin/auditoria"
         selects={[
@@ -30,7 +30,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
           { name: "persona", label: "Quién", value: persona, options: options(emails) },
         ]}
       />
-      <History entries={items} emails={emails} />
+      <History entries={items} emails={emails} subjects={await auditSubjects(db, items)} />
       <Pager page={page} pages={pages} href={(n) => withParams("/admin/auditoria", { tabla, accion, persona, pagina: n })} />
     </>
   );

@@ -1,0 +1,91 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { archiveDuplicate, keepBoth } from "@/app/admin/_acciones/catalogo";
+import { ActionButton } from "@/components/admin/form";
+import { AdminHeader, Badge, Empty, RowItem, Rows } from "@/components/admin/ui";
+import { allRows } from "@/lib/all-rows";
+import { requirePanel } from "@/lib/admin/access";
+import { gaps, missing, possibleDuplicates } from "@/lib/admin/completeness";
+import { productStatus } from "@/lib/admin/labels";
+import { rows } from "@/lib/admin/queries";
+import { formatDateTime } from "@/lib/format";
+
+export const metadata: Metadata = { title: "Completar fichas" };
+export const instant = false;
+
+const MAX_PAIRS = 20;
+
+export default async function CompletePage() {
+  const { db } = await requirePanel();
+  const products = rows(
+    await allRows((from, to) =>
+      db
+        .from("products")
+        .select("id, name, brand, asin, description, status, link_status, category_id, keywords, review_notes, created_at, updated_at, favorites(status), deals(status)")
+        .order("name")
+        .order("id")
+        .range(from, to),
+    ),
+  );
+  const incomplete = products.map(missing).filter((m) => m.length > 0);
+  const counted = gaps.map((g) => ({ ...g, count: incomplete.filter((m) => m.includes(g.value)).length })).filter((g) => g.count > 0);
+  const pairs = possibleDuplicates(products);
+
+  return (
+    <div className="max-w-4xl">
+      <AdminHeader title="Completar fichas" description="Lo que falta en los productos sin archivar. Cada fila abre esos productos para corregirlos todos a la vez." />
+      {counted.length === 0 ? <Empty>Todas las fichas están completas.</Empty> : (
+        <Rows label="Qué falta">
+          {counted.map((g) => (
+            // El enlace se comprueba producto a producto, en su ficha.
+            <RowItem key={g.value} href={`/admin/productos${g.value === "enlace" ? "" : "/varios"}?falta=${g.value}`} title={g.title} detail={g.why} badges={<Badge label={g.count === 1 ? "1 producto" : `${g.count} productos`} tone={g.value === "enlace" ? "warning" : "neutral"} />} />
+          ))}
+        </Rows>
+      )}
+
+      <h2 className="mb-1 mt-8 text-heading font-semibold">Posibles duplicados</h2>
+      <p className="mb-3 text-label text-muted">
+        Productos con nombres casi iguales y distinto ASIN. Pueden ser el mismo o variantes, como otro color. Al archivar uno deja de verse en la web.
+        {pairs.length > MAX_PAIRS && ` Se enseñan ${MAX_PAIRS} de ${pairs.length} parejas.`}
+      </p>
+      {pairs.length === 0 ? <Empty>No hay productos que parezcan repetidos.</Empty> : (
+        <ul aria-label="Posibles duplicados" className="space-y-3">
+          {pairs.slice(0, MAX_PAIRS).map((pair) => (
+            <li key={pair.map((p) => p.id).join()} className="rounded-card border border-line bg-panel p-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {pair.map((p) => (
+                  <div key={p.id} className="flex min-w-0 flex-col items-start gap-2">
+                    <div className="min-w-0 max-w-full">
+                      <Link href={`/admin/productos/${p.id}`} className="inline-flex min-h-11 max-w-full items-center break-words font-medium hover:text-accent-strong hover:underline md:min-h-0">
+                        {p.name}
+                      </Link>
+                      <p className="text-caption text-muted">{[p.brand, p.asin ?? "Sin ASIN", `Alta: ${formatDateTime(p.created_at)}`].filter(Boolean).join(" · ")}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge {...productStatus[p.status]} />
+                      {p.favorites?.status === "published" && <Badge label="En Favoritos" tone="neutral" />}
+                      {p.deals.some((d) => d.status === "published") && <Badge label="Con chollo publicado" tone="warning" />}
+                    </div>
+                    <ActionButton
+                      action={archiveDuplicate}
+                      describe={`${p.name}, ${p.asin ?? "sin ASIN"}`}
+                      fields={{ id: p.id, updated_at: p.updated_at }}
+                      confirm={p.deals.some((d) => d.status === "published") ? "Su chollo publicado también dejará de verse." : undefined}
+                    >
+                      Archivar este
+                    </ActionButton>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 border-t border-line pt-3">
+                <ActionButton action={keepBoth} describe={`${pair[0].name}: no son el mismo`} fields={{ id: pair[0].id, other: pair[1].id }} variant="ghost">
+                  Son distintos, conservar los dos
+                </ActionButton>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
