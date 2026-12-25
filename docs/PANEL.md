@@ -14,7 +14,7 @@ Qué se ve en la web:
 
 | Pantalla | Dirección | Para qué |
 |---|---|---|
-| Resumen | `/admin` | Pendientes, recuentos, productos nuevos de hoy, de ayer o de la semana, y últimos errores |
+| Resumen | `/admin` | Lo pendiente para hoy y lo que puede esperar, recuentos, productos nuevos de hoy, de ayer o de la semana, y últimos errores |
 | Buscar | `/admin/buscar` | Productos y chollos a la vez, desde la barra de cualquier pantalla. Un enlace de Amazon o un ASIN abre su producto |
 | Preparar enlaces | `/admin/preparar` | Pegar muchos enlaces de Amazon de una vez, copiarlos con la etiqueta propia y publicarlos en Favoritos |
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
@@ -29,6 +29,7 @@ Qué se ve en la web:
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
 | Enlaces de afiliado | `/admin/enlaces` | Ver la dirección de cada producto y registrarla |
 | Automatizaciones | `/admin/automatizaciones` | Últimas ejecuciones y fallos |
+| Ayuda | `/admin/ayuda` | Guía corta para usar el panel, sin tecnicismos. Si cambia una pantalla, hay que cambiarla también |
 | Auditoría | `/admin/auditoria` | Quién ha cambiado qué, y deshacer cambios. También al pie de cada ficha. Solo propietario |
 | Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
 | Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
