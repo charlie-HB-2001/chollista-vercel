@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-/** Acceso a Chollos o a Favoritos, con su número real de publicaciones. */
-export function SectionCard({ href, title, text, count, icon }: { href: string; title: string; text: string; count: number; icon: React.ReactNode }) {
+/** Acceso a una sección. En Chollos y Favoritos, con su número real de publicaciones. */
+export function SectionCard({ href, title, text, count, icon }: { href: string; title: string; text: string; count?: number; icon: React.ReactNode }) {
   return (
     <Link
       href={href}
@@ -11,7 +11,7 @@ export function SectionCard({ href, title, text, count, icon }: { href: string; 
       <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-field bg-accent-soft text-accent-strong">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-[1rem] font-semibold leading-snug">
-          {title} <span className="tabular font-normal text-muted">{count}</span>
+          {title} {count !== undefined && <span className="tabular font-normal text-muted">{count}</span>}
         </span>
         <span className="block text-label text-muted">{text}</span>
       </span>
