@@ -31,3 +31,24 @@ export function totals<T extends ClickRow>(rows: T[], key: (row: T) => string): 
   for (const row of rows) sums.set(key(row), (sums.get(key(row)) ?? 0) + row.clicks);
   return [...sums].map(([k, clicks]) => ({ key: k, clicks })).sort((a, b) => b.clicks - a.clicks);
 }
+
+export interface DayClicks {
+  day: string;
+  clicks: number;
+  /** Producto con más pulsaciones ese día. */
+  top: string | null;
+}
+
+/** Un elemento por día, el último primero, desde el primero que tiene pulsaciones: los días anteriores al recuento no son ceros. */
+export function clicksByDay(rows: (ClickRow & { day: string })[], today: string): DayClicks[] {
+  const days = new Map<string, typeof rows>();
+  for (const row of rows) days.set(row.day, [...(days.get(row.day) ?? []), row]);
+  const first = [...days.keys()].sort()[0];
+  const result: DayClicks[] = [];
+  if (!first) return result;
+  for (let day = today; day >= first; day = new Date(Date.parse(day) - 86_400_000).toISOString().slice(0, 10)) {
+    const products = totals(days.get(day) ?? [], (r) => r.product_id);
+    result.push({ day, clicks: products.reduce((sum, p) => sum + p.clicks, 0), top: products[0]?.key ?? null });
+  }
+  return result;
+}

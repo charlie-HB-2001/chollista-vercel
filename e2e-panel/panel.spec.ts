@@ -828,6 +828,11 @@ test("las pulsaciones en «Ver en Amazon» se suman por producto y por página",
     await expect(page.getByRole("list", { name: "Pulsaciones por producto" }).getByRole("listitem")).toHaveText(/Tapo C200.*2 pulsaciones/, { timeout: 1000 });
   }).toPass({ timeout: 15_000 });
   await expect(page.getByRole("list", { name: "Pulsaciones por página" }).getByRole("listitem")).toHaveText(/Fichas de producto.*2 pulsaciones/);
+  await expect(page.getByRole("list", { name: "Pulsaciones por día" }).getByRole("listitem")).toHaveText(/Hoy.*2 pulsaciones.*Tapo C200/);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/pulsaciones.png`, fullPage: true });
+  await page.getByRole("navigation", { name: "Periodo" }).getByRole("link", { name: "Hoy" }).click();
+  await expect(page.getByText("«Ver en Amazon» hoy.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Pulsaciones por producto" }).getByRole("listitem")).toHaveText(/Tapo C200.*2 pulsaciones/);
 
   // Está completa: solo se propone cuando le falta algo.
   await page.goto("/admin/completar");

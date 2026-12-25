@@ -56,7 +56,7 @@ const topics: Topic[] = [
     id: "interes",
     title: "Saber qué productos interesan más",
     steps: [
-      <>Abre <To href="/admin/pulsaciones">Pulsaciones</To>: dice cuántas veces se ha pulsado «Ver en Amazon» en cada producto y desde qué página.</>,
+      <>Abre <To href="/admin/pulsaciones">Pulsaciones</To>: dice cuántas veces se ha pulsado «Ver en Amazon» cada día, en qué producto y desde qué página.</>,
       <>En <To href="/admin/completar">Completar fichas</To>, «Empieza por estas» enseña las más pulsadas a las que les falta algo.</>,
     ],
     note: <>No son ventas: esas solo se ven en tu cuenta de Afiliados. También cuenta tus propias pulsaciones.</>,
