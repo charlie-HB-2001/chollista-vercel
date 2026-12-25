@@ -1,4 +1,4 @@
-import type { GroupId } from "@/data/category-groups";
+import { inGroup, type GroupChoice, type GroupId } from "@/data/category-groups";
 import { groupFromParams } from "./deal-filters";
 import { byRelevance, createSearch, type Search } from "./search";
 
@@ -9,7 +9,7 @@ export type FavoriteSource = "all" | "own" | "telegram";
 
 export interface FavoriteFilterState {
   query: string;
-  group: GroupId | "all";
+  group: GroupChoice;
   sort: FavoriteSortKey;
   source: FavoriteSource;
 }
@@ -57,7 +57,7 @@ export function filterFavorites<T extends FilterableFavorite>(items: T[], f: Fav
     name: (a, b) => a.product.name.localeCompare(b.product.name, "es", { sensitivity: "base", numeric: true }) || byOrder(a, b),
     recent: (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || byOrder(a, b),
   };
-  const found = items.filter((i) => (f.group === "all" || i.groupId === f.group) && (f.source === "all" || (f.source === "telegram") === Boolean(i.origin)) && search.matches(i.searchText)).sort(sorters[f.sort]);
+  const found = items.filter((i) => inGroup(i.groupId, f.group) && (f.source === "all" || (f.source === "telegram") === Boolean(i.origin)) && search.matches(i.searchText)).sort(sorters[f.sort]);
   if (f.sort !== "recommended" || !f.query.trim()) return found;
   // Al buscar, «Recomendados» pone antes lo que mejor encaja.
   return byRelevance(found.map((item) => ({ item, title: item.product.name, searchText: item.searchText })), search).map((r) => r.item);

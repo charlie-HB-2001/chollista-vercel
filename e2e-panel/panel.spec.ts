@@ -196,11 +196,26 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   const row = page.getByRole("listitem").filter({ hasText: "Freidora de aire inventada" });
   await expect(row).toContainText("Visto en un canal");
   await expect(page.getByRole("listitem").filter({ hasText: "Añadido en el panel" })).toHaveCount(0);
+
+  // Al cambiarle la categoría cambia también su ficha, y sin categoría propia sigue llevando a otros productos.
+  await row.getByRole("link").click();
+  await field("Categoría").selectOption({ label: "Otros" });
+  await button("Guardar").first().click();
+  await expect(page.getByText("Favorito guardado.")).toBeVisible();
+  await page.goto("/favoritos?categoria=otros");
+  await page.getByRole("link", { name: "Freidora de aire inventada", exact: true }).click();
+  await expect(page.getByRole("article").getByText("Otros", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Más en Favoritos" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.goto("/admin/favoritos?origen=telegram&orden=recientes");
   await row.getByRole("button", { name: /Desactivar/ }).click();
   await expect(row).toContainText("Desactivado");
   expect((await send(14, channel, "Freidora de aire inventada\nhttps://www.amazon.es/dp/B0CANAL001", "channel_post")).status()).toBe(200);
   await page.goto("/favoritos?q=inventada");
   await expect(page.getByRole("link", { name: "Freidora de aire inventada", exact: true })).toHaveCount(0);
+  // El enlace que dio el bot sigue en Telegram: la página lo explica.
+  await page.goto(path);
+  await expect(page.getByRole("heading", { name: "Este producto no está en Chollista" })).toBeVisible();
   // Que terminen las precargas del menú: si no, se cruzan con el cambio de la prueba siguiente.
   await page.waitForLoadState("networkidle");
 });

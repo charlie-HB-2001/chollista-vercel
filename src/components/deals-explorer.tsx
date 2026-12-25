@@ -52,8 +52,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   const results = useMemo(() => filterDeals(items, filters), [items, filters]);
   const approximate = useMemo(() => createSearch(filters.query, items.map((i) => i.searchText)).approximate, [items, filters.query]);
   // Cada categoría indica cuántos chollos quedarían con el resto de filtros.
-  const everyGroup = useMemo(() => filterDeals(items, { ...filters, group: "all" }), [items, filters]);
-  const counts = useMemo(() => countByGroup(everyGroup), [everyGroup]);
+  const counts = useMemo(() => countByGroup(filterDeals(items, { ...filters, group: "all" })), [items, filters]);
 
   const set = <K extends keyof DealFilterState>(key: K, value: DealFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
   const clear = () => update(defaultFilters);
@@ -79,7 +78,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   return (
     <div>
       <FilterPanel
-        groups={{ value: filters.group, onChange: (v) => set("group", v), counts, total: everyGroup.length }}
+        groups={{ value: filters.group, onChange: (v) => set("group", v), counts }}
         view={view}
         onView={setView}
         resultText={`${results.length} ${results.length === 1 ? "chollo" : "chollos"}`}

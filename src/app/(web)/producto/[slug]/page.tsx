@@ -96,7 +96,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             <span className={`font-semibold ${categoryTone(product.categoryId).text}`}>{category.name}</span>
             {product.brand && ` · ${product.brand}`}
           </p>
-          <h1 className="mt-1 text-title font-semibold [overflow-wrap:anywhere]">{product.name}</h1>
+          <h1 className={`mt-1 font-semibold [overflow-wrap:anywhere] ${product.name.length > 70 ? "text-heading" : "text-title"}`}>{product.name}</h1>
           <p className="mt-2 max-w-2xl text-body text-ink-soft">{product.description}</p>
 
           <section aria-label="Precio y compra" className="mt-5 rounded-card border border-line p-4 md:p-5">
@@ -115,13 +115,13 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
                   {deal.validUntil ? <>. <DealEnding validUntil={deal.validUntil} /></> : ". No sabemos hasta cuándo dura la oferta."}
                 </Fact>
               )}
-              {favorite && (
+              {favorite && !favorite.origin && (
                 <Fact icon={<Star {...iconProps} />}>
                   En <Link href={`/favoritos?q=${encodeURIComponent(product.name)}`} className="font-medium text-accent-strong underline">Favoritos</Link> desde el {formatDate(favorite.publishedAt)}.
                 </Fact>
               )}
               {favorite?.origin && (
-                <Fact icon={<MessageCircle {...iconProps} />}>{originLabel[favorite.origin]}. Se ha añadido automáticamente: no es una selección nuestra ni una oferta comprobada.</Fact>
+                <Fact icon={<MessageCircle {...iconProps} />}>{originLabel[favorite.origin]}. Se añadió automáticamente el {formatDate(favorite.publishedAt)}: no es una selección nuestra ni una oferta comprobada.</Fact>
               )}
               {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
             </ul>
@@ -148,9 +148,9 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
         </div>
       </article>
 
-      {related.length > 0 && group && (
+      {related.length > 0 && (
         <section className="mt-10">
-          <SectionTitle title={`Otros productos de ${group.name}`} href={`/categoria/${group.id}`} linkLabel="Ver categoría" />
+          {group ? <SectionTitle title={`Otros productos de ${group.name}`} href={`/categoria/${group.id}`} linkLabel="Ver categoría" /> : <SectionTitle title="Más en Favoritos" href="/favoritos" linkLabel="Ver todos" />}
           <ProductGrid items={related.map(favoriteListing)} layout="home" />
         </section>
       )}

@@ -7,6 +7,13 @@ import type { CategoryId } from "@/lib/types";
  */
 export type GroupId = "tecnologia" | "hogar" | "cocina" | "belleza" | "cuidado-personal" | "ninos-familia";
 
+/** Los productos de categorías sin grupo. Tienen filtro en los listados, pero no página propia ni sitio en el menú. */
+export const UNGROUPED = "otros";
+/** Lo que se puede elegir en el filtro por categoría. */
+export type GroupChoice = GroupId | typeof UNGROUPED | "all";
+
+export const inGroup = (group: GroupId | null, choice: GroupChoice) => choice === "all" || (group ?? UNGROUPED) === choice;
+
 export interface CategoryGroup {
   id: GroupId;
   name: string;
