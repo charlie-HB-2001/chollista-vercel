@@ -12,3 +12,8 @@ globalThis.fetch = async (input, init) => {
   const results = { getMe: { username: "Chollista_Bot" }, getWebhookInfo: {}, getMyCommands: [], getChatAdministrators: [{ user: { id: 1, is_bot: false } }, { user: { id: 2, is_bot: true } }], getChatMember: { status: body.user_id === 1 ? "administrator" : "member" } };
   return Response.json({ ok: true, result: results[method] ?? true });
 };
+
+// En Vercel, todas las páginas comparten la caché. Fuera de Vercel cada una tendría la suya, y el bot no se enteraría de lo que cambia el panel.
+const kept = new Map();
+const cache = { get: async (key) => kept.get(key) ?? null, set: async (key, value) => void kept.set(key, value), delete: async (key) => void kept.delete(key), expireTag: async () => {} };
+globalThis[Symbol.for("@vercel/request-context")] = { get: () => ({ cache }) };
