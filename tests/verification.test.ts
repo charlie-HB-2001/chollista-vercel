@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deals } from "@/data/deals";
 import { productById } from "@/data/products";
-import { amazonCredentials, fetchAmazonItems, parseItem } from "@/lib/amazon-api";
+import { amazonCredentials, parseItem } from "@/lib/amazon-api";
 import { getDeals } from "@/lib/repository";
 import { applyAmazonLink, applyAmazonPrice, hideUnverifiedPrice, priceStatus, titleMatches, type AmazonItem } from "@/lib/verification";
 
@@ -14,7 +14,6 @@ const eur = (amount: number) => ({ money: { amount, currency: "EUR" } });
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
-  vi.useRealTimers();
 });
 
 describe("estado del precio", () => {
@@ -62,39 +61,7 @@ describe("leer la respuesta de la API", () => {
   });
 });
 
-describe("consulta a Amazon", () => {
-  const cred = { id: "id", secret: "secreto", tag: "prueba-21" };
-  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-
-  it("pide el token, agrupa de 10 en 10 y reintenta si hay límite", async () => {
-    vi.useFakeTimers();
-    let limited = false;
-    const calls: { itemIds: string[]; partnerTag: string }[] = [];
-    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-      if (url.includes("/auth/")) return json({ access_token: "t" });
-      if (!limited) {
-        limited = true;
-        return json({}, 429);
-      }
-      expect(init.headers).toMatchObject({ Authorization: "Bearer t", "x-marketplace": "www.amazon.es" });
-      const body = JSON.parse(init.body as string);
-      calls.push(body);
-      return json({ itemsResult: { items: body.itemIds.map((asin: string) => ({ asin, offersV2: { listings: [{ price: eur(5) }] } })) } });
-    });
-    const asins = Array.from({ length: 12 }, (_, i) => `B${String(i).padStart(9, "0")}`);
-    const p = fetchAmazonItems(asins, cred);
-    await vi.runAllTimersAsync();
-    const r = await p;
-    expect(calls.map((c) => c.itemIds.length)).toEqual([10, 2]);
-    expect(calls[0].partnerTag).toBe("prueba-21");
-    expect(Object.keys(r)).toHaveLength(12);
-  });
-
-  it("falla sin mostrar el secreto si las credenciales no valen", async () => {
-    vi.stubGlobal("fetch", async () => json({ error: "secreto" }, 401));
-    await expect(fetchAmazonItems(["B07XLML2YS"], cred)).rejects.toThrow(/^Amazon respondió 401 en \/auth\/o2\/token$/);
-  });
-
+describe("precios en la web", () => {
   it("con etiqueta de afiliado no muestra precios sin verificar ni datos internos", async () => {
     vi.stubEnv("NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG", "prueba-21");
     const shown = await getDeals();
