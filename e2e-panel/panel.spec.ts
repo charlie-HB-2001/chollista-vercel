@@ -17,6 +17,7 @@ const ASIN = "B0PRUEBA01";
 
 test.describe.configure({ mode: "serial" });
 let page: Page;
+let totpSecret = "";
 const errors: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
@@ -59,9 +60,11 @@ test("se entra con contraseña y segundo factor", async () => {
   await button("Configurar el código").click();
   await page.getByText("No puedo escanearlo").click();
   const secret = (await page.locator("details .font-mono").innerText()).trim();
+  totpSecret = secret;
   await field("Código de 6 cifras").fill(totp(secret));
   await button("Continuar").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Resumen" })).toBeVisible();
+  // Vuelve a la página que se había pedido antes de entrar.
+  await expect(page.getByRole("heading", { level: 1, name: "Productos" })).toBeVisible();
 });
 
 test("un canal no puede enviar mensajes hasta que el propietario lo autoriza", async () => {
@@ -510,6 +513,38 @@ test("el buscador de la barra encuentra productos y chollos, y un enlace pegado 
   await button("Filtrar").click();
   await expect(page).toHaveURL(/estado=active.*categoria=belleza/);
   await page.setViewportSize(size);
+});
+
+test("lo que se comparte desde el móvil llega preparado, también si hay que entrar antes", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const phone = await context.newPage();
+  await phone.route((url) => url.hostname !== "localhost", (route) => route.abort());
+  // Android manda el nombre y el enlace juntos, en el texto.
+  const shared = new URLSearchParams({ titulo: "Amazon", texto: "Mira este producto: Paraguas inventado plegable azul https://www.amazon.es/dp/B0COMPAR01?ref=cm_sw" });
+  await phone.goto(`/admin/preparar?${shared}`);
+  await expect(phone).toHaveURL(/\/admin\/entrar$/);
+  await expect(phone.locator('link[rel="manifest"]')).toHaveAttribute("href", "/panel.webmanifest");
+  expect((await phone.request.get("/panel.webmanifest")).headers()["content-type"]).toContain("json");
+  await phone.getByLabel("Correo").fill(process.env.PANEL_EMAIL!);
+  await phone.getByLabel("Contraseña").fill(process.env.PANEL_PASSWORD!);
+  await phone.getByRole("button", { name: "Entrar" }).click();
+  await phone.getByLabel("Código de 6 cifras").fill(totp(totpSecret));
+  await phone.getByRole("button", { name: "Continuar" }).click();
+
+  await expect(phone.getByRole("heading", { name: "1 producto" })).toBeVisible();
+  await expect(phone.getByRole("list", { name: "Productos" })).toContainText("/dp/B0COMPAR01?tag=");
+  await expect(phone).toHaveURL(/\/admin\/preparar$/);
+  if (process.env.CAPTURAS) await phone.screenshot({ path: `${process.env.CAPTURAS}/compartir.png`, fullPage: true });
+  // Un segundo producto se suma al primero, y al recargar no se repite nada.
+  await phone.goto("/admin/preparar?texto=https%3A%2F%2Fwww.amazon.es%2Fdp%2FB0COMPAR02");
+  await expect(phone.getByRole("heading", { name: "2 productos" })).toBeVisible();
+  const before = await phone.getByLabel("Enlaces de Amazon").inputValue();
+  await phone.reload();
+  await expect(phone.getByLabel("Enlaces de Amazon")).toHaveValue(before);
+  // La vuelta solo se hace una vez.
+  await phone.goto("/admin");
+  await expect(phone.getByRole("heading", { level: 1, name: "Resumen" })).toBeVisible();
+  await context.close();
 });
 
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {

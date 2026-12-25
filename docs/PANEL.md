@@ -68,6 +68,15 @@ El resumen enseña los productos nuevos de hoy, de ayer o de los últimos 7 día
 
 El buscador de la barra superior (la lupa, en el móvil) mira a la vez en productos y chollos. Si se pega un enlace de Amazon España, largo o corto, o un ASIN, se abre directamente su producto. Si no está en el catálogo, ofrece llevarlo a «Preparar enlaces». De un enlace corto solo se lee a qué dirección lleva: Amazon no se abre.
 
+### Instalar el panel en el móvil y usar «Compartir»
+
+El panel se instala aparte de la web. En Android, con Chrome: abrir `/admin`, menú, «Añadir a pantalla de inicio», «Instalar». Desde entonces «Panel Chollista» sale en el menú «Compartir» de cualquier aplicación. Al compartir un producto desde Amazon se abre «Preparar enlaces» con ese producto ya preparado, y solo falta revisar el nombre y publicarlo. No se publica nada solo.
+
+- El iPhone deja instalarlo, pero [no permite que una web aparezca en «Compartir»](https://caniuse.com/mdn-manifests_webapp_share_target): allí se copia el enlace y se pulsa «Pegar».
+- Lo compartido se va sumando a la lista de la pestaña hasta pulsar «Vaciar».
+- Si la sesión ha caducado, después de entrar se vuelve a la página que se había pedido, con el enlace. Pasa igual al abrir cualquier dirección del panel sin sesión.
+- El archivo es `public/panel.webmanifest`. Está fuera de `/admin` porque el navegador lo pide sin la sesión.
+
 ### De un mensaje a un chollo
 
 1. Al abrir un mensaje, la lista de productos empieza por los que enlaza o, si no se reconoce ninguno, por los que comparten palabras con el texto. Es una ayuda: no se elige ninguno por su cuenta.

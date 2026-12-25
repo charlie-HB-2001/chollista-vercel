@@ -21,7 +21,7 @@ const states: Record<LinkState, { label: string; tone: Tone }> = {
 
 const CANNOT_COPY = "El navegador no deja copiar. Selecciona el enlace y cópialo a mano.";
 
-export function LinkPreparer({ categories, initial = "" }: { categories: Option[]; /** Enlace que llega de otra pantalla. */ initial?: string }) {
+export function LinkPreparer({ categories, initial = "", prepareNow = false }: { categories: Option[]; /** Texto que llega de «Compartir» o de otra pantalla. */ initial?: string; /** Prepararlo al llegar, sin pulsar el botón. */ prepareNow?: boolean }) {
   const id = useId();
   const box = useRef<HTMLTextAreaElement>(null);
   const [notice, setNotice] = useState("");
@@ -32,11 +32,19 @@ export function LinkPreparer({ categories, initial = "" }: { categories: Option[
   useEffect(() => {
     if (!box.current) return;
     if (!box.current.value) box.current.value = sessionStorage.getItem(DRAFT) ?? "";
-    if (initial && !box.current.value.includes(initial)) {
-      box.current.value = [box.current.value.trimEnd(), initial, ""].filter((line, i) => i > 0 || line).join("\n");
+    if (!initial) return;
+    if (!box.current.value.includes(initial)) {
+      const before = box.current.value.trimEnd();
+      box.current.value = `${before ? `${before}\n` : ""}${initial}\n`;
       sessionStorage.setItem(DRAFT, box.current.value);
     }
-  }, [initial]);
+    // Sin esto, al recargar volvería a añadirse aunque se hubiera vaciado el cuadro.
+    window.history.replaceState(null, "", window.location.pathname);
+    if (!prepareNow) return;
+    const data = new FormData();
+    data.set("text", box.current.value);
+    startTransition(() => dispatch(data));
+  }, [initial, prepareNow, dispatch]);
 
   const save = () => sessionStorage.setItem(DRAFT, box.current!.value);
   /** Añade una línea al final, sin borrar lo que hubiera. */

@@ -1,0 +1,26 @@
+{
+  "name": "Panel de Chollista",
+  "short_name": "Panel Chollista",
+  "lang": "es-ES",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "minimal-ui",
+  "background_color": "#f3f6fb",
+  "theme_color": "#f3f6fb",
+  "icons": [
+    { "src": "/iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/iconos/icono-adaptable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Preparar enlaces", "url": "/admin/preparar" },
+    { "name": "Buscar", "url": "/admin/buscar" },
+    { "name": "Completar fichas", "url": "/admin/completar" }
+  ],
+  "share_target": {
+    "action": "/admin/preparar",
+    "method": "GET",
+    "params": { "title": "titulo", "text": "texto", "url": "enlace" }
+  }
+}
