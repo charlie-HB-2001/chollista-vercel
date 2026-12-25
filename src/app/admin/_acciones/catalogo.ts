@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { LIMITS } from "@/lib/catalog/validators";
 import { categoryIds, explain, failed, invalid, run, written } from "@/lib/admin/action";
 import type { Db } from "@/lib/admin/access";
+import { MAX_CHANGES, parseChanges, readPatch } from "@/lib/admin/bulk";
 import { endFromText } from "@/lib/admin/end-date";
 import { readDeal, readHighlights, readProduct, slugify, type ActionState } from "@/lib/admin/forms";
 import { productList, withParams } from "@/lib/admin/queries";
@@ -65,6 +66,50 @@ export async function updateProduct(_: Prev, form: FormData): Promise<ActionStat
     if (!saved.ok || !before.data) return saved;
     return (await moveCategory(db, id, before.data.category_id, values.category_id)) ?? saved;
   });
+}
+
+export type BulkState = ActionState & { saved?: string[]; /** Error de cada campo, o de la fila entera en `row`, por producto. */ rowErrors?: Record<string, Record<string, string>> };
+
+/** Guarda los cambios de varios productos. Si algún campo no vale, no guarda ninguno. */
+export async function updateProducts(_: BulkState | null, form: FormData): Promise<BulkState> {
+  const saved: string[] = [];
+  const rowErrors: Record<string, Record<string, string>> = {};
+  const state = await run("editor", form, async ({ db }, f) => {
+    const changes = parseChanges(f.raw("changes"));
+    if (!changes) return failed("No se han entendido los cambios. Recarga la página y vuelve a intentarlo.");
+    if (changes.length === 0) return failed("No has cambiado nada.");
+    if (changes.length > MAX_CHANGES) return failed(`Guarda como mucho ${MAX_CHANGES} productos cada vez.`);
+    const categories = await categoryIds(db);
+    const patches = changes.map((change) => {
+      const { patch, errors } = readPatch(change, categories);
+      if (Object.keys(errors).length) rowErrors[change.id] = errors;
+      return { ...change, patch };
+    });
+    const wrong = Object.keys(rowErrors).length;
+    if (wrong) return failed(`No se ha guardado nada: revisa ${wrong === 1 ? "el producto marcado" : `los ${wrong} productos marcados`}.`);
+
+    const before = await db.from("products").select("id, category_id").in("id", patches.map((p) => p.id));
+    if (before.error) return explain(before.error);
+    const categoryOf = new Map(before.data.map((p) => [p.id, p.category_id]));
+    const save = async ({ id, updatedAt, patch }: (typeof patches)[number]) => {
+      const result = await db.from("products").update(patch).eq("id", id).eq("updated_at", updatedAt).select("id");
+      if (result.error) rowErrors[id] = { row: explain(result.error).message };
+      else if (!result.data.length) rowErrors[id] = { row: "Ha cambiado desde que abriste esta página. Descarta tus cambios para ver cómo está ahora." };
+      else {
+        saved.push(id);
+        const moved = patch.category_id && (await moveCategory(db, id, categoryOf.get(id)!, patch.category_id));
+        if (moved) rowErrors[id] = { row: `El producto se ha guardado, pero no la categoría de su Favorito o sus chollos. ${moved.message}` };
+      }
+    };
+    // De diez en diez, para no abrir cincuenta conexiones a la vez.
+    for (let i = 0; i < patches.length; i += 10) await Promise.all(patches.slice(i, i + 10).map(save));
+
+    const failures = Object.keys(rowErrors).length;
+    const count = saved.length === 1 ? "1 producto guardado." : `${saved.length} productos guardados.`;
+    // Con algo guardado la web tiene que actualizarse aunque otro haya fallado.
+    return { ok: saved.length > 0, message: [saved.length > 0 && count, failures > 0 && `${failures} con problemas: están marcados.`].filter(Boolean).join(" ") };
+  });
+  return { ...state, saved, rowErrors };
 }
 
 /** Cambiar el ASIN anula la comprobación anterior: era de otra ficha. */

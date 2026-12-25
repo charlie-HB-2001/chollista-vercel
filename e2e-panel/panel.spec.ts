@@ -356,6 +356,75 @@ test("con muchos enlaces pegados se obtienen los propios y se publican los elegi
   await expect(page.getByRole("link", { name: "Tostadora Inventada Doble", exact: true })).toBeVisible();
 });
 
+test("se corrigen varios productos a la vez y solo se guarda lo que ha cambiado", async () => {
+  await page.goto("/admin/productos?q=inventad");
+  await link("Editar varios").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Editar varios productos" })).toBeVisible();
+  const row = (name: string) => page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: name, visible: true });
+  const toaster = row("Tostadora Inventada Doble");
+  const knife = row("Cuchillo inventado de cocina");
+  await expect(button("Guardar")).toBeDisabled();
+
+  // Si un campo no vale, no se guarda ninguno y se conserva lo escrito.
+  await toaster.getByLabel(/^Nombre/).fill("");
+  await knife.getByLabel(/^Marca de/).fill("Marca inventada");
+  await button("Guardar 2 productos").click();
+  await expect(toaster.getByText("Es obligatorio")).toBeVisible();
+  await expect(page.getByText("No se ha guardado nada: revisa el producto marcado.")).toBeVisible();
+  await expect(knife.getByLabel(/^Marca de/)).toHaveValue("Marca inventada");
+
+  await toaster.getByLabel(/^Nombre/).fill("Tostadora inventada corregida");
+  await button("Guardar 2 productos").click();
+  await expect(page.getByText("2 productos guardados.")).toBeVisible();
+  await expect(button("Guardar")).toBeDisabled();
+
+  // A los marcados se les pone la misma categoría, que cambia también en su Favorito.
+  const renamed = row("Tostadora inventada corregida");
+  await renamed.getByRole("checkbox").check();
+  await knife.getByRole("checkbox").check();
+  await field("Categoría para los marcados").selectOption({ label: "Belleza" });
+  await button("Aplicar a los marcados").click();
+  await button("Guardar 2 productos").click();
+  await expect(page.getByText("2 productos guardados.")).toBeVisible();
+  await page.goto("/favoritos?categoria=belleza");
+  await expect(page.getByRole("link", { name: "Tostadora inventada corregida", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cuchillo inventado de cocina", exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  // Si otra persona lo cambia mientras tanto, no se pisa su cambio; el resto sí se guarda.
+  await page.goto("/admin/productos/varios?q=inventad");
+  const other = await page.context().newPage();
+  await other.goto("/admin/productos/varios?q=cuchillo+inventado");
+  await other.getByLabel(/^Marca de/).fill("Otra marca");
+  await other.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(other.getByText("1 producto guardado.")).toBeVisible();
+  await other.close();
+  await knife.getByLabel(/^Marca de/).fill("Marca pisada");
+  await renamed.getByRole("checkbox").check();
+  await field("Categoría para los marcados").selectOption({ label: "La que sugiere el nombre" });
+  await button("Aplicar a los marcados").click();
+  await button("Guardar 2 productos").click();
+  await expect(page.getByText("1 producto guardado. 1 con problemas: están marcados.")).toBeVisible();
+  await expect(knife.getByText("Ha cambiado desde que abriste esta página")).toBeVisible();
+  await expect(renamed.getByLabel(/^Categoría/).locator("option:checked")).toHaveText("Cocina");
+
+  // Salir con cambios pendientes pregunta antes.
+  let asked = 0;
+  page.once("dialog", (dialog) => { asked++; void dialog.dismiss(); });
+  await link("Resumen").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Editar varios productos" })).toBeVisible();
+  expect(asked).toBe(1);
+  await knife.getByRole("button", { name: /Descartar cambios/ }).click();
+  await expect(knife.getByLabel(/^Marca de/)).toHaveValue("Otra marca");
+
+  const size = page.viewportSize()!;
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/varios.png` });
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/varios-movil.png` });
+  await page.setViewportSize(size);
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
@@ -409,7 +478,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "/preparar", "/productos/nuevo", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "/preparar", "/productos/nuevo", "/productos/varios", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();

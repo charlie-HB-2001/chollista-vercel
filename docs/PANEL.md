@@ -18,6 +18,7 @@ Qué se ve en la web:
 | Preparar enlaces | `/admin/preparar` | Pegar muchos enlaces de Amazon de una vez, copiarlos con la etiqueta propia y publicarlos en Favoritos |
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
+| Editar varios productos | `/admin/productos/varios` | Corregir nombre, marca, categoría, estado, descripción y palabras clave de hasta 50 productos y guardarlo todo de una vez |
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar. Filtra por origen (panel, grupo o canal) y por los más recientes |
 | Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
@@ -38,6 +39,15 @@ En «Preparar enlaces» se pegan hasta 50 enlaces de Amazon España, largos o co
 - Un producto retirado, en borrador o con el enlace sin comprobar no se publica desde aquí: se cambia en su ficha.
 - Los enlaces copiados son para la web y para los canales dados de alta en la cuenta de Afiliados.
 - Lo pegado se conserva en la pestaña hasta vaciarlo, para poder ir y volver de la aplicación de Amazon en el móvil.
+
+### Editar muchos productos a la vez
+
+En «Productos», «Editar varios» abre la misma lista, con los mismos filtros, y cada campo se corrige ahí mismo. También se pueden marcar varios y ponerles la misma categoría o el mismo estado; «La que sugiere el nombre» usa las mismas palabras que la [publicación automática](GRUPO.md).
+
+- Solo se envían los campos que han cambiado. Si alguno no vale, no se guarda ninguno y se señala cuál.
+- Si otra persona ha cambiado un producto mientras tanto, ese no se guarda y los demás sí.
+- El cambio de categoría pasa también a su Favorito y a sus chollos, igual que en la ficha.
+- Al salir con cambios sin guardar, pregunta antes.
 
 ### De un mensaje a un chollo
 
