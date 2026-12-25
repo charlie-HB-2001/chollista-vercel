@@ -66,6 +66,9 @@ function BotSection({ bot }: { bot: BotStatus }) {
 
 const summary = (s: Row<"sources">) => [s.authorized_at ? `Autorizado el ${formatDate(s.authorized_at)}` : "Nunca autorizado", s.last_event_at ? `Último mensaje: ${formatDateTime(s.last_event_at)}` : "Sin mensajes"].join(" · ");
 
+/** Telegram cambia el número de un grupo al hacer administrador al bot: el anterior queda revocado y ya no sirve. */
+const isOldNumber = (s: Row<"sources">, all: Row<"sources">[]) => s.kind === "group" && s.status === "revoked" && all.some((o) => o.kind === "group" && o.status !== "revoked" && o.channel_name === s.channel_name);
+
 export default async function SourcesPage() {
   const { db, role } = await requirePanel();
   const owner = role === "owner";
@@ -89,7 +92,7 @@ export default async function SourcesPage() {
                 <summary className="flex min-h-14 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
                   <span className="font-medium">{s.channel_name}</span>
                   <span className="text-caption text-muted">{summary(s)}</span>
-                  <span className="ml-auto"><Badge {...sourceStatus[s.status]} /></span>
+                  <span className="ml-auto"><Badge {...(isOldNumber(s, sources) ? { label: "Número antiguo", tone: "neutral" as const } : sourceStatus[s.status])} /></span>
                 </summary>
                 <div className="border-t border-line p-4">
                   <ActionForm action={updateSource} hidden={{ id: s.id }} label={`Editar ${s.channel_name}`}>

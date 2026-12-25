@@ -78,6 +78,13 @@ select pg_temp.equal('número nuevo', group_is_active(-1007), true);
 select pg_temp.equal('número antiguo', group_is_active(-7), false);
 select pg_temp.equal('echar al bot lo revoca', record_bot_group(-1007, 'Grupo', false), 'revoked');
 select pg_temp.equal('volver a añadirlo no lo reactiva', record_bot_group(-1007, 'Grupo', true), 'revoked');
+-- Al hacer administrador al bot, el número nuevo puede llegar antes que el aviso del cambio, o después
+insert into sources (external_chat_id, channel_name, kind, status, authorized_at) values (-21, 'Grupo', 'group', 'active', now()), (-22, 'Grupo', 'group', 'active', now());
+select pg_temp.equal('llega antes el número nuevo', record_bot_group(-1021, 'Grupo', true), 'pending');
+select move_bot_group(-21, -1021);
+select pg_temp.equal('conserva la autorización', group_is_active(-1021), true);
+select move_bot_group(-22, -1022);
+select pg_temp.equal('llega después', record_bot_group(-1022, 'Grupo', true), 'active');
 
 -- Canales: se publica solo, salvo que el propietario pida revisión
 insert into sources (id, external_chat_id, creator_id, status, authorized_at) values ('30000000-0000-0000-0000-000000000001', -9, '20000000-0000-0000-0000-000000000001', 'active', now());
