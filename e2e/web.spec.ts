@@ -41,6 +41,8 @@ test("el buscador de una sección filtra, se guarda en la dirección y se borra"
   await expect(names(page)).not.toHaveCount(0);
   for (const name of await names(page).allInnerTexts()) expect(name.toLowerCase()).toMatch(/anker|soundcore/);
 
+  // Safari da por fallidas las precargas del menú que corta una recarga.
+  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(search).toHaveValue("anker");
 
