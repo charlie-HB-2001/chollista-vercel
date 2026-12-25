@@ -425,6 +425,41 @@ test("se corrigen varios productos a la vez y solo se guarda lo que ha cambiado"
   await page.setViewportSize(size);
 });
 
+test("las fichas incompletas llevan a corregirlas y los repetidos se archivan o se dan por distintos", async () => {
+  // Dos parejas con el mismo nombre y distinto ASIN.
+  await page.goto("/admin/preparar");
+  await field("Enlaces de Amazon").fill(["Lampara-Repetida-Salon/dp/B0REPE0001", "Lampara-Repetida-Salon/dp/B0REPE0002", "Alfombra-Parecida-Pasillo/dp/B0REPE0003", "Alfombra-Parecida-Pasillo/dp/B0REPE0004"].map((p) => `https://www.amazon.es/${p}`).join("\n"));
+  await button("Preparar enlaces").click();
+  await button("Publicar en Favoritos").click();
+  await expect(page.getByText("4 productos publicados en Favoritos.")).toBeVisible();
+
+  await link("Completar fichas").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
+  const pair = (name: string) => page.getByRole("list", { name: "Posibles duplicados" }).getByRole("listitem").filter({ hasText: name, visible: true });
+  await expect(pair("Lampara Repetida Salon")).toHaveCount(1);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/completar.png`, fullPage: true });
+  await pair("Alfombra Parecida Pasillo").getByRole("button", { name: /Son distintos/ }).click();
+  await expect(pair("Alfombra Parecida Pasillo")).toHaveCount(0);
+  await pair("Lampara Repetida Salon").getByRole("button", { name: /B0REPE0002/ }).click();
+  await expect(pair("Lampara Repetida Salon")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
+  await expect(pair("Alfombra Parecida Pasillo")).toHaveCount(0);
+
+  // Los que siguen con la descripción automática se corrigen a la vez y salen de la lista.
+  await link("Descripción automática").click();
+  const row = page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: "Lampara Repetida Salon", visible: true });
+  await expect(row).toHaveCount(1);
+  await row.locator("summary").click();
+  await row.getByLabel(/^Descripción de/).fill("Una lámpara inventada para las pruebas.");
+  await button("Guardar").click();
+  await expect(row).toHaveCount(0);
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
+  await page.goto("/favoritos?q=lampara+repetida");
+  await expect(page.getByRole("link", { name: "Lampara Repetida Salon", exact: true })).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
@@ -478,7 +513,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "/preparar", "/productos/nuevo", "/productos/varios", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();

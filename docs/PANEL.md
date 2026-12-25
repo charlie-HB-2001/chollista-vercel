@@ -19,6 +19,7 @@ Qué se ve en la web:
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
 | Editar varios productos | `/admin/productos/varios` | Corregir nombre, marca, categoría, estado, descripción y palabras clave de hasta 50 productos y guardarlo todo de una vez |
+| Completar fichas | `/admin/completar` | Qué le falta a cada producto y cuáles parecen repetidos |
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar. Filtra por origen (panel, grupo o canal) y por los más recientes |
 | Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
@@ -48,6 +49,15 @@ En «Productos», «Editar varios» abre la misma lista, con los mismos filtros,
 - Si otra persona ha cambiado un producto mientras tanto, ese no se guarda y los demás sí.
 - El cambio de categoría pasa también a su Favorito y a sus chollos, igual que en la ficha.
 - Al salir con cambios sin guardar, pregunta antes.
+
+### Fichas incompletas y productos repetidos
+
+«Completar fichas» cuenta los productos sin comprobar, con la descripción automática, en «Otros», sin marca o sin palabras clave. Cada fila abre esos productos en «Editar varios». El mismo filtro, «Ficha», está en «Productos». Lo archivado y lo descartado no cuenta.
+
+Los posibles duplicados salen de comparar nombres, no de mirar Amazon: dos ASIN distintos con casi las mismas palabras y las mismas cifras. Decide una persona:
+
+- **Archivar este:** deja de verse en la web y Telegram no puede volver a publicarlo. Se recupera cambiando su estado en la ficha.
+- **Son distintos:** se anota «Distinto de …» en las notas internas del primero y la pareja no vuelve a salir. Borrar esa línea lo deshace.
 
 ### De un mensaje a un chollo
 

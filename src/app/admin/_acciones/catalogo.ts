@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { LIMITS } from "@/lib/catalog/validators";
 import { categoryIds, explain, failed, invalid, run, written } from "@/lib/admin/action";
 import type { Db } from "@/lib/admin/access";
+import { differentNote } from "@/lib/admin/completeness";
 import { MAX_CHANGES, parseChanges, readPatch } from "@/lib/admin/bulk";
 import { endFromText } from "@/lib/admin/end-date";
 import { readDeal, readHighlights, readProduct, slugify, type ActionState } from "@/lib/admin/forms";
@@ -110,6 +111,31 @@ export async function updateProducts(_: BulkState | null, form: FormData): Promi
     return { ok: saved.length > 0, message: [saved.length > 0 && count, failures > 0 && `${failures} con problemas: están marcados.`].filter(Boolean).join(" ") };
   });
   return { ...state, saved, rowErrors };
+}
+
+/** Archiva el producto repetido. Deja de verse en Favoritos y en Chollos, y se puede recuperar en su ficha. */
+export async function archiveDuplicate(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    if (!f.valid) return invalid(f);
+    return written(await db.from("products").update({ status: "archived" }).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Producto archivado.");
+  });
+}
+
+/** Anota en uno de los dos que son productos distintos, para no volver a proponerlos. */
+export async function keepBoth(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const id = f.id("id");
+    const other = f.id("other");
+    if (!f.valid) return invalid(f);
+    const { data, error } = await db.from("products").select("id, asin, review_notes, updated_at").in("id", [id, other]);
+    if (error) return explain(error);
+    const [one, two] = [id, other].map((key) => data.find((p) => p.id === key));
+    if (!one || !two) return failed("Uno de los dos productos ya no existe.");
+    const review_notes = [one.review_notes, differentNote(two.asin ?? two.id)].filter(Boolean).join("\n");
+    if (review_notes.length > 1000) return failed("Las notas internas del primer producto están llenas. Acórtalas en su ficha.");
+    return written(await db.from("products").update({ review_notes }).eq("id", id).eq("updated_at", one.updated_at).select("id"), "Anotado: son distintos.");
+  });
 }
 
 /** Cambiar el ASIN anula la comprobación anterior: era de otra ficha. */
