@@ -122,6 +122,27 @@ describe("grupo de Telegram", () => {
     expect(r.text).toContain("Ya está en Chollista: Botella térmica Chilly's 500ml");
   });
 
+  it("entiende frases corrientes sin preguntar el nombre", () => {
+    const names: [string, string][] = [
+      ["Quiero esta freidora de aire Cecotec", "Freidora de aire Cecotec"],
+      ["Hola, os paso una botella térmica de acero", "Botella térmica de acero"],
+      ["Mira lo que he encontrado en Amazon: Botella térmica de acero", "Botella térmica de acero"],
+      ["Producto: Freidora de aire Cecotec", "Freidora de aire Cecotec"],
+      ["¡Freidora de aire Cecotec 5L!", "Freidora de aire Cecotec 5L"],
+      ["Quiero esta cafetera Philips", "Cafetera Philips"],
+      ["Cuchillos chuleteros", "Cuchillos chuleteros"],
+      ["#publi Freidora de aire Cecotec #cocina", "Freidora de aire Cecotec"],
+      ["Freidora de aire Cecotec PVP 59,99€ -20% dto", "Freidora de aire Cecotec"],
+      // Marcas y productos con palabras que también se usan al hablar.
+      ...["Cámara TP-Link Tapo C200", "Amazon Echo Dot 5.ª generación", "Amazon Basics Pilas alcalinas AA", "Carro de la compra plegable", "Caja para té de bambú", "Camiseta 100 % algodón orgánico"].map((n): [string, string] => [n, n]),
+    ];
+    expect(names.map(([text]) => [text, nameInText(text)])).toEqual(names);
+  });
+
+  it("no publica como nombre un saludo, una opinión ni un reclamo", () => {
+    for (const text of ["Un saludo para todos", "Feliz Navidad a todos", "Lo uso todos los días", "Para los que tenéis perro", "Muy recomendable para el verano", "Valoración 4,5 estrellas de 1.200 opiniones", "Código: AHORRA20 al tramitar", "Busco un regalo para el abuelo", "¡Qué pasada de producto!", "Para la cocina", "Muy chulo", "Quiero esta botella para mi casa", "Se lo he regalado a mi hermana"]) expect(nameInText(text), text).toBeNull();
+  });
+
   it("lee el nombre de la dirección y elige categoría", () => {
     expect(nameInUrl(page)).toBeNull();
     expect(nameInUrl("https://www.amazon.es/%E0%A4%A/dp/B07XLML2YS")).toBeNull();

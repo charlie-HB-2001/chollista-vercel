@@ -58,7 +58,7 @@ Para conectar un canal ajeno de forma automática hace falta que su dueño añad
 
 ## Qué se publica sin la API de Amazon
 
-- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De los títulos largos solo se toma el principio.
+- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De los títulos largos solo se toma el principio. También se entienden frases corrientes («Quiero esta freidora de aire Cecotec»); si lo que queda no es concreto, el bot pregunta.
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
 - **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 

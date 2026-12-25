@@ -41,7 +41,7 @@ export function checkName(raw: string): NameCheck {
   const plain = normalize(name);
   if (blocked.test(plain)) return { ok: false, reason: "topic" };
   const words = plain.split(/[^a-z0-9]+/).filter((w) => /[a-z]{2}/.test(w));
-  const bad = name.length < MIN_NAME || name.length > MAX_NAME || words.length < 2 || /[?¿!¡]/.test(name) || hasLink(name) || CONTACT.test(plain) || PRICE_CLAIM.test(plain);
+  const bad = name.length < MIN_NAME || name.length > MAX_NAME || words.length < 2 || /[?¿!¡]/.test(name) || hasLink(name) || CONTACT.test(plain) || PRICE_CLAIM.test(plain.replace(/\b100 ?%/g, ""));
   return bad ? { ok: false, reason: "invalid" } : { ok: true, name: name[0].toUpperCase() + name.slice(1) };
 }
 
@@ -57,8 +57,19 @@ export function nameInUrl(url: string): string | null {
 }
 
 /** Palabras de conversación o de anuncio: si aparecen, la frase no es el nombre de un producto. */
-const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buenas|gracias|mirad?|miren|esto|esta|este|estos|estas|eso|me|os|nos|te|se|yo|tu|he|ha|hay|es|son|tengo|tienes?|compro|comprar|compra|comprado|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|opinais|enlace|link|aqui|amazon|precio|minimo|historico|hoy|ahora|publicidad|publi|disponible|envio|resenas?|valoraciones|ultimas?|bajada|bajon|brutal|increible|ventas|canal|unete|suscribete)\b/;
-const PRICE = /(?:(?<!\p{L})(?:antes|ahora|por|de|a|solo|desde)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*\d+\s*%)/giu;
+const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buen[oa]s|gracias|saludos?|abrazos?|feliz|felices|mirad?|miren|vistazo|esto|esta|este|estos|estas|eso|que|me|os|nos|te|se|yo|tu|mi|mis|lo|nuestr[oa]s?|todos|he|ha|hay|es|son|era|tengo|tiene|teneis|tienes?|uso|usado|encanta|gusta|mola|ideal|genial|perfect[oa]|pasada|locura|compro|comprar|compra|comprado|regalado|regalar|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|recomendable|opinais|opiniones|estrellas|enlace|link|aqui|amazon|precio|calidad precio|minimo|historico|hoy|ayer|ahora|publicidad|publi|disponible|envio|vendido|codigo|tramitar|resenas?|valoracion(?:es)?|ultimas?|bajada|bajon|brutal|increible|ventas|canal|grupo|unete|suscribete|anade|anadir|anadid|producto|articulo)\b/;
+/** Nombres de productos que contienen alguna de esas palabras. */
+const NOT_CHATTY = /\btp[ -]?link\b|\bamazon (?=basics|echo|fire|kindle|essentials|eero|smart)|\b(?:de|para) amazon$|\bcompra (?=plegable|con ruedas|reutilizable)|\bde la compra\b|\bpara (?:el )?te\b|\bde te\b|\bte (?=verde|negro|rojo|matcha|blanco)|\bmi (?=band|smart|box|tv)|\bmulti ?canal\b/g;
+/** «100 %» habla de la composición, no de un descuento. */
+const PRICE = /(?:(?<!\p{L})(?:antes|ahora|por|de|a|solo|desde|pvpr?:?)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*(?!100\s*%)\b\d+\s*%(?:\s*(?:dto|dcto|descuento)\b\.?)?)/giu;
+
+/** Lo que se dice antes de nombrar un producto: «Quiero esta…», «Mirad qué…», «Producto:». */
+const LABEL = /^(?:producto|articulo|nombre|titulo|anade|anadir|anadid|enlace)\s*:\s*/;
+const GREETING = /^(?:hola|buen[oa]s(?: (?:dias|tardes|noches))?)(?: a todos)?[\s,.!]+/;
+const LEAD = /^(?:(?:yo |me )?(?:quiero|quisiera|queria|busco|necesito|compro|gustaria|interesa|recomiendo)|(?:os|te) (?:paso|dejo|recomiendo|comparto)|mirad?|anade|anadid|anadir|he visto|he encontrado) (?:(?:este|esta|estos|estas|un|una|unos|unas|el|la|los|las) )?/;
+/** Ningún producto empieza así: es un trozo de frase. */
+const MID_SENTENCE = /^(?:para|con|de|por|en|muy|mas|tan|y|o|si|no|ya|al?|pero|porque|como|cuando)\b/;
+const LINKING = new Set(["de", "del", "la", "el", "los", "las", "un", "una", "para", "por", "con", "sin", "en", "y", "o", "a", "al"]);
 
 const ENOUGH = 25;
 const MAX_FROM_TEXT = 80;
@@ -73,6 +84,29 @@ function shortTitle(line: string): string {
   return title.length <= MAX_FROM_TEXT ? title : title.slice(0, MAX_FROM_TEXT + 1).replace(/\s+\S*$/, "");
 }
 
+/** Quita de una línea lo que no es el nombre. `loose` si ha habido que interpretar la frase. */
+function trimLine(line: string): { text: string; loose: boolean } {
+  // Sin tildes ni mayúsculas mide lo mismo, así que las posiciones valen para el original.
+  let text = line.normalize("NFC").replace(/#\S+/g, " ").replace(/^[^\p{L}\p{N}]+/u, "").replace(/[!¡]+\s*$/, "");
+  let loose = text.trim() !== line.trim() && /[!¡]/.test(line);
+  const cut = (pattern: RegExp) => {
+    const plain = normalize(text);
+    const found = plain.length === text.length ? pattern.exec(plain) : null;
+    if (found) text = text.slice(found[0].length);
+    return found !== null;
+  };
+  cut(LABEL);
+  loose = cut(GREETING) || loose;
+  loose = cut(LEAD) || loose;
+  // «Mira lo que he encontrado: Freidora…»
+  const colon = text.indexOf(": ");
+  if (colon > 0 && chatty(text.slice(0, colon))) return { text: text.slice(colon + 2), loose: true };
+  return { text, loose };
+}
+
+const chatty = (text: string) => CHATTY.test(normalize(text).replace(NOT_CHATTY, " "));
+const meaningful = (name: string) => normalize(name).split(/[^a-z0-9]+/).filter((w) => w && !LINKING.has(w)).length;
+
 /**
  * Primera línea de un mensaje que parece el nombre de un producto. Ante la duda, null.
  * También vale para los reenviados: solo se toma el nombre corto del producto, nada de lo que escribe quien lo publicó.
@@ -80,8 +114,12 @@ function shortTitle(line: string): string {
 export function nameInText(text: string): string | null {
   for (const line of text.split(/\n+/)) {
     const clean = line.replace(/(?:https?:\/\/|\b(?:www\.|amzn\.|amzlink\.|amzlinks\.|link\.amazon|amazon\.))\S+/gi, " ").replace(PRICE, " ");
-    const check = checkName(shortTitle(clean.trim()));
-    if (check.ok && !CHATTY.test(normalize(check.name)) && check.name.split(" ").length >= 3) return check.name;
+    const { text: rest, loose } = trimLine(clean.trim());
+    const check = checkName(shortTitle(rest.trim()));
+    if (!check.ok || chatty(check.name) || MID_SENTENCE.test(normalize(check.name))) continue;
+    // Con pocas palabras, o si viene de una frase, tiene que nombrar algo conocido: «cafetera Philips» sí, «regalo para el abuelo» no.
+    const enough = loose ? meaningful(check.name) >= 3 : check.name.split(" ").length >= 3;
+    if (enough || guessCategory(check.name) !== "otros") return check.name;
   }
   return null;
 }
