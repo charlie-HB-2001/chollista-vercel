@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "check:site": "tsx scripts/check-site.mts",
+    "indexnow": "tsx scripts/indexnow.mts",
     "test:db": "bash supabase/tests/run.sh",
     "db:export": "tsx scripts/db-export.ts",
     "db:compare": "tsx scripts/db-compare.ts",
