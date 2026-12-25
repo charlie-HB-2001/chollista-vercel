@@ -1,0 +1,67 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { GuideText } from "@/components/guide-blocks";
+import { categoryGroups, groupOf } from "@/data/category-groups";
+import { guideBySlug, guidePath, guides, guidesOfGroup, relatedGuides, type GuideBlock } from "@/data/guides";
+import { products } from "@/data/products";
+
+const textOf = (b: GuideBlock): string[] => ("p" in b ? [b.p] : "note" in b ? [b.note] : "list" in b ? b.list : "steps" in b ? b.steps : [b.table.caption, ...b.table.head, ...b.table.rows.flat()]);
+const bodyOf = (g: (typeof guides)[number]) => [g.title, g.metaTitle, g.description, g.answer, ...g.sections.flatMap((s) => [s.title, ...s.blocks.flatMap(textOf)]), ...g.products.map((p) => p.why)];
+
+describe("guías", () => {
+  it("cada una tiene dirección, título y resumen propios", () => {
+    for (const key of ["slug", "title", "metaTitle", "description"] as const) expect(new Set(guides.map((g) => g[key])).size, key).toBe(guides.length);
+    for (const g of guides) expect(g.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it.each(guides.map((g) => [g.slug, g] as const))("%s cabe en los resultados y cita sus fuentes", (_, g) => {
+    expect(g.metaTitle.length).toBeLessThanOrEqual(60);
+    expect(g.description.length).toBeGreaterThanOrEqual(100);
+    expect(g.description.length).toBeLessThanOrEqual(160);
+    expect(g.sources.length).toBeGreaterThan(0);
+    // Nada de Amazon entre las fuentes: su web no se lee.
+    for (const s of g.sources) expect(s.url).toMatch(/^https:\/\/(?!([\w-]+\.)*(amazon|amzn)\.)/);
+    expect(g.reviewedAt >= g.publishedAt).toBe(true);
+  });
+
+  it.each(guides.map((g) => [g.slug, g] as const))("%s no promete pruebas, opiniones ni ofertas", (_, g) => {
+    const text = bodyOf(g).join("\n");
+    expect(text).not.toMatch(/hemos (probado|analizado|comprobado)(?! ninguna)|nuestra experiencia|el mejor del mercado|estrellas|valoraci[oó]n|a buen precio|chollazo/i);
+    expect(text).not.toMatch(/ — |undefined|TODO:|lorem ipsum/);
+  });
+
+  it("las tablas tienen las mismas columnas en todas sus filas", () => {
+    for (const g of guides)
+      for (const b of g.sections.flatMap((s) => s.blocks)) if ("table" in b) for (const row of b.table.rows) expect(row.length, `${g.slug}: ${row[0]}`).toBe(b.table.head.length);
+  });
+
+  it("los productos existen y son de la categoría de la guía", () => {
+    for (const g of guides)
+      for (const { slug } of g.products) {
+        const product = products.find((p) => p.slug === slug);
+        expect(product, `${g.slug}: ${slug}`).toBeDefined();
+        expect(groupOf(product!.categoryId)).toBe(g.group);
+      }
+  });
+
+  it("los enlaces entre guías llevan a páginas que existen", () => {
+    const known = new Set(["/chollos", "/favoritos", "/transparencia", ...categoryGroups.map((g) => `/categoria/${g.id}`), ...guides.map(guidePath)]);
+    for (const g of guides) for (const [, href] of bodyOf(g).join("\n").matchAll(/\]\(([^)]+)\)/g)) expect(known, `${g.slug}: ${href}`).toContain(href);
+  });
+
+  it("todas las categorías tienen al menos una", () => {
+    for (const c of categoryGroups) expect(guidesOfGroup(c.id).length, c.id).toBeGreaterThan(0);
+  });
+
+  it("para seguir leyendo propone otras, primero las de su categoría", () => {
+    const guide = guideBySlug("cuanto-consume-un-calefactor")!;
+    const related = relatedGuides(guide);
+    expect(related).toHaveLength(3);
+    expect(related).not.toContain(guide);
+    expect(related[0].group).toBe("hogar");
+  });
+
+  it("solo convierte en enlace las rutas de la propia web", () => {
+    expect(renderToStaticMarkup(<GuideText>{"Mira [esto](/chollos) y [esto otro](https://example.com)"}</GuideText>)).toMatch(/^Mira <a [^>]*href="\/chollos"[^>]*>esto<\/a> y \[esto otro\]\(https:\/\/example\.com\)$/);
+  });
+});

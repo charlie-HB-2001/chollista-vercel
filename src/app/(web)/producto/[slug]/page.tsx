@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgePercent, CalendarDays, ChevronRight, CircleHelp, MessageCircle, Star } from "lucide-react";
+import { BadgePercent, CalendarDays, CircleHelp, MessageCircle, Star } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { AmazonButton } from "@/components/amazon-button";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { categoryTone } from "@/components/category-icon";
 import { DealEnding } from "@/components/deal-ending";
 import { FavoritePrice } from "@/components/favorite-extras";
-import { JsonLd } from "@/components/json-ld";
+import { GuideList } from "@/components/guide-list";
 import { SectionTitle } from "@/components/page-header";
 import { PriceDisplay, PriceStatusBadge } from "@/components/price-display";
 import { originLabel } from "@/components/product-card";
@@ -16,10 +17,11 @@ import { ProductMedia } from "@/components/product-media";
 import { SaveButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
 import { groupById, groupOf } from "@/data/category-groups";
+import { guidesOfProduct } from "@/data/guides";
 import { formatDate } from "@/lib/format";
 import { favoriteListing } from "@/lib/listing";
 import { getProductDetail, productSlugs } from "@/lib/product-detail";
-import { openGraph, productPath, site } from "@/lib/site";
+import { openGraph, productPath } from "@/lib/site";
 
 // Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
 export const instant = false;
@@ -59,34 +61,14 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const detail = await getProductDetail((await params).slug);
   if (!detail) notFound();
   const { product, category, pricing, favorite, deal, related } = detail;
+  const productGuides = guidesOfProduct(product.slug);
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];
   const trail = [{ name: "Inicio", href: "/" }, group ? { name: group.name, href: `/categoria/${group.id}` } : { name: "Favoritos", href: "/favoritos" }];
 
   return (
     <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [...trail, { name: product.name, href: productPath(product) }].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: `${site.url}${t.href}` })),
-        }}
-      />
-      <nav aria-label="Ruta de navegación" className="-mt-2 mb-3 md:mb-5">
-        <ol className="flex flex-wrap items-center gap-x-1.5 text-label text-muted">
-          {trail.map((t) => (
-            <li key={t.href} className="inline-flex items-center gap-1.5">
-              <Link href={t.href} className="inline-flex h-11 items-center font-medium text-accent-strong hover:underline md:h-8">
-                {t.name}
-              </Link>
-              <ChevronRight size={14} strokeWidth={1.75} aria-hidden />
-            </li>
-          ))}
-          <li aria-current="page" className="line-clamp-1 min-w-0 max-md:sr-only">
-            {product.name}
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumbs trail={[...trail, { name: product.name, href: productPath(product) }]} />
 
       <article className="grid gap-x-8 gap-y-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-x-12">
         <ProductMedia product={product} variant="detail" eager className="self-start" />
@@ -147,6 +129,13 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
           )}
         </div>
       </article>
+
+      {productGuides.length > 0 && (
+        <section className="mt-10">
+          <SectionTitle title="Antes de comprar" href="/guias" linkLabel="Ver guías" />
+          <GuideList guides={productGuides} compact />
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-10">

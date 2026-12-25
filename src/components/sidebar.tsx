@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BookOpen } from "lucide-react";
 import { GroupIcon, groupTone, sectionIcons } from "./category-icon";
-import { categoryNav, infoNav, isActive, mainNav } from "./nav-config";
+import { categoryNav, guidesNav, infoNav, isActive, mainNav } from "./nav-config";
 
 function Item({ href, label, icon, active, count }: { href: string; label: string; icon: React.ReactNode; active: boolean; count?: number }) {
   return (
@@ -34,6 +35,9 @@ export function SidebarNav({ counts, onNavigate }: { counts: Record<string, numb
             </li>
           );
         })}
+        <li>
+          <Item href={guidesNav.href} label={guidesNav.label} icon={<BookOpen size={18} strokeWidth={1.75} aria-hidden />} active={isActive(pathname, guidesNav.href)} />
+        </li>
       </ul>
       <p className="mb-1.5 mt-6 px-3 text-caption font-semibold text-muted">Categorías</p>
       <ul className="space-y-0.5">

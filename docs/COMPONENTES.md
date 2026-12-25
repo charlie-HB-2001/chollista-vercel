@@ -46,6 +46,10 @@ Están en `src/components`.
 | `ShareButton` | `share-button.tsx` | Abre el menú de compartir del móvil o copia la dirección de la ficha. Nunca comparte el enlace de afiliado |
 | `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
+| `Breadcrumbs`, `BreadcrumbData` | `breadcrumbs.tsx` | Ruta de la página, visible y en datos estructurados. `BreadcrumbData` solo añade los datos |
+| `GuideList` | `guide-list.tsx` | Tarjetas de guías. Con `compact`, sin resumen |
+| `GuideBlocks`, `GuideText` | `guide-blocks.tsx` | Texto de una guía: párrafos, listas, pasos, avisos y tablas |
+| `GuideProducts` | `guide-products.tsx` | Productos del catálogo relacionados con una guía |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
 | `buttonClass`, `iconButtonClass` | `button.ts` | Aspecto de los botones |
 
@@ -64,6 +68,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Chollos sin comprobar:** llevan «Sin verificar» y la nota de `UnverifiedNote`. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
 - **Fichas y buscadores:** llevan `noindex` y no están en el mapa del sitio mientras no tengan foto ni datos comprobados.
+- **Guías (`/guias`):** se escriben según [GUIAS.md](GUIAS.md). La ficha enseña las guías que citan ese producto y la categoría, las suyas.
 - **Tarjetas:** el nombre enlaza a la ficha y su zona ocupa toda la tarjeta. Cualquier otro enlace o botón necesita `relative` para quedar por encima.
 - **Precio anterior y descuento:** solo aparecen si se comprobaron en Amazon hace menos de 24 horas. Lo decide `PriceDisplay`.
 - **Fotos:** en cuanto un producto del listado tiene `image`, las tarjetas de ese listado pasan al marco de foto 4:3. La foto se ve completa, sin recortar ni deformar.
