@@ -37,5 +37,8 @@ SQL
 export NEXT_PUBLIC_SUPABASE_URL="$(value API_URL)" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$(value PUBLISHABLE_KEY)"
 export AUTOMATION_DATABASE_URL="${db/postgres:postgres@/chollista_web:solo-para-pruebas@}"
 export TELEGRAM_WEBHOOK_SECRET="clave-inventada-para-las-pruebas-0123456789"
+# El bot contesta a un Telegram falso, que apunta en un archivo lo que habría enviado.
+export TELEGRAM_BOT_TOKEN="123456789:clave-inventada" TELEGRAM_FALSO="$tmp/telegram.jsonl"
+touch "$TELEGRAM_FALSO"
 npm run build
 npx playwright test --config e2e-panel/playwright.config.ts "$@"

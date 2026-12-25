@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -35,6 +36,9 @@ const link = (name: string | RegExp) => page.getByRole("link", { name }).filter(
 const field = (label: string | RegExp) => page.getByLabel(label, { exact: true }).filter({ visible: true });
 
 const telegram = (update: object, secret = SECRET) => page.request.post("/api/telegram", { data: update, headers: { "X-Telegram-Bot-Api-Secret-Token": secret } });
+/** Mensajes que el bot ha enviado a un chat, sacados del Telegram falso. */
+const sentTo = (chat: number): string[] =>
+  readFileSync(process.env.TELEGRAM_FALSO!, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter((m) => m.method === "sendMessage" && m.chat_id === chat).map((m) => m.text);
 const message = (id: number, text: string, url: string) => ({
   update_id: 100 + id,
   channel_post: { message_id: id, chat: CHANNEL, date: Math.floor(Date.now() / 1000), text: `${text} ${url}`, entities: [{ type: "url", offset: text.length + 1, length: url.length }] },
@@ -191,6 +195,21 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
     await page.waitForLoadState("networkidle");
   }
+
+  expect(sentTo(group.id).at(-1)).toMatch(/Ya en Chollista:\n• Manta de sofa inventada\n[\s\S]*• Cafetera de viaje inventada\n/);
+
+  // Las consultas leen lo mismo que la web, también lo que se acaba de añadir. En privado no hace falta autorizar nada.
+  const say = async (id: number, chat: object, text: string) => expect((await telegram({ update_id: 540 + id, message: { message_id: 40 + id, chat, from: { id: 1, is_bot: false }, date: 1, text } })).status()).toBe(200);
+  const direct = { id: 77, type: "private" };
+  await say(1, group, "/ultimos@Chollista_Bot");
+  expect(sentTo(group.id).at(-1)).toMatch(/Lo último en Chollista:\n• (Manta de sofa|Cafetera de viaje) inventada/);
+  await say(2, direct, "cafetera de viaje inventada");
+  expect(sentTo(direct.id)).toEqual([expect.stringContaining("/producto/cafetera-de-viaje-inventada-b0grupo003")]);
+  const answers = sentTo(group.id).length;
+  await say(3, group, "/ultimos@OtroBot");
+  await say(4, { ...group, id: -500601 }, "/ultimos");
+  expect(sentTo(group.id)).toHaveLength(answers);
+  expect(sentTo(-500601)).toEqual([]);
 
   // Archivarla la quita de la web, y el grupo no puede volver a publicarla.
   await page.goto("/admin/productos?q=B0GRUPO001");
