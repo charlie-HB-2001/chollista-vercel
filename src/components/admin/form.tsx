@@ -22,7 +22,7 @@ export function FormMessage({ state }: { state: ActionState | null }) {
  * Si se corta la conexión, la acción lanza un error y Next.js cambiaría la página por la de
  * error, con lo escrito perdido. Aquí se convierte en un aviso dentro del formulario.
  */
-export function keepOnFailure(action: FormAction): FormAction {
+export function keepOnFailure<S extends ActionState>(action: (state: S | null, form: FormData) => Promise<S>): (state: S | null, form: FormData) => Promise<S> {
   return async (state, form) => {
     try {
       return await action(state, form);
@@ -34,7 +34,7 @@ export function keepOnFailure(action: FormAction): FormAction {
         message: unstable_isUnrecognizedActionError(e)
           ? "La web se ha actualizado mientras tenías esta página abierta. Copia lo que has escrito y recárgala."
           : "No ha llegado la respuesta. Lo que has escrito sigue aquí: comprueba la conexión y, antes de repetirlo, mira si se había guardado.",
-      };
+      } as S;
     }
   };
 }

@@ -58,7 +58,7 @@ export function nameInUrl(url: string): string | null {
 
 /** Palabras de conversación o de anuncio: si aparecen, la frase no es el nombre de un producto. */
 const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buenas|gracias|mirad?|miren|esto|esta|este|estos|estas|eso|me|os|nos|te|se|yo|tu|he|ha|hay|es|son|tengo|tienes?|compro|comprar|compra|comprado|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|opinais|enlace|link|aqui|amazon|precio|minimo|historico|hoy|ahora|publicidad|disponible|envio)\b/;
-const PRICE = /(?:\b(?:antes|ahora|por|de|a|solo|desde)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*\d+\s*%)/gi;
+const PRICE = /(?:(?<!\p{L})(?:antes|ahora|por|de|a|solo|desde)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*\d+\s*%)/giu;
 
 /** Primera línea de un mensaje que parece el nombre de un producto. Ante la duda, null. */
 export function nameInText(text: string): string | null {

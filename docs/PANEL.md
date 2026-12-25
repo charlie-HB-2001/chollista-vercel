@@ -15,6 +15,7 @@ Qué se ve en la web:
 | Pantalla | Dirección | Para qué |
 |---|---|---|
 | Resumen | `/admin` | Pendientes, recuentos y últimos errores |
+| Preparar enlaces | `/admin/preparar` | Pegar muchos enlaces de Amazon de una vez, copiarlos con la etiqueta propia y publicarlos en Favoritos |
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar. Filtra por origen (panel, grupo o canal) y por los más recientes |
@@ -26,6 +27,17 @@ Qué se ve en la web:
 | Auditoría | `/admin/auditoria` | Quién ha cambiado qué. También al pie de cada ficha. Solo propietario |
 | Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
 | Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
+
+### De las ofertas del día a Favoritos
+
+En «Preparar enlaces» se pegan hasta 50 enlaces de Amazon España, largos o cortos, con texto alrededor o sin él. En el ordenador también se pueden arrastrar desde la página de Amazon. El panel quita los repetidos y la etiqueta de afiliado que traigan, y pone la propia. Después se copian, uno a uno o todos, o se publican en Favoritos los marcados.
+
+- **Elige siempre una persona.** El panel no abre ni lee Amazon, ni la página de ofertas ni las fichas: la [licencia de Afiliados](https://afiliados.amazon.es/help/operating/policies) excluye los robots y las herramientas de extracción de datos, y no admite los enlaces en extensiones del navegador (requisito 5). De un enlace corto solo se lee a qué dirección lleva.
+- **Nombre:** sale de la dirección o del texto que acompaña al enlace. Si no hay ninguno que valga, se escribe. Pasa los mismos filtros que en [Telegram](GRUPO.md#filtros).
+- **Sin precio ni foto**, igual que lo que llega por Telegram. No crea chollos.
+- Un producto retirado, en borrador o con el enlace sin comprobar no se publica desde aquí: se cambia en su ficha.
+- Los enlaces copiados son para la web y para los canales dados de alta en la cuenta de Afiliados.
+- Lo pegado se conserva en la pestaña hasta vaciarlo, para poder ir y volver de la aplicación de Amazon en el móvil.
 
 ### De un mensaje a un chollo
 

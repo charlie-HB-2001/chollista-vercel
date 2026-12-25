@@ -295,6 +295,67 @@ test("al crear un chollo se puede partir de un mensaje pegado", async () => {
   await expect(field(/ASIN o dirección/)).toHaveValue("B0PRUEBA02");
 });
 
+test("con muchos enlaces pegados se obtienen los propios y se publican los elegidos", async () => {
+  const dp = (path: string) => `https://www.amazon.es/${path}`;
+  await page.goto("/admin/preparar");
+  await field("Enlaces de Amazon").fill("Nada que ver");
+  await button("Preparar enlaces").click();
+  await expect(page.getByText("No hay ningún enlace de Amazon en el texto.")).toBeVisible();
+
+  await field("Enlaces de Amazon").fill([dp("Tostadora-Inventada-Doble/dp/B0PEGAR001/ref=x?tag=otra-21"), dp("dp/B0PEGAR001"), dp("dp/B0PEGAR002?tag=otra-21"), dp(`dp/${ASIN}`), dp("gp/goldbox?tag=otra-21")].join("\n"));
+  // Lo pegado sigue ahí si el móvil recarga la pestaña.
+  await page.reload();
+  await expect(field("Enlaces de Amazon")).toHaveValue(/B0PEGAR002/);
+  await button("Preparar enlaces").click();
+  await expect(page.getByRole("heading", { name: "3 productos" })).toBeVisible();
+  await expect(page.getByRole("main").getByText(dp("dp/B0PEGAR001?tag="), { exact: false })).toHaveCount(1);
+  await expect(page.locator("section").filter({ has: page.getByRole("heading", { name: "Enlaces que no valen" }) })).toContainText("goldbox");
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/preparar.png`, fullPage: true });
+
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await button("Copiar todos los enlaces").click();
+  await expect(page.getByText("3 enlaces copiados.")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.split("\n").map((l) => new URL(l).pathname)).toEqual(["/dp/B0PEGAR001", "/dp/B0PEGAR002", `/dp/${ASIN}`]);
+  expect(copied).not.toContain("otra-21");
+
+  // Sin nombre no se publica nada; con él, los dos.
+  const second = page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: "B0PEGAR002" });
+  await second.getByRole("checkbox").check();
+  await button("Publicar en Favoritos").click();
+  await expect(second.getByText("Solo el nombre: al menos dos palabras", { exact: false })).toBeVisible();
+  await second.getByLabel("Nombre").fill("Cuchillo inventado de cocina");
+  await button("Publicar en Favoritos").click();
+  // El producto que ya estaba en el catálogo por su chollo también se publica.
+  await expect(page.getByText("3 productos publicados en Favoritos.")).toBeVisible();
+  await expect(button("Publicar en Favoritos")).toHaveCount(0);
+
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 800 });
+  // Lo que se pega con el botón o se arrastra se añade al final, cada cosa en su línea.
+  await button("Vaciar").click();
+  await button("Pegar").click();
+  await expect(field("Enlaces de Amazon")).toHaveValue(`${copied}\n`);
+  const data = await page.evaluateHandle((url) => {
+    const transfer = new DataTransfer();
+    transfer.setData("text/uri-list", url);
+    return transfer;
+  }, dp("Tostadora-Inventada-Doble/dp/B0PEGAR001"));
+  await field("Enlaces de Amazon").dispatchEvent("drop", { dataTransfer: data });
+  await expect(field("Enlaces de Amazon")).toHaveValue(`${copied}\n${dp("Tostadora-Inventada-Doble/dp/B0PEGAR001")}\n`);
+  await button("Preparar enlaces").click();
+  await expect(page.getByText("Ya está en Favoritos")).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/preparar-movil.png`, fullPage: true });
+  await page.setViewportSize(size);
+
+  await page.waitForLoadState("networkidle");
+  await page.goto("/favoritos?q=inventada");
+  await expect(page.getByRole("link", { name: "Tostadora Inventada Doble", exact: true })).toBeVisible();
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
@@ -348,7 +409,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "/productos/nuevo", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "/preparar", "/productos/nuevo", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
