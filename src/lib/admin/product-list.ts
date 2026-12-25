@@ -11,7 +11,7 @@ const options = (labels: Record<string, { label: string }>) => Object.entries(la
 /** Productos con los filtros de la dirección. Lo comparten el listado y la edición de varios a la vez. */
 export async function filteredProducts(db: Db, searchParams: Parameters<typeof readParams>[0]) {
   const { pagina, ...filters } = await readParams(searchParams, "q", "estado", "enlace", "categoria", "falta", "alta", "pagina");
-  /** Unos productos concretos: los que se acaban de publicar en «Preparar enlaces». */
+  /** Unos productos concretos: los recién publicados en «Preparar enlaces» o los más pulsados de «Completar fichas». */
   const only = readIds((await searchParams).productos);
   const { q, estado, enlace, categoria, falta, alta } = filters;
   const now = Date.now();

@@ -826,6 +826,22 @@ test("las pulsaciones en «Ver en Amazon» se suman por producto y por página",
     await expect(page.getByRole("list", { name: "Pulsaciones por producto" }).getByRole("listitem")).toHaveText(/Tapo C200.*2 pulsaciones/, { timeout: 1000 });
   }).toPass({ timeout: 15_000 });
   await expect(page.getByRole("list", { name: "Pulsaciones por página" }).getByRole("listitem")).toHaveText(/Fichas de producto.*2 pulsaciones/);
+
+  // Está completa: solo se propone cuando le falta algo.
+  await page.goto("/admin/completar");
+  await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Empieza por estas" })).toHaveCount(0);
+  await page.goto("/admin/productos/varios?q=tapo+c200");
+  await page.getByLabel(/^Marca de/).fill("");
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
+  await page.goto("/admin/completar");
+  await expect(page.getByRole("list", { name: "Incompletas más pulsadas" }).getByRole("listitem")).toHaveText(/Tapo C200.*Falta: marca.*2 pulsaciones/);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/mas-pulsadas.png`, fullPage: true });
+  await link("Corregirla").click();
+  await page.getByLabel(/^Marca de/).fill("TP-Link Tapo");
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
 });
 
 test("una palabra muy larga no ensancha la página en el móvil", async () => {

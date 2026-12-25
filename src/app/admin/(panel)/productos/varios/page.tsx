@@ -21,7 +21,7 @@ export default async function BulkEditPage({ searchParams }: PageProps<"/admin/p
     <>
       <AdminHeader
         title="Editar varios productos"
-        back={only.length > 0 ? { href: "/admin/preparar", label: "Preparar enlaces" } : { href: withParams("/admin/productos", filters), label: "Productos" }}
+        back={only.length > 0 ? { href: "/admin/completar", label: "Completar fichas" } : { href: withParams("/admin/productos", filters), label: "Productos" }}
         description={`${found.length} ${found.length === 1 ? "producto" : "productos"}. Cambia lo que quieras y guárdalo todo de una vez: se ve en la web al momento.`}
       />
       {only.length === 0 && <Filters action="/admin/productos/varios" query={filters.q} placeholder="Nombre, marca, ASIN o palabra clave" selects={selects} />}

@@ -69,7 +69,7 @@ En «Productos», «Editar varios» abre la misma lista, con los mismos filtros,
 
 ### Fichas incompletas y productos repetidos
 
-«Completar fichas» cuenta los productos sin comprobar, con la descripción automática, en «Otros», sin marca o sin palabras clave. Cada fila abre esos productos en «Editar varios». El mismo filtro, «Ficha», está en «Productos». Lo archivado y lo descartado no cuenta.
+«Completar fichas» cuenta los productos sin comprobar, con la descripción automática, en «Otros», sin marca o sin palabras clave. Cada fila abre esos productos en «Editar varios». El mismo filtro, «Ficha», está en «Productos». Lo archivado y lo descartado no cuenta. «Empieza por estas» enseña las diez incompletas con más [pulsaciones](#pulsaciones-en-ver-en-amazon) en los últimos 30 días; solo sale si hay alguna.
 
 Los posibles duplicados salen de comparar nombres, no de mirar Amazon: dos ASIN distintos con casi las mismas palabras y las mismas cifras. Decide una persona:
 
