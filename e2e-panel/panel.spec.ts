@@ -192,11 +192,11 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   const listed = ["https://www.amazon.es/dp/B0CANAL002", "https://www.amazon.es/dp/B0CANAL003"];
   const post = `Tetera inventada de cristal\n${listed[0]}\nTostadora inventada de acero\n${listed[1]}`;
   expect((await telegram({ update_id: 540, channel_post: { message_id: 40, chat: channel, date: Math.floor(Date.now() / 1000), text: post, entities: listed.map((u) => ({ type: "url", offset: post.indexOf(u), length: u.length })) } })).status()).toBe(200);
+  // Las fichas se abren cuando el bot las enseña, como haría quien lee el canal.
+  await expect.poll(() => sentTo(channel.id).at(-1)).toMatch(/^Ya en Chollista:\n• Tetera inventada de cristal\n[\s\S]*• Tostadora inventada de acero\n/);
   for (const [name, slug] of [["Tetera inventada de cristal", "tetera-inventada-de-cristal-b0canal002"], ["Tostadora inventada de acero", "tostadora-inventada-de-acero-b0canal003"]]) {
-    await expect(async () => {
-      await page.goto(`/producto/${slug}`);
-      await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 1000 });
-    }).toPass();
+    await page.goto(`/producto/${slug}`);
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
     await page.waitForLoadState("networkidle");
   }
 
