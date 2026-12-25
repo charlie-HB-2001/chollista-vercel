@@ -47,7 +47,7 @@ export async function commandIn<T extends string>(aliases: Record<string, T>, co
 }
 export const knownCommand = (command: BotCommand | null, deps: Pick<CommandDeps, "username">) => commandIn(ALIASES, command, deps);
 
-const HELP_GROUP = `Envía aquí el enlace de un producto de Amazon España y lo añado a Chollista. Puedes poner hasta 10 en el mismo mensaje, con enlaces largos o cortos.
+const HELP_GROUP = `Envía aquí el enlace de un producto de Amazon España y lo añado a Chollista. Puedes poner hasta 10 en el mismo mensaje y 15 nuevos al día, con enlaces largos o cortos.
 
 /buscar cafetera: busca en lo que ya tenemos
 /ultimos: lo último que se ha añadido

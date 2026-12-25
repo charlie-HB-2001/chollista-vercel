@@ -49,6 +49,11 @@ export interface GroupMessage {
    * `anonymous` es un administrador que escribe en nombre del grupo.
    */
   sender: number | "anonymous" | null;
+  /**
+   * Persona o canal que escribe, solo para contar sus productos del día: ver allowance.ts.
+   * Va vacío si escribe el propio grupo o su canal, que son de quien lo administra.
+   */
+  person: number | null;
   /** true si es la corrección de un mensaje anterior. */
   edited: boolean;
 }
@@ -168,6 +173,7 @@ function parseGroupMessage(message: Json, updateId: number, botId: number | null
     replyToBot: isOwn ? string(answered?.text) : null,
     command,
     sender: !command ? null : anonymous ? "anonymous" : object(message.sender_chat) ? null : integer(object(message.from)?.id),
+    person: anonymous || message.is_automatic_forward === true ? null : (integer(object(message.sender_chat)?.id) ?? integer(object(message.from)?.id)),
     edited,
   };
 }

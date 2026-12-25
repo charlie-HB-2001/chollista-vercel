@@ -5,7 +5,7 @@ import type { AlertDeps, Memory } from "./alerts";
 import { connectionProblem, groupAdmins, sendPrivate } from "./bot";
 import type { Queue } from "./queue";
 
-/** Solo guarda números de grupos y marcas de tiempo. Si falla, se comprueba más a menudo, pero el límite de envíos lo pone la base de datos. */
+/** Guarda números de grupos, marcas de tiempo y cuántos productos ha añadido cada código del día (allowance.ts). Si falla, los límites que importan los pone la base de datos. */
 export function botMemory(): Memory {
   const cache = getCache({ namespace: "chollista-bot" });
   return {

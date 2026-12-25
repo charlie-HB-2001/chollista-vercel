@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { explainDatabaseError } from "./diagnosis";
+import type { Allowance } from "./allowance";
 import type { BotProduct } from "./catalog";
 import { handleGroupCommand, handlePrivateMessage, knownCommand } from "./commands";
 import { handleGroupMessage } from "./group";
@@ -40,6 +41,8 @@ export interface WebhookDeps {
   /** Un grupo ha publicado un producto. */
   onPublished: () => void;
   reply: Reply;
+  /** Cuántos productos nuevos puede añadir hoy cada persona de un grupo. */
+  allowance: Allowance;
   /** Productos que enseña la web, para contestar a las consultas. */
   catalog: () => Promise<BotProduct[]>;
   /** Nombre del bot, sin la @. */
@@ -98,6 +101,7 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
       await handleGroupMessage(update, {
         active: (id) => queue.groupIsActive(id),
         publish: (m, p) => queue.publishGroupProduct(m, p),
+        allowance: deps.allowance,
         reply: deps.reply,
         onPublished: deps.onPublished,
         // Es solo una nota: si falla (o falta la migración 0009), el mensaje se atiende igual.

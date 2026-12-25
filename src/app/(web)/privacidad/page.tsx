@@ -39,7 +39,8 @@ export default function PrivacidadPage() {
           <p>
             <strong>Si escribes en nuestro grupo de Telegram.</strong> Un programa lee los mensajes para encontrar enlaces de
             Amazon y contesta con la ficha del producto. Guardamos el producto y su nombre, pero no quién lo pide ni el texto
-            del mensaje. Lo que publiques en el grupo lo trata Telegram según su propia política. La base legal es el interés
+            del mensaje. Para que nadie agote los productos del día, contamos cuántos añade cada persona con un código
+            que sustituye a su nombre y su número, y que caduca esa medianoche. Lo que publiques en el grupo lo trata Telegram según su propia política. La base legal es el interés
             legítimo en atender lo que se pide.
           </p>
           <p>

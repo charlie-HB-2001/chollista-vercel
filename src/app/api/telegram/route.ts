@@ -1,7 +1,8 @@
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
-import { alertDeps } from "@/lib/telegram/alert-deps";
+import { alertDeps, botMemory } from "@/lib/telegram/alert-deps";
 import { checkBot } from "@/lib/telegram/alerts";
+import { personalAllowance } from "@/lib/telegram/allowance";
 import { CATALOG_TAG } from "@/lib/catalog/public";
 import { botUsername, isGroupAdmin, sendReply } from "@/lib/telegram/bot";
 import { botCatalog } from "@/lib/telegram/catalog";
@@ -45,6 +46,7 @@ export async function POST(request: Request): Promise<Response> {
     onPublished: refreshCatalog,
     botId: Number.parseInt(botToken ?? "", 10) || null,
     reply,
+    allowance: personalAllowance(botMemory(), webhookSecret, isGroupAdmin),
     catalog: botCatalog,
     username: botUsername,
     isAdmin: isGroupAdmin,

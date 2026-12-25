@@ -26,6 +26,7 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 | No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que no se publica | Se descarta |
 | No lo ha retirado una persona | Dice que no está disponible | Se descarta |
 | Hay un nombre válido | Lo pregunta. Si faltan varios, en un solo mensaje: se contesta con un nombre por línea | Queda en la cola |
+| Quien lo pide lleva menos de 15 productos nuevos hoy. Los administradores no tienen este máximo | Pide probar mañana. Si el producto ya estaba, enseña su ficha | — |
 | Menos de 40 productos nuevos en 24 horas, entre todos | Pide probar mañana | Queda en la cola |
 
 Con varios productos en un mensaje, el nombre de cada uno sale de su dirección o del texto que lo acompaña: en su misma línea, encima o debajo (`src/lib/telegram/link-text.ts`). Lo que no se puede añadir se explica en la misma respuesta y no detiene al resto.
@@ -36,7 +37,9 @@ La cola de revisión es opcional: guarda lo que se podría completar a mano. Par
 
 En un canal el bot solo escribe dos cosas: la ficha del producto o, si falta el nombre, la pregunta. Necesita ser administrador **con permiso para publicar mensajes**, y lo leen todos los suscriptores. Para que solo lea, desmarcar «Contestar en el canal» en `/admin/fuentes`. Si no puede contestar, el motivo sale en `/admin/automatizaciones`.
 
-Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario, en `supabase/migrations/0007_grupo.sql`.
+Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario común, en `supabase/migrations/0007_grupo.sql`.
+
+El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común.
 
 ## Consultas
 

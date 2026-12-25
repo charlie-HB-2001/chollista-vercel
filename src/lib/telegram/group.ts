@@ -4,6 +4,7 @@
  *
  * No se guarda quién escribe ni qué dice. Lo que no lleva un enlace de Amazon se descarta sin mirar.
  */
+import { MAX_PER_PERSON, type Allowance } from "./allowance";
 import { readLink } from "./amazon-link";
 import { checkName, guessCategory, productName, productSlug } from "./group-rules";
 import { askedProducts, askName, badName, productReply, summaryReply, type Reply, type Summary } from "./replies";
@@ -22,6 +23,8 @@ export interface GroupProduct {
 export interface GroupDeps {
   active(chatId: number): Promise<boolean>;
   publish(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
+  /** Cuántos productos nuevos puede añadir hoy quien escribe. */
+  allowance: Allowance;
   reply: Reply;
   /** Enlaces que parecen de Amazon y el bot no ha entendido, para saber si hay que enseñarle un acortador nuevo. */
   onUnknown(links: string[]): Promise<void>;
@@ -36,6 +39,7 @@ const TEXT = {
   topic: "Ese tipo de producto no se publica en Chollista.",
   blocked: "Ese producto no está disponible en Chollista.",
   limit: "Hoy ya hemos añadido muchos productos. Prueba mañana.",
+  personal: `Hoy ya has añadido ${MAX_PER_PERSON} productos nuevos, el máximo por persona, para que haya sitio para todos. Mañana puedes seguir.`,
   unknown: "No reconozco ese enlace. Envía el de la ficha de un producto de Amazon España (amazon.es).",
   country: "Ese enlace no es de Amazon España. Busca el producto en amazon.es y envía su enlace.",
   notProduct: "Ese enlace no es de un producto: puede ser una búsqueda, una lista o una página de ofertas. Abre el producto que quieras y envía el enlace de su ficha.",
@@ -52,7 +56,7 @@ const SHORT = {
   notProduct: "no es la ficha de un producto",
   noAnswer: "el enlace corto no responde ahora; prueba dentro de un rato",
 };
-type Problem = keyof typeof TEXT;
+type Problem = keyof typeof SHORT;
 
 interface Wanted {
   asin: string;
@@ -119,6 +123,9 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     if (wanted.length === 0) return problems.length ? deps.reply(m, TEXT[problems[0]]) : undefined;
   }
 
+  // Pasado su máximo, se envía sin nombre: así la base de datos contesta si el producto ya está, pero no lo crea.
+  let left = await deps.allowance.left(m, wanted.length);
+  let refused = 0;
   const tooMany = wanted.length - MAX_PRODUCTS;
   const summary: Summary = { added: [], existing: [], unnamed: [], problems: problems.map((p) => `Un enlace: ${SHORT[p]}`) };
   // Si el mensaje trae un solo producto, la respuesta es la de siempre. Un enlace de más que no vale no la cambia.
@@ -132,14 +139,20 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
         await fail({ ...w, name: null }, "topic");
         continue;
       }
+      const allowed = left > 0;
+      const name = allowed ? w.name : null;
       const result = await deps.publish(
         { ...m, updateId: updateIdFor(m.updateId, i) },
-        { asin: w.asin, name: w.name, slug: productSlug(w.name, w.asin), categoryId: w.name ? guessCategory(w.name) : "otros" },
+        { asin: w.asin, name, slug: productSlug(name, w.asin), categoryId: name ? guessCategory(name) : "otros" },
       );
       handled++;
-      if (result.outcome === "published") summary.added.push({ name: result.name!, slug: result.slug! });
+      if (result.outcome === "published") {
+        left--;
+        summary.added.push({ name: result.name!, slug: result.slug! });
+      }
       if (result.outcome === "existing") summary.existing.push({ name: result.name!, slug: result.slug! });
-      if (result.outcome === "needs_name") summary.unnamed.push(w.asin);
+      if (result.outcome === "needs_name" && !allowed) refused++;
+      else if (result.outcome === "needs_name") summary.unnamed.push(w.asin);
       if (result.outcome === "blocked" || result.outcome === "limit") await fail(w, result.outcome);
     }
   } catch (e) {
@@ -148,14 +161,19 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     console.error(`[telegram] Un mensaje con varios productos se ha quedado a medias: ${e instanceof Error ? e.message : "error desconocido"}`);
     summary.problems.push("Los demás: algo ha fallado. Vuelve a enviarlos");
   }
-  if (summary.added.length) deps.onPublished();
+  if (summary.added.length) {
+    deps.onPublished();
+    await deps.allowance.spend(m, summary.added.length);
+  }
 
   if (single) {
     const [page] = [...summary.added, ...summary.existing];
     if (page) return deps.reply(m, productReply(summary.added.length > 0, page.name, page.slug));
+    if (refused) return deps.reply(m, TEXT.personal);
     if (summary.unnamed.length) return deps.reply(m, asked.length ? badName(wanted[0].asin) : askName(wanted[0].asin), { ask: true });
     return;
   }
+  if (refused > 0) summary.problems.push(`${refused === 1 ? "Un producto" : `${refused} productos`}: hoy ya has llegado a ${MAX_PER_PERSON} nuevos, el máximo por persona; prueba mañana`);
   if (tooMany > 0) summary.problems.push(`Solo miro ${MAX_PRODUCTS} productos por mensaje. Envía en otro ${tooMany === 1 ? "el que falta" : `los ${tooMany} que faltan`}`);
   if (summary.added.length + summary.existing.length + summary.unnamed.length + summary.problems.length === 0) return;
   return deps.reply(m, summaryReply(summary), { noPreview: true, ...(summary.unnamed.length > 0 && { ask: true }) });

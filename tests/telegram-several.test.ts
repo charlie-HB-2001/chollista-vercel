@@ -31,6 +31,7 @@ async function run(m: GroupMessage, publish?: GroupDeps["publish"]) {
     publish: vi.fn<GroupDeps["publish"]>(publish ?? (async (_, p) => (p.name ? { outcome: "published", slug: p.slug, name: p.name } : { outcome: "needs_name", slug: null, name: null }))),
     reply: vi.fn<GroupDeps["reply"]>(async () => {}),
     onPublished: vi.fn(),
+    allowance: { left: async () => Infinity, spend: vi.fn(async () => {}) },
     onUnknown: vi.fn<GroupDeps["onUnknown"]>(async () => {}),
   };
   await handleGroupMessage(m, deps);
