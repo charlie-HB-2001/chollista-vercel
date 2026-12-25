@@ -112,5 +112,5 @@ export async function getHomeSelection(dealLimit = 3, favoriteLimit = 6) {
     return !groups.has(group) && groups.add(group);
   });
   const rest = candidates.filter((f) => !firstOfGroup.includes(f));
-  return { favorites, deals, homeDeals, dealsVerified: verified.length > 0, homeFavorites: [...firstOfGroup, ...rest].slice(0, favoriteLimit) };
+  return { favorites, deals, homeDeals, dealsVerified: verified.length > 0, homeFavorites: [...firstOfGroup, ...rest].slice(0, favoriteLimit), now };
 }

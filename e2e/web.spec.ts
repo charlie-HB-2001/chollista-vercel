@@ -179,7 +179,7 @@ test("un producto retirado propone otros parecidos, y si no los hay, las categor
   await expect(page.getByRole("main").getByRole("link", { name: "Cocina" })).toBeVisible();
 });
 
-for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental"])
+for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental", "/ideas-para-reyes"])
   test(`${path} se puede compartir y tiene su imagen`, async ({ page, request }) => {
     await page.addInitScript(() => {
       // Sin menú del sistema y con un portapapeles de mentira, para que valga en todos los navegadores.
@@ -187,8 +187,8 @@ for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental"])
       Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void (document.title = text) } });
     });
     await page.goto(path);
-    await page.getByRole("button", { name: "Compartir" }).click();
-    const menu = page.getByRole("dialog", { name: "Compartir" });
+    await page.getByRole("button", { name: /^Compartir/ }).click();
+    const menu = page.getByRole("dialog", { name: /^Compartir/ });
     // Solo se leen los enlaces: no se abren WhatsApp ni Telegram.
     const message = new URL((await menu.getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!);
     expect(message.searchParams.get("text")).toMatch(new RegExp(`\\nhttp://localhost:\\d+${path}$`));
@@ -283,7 +283,7 @@ test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
   await expect(page).toHaveURL(/\/producto\//);
 });
 
-for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c"])
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes"])
   test(`${path} no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
