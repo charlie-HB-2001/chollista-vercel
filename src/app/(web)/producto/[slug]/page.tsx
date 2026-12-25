@@ -93,10 +93,20 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             ) : (
               pricing && <FavoritePrice pricing={pricing} />
             )}
-            <ul className="mt-3 space-y-1.5 text-label text-ink-soft first:mt-0">
-              {product.linkStatus !== "verified" && (
+            {/* El aviso va antes del botón. Las fechas, después: en un móvil pequeño lo empujaban fuera de la pantalla. */}
+            {product.linkStatus !== "verified" && (
+              <ul className="mt-3 text-label text-ink-soft first:mt-0">
                 <Fact icon={<CircleHelp {...iconProps} />}>No hemos comprobado esta ficha en Amazon. Confirma el modelo antes de comprar.</Fact>
-              )}
+              </ul>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2 first:mt-0">
+              <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />
+              <SaveButton productId={product.id} name={product.name} withText className="max-sm:flex-1" />
+              <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
+            </div>
+            <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>
+            <AffiliateNote className="mt-1" />
+            <ul className="mt-3 space-y-1.5 text-label text-ink-soft">
               {deal && (
                 <Fact icon={<BadgePercent {...iconProps} />}>
                   Publicado en <Link href={`/chollos?q=${encodeURIComponent(deal.headline)}`} className="font-medium text-accent-strong underline">Chollos</Link> el {formatDate(deal.publishedAt)}
@@ -113,13 +123,6 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               )}
               {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
             </ul>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />
-              <SaveButton productId={product.id} name={product.name} withText className="max-sm:flex-1" />
-              <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
-            </div>
-            <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>
-            <AffiliateNote className="mt-1" />
           </section>
 
           {!profile && deal && deal.highlights.length > 0 && (

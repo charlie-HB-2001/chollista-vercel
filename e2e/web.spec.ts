@@ -145,6 +145,23 @@ for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental"])
     expect(response.headers()["content-type"]).toBe("image/png");
   });
 
+test("en un móvil pequeño, «Ver en Amazon» se ve sin bajar", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Solo pasa en pantallas pequeñas");
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of ["/producto/tapo-c200", "/producto/lefant-m1"]) {
+    await page.goto(path);
+    const button = await page.getByRole("main").getByRole("link", { name: /^Ver en Amazon/ }).first().boundingBox();
+    const bar = await page.getByRole("navigation", { name: "Navegación rápida" }).boundingBox();
+    expect(button!.y + button!.height, path).toBeLessThanOrEqual(bar!.y);
+  }
+});
+
+test("la respuesta rápida de una guía baja a sus productos", async ({ page }) => {
+  await page.goto("/guias/bateria-externa-avion");
+  await page.getByRole("link", { name: "Ir a los 2 productos relacionados" }).click();
+  await expect(page.getByRole("heading", { name: "Productos relacionados" })).toBeInViewport();
+});
+
 test("en móvil, el menú de categorías se abre y navega", async ({ page, isMobile }) => {
   test.skip(!isMobile, "En escritorio las categorías están siempre a la vista");
   await page.goto("/");

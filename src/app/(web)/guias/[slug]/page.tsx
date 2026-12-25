@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArrowDown } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { GuideBlocks } from "@/components/guide-blocks";
@@ -71,6 +72,12 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
         <section aria-label="Respuesta rápida" className="mt-5 rounded-card bg-accent-soft p-4 text-body text-ink md:p-5">
           <p className="text-label font-semibold text-accent-strong">En pocas palabras</p>
           <p className="mt-1">{guide.answer}</p>
+          {products.length > 0 && (
+            <a href="#productos" className="-mb-2 mt-1 inline-flex h-11 items-center gap-1.5 text-label font-semibold text-accent-strong hover:underline">
+              {products.length === 1 ? "Ir al producto relacionado" : `Ir a los ${products.length} productos relacionados`}
+              <ArrowDown size={16} strokeWidth={1.75} aria-hidden />
+            </a>
+          )}
         </section>
         {guide.sections.map((s) => (
           <section key={s.title} className="mt-8">
@@ -82,7 +89,7 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
       </article>
 
       {products.length > 0 && (
-        <section className="mt-10">
+        <section id="productos" className="mt-10">
           <SectionTitle title="Productos relacionados" href={group ? `/categoria/${group.id}` : "/favoritos"} linkLabel={group ? `Ver ${group.name}` : "Ver Favoritos"} />
           <p className="mb-2 max-w-3xl text-label text-muted">Son de nuestro catálogo. No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />
