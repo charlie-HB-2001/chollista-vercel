@@ -282,7 +282,7 @@ export async function updateFavorite(_: Prev, form: FormData): Promise<ActionSta
   });
 }
 
-const MAX_ORDERED = 1000;
+const MAX_ORDERED = 5000;
 
 /** Guarda el orden de una categoría y cuáles pueden salir en la portada. */
 export async function arrangeFavorites(_: Prev, form: FormData): Promise<ActionState> {

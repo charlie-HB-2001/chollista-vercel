@@ -95,6 +95,12 @@ En «Chollos» y «Favoritos», al marcar filas aparece abajo una barra para cam
 - El que no se pueda cambiar se queda marcado con el motivo en su fila. Los demás se guardan.
 - Cada cambio sale en la auditoría por separado y se puede deshacer allí.
 
+### Con miles de productos
+
+Al elegir un producto en «Crear chollo», «Cola de revisión» y «Favoritos» se puede escribir parte del nombre o el ASIN. La lista enseña como mucho 100; si solo queda uno, se elige solo.
+
+Medido el 2026-12-25 con 3000 productos en una base de datos local: las pantallas principales del panel responden en unos 0,3 segundos como mucho.
+
 ### De un mensaje a un chollo
 
 1. Al abrir un mensaje, la lista de productos empieza por los que enlaza o, si no se reconoce ninguno, por los que comparten palabras con el texto. Es una ayuda: no se elige ninguno por su cuenta.

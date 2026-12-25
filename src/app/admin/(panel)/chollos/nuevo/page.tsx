@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createDeal, startDeal } from "@/app/admin/_acciones/catalogo";
 import { DealExtraFields, DealFields } from "@/components/admin/deal-fields";
-import { ActionForm, SelectField, SubmitButton, TextArea } from "@/components/admin/form";
+import { ActionForm, SearchSelectField, SubmitButton, TextArea } from "@/components/admin/form";
 import { AdminHeader, Notice, Section } from "@/components/admin/ui";
 import { requirePanel } from "@/lib/admin/access";
 import { fromLocalInput } from "@/lib/admin/forms";
@@ -36,7 +36,7 @@ export default async function NewDealPage({ searchParams }: PageProps<"/admin/ch
       <Section title="Datos">
         {/* La clave rehace el formulario al volver de buscar con otro producto. */}
         <ActionForm key={`${producto} ${parecidos} ${fin}`} action={createDeal}>
-          <SelectField name="product_id" label="Producto" options={products.map(productOption)} suggested={{ label: "Parecidos al mensaje", options: similar.map(productOption) }} defaultValue={chosen?.id} placeholder="Elige uno" />
+          <SearchSelectField name="product_id" label="Producto" options={products.map(productOption)} suggested={{ label: "Parecidos al mensaje", options: similar.map(productOption) }} defaultValue={chosen?.id} placeholder="Elige uno" />
           <DealFields deal={{ category_id: chosen?.category_id }} categories={categories} suggestedEnd={fromLocalInput(fin).ok ? fin : null} />
           <DealExtraFields />
           <SubmitButton>Crear en pausa</SubmitButton>

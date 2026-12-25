@@ -621,6 +621,22 @@ test("los Favoritos de una categoría se ordenan con botones y la web los enseñ
   await page.waitForLoadState("networkidle");
 });
 
+test("el producto se elige escribiendo parte del nombre", async () => {
+  await page.goto("/admin/chollos/nuevo");
+  const search = page.getByLabel("Buscar en la lista: Producto");
+  await search.fill("anker");
+  await expect(page.getByText(/^\d+ coinciden\.$/)).toBeVisible();
+  await expect(field("Producto").locator("option", { hasText: "Báscula" })).toHaveCount(0);
+  // Sin tildes, y al quedar solo uno se elige solo. Intro no envía el formulario.
+  await search.fill("bascula inventada");
+  await expect(field("Producto").locator("option:checked")).toHaveText(`Báscula inventada (${ASIN})`);
+  await search.press("Enter");
+  await search.fill("no existe nada así");
+  await expect(page.getByText("Ninguno coincide.")).toBeVisible();
+  await expect(field("Producto").locator("option:checked")).toHaveText(`Báscula inventada (${ASIN})`);
+  await expect(page).toHaveURL(/chollos\/nuevo$/);
+});
+
 test("la marca y la categoría que dice el nombre se proponen y se guardan juntas", async () => {
   await page.goto("/admin/preparar");
   await button("Vaciar").click();

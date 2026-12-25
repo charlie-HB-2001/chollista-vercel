@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { addFavorite, setFavoriteStatus, updateFavorites } from "@/app/admin/_acciones/catalogo";
-import { ActionButton, ActionForm, SelectField, SubmitButton } from "@/components/admin/form";
+import { ActionButton, ActionForm, SearchSelectField, SubmitButton } from "@/components/admin/form";
 import { MarkedRows } from "@/components/admin/marked-rows";
 import { AdminHeader, Badge, Empty, Filters, Pager } from "@/components/admin/ui";
 import { buttonClass } from "@/components/button";
@@ -70,7 +70,7 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/admin/
       <section className="mt-8 max-w-xl">
         <h2 className="mb-3 text-heading font-semibold">Añadir un producto</h2>
         <ActionForm action={addFavorite}>
-          <SelectField name="product_id" label="Producto" placeholder="Elige uno" options={products.filter((p) => !included.has(p.value))} hint="Entra como borrador. Si no está en la lista, créalo antes en Productos." />
+          <SearchSelectField name="product_id" label="Producto" placeholder="Elige uno" options={products.filter((p) => !included.has(p.value))} hint="Entra como borrador. Si no está en la lista, créalo antes en Productos." />
           <SubmitButton>Añadir a Favoritos</SubmitButton>
         </ActionForm>
       </section>
