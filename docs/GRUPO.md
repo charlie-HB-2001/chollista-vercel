@@ -46,6 +46,7 @@ El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda qu
 | Dónde | Qué se escribe | Qué contesta el bot |
 |---|---|---|
 | Grupo autorizado | `/buscar cafetera` | Hasta 5 productos del catálogo, con las mismas reglas que el buscador de la web |
+| Grupo autorizado | `/chollos` | Hasta 5 chollos activos, el más nuevo primero, sin precios porque el mensaje se queda en el chat |
 | Grupo autorizado | `/ultimos` | Los 5 últimos añadidos |
 | Grupo autorizado | `/ayuda` | Cómo se usa |
 | Chat privado con el bot | Cualquier texto, con o sin orden | Lo busca |

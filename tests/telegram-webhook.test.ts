@@ -290,7 +290,7 @@ describe("conexión del bot", () => {
       vi.stubGlobal("fetch", vi.fn(async (address: string) => Response.json({ ok: true, result: address.endsWith("/getMyCommands") ? commands.map((command) => ({ command })) : address.endsWith("/getMe") ? { username: "Chollista_Bot" } : { url: "https://ejemplo.test/api/telegram", allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message", "edited_message"] } })));
     telegram([]);
     expect(await botStatus()).toMatchObject({ connected: true, outdated: true });
-    telegram(["buscar", "ultimos", "ayuda", "nombre", "categoria", "quitar"]);
+    telegram(["buscar", "chollos", "ultimos", "ayuda", "nombre", "categoria", "quitar"]);
     expect(await botStatus()).toMatchObject({ connected: true, outdated: false });
   });
 
