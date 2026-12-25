@@ -30,6 +30,8 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 
 Con varios productos en un mensaje, el nombre de cada uno sale de su dirección o del texto que lo acompaña: en su misma línea, encima o debajo (`src/lib/telegram/link-text.ts`). Lo que no se puede añadir se explica en la misma respuesta y no detiene al resto.
 
+Si alguien edita su mensaje para añadir un enlace o corregir un nombre, el bot lo atiende y solo contesta si así añade algo nuevo. Necesita «Actualizar la conexión» en `/admin/fuentes`.
+
 La cola de revisión es opcional: guarda lo que se podría completar a mano. Para exigir revisión en un canal, desmarcar «Publicar solo, sin revisión» en `/admin/fuentes`.
 
 En un canal el bot solo escribe dos cosas: la ficha del producto o, si falta el nombre, la pregunta. Necesita ser administrador **con permiso para publicar mensajes**, y lo leen todos los suscriptores. Para que solo lea, desmarcar «Contestar en el canal» en `/admin/fuentes`. Si no puede contestar, el motivo sale en `/admin/automatizaciones`.

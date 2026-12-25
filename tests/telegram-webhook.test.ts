@@ -127,6 +127,9 @@ describe("mensajes de un grupo", () => {
     const paused = await send({ update_id: 9, message: fix }, { queue: fakeQueue({ groupIsActive: async () => false }) });
     expect(paused.reply).not.toHaveBeenCalled();
     expect(paused.queue.correctGroupProduct).not.toHaveBeenCalled();
+    const edited = await send({ update_id: 9, edited_message: fix });
+    expect(edited.queue.correctGroupProduct).not.toHaveBeenCalled();
+    expect(edited.reply).not.toHaveBeenCalled();
     // Una orden con un enlace es un producto que añadir.
     const both = await send({ update_id: 9, message: { ...message, text: `/ayuda ${url}`, entities: [{ type: "url", offset: 7, length: url.length }] } });
     expect(both.queue.publishGroupProduct).toHaveBeenCalledOnce();
@@ -260,7 +263,7 @@ describe("conexión del bot", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
       url: "https://ejemplo.test/api/telegram",
       secret_token: SECRET,
-      allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message"],
+      allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message", "edited_message"],
       max_connections: 1,
     });
     // Después, las órdenes que Telegram sugiere al escribir «/».
@@ -272,7 +275,7 @@ describe("conexión del bot", () => {
   it("pide actualizar la conexión si a Telegram le faltan órdenes", async () => {
     const { botStatus } = await import("@/lib/telegram/bot");
     const telegram = (commands: string[]) =>
-      vi.stubGlobal("fetch", vi.fn(async (address: string) => Response.json({ ok: true, result: address.endsWith("/getMyCommands") ? commands.map((command) => ({ command })) : address.endsWith("/getMe") ? { username: "Chollista_Bot" } : { url: "https://ejemplo.test/api/telegram", allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message"] } })));
+      vi.stubGlobal("fetch", vi.fn(async (address: string) => Response.json({ ok: true, result: address.endsWith("/getMyCommands") ? commands.map((command) => ({ command })) : address.endsWith("/getMe") ? { username: "Chollista_Bot" } : { url: "https://ejemplo.test/api/telegram", allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message", "edited_message"] } })));
     telegram([]);
     expect(await botStatus()).toMatchObject({ connected: true, outdated: true });
     telegram(["buscar", "ultimos", "ayuda", "nombre", "categoria", "quitar"]);

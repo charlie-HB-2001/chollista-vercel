@@ -49,6 +49,8 @@ export interface GroupMessage {
    * `anonymous` es un administrador que escribe en nombre del grupo.
    */
   sender: number | "anonymous" | null;
+  /** true si es la corrección de un mensaje anterior. */
+  edited: boolean;
 }
 
 /** Mensaje en el chat privado del bot. Nada de esto se guarda, tampoco quién lo escribe: ver commands.ts. */
@@ -81,7 +83,7 @@ export interface BotMembership {
 export type TelegramUpdate = ChannelPost | BotMembership | GroupMessage | PrivateMessage | GroupMove | { kind: "ignored" };
 
 /** Tipos de aviso que hay que pedir en setWebhook (allowed_updates). */
-export const ALLOWED_UPDATES = ["channel_post", "edited_channel_post", "my_chat_member", "message"] as const;
+export const ALLOWED_UPDATES = ["channel_post", "edited_channel_post", "my_chat_member", "message", "edited_message"] as const;
 
 const MAX_TEXT = 4096; // máximo de un mensaje de Telegram
 const MAX_LINKS = 20;
@@ -141,7 +143,7 @@ function parsePrivateMessage(message: Json): PrivateMessage | null {
   return { kind: "private", chatId, messageId, text, links: findLinks(message, text).map((l) => l.url), command: parseCommand(message, text) };
 }
 
-function parseGroupMessage(message: Json, updateId: number, botId: number | null): GroupMessage | GroupMove | null {
+function parseGroupMessage(message: Json, updateId: number, botId: number | null, edited: boolean): GroupMessage | GroupMove | null {
   const chat = object(message.chat);
   const chatId = integer(chat?.id);
   const messageId = integer(message.message_id);
@@ -166,6 +168,7 @@ function parseGroupMessage(message: Json, updateId: number, botId: number | null
     replyToBot: isOwn ? string(answered?.text) : null,
     command,
     sender: !command ? null : anonymous ? "anonymous" : object(message.sender_chat) ? null : integer(object(message.from)?.id),
+    edited,
   };
 }
 
@@ -180,7 +183,11 @@ export function parseTelegramUpdate(input: unknown, botId: number | null = null)
   if (!update || updateId === null) return ignored;
 
   const inGroup = object(update.message);
-  if (inGroup) return parseGroupMessage(inGroup, updateId, botId) ?? parsePrivateMessage(inGroup) ?? ignored;
+  if (inGroup) return parseGroupMessage(inGroup, updateId, botId, false) ?? parsePrivateMessage(inGroup) ?? ignored;
+
+  // En privado, una edición no repite la consulta.
+  const editedInGroup = object(update.edited_message);
+  if (editedInGroup) return parseGroupMessage(editedInGroup, updateId, botId, true) ?? ignored;
 
   const membership = object(update.my_chat_member);
   const edit = object(update.edited_channel_post);

@@ -131,6 +131,20 @@ describe("varios productos en un mensaje", () => {
     await expect(run(m, async () => { throw new Error("sin conexión"); })).rejects.toThrow("sin conexión");
   });
 
+  it("al editar un mensaje añade lo nuevo, y calla si no hay nada nuevo que decir", async () => {
+    const edit = (source: string) => ({ ...message(source), edited: true });
+    const fixed = await run(edit(`${dp(A, "Freidora-de-aire")}\n${dp(B, "Manta-de-sofa")}`), async (_, p) => ({ outcome: p.asin === A ? "existing" : "published", slug: p.slug, name: p.name }));
+    expect(fixed.text).toMatch(/Ya en Chollista:\n• Manta de sofa[\s\S]*Ya los teníamos:\n• Freidora de aire/);
+    for (const outcome of ["existing", "blocked", "limit"] as const) expect((await run(edit(dp(A, "Freidora-de-aire")), async (_, p) => ({ outcome, slug: p.slug, name: p.name }))).text, outcome).toBe("");
+    expect((await run(edit(dp(A)))).text).toBe("");
+    expect((await run(edit("https://www.amazon.fr/dp/B0INVENTA1"))).text).toBe("");
+    // Quien contestó con un nombre que no valía puede corregirlo ahí mismo.
+    expect((await run({ ...answer(`¿Qué producto es? (ref. ${A})`, "Freidora de aire"), edited: true })).text).toContain("Ya está en Chollista: Freidora de aire");
+    const raw = parseTelegramUpdate({ update_id: 1, edited_message: { message_id: 7, chat: { id: -5, type: "group" }, from: { id: 9 }, text: "x" } });
+    expect(raw).toMatchObject({ kind: "group", edited: true });
+    expect(parseTelegramUpdate({ update_id: 1, edited_message: { message_id: 7, chat: { id: 5, type: "private" }, from: { id: 9 }, text: "x" } })).toEqual({ kind: "ignored" });
+  });
+
   it("no contesta dos veces a un aviso repetido", async () => {
     const r = await run(message(`${dp(A)}\n${dp(B)}`), async () => ({ outcome: "duplicate", slug: null, name: null }));
     expect(r.reply).not.toHaveBeenCalled();

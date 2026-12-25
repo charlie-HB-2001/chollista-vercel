@@ -84,7 +84,17 @@ function answeredNames(asked: string[], text: string): Wanted[] {
 /** La base de datos admite un producto por aviso: los siguientes llevan un número propio, negativo para que no choque con los de Telegram. */
 const updateIdFor = (updateId: number, position: number) => (position === 0 ? updateId : -(updateId * MAX_PRODUCTS + position));
 
-export async function handleGroupMessage(m: GroupMessage, deps: GroupDeps): Promise<void> {
+/**
+ * Un mensaje editado pasa por el mismo camino, pero el bot solo habla si así añade algo nuevo:
+ * lo que ya estaba, o lo que preguntó, ya lo dijo al llegar el mensaje.
+ */
+export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Promise<void> {
+  let added = false;
+  const onPublished = () => {
+    added = true;
+    given.onPublished();
+  };
+  const deps: GroupDeps = { ...given, onPublished, reply: async (...args) => (m.edited && !added ? undefined : given.reply(...args)) };
   const links = m.links.map((link, i) => ({ link, text: m.linkTexts[i] ?? "" })).filter(({ link }) => isAmazonHost(link) || isShortLink(link));
   const asked = links.length === 0 && m.replyToBot ? askedProducts(m.replyToBot).slice(0, MAX_PRODUCTS) : [];
   const lookalike = links.length === 0 && asked.length === 0 && m.links.some(looksLikeAmazon);

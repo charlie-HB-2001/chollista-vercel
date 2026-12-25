@@ -83,6 +83,8 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
       return reply(200);
     }
     if (update.kind === "group") {
+      // Una orden corregida no se repite: la primera ya tuvo respuesta.
+      if (update.edited && update.command) return reply(200);
       const command = update.links.length === 0 ? await knownCommand(update.command, deps) : null;
       if (command) {
         if (await queue.groupIsActive(update.chatId)) await handleGroupCommand(update, command, update.command!.args, deps);
