@@ -2,7 +2,7 @@
 import "server-only";
 import { cache } from "react";
 import { site } from "../site";
-import { COMMANDS } from "./commands";
+import { ADMIN_COMMANDS, COMMANDS } from "./commands";
 import { telegramConfig, WEBHOOK_PATH } from "./config";
 import { databaseUrlProblem, explainDatabaseError, projectRef } from "./diagnosis";
 import { openQueue } from "./queue";
@@ -56,8 +56,21 @@ export async function botUsername(): Promise<string | null> {
   return username;
 }
 
-/** Dónde enseña Telegram las órdenes al escribir «/». En los canales no se usan. */
-const COMMAND_SCOPES = [{ type: "all_group_chats" }, { type: "all_private_chats" }] as const;
+/** Si una persona administra un grupo; null si Telegram no lo dice. */
+export async function isGroupAdmin(chatId: number, userId: number): Promise<boolean | null> {
+  const { botToken } = telegramConfig();
+  const member = botToken ? await call<{ status?: string }>(botToken, "getChatMember", { chat_id: chatId, user_id: userId }) : null;
+  return member?.ok ? member.result.status === "creator" || member.result.status === "administrator" : null;
+}
+
+/** Órdenes que enseña Telegram al escribir «/», según quién escriba. En los canales no se usan. */
+const COMMAND_LISTS = [
+  { scope: { type: "all_group_chats" }, commands: COMMANDS },
+  { scope: { type: "all_private_chats" }, commands: COMMANDS },
+  { scope: { type: "all_chat_administrators" }, commands: [...COMMANDS, ...ADMIN_COMMANDS] },
+] as const;
+/** La lista más completa: si le falta alguna, el bot se conectó con una versión anterior. */
+const FULL_LIST = COMMAND_LISTS[2];
 
 /** Por qué no se pueden guardar los mensajes; null si la base de datos está lista. */
 export const databaseProblem = cache(async (): Promise<string | null> => {
@@ -95,14 +108,14 @@ export async function botStatus(): Promise<BotStatus> {
     databaseUrl ? databaseProblem() : null,
     botToken ? call<{ username?: string }>(botToken, "getMe") : null,
     botToken ? call<{ url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number; allowed_updates?: string[] }>(botToken, "getWebhookInfo") : null,
-    botToken ? call<{ command: string }[]>(botToken, "getMyCommands", { scope: COMMAND_SCOPES[0] }) : null,
+    botToken ? call<{ command: string }[]>(botToken, "getMyCommands", { scope: FULL_LIST.scope }) : null,
   ]);
   status.database = database;
   if (!me || !hook) return status;
   if (!me.ok) return { ...status, problem: me.description };
   if (!hook.ok) return { ...status, username: me.result.username ?? null, problem: hook.description };
   const { url, pending_update_count = 0, last_error_message, last_error_date = 0, allowed_updates = [] } = hook.result;
-  const noCommands = commands?.ok === true && Array.isArray(commands.result) && COMMANDS.some((c) => !commands.result.some((r) => r.command === c.command));
+  const noCommands = commands?.ok === true && Array.isArray(commands.result) && FULL_LIST.commands.some((c) => !commands.result.some((r) => r.command === c.command));
   const recent = Date.now() / 1000 - last_error_date < 24 * 3600;
   return {
     ...status,
@@ -124,7 +137,7 @@ export async function connectBot(): Promise<ApiResult<boolean>> {
   if (problem) return { ok: false, description: problem };
   const connected = await call<boolean>(botToken, "setWebhook", { url: webhookUrl(), secret_token: webhookSecret, allowed_updates: ALLOWED_UPDATES, max_connections: 1 });
   // Sin la lista de órdenes el bot funciona igual: solo dejan de sugerirse. El panel avisa y se puede repetir.
-  if (connected.ok) await Promise.all(COMMAND_SCOPES.map((scope) => call(botToken, "setMyCommands", { commands: COMMANDS, scope })));
+  if (connected.ok) await Promise.all(COMMAND_LISTS.map((list) => call(botToken, "setMyCommands", list)));
   return connected;
 }
 

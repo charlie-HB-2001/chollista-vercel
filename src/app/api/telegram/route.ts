@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/public";
-import { botUsername, sendReply } from "@/lib/telegram/bot";
+import { botUsername, isGroupAdmin, sendReply } from "@/lib/telegram/bot";
 import { botCatalog } from "@/lib/telegram/catalog";
 import { telegramConfig } from "@/lib/telegram/config";
 import { processPending } from "@/lib/telegram/process";
@@ -43,5 +43,6 @@ export async function POST(request: Request): Promise<Response> {
     reply,
     catalog: botCatalog,
     username: botUsername,
+    isAdmin: isGroupAdmin,
   });
 }

@@ -70,9 +70,17 @@ Pulsar «Desactivar» en `/admin/favoritos`, o archivarlo en `/admin/productos`.
 
 El filtro «Origen» de `/admin/favoritos` separa lo que llega del grupo y de los canales, y «Más recientes primero» enseña lo último. Desde el Resumen se llega con un clic.
 
+También desde el grupo, quien lo administra puede contestar al mensaje del bot que lleva la ficha:
+
+- `/nombre Freidora de aire Cecotec` corrige el nombre y, si da pistas, la categoría. La dirección de la ficha no cambia.
+- `/quitar` lo archiva. Para volver a ponerlo hay que ir al panel.
+- Si el mensaje lleva varios productos, se dice cuál: `/quitar 2`, `/nombre 2 Freidora de aire`.
+
+Solo alcanza a lo que ha añadido el grupo, nunca a la selección propia. Necesitan la migración `0008_corregir_desde_telegram.sql`; sin ella, el bot contesta que no están activadas y lo demás funciona igual.
+
 ## Privacidad
 
-De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto.
+De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto. Con `/nombre` y `/quitar` se pregunta a Telegram si quien escribe administra el grupo; la respuesta tampoco se guarda.
 
 ## Normas de Amazon
 

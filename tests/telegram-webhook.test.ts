@@ -26,6 +26,7 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     logError: vi.fn(async () => {}),
     moveGroup: vi.fn(async () => {}),
     groupIsActive: vi.fn(async () => true),
+    correctGroupProduct: vi.fn(async () => ({ outcome: "retired" as const, name: "Botella" })),
     publishGroupProduct: vi.fn(async () => ({ outcome: "duplicate" as const, slug: null, name: null })),
     ...extra,
   };
@@ -41,7 +42,7 @@ function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as 
     headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, reply, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot" }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, reply, queue }));
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, reply, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot", isAdmin: async () => true }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, reply, queue }));
 }
 
 describe("entrada de avisos de Telegram", () => {
@@ -119,6 +120,13 @@ describe("mensajes de un grupo", () => {
     const direct = await send({ update_id: 9, message: { ...order, chat: { id: 5, type: "private" }, text: "manta" } }, { queue: fakeQueue({ groupIsActive: async () => { throw new Error("sin conexión"); } }) });
     expect(direct.status).toBe(200);
     expect(direct.reply).toHaveBeenCalledOnce();
+    const fix = { ...order, text: "/quitar", reply_to_message: { from: { id: 99, is_bot: true }, text: "Ya está en Chollista: Botella\nhttps://ejemplo.test/producto/botella-b07xlml2ys" } };
+    const removed = await send({ update_id: 9, message: fix });
+    expect(removed.queue.correctGroupProduct).toHaveBeenCalledWith(-500, { slug: "botella-b07xlml2ys", name: null, categoryId: null });
+    expect(removed.onPublished).toHaveBeenCalledOnce();
+    const paused = await send({ update_id: 9, message: fix }, { queue: fakeQueue({ groupIsActive: async () => false }) });
+    expect(paused.reply).not.toHaveBeenCalled();
+    expect(paused.queue.correctGroupProduct).not.toHaveBeenCalled();
     // Una orden con un enlace es un producto que añadir.
     const both = await send({ update_id: 9, message: { ...message, text: `/ayuda ${url}`, entities: [{ type: "url", offset: 7, length: url.length }] } });
     expect(both.queue.publishGroupProduct).toHaveBeenCalledOnce();
@@ -257,7 +265,7 @@ describe("conexión del bot", () => {
     });
     // Después, las órdenes que Telegram sugiere al escribir «/».
     const orders = fetchMock.mock.calls.slice(1).map(([address, init]) => ({ method: address.split("/").at(-1), ...JSON.parse(init.body as string) }));
-    expect(orders.map((o) => [o.method, o.scope.type])).toEqual([["setMyCommands", "all_group_chats"], ["setMyCommands", "all_private_chats"]]);
+    expect(orders.map((o) => [o.method, o.scope.type])).toEqual([["setMyCommands", "all_group_chats"], ["setMyCommands", "all_private_chats"], ["setMyCommands", "all_chat_administrators"]]);
     expect(orders[0].commands).toContainEqual({ command: "buscar", description: expect.any(String) });
   });
 
@@ -267,7 +275,7 @@ describe("conexión del bot", () => {
       vi.stubGlobal("fetch", vi.fn(async (address: string) => Response.json({ ok: true, result: address.endsWith("/getMyCommands") ? commands.map((command) => ({ command })) : address.endsWith("/getMe") ? { username: "Chollista_Bot" } : { url: "https://ejemplo.test/api/telegram", allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message"] } })));
     telegram([]);
     expect(await botStatus()).toMatchObject({ connected: true, outdated: true });
-    telegram(["buscar", "ultimos", "ayuda"]);
+    telegram(["buscar", "ultimos", "ayuda", "nombre", "quitar"]);
     expect(await botStatus()).toMatchObject({ connected: true, outdated: false });
   });
 

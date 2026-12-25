@@ -1,12 +1,13 @@
 /**
  * Cola de mensajes en Supabase. Usa un usuario propio que no puede leer ni escribir
- * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 y 0007.
+ * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006, 0007 y 0008.
  */
 import "server-only";
 import postgres from "postgres";
 import type { Product } from "../types";
 import type { GroupOutcome, GroupProduct } from "./group";
 import type { ReplyTarget } from "./replies";
+import type { Correction, CorrectionResult } from "./moderation";
 import type { BotMembership, ChannelPost, GroupMessage, GroupMove } from "./update";
 
 export type IngestResult = "recorded" | "updated" | "unchanged" | "outdated" | "duplicate" | "unauthorized";
@@ -46,6 +47,7 @@ export interface Queue {
   logError(message: string): Promise<void>;
   moveGroup(m: GroupMove): Promise<void>;
   groupIsActive(chatId: number): Promise<boolean>;
+  correctGroupProduct(chatId: number, c: Correction): Promise<CorrectionResult>;
   publishGroupProduct(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
 }
 
@@ -111,6 +113,11 @@ export function openQueue(databaseUrl: string): Queue {
     async groupIsActive(chatId) {
       const [row] = await sql`select public.group_is_active(${chatId}::bigint) as active`;
       return row.active;
+    },
+    async correctGroupProduct(chatId, c) {
+      const [row] = await sql`
+        select outcome, product_name from public.correct_group_product(${chatId}::bigint, ${c.slug}, ${c.name}::text, ${c.categoryId}::text, ${c.name === null})`;
+      return { outcome: row.outcome, name: row.product_name };
     },
     async publishGroupProduct(m, p) {
       const [row] = await sql`

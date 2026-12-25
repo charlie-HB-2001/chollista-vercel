@@ -211,6 +211,24 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   expect(sentTo(group.id)).toHaveLength(answers);
   expect(sentTo(-500601)).toEqual([]);
 
+  // Un administrador corrige y quita contestando al mensaje del bot; otra persona no puede.
+  const last = () => sentTo(group.id).at(-1)!;
+  const order = async (id: number, from: number, text: string, answered: string) =>
+    expect((await telegram({ update_id: 560 + id, message: { message_id: 60 + id, chat: group, from: { id: from, is_bot: false }, date: 1, text, reply_to_message: { from: { id: 123456789, is_bot: true }, text: answered } } })).status()).toBe(200);
+  const list = sentTo(group.id).find((t) => t.startsWith("Ya en Chollista:"))!;
+  await order(1, 2, "/quitar 1", list);
+  expect(last()).toContain("Solo quien administra el grupo");
+  await order(2, 1, "/nombre 1 Mantita polar inventada", list);
+  expect(last()).toContain("Nombre corregido: Mantita polar inventada");
+  await page.goto("/producto/manta-de-sofa-inventada-b0grupo002");
+  await expect(page.getByRole("heading", { level: 1, name: "Mantita polar inventada" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await order(3, 1, "/quitar", last());
+  expect(last()).toContain("Quitado de Chollista: Mantita polar inventada");
+  await page.goto("/producto/manta-de-sofa-inventada-b0grupo002");
+  await expect(page.getByRole("heading", { name: "Este producto no está en Chollista" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
   // Archivarla la quita de la web, y el grupo no puede volver a publicarla.
   await page.goto("/admin/productos?q=B0GRUPO001");
   await link(/Botella Termica Inventada/).first().click();

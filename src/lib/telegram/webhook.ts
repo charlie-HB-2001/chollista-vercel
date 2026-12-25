@@ -3,6 +3,7 @@ import { explainDatabaseError } from "./diagnosis";
 import type { BotProduct } from "./catalog";
 import { handleGroupCommand, handlePrivateMessage, knownCommand } from "./commands";
 import { handleGroupMessage } from "./group";
+import { adminCommand, handleCorrection } from "./moderation";
 import type { Queue } from "./queue";
 import type { Reply } from "./replies";
 import { parseTelegramUpdate } from "./update";
@@ -43,6 +44,8 @@ export interface WebhookDeps {
   catalog: () => Promise<BotProduct[]>;
   /** Nombre del bot, sin la @. */
   username: () => Promise<string | null>;
+  /** Si una persona administra el grupo; null si Telegram no lo dice. */
+  isAdmin: (chatId: number, userId: number) => Promise<boolean | null>;
 }
 
 /**
@@ -83,6 +86,11 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
       const command = update.links.length === 0 ? await knownCommand(update.command, deps) : null;
       if (command) {
         if (await queue.groupIsActive(update.chatId)) await handleGroupCommand(update, command, update.command!.args, deps);
+        return reply(200);
+      }
+      const correction = await adminCommand(update.command, deps);
+      if (correction) {
+        if (await queue.groupIsActive(update.chatId)) await handleCorrection(update, correction, { isAdmin: deps.isAdmin, reply: deps.reply, onChanged: deps.onPublished, correct: (c) => queue.correctGroupProduct(update.chatId, c) });
         return reply(200);
       }
       await handleGroupMessage(update, {

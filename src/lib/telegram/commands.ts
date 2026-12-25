@@ -19,6 +19,12 @@ export const COMMANDS = [
   { command: "ayuda", description: "Cómo funciona el bot" },
 ] as const;
 
+/** Las que solo valen para quien administra el grupo. Las atiende moderation.ts. */
+export const ADMIN_COMMANDS = [
+  { command: "nombre", description: "Corregir el nombre de un producto (administradores)" },
+  { command: "quitar", description: "Quitar un producto de la web (administradores)" },
+] as const;
+
 type Known = (typeof COMMANDS)[number]["command"];
 const ALIASES: Record<string, Known> = { buscar: "buscar", busca: "buscar", ultimos: "ultimos", ultimo: "ultimos", nuevos: "ultimos", ayuda: "ayuda", help: "ayuda", start: "ayuda" };
 
@@ -30,16 +36,19 @@ export interface CommandDeps {
 }
 
 /** Orden de este bot que lleva el mensaje; null si es de otro o no se conoce. */
-export async function knownCommand(command: BotCommand | null, deps: Pick<CommandDeps, "username">): Promise<Known | null> {
-  const known = command && Object.hasOwn(ALIASES, command.name) ? ALIASES[command.name] : null;
+export async function commandIn<T extends string>(aliases: Record<string, T>, command: BotCommand | null, deps: Pick<CommandDeps, "username">): Promise<T | null> {
+  const known = command && Object.hasOwn(aliases, command.name) ? aliases[command.name] : null;
   if (!known || !command?.bot) return known;
   return (await deps.username())?.toLowerCase() === command.bot.toLowerCase() ? known : null;
 }
+export const knownCommand = (command: BotCommand | null, deps: Pick<CommandDeps, "username">) => commandIn(ALIASES, command, deps);
 
 const HELP_GROUP = `Envía aquí el enlace de un producto de Amazon España y lo añado a Chollista. Puedes poner hasta 10 en el mismo mensaje, con enlaces largos o cortos.
 
 /buscar cafetera: busca en lo que ya tenemos
 /ultimos: lo último que se ha añadido
+
+Quien administra el grupo puede contestar a la ficha de un producto con «/nombre» y el nombre correcto, o con /quitar.
 
 La web: ${site.url}`;
 

@@ -31,7 +31,7 @@ export interface BotCommand {
   args: string;
 }
 
-/** Mensaje de un grupo. No incluye a quien lo escribe, y nada de esto se guarda: ver group.ts. */
+/** Mensaje de un grupo. Nada de esto se guarda: ver group.ts. */
 export interface GroupMessage {
   kind: "group";
   updateId: number;
@@ -44,6 +44,11 @@ export interface GroupMessage {
   /** Si contesta a un mensaje de este mismo bot, el texto de ese mensaje. */
   replyToBot: string | null;
   command: BotCommand | null;
+  /**
+   * Quién da una orden: hace falta para saber si es administrador. Va vacío en todo lo demás.
+   * `anonymous` es un administrador que escribe en nombre del grupo.
+   */
+  sender: number | "anonymous" | null;
 }
 
 /** Mensaje en el chat privado del bot. Nada de esto se guarda, tampoco quién lo escribe: ver commands.ts. */
@@ -148,6 +153,8 @@ function parseGroupMessage(message: Json, updateId: number, botId: number | null
   const answered = object(message.reply_to_message);
   const isOwn = botId !== null && integer(object(answered?.from)?.id) === botId;
   const links = findLinks(message, text);
+  const command = parseCommand(message, withoutNull(text));
+  const anonymous = integer(object(message.sender_chat)?.id) === chatId;
   return {
     kind: "group",
     updateId,
@@ -157,7 +164,8 @@ function parseGroupMessage(message: Json, updateId: number, botId: number | null
     links: links.map((l) => l.url),
     linkTexts: textByLink(text, links).map(withoutNull),
     replyToBot: isOwn ? string(answered?.text) : null,
-    command: parseCommand(message, withoutNull(text)),
+    command,
+    sender: !command ? null : anonymous ? "anonymous" : object(message.sender_chat) ? null : integer(object(message.from)?.id),
   };
 }
 

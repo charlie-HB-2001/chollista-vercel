@@ -32,6 +32,10 @@ const pageUrl = (slug: string) => `${site.url}${productPath({ slug })}`;
 
 export const productReply = (isNew: boolean, name: string, slug: string) => `${isNew ? "Ya está en Chollista" : "Lo tenemos en Chollista"}: ${name}\n${pageUrl(slug)}\n\n${AFFILIATE}`;
 
+/** Direcciones de las fichas que lleva un mensaje del bot, en orden. Van solas en su línea, así que un nombre no puede imitarlas. */
+export const sentPages = (text: string): string[] => [...text.matchAll(/^https?:\/\/[^\s/]+\/producto\/([a-z0-9-]+)$/gm)].map((m) => m[1]);
+export const correctedReply = (name: string, slug: string) => `Nombre corregido: ${name}\n${pageUrl(slug)}\n\n${AFFILIATE}`;
+
 export const listReply = (title: string, items: { name: string; slug: string }[]) => `${title}:\n${items.map((p) => `• ${p.name}\n${pageUrl(p.slug)}`).join("\n")}`;
 
 export interface Summary {
