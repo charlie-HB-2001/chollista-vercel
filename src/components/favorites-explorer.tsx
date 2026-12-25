@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { categoryGroups, type GroupId } from "@/data/category-groups";
 import { countByGroup } from "@/lib/category-counts";
 import type { ViewMode } from "@/lib/deal-filters";
@@ -37,6 +37,7 @@ export const favoritesCodec = { fromParams: favoriteFiltersFromParams, toParams:
 export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFavorite[]; urlQuery?: string }) {
   const { filters: requested, update } = useUrlFilters(urlQuery, favoritesCodec);
   const [view, setView] = useState<ViewMode>("grid");
+  const ref = useRef<HTMLDivElement>(null);
 
   const sorts = useMemo(() => availableFavoriteSorts(items), [items]);
   const sources = useMemo(() => favoriteSources(items), [items]);
@@ -58,6 +59,8 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   const set = <K extends keyof FavoriteFilterState>(key: K, value: FavoriteFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
   const showGroup = (id: GroupId) => {
     set("group", id);
+    // El botón pulsado desaparece: sin esto, quien usa el teclado volvería al principio de la página.
+    ref.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   };
   const clear = () => update(defaultFavoriteFilters);
@@ -80,7 +83,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   const ungrouped = results.filter((r) => r.groupId === null);
 
   return (
-    <div>
+    <div ref={ref} tabIndex={-1} className="outline-none">
       <FilterPanel
         groups={{ value: filters.group, onChange: (v) => set("group", v), counts, total: everyGroup.length }}
         view={view}

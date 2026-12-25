@@ -51,6 +51,19 @@ test("el buscador de una sección filtra, se guarda en la dirección y se borra"
   await expect(results(page)).toHaveText(all);
 });
 
+test("una categoría larga se amplía desde Favoritos sin perder el sitio con el teclado", async ({ page }) => {
+  await page.goto("/favoritos");
+  const more = page.getByRole("button", { name: /^Ver los \d+ de Hogar$/ });
+  const total = (await more.innerText()).match(/\d+/)![0];
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/categoria=hogar/);
+  await expect(page.getByText(`${total} productos`, { exact: true })).toBeVisible();
+  // El foco se queda en el listado: el siguiente tabulador entra en sus filtros.
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.closest("main") !== null)).toBe(true);
+});
+
 test("una errata enseña lo más parecido y lo dice", async ({ page }) => {
   await page.goto("/favoritos?q=auricualres");
   await expect(names(page)).toHaveText([/Auriculares/]);
