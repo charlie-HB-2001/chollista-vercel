@@ -29,14 +29,15 @@ begin
     return;
   end if;
 
+  if p_name is null and p_category_id is null then raise exception 'Falta qué corregir' using errcode = 'P0001'; end if;
   -- La dirección de la ficha no cambia: ya está enviada al grupo.
-  update public.products set name = p_name, category_id = coalesce(p_category_id, category_id) where id = item.id;
-  -- Una categoría que se le haya puesto a mano al favorito se respeta.
+  update public.products set name = coalesce(p_name, name), category_id = coalesce(p_category_id, category_id) where id = item.id;
+  -- Si la categoría se deduce del nombre, se respeta la que se le haya puesto a mano al favorito. Si se pide, manda.
   if p_category_id is not null then
-    update public.favorites set category_id = p_category_id where product_id = item.id and category_id = item.category_id;
+    update public.favorites set category_id = p_category_id where product_id = item.id and (p_name is null or category_id = item.category_id);
   end if;
-  outcome := 'updated'; product_name := p_name;
-  perform public.log_automation('telegram', 'ok', 'Nombre corregido desde el grupo: ' || item.asin, src.id);
+  outcome := 'updated'; product_name := coalesce(p_name, item.name);
+  perform public.log_automation('telegram', 'ok', 'Corregido desde el grupo: ' || item.asin, src.id);
 end;
 $$;
 

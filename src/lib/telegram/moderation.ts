@@ -1,21 +1,25 @@
 /**
  * Corregir desde el grupo lo que ha publicado el bot. Un administrador contesta a su mensaje con
- * «/nombre Freidora de aire» o «/quitar». Solo alcanza a lo que ha añadido el grupo: lo demás, en el panel.
+ * «/nombre Freidora de aire», «/categoria cocina» o «/quitar». Solo alcanza a lo que ha añadido el grupo: lo demás, en el panel.
  */
+import { categories, categoryById } from "@/data/categories";
+import { normalize } from "../format";
+import type { CategoryId } from "../types";
 import { commandIn, type CommandDeps } from "./commands";
 import { checkName, guessCategory } from "./group-rules";
 import { correctedReply, sentPages, type Reply } from "./replies";
 import type { BotCommand, GroupMessage } from "./update";
 
-type AdminCommand = "nombre" | "quitar";
-const ALIASES: Record<string, AdminCommand> = { nombre: "nombre", renombrar: "nombre", quitar: "quitar", retirar: "quitar" };
+type AdminCommand = "nombre" | "categoria" | "quitar";
+const ALIASES: Record<string, AdminCommand> = { nombre: "nombre", renombrar: "nombre", categoria: "categoria", quitar: "quitar", retirar: "quitar" };
 
 export interface Correction {
   slug: string;
-  /** null para retirarlo. */
+  /** null para conservar el que tiene. */
   name: string | null;
   /** null para conservar la que tiene. */
-  categoryId: string | null;
+  categoryId: CategoryId | null;
+  retire: boolean;
 }
 export interface CorrectionResult {
   outcome: "updated" | "retired" | "not_ours" | "unauthorized";
@@ -37,11 +41,20 @@ const TEXT = {
   cannotCheck: "No he podido comprobar si administras el grupo. Prueba otra vez dentro de un rato.",
   noProduct: "Contesta con esa orden a mi mensaje, el que lleva la ficha del producto.",
   noName: "Escribe el nombre detrás de la orden, por ejemplo: /nombre Botella térmica de acero de 1 litro",
+  noCategory: `Escribe la categoría detrás de la orden, por ejemplo: /categoria cocina. Hay: ${categories.map((c) => c.name).join(", ")}.`,
   badName: "Ese nombre no me vale: al menos dos palabras, sin precios, enlaces ni preguntas.",
   topic: "Ese tipo de producto no se publica en Chollista.",
   notOurs: "Ese producto ya no está, o no lo añadió el grupo. Solo se puede cambiar en el panel.",
   notReady: "Esa orden todavía no está activada.",
 };
+
+/** Admite el nombre entero o una parte que solo tenga una: «hogar», «niños». */
+function findCategory(raw: string): CategoryId | null {
+  const text = normalize(raw.trim());
+  const exact = categories.find((c) => c.id === text || normalize(c.name) === text);
+  const partial = text.length < 4 ? [] : categories.filter((c) => normalize(c.name).includes(text));
+  return exact?.id ?? (partial.length === 1 ? partial[0].id : null);
+}
 
 /** Con una lista de productos, el número dice cuál: «/quitar 2», «/nombre 2 Freidora de aire». */
 function pickPage(pages: string[], args: string): { slug: string; rest: string } | null {
@@ -59,20 +72,25 @@ export async function handleCorrection(m: GroupMessage, command: AdminCommand, d
   const pages = m.replyToBot ? sentPages(m.replyToBot) : [];
   if (pages.length === 0) return say(TEXT.noProduct);
   const picked = pickPage(pages, m.command?.args ?? "");
-  if (!picked) return say(`Ese mensaje lleva ${pages.length} productos. Di cuál con su número, por ejemplo: ${command === "quitar" ? "/quitar 2" : "/nombre 2 Botella térmica de acero"}`);
+  if (!picked) return say(`Ese mensaje lleva ${pages.length} productos. Di cuál con su número, por ejemplo: ${{ quitar: "/quitar 2", nombre: "/nombre 2 Botella térmica de acero", categoria: "/categoria 2 cocina" }[command]}`);
 
-  let name: string | null = null;
+  const change: Correction = { slug: picked.slug, name: null, categoryId: null, retire: command === "quitar" };
   if (command === "nombre") {
     if (!picked.rest) return say(TEXT.noName);
     const check = checkName(picked.rest);
     if (!check.ok) return say(check.reason === "topic" ? TEXT.topic : TEXT.badName);
-    name = check.name;
+    change.name = check.name;
+    const guess = guessCategory(check.name);
+    if (guess !== "otros") change.categoryId = guess;
   }
-  const category = name && guessCategory(name);
+  if (command === "categoria") {
+    change.categoryId = findCategory(picked.rest);
+    if (!change.categoryId) return say(TEXT.noCategory);
+  }
 
   let result: CorrectionResult;
   try {
-    result = await deps.correct({ slug: picked.slug, name, categoryId: category && category !== "otros" ? category : null });
+    result = await deps.correct(change);
   } catch (e) {
     // Falta la migración 0008: repetir el aviso no lo arregla.
     if ((e as { code?: string }).code === "42883") return say(TEXT.notReady);
@@ -81,5 +99,6 @@ export async function handleCorrection(m: GroupMessage, command: AdminCommand, d
   if (result.outcome === "unauthorized") return;
   if (result.outcome === "not_ours") return say(TEXT.notOurs);
   deps.onChanged();
+  if (command === "categoria") return say(`${result.name} está ahora en «${categoryById[change.categoryId!].name}».`);
   return say(result.outcome === "retired" ? `Quitado de Chollista: ${result.name}. Para volver a ponerlo, hay que hacerlo en el panel.` : correctedReply(result.name!, picked.slug));
 }

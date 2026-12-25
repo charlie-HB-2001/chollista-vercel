@@ -122,7 +122,7 @@ describe("mensajes de un grupo", () => {
     expect(direct.reply).toHaveBeenCalledOnce();
     const fix = { ...order, text: "/quitar", reply_to_message: { from: { id: 99, is_bot: true }, text: "Ya está en Chollista: Botella\nhttps://ejemplo.test/producto/botella-b07xlml2ys" } };
     const removed = await send({ update_id: 9, message: fix });
-    expect(removed.queue.correctGroupProduct).toHaveBeenCalledWith(-500, { slug: "botella-b07xlml2ys", name: null, categoryId: null });
+    expect(removed.queue.correctGroupProduct).toHaveBeenCalledWith(-500, { slug: "botella-b07xlml2ys", name: null, categoryId: null, retire: true });
     expect(removed.onPublished).toHaveBeenCalledOnce();
     const paused = await send({ update_id: 9, message: fix }, { queue: fakeQueue({ groupIsActive: async () => false }) });
     expect(paused.reply).not.toHaveBeenCalled();
@@ -275,7 +275,7 @@ describe("conexión del bot", () => {
       vi.stubGlobal("fetch", vi.fn(async (address: string) => Response.json({ ok: true, result: address.endsWith("/getMyCommands") ? commands.map((command) => ({ command })) : address.endsWith("/getMe") ? { username: "Chollista_Bot" } : { url: "https://ejemplo.test/api/telegram", allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message"] } })));
     telegram([]);
     expect(await botStatus()).toMatchObject({ connected: true, outdated: true });
-    telegram(["buscar", "ultimos", "ayuda", "nombre", "quitar"]);
+    telegram(["buscar", "ultimos", "ayuda", "nombre", "categoria", "quitar"]);
     expect(await botStatus()).toMatchObject({ connected: true, outdated: false });
   });
 

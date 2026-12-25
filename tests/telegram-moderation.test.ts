@@ -12,7 +12,7 @@ const message = (text: string, answered: string | null, extra: object = {}) =>
 async function run(m: GroupMessage, { admin = true as boolean | null, correct = undefined as ModerationDeps["correct"] | undefined } = {}) {
   const deps = {
     isAdmin: vi.fn(async () => admin),
-    correct: vi.fn<ModerationDeps["correct"]>(correct ?? (async (c): Promise<CorrectionResult> => (c.name ? { outcome: "updated", name: c.name } : { outcome: "retired", name: "Nombre malo" }))),
+    correct: vi.fn<ModerationDeps["correct"]>(correct ?? (async (c): Promise<CorrectionResult> => ({ outcome: c.retire ? "retired" : "updated", name: c.name ?? "Nombre malo" }))),
     reply: vi.fn<ModerationDeps["reply"]>(async () => {}),
     onChanged: vi.fn(),
   };
@@ -25,7 +25,7 @@ describe("corregir desde el grupo", () => {
   it("un administrador cambia el nombre y, si hay pistas, la categoría", async () => {
     const r = await run(message("/nombre Freidora de aire Cecotec", one));
     expect(r.isAdmin).toHaveBeenCalledWith(-5, 5);
-    expect(r.correct).toHaveBeenCalledWith({ slug: "nombre-malo-b0corrige1", name: "Freidora de aire Cecotec", categoryId: "cocina" });
+    expect(r.correct).toHaveBeenCalledWith({ slug: "nombre-malo-b0corrige1", name: "Freidora de aire Cecotec", categoryId: "cocina", retire: false });
     expect(r.onChanged).toHaveBeenCalledBefore(r.reply);
     expect(r.text).toMatch(/Nombre corregido: Freidora de aire Cecotec\n\S+\/producto\/nombre-malo-b0corrige1/);
     expect((await run(message("/nombre Cosa rarísima", one))).correct).toHaveBeenCalledWith(expect.objectContaining({ categoryId: null }));
@@ -33,7 +33,7 @@ describe("corregir desde el grupo", () => {
 
   it("lo quita, y dice cómo se deshace", async () => {
     const r = await run(message("/quitar@chollista_bot", one));
-    expect(r.correct).toHaveBeenCalledWith({ slug: "nombre-malo-b0corrige1", name: null, categoryId: null });
+    expect(r.correct).toHaveBeenCalledWith({ slug: "nombre-malo-b0corrige1", name: null, categoryId: null, retire: true });
     expect(r.text).toMatch(/Quitado[\s\S]*panel/);
   });
 
@@ -59,6 +59,20 @@ describe("corregir desde el grupo", () => {
     expect((await run(message("/nombre 1 Freidora de aire", two))).correct).toHaveBeenCalledWith(expect.objectContaining({ slug: "uno-b0corrige1", name: "Freidora de aire" }));
     // Con uno solo, el número es parte del nombre.
     expect((await run(message("/nombre 3 en 1 cargador rápido", one))).correct).toHaveBeenCalledWith(expect.objectContaining({ name: "3 en 1 cargador rápido" }));
+  });
+
+  it("cambia la categoría con su nombre o una parte clara", async () => {
+    for (const [text, id] of [["cocina", "cocina"], ["Hogar", "limpieza-hogar"], ["niños", "ninos-familia"], ["Básicos de casa", "basicos-casa"], ["OTROS", "otros"], ["personal", "cuidado-personal"]]) {
+      const r = await run(message(`/categoria ${text}`, one));
+      expect(r.correct, text).toHaveBeenCalledWith({ slug: "nombre-malo-b0corrige1", name: null, categoryId: id, retire: false });
+      expect(r.text).toMatch(/^Nombre malo está ahora en «/);
+    }
+    for (const text of ["", "deporte", "de"]) {
+      const r = await run(message(`/categoria ${text}`, one));
+      expect(r.correct).not.toHaveBeenCalled();
+      expect(r.text).toMatch(/Hay: Tecnología, /);
+    }
+    expect((await run(message("/categoria 2 cocina", two))).correct).toHaveBeenCalledWith(expect.objectContaining({ slug: "dos-b0corrige2", categoryId: "cocina" }));
   });
 
   it("explica lo que falta", async () => {

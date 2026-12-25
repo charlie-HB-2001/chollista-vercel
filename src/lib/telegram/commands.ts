@@ -22,6 +22,7 @@ export const COMMANDS = [
 /** Las que solo valen para quien administra el grupo. Las atiende moderation.ts. */
 export const ADMIN_COMMANDS = [
   { command: "nombre", description: "Corregir el nombre de un producto (administradores)" },
+  { command: "categoria", description: "Cambiar la categoría de un producto (administradores)" },
   { command: "quitar", description: "Quitar un producto de la web (administradores)" },
 ] as const;
 
@@ -48,7 +49,7 @@ const HELP_GROUP = `Envía aquí el enlace de un producto de Amazon España y lo
 /buscar cafetera: busca en lo que ya tenemos
 /ultimos: lo último que se ha añadido
 
-Quien administra el grupo puede contestar a la ficha de un producto con «/nombre» y el nombre correcto, o con /quitar.
+Quien administra el grupo puede contestar a la ficha de un producto con «/nombre» y el nombre correcto, con «/categoria» y la suya, o con /quitar.
 
 La web: ${site.url}`;
 

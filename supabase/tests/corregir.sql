@@ -32,6 +32,19 @@ reset role;
 select pg_temp.equal('respeta la categoría puesta a mano', (select f.category_id from products p join favorites f on f.product_id = p.id where p.asin = 'B000000002'), 'belleza');
 
 set role chollista_automation;
+select pg_temp.equal('solo la categoría', pg_temp.fix('nombre-malo-b000000002', null, 'cocina'), 'updated:Freidora grande');
+do $$
+begin
+  perform public.correct_group_product(-7, 'nombre-malo-b000000002', null, null, false);
+  raise exception 'Ha aceptado una corrección vacía';
+exception when sqlstate 'P0001' then
+  if sqlerrm <> 'Falta qué corregir' then raise; end if;
+end;
+$$;
+reset role;
+select pg_temp.equal('la pedida manda sobre la del favorito', (select p.category_id || ' ' || f.category_id from products p join favorites f on f.product_id = p.id where p.asin = 'B000000002'), 'cocina cocina');
+
+set role chollista_automation;
 select pg_temp.equal('retira', pg_temp.fix('otro-b000000003', retire => true), 'retired:Otro producto');
 select pg_temp.equal('una vez', pg_temp.fix('otro-b000000003', retire => true), 'not_ours');
 select pg_temp.equal('y no vuelve', (select outcome from publish_group_product(3, -7, 3, 'B000000003', 'Otro producto', 'otro-b000000003', 'otros')), 'blocked');
@@ -45,5 +58,5 @@ exception when insufficient_privilege then null;
 end;
 $$;
 reset role;
-select pg_temp.equal('queda anotado', (select count(*) from automation_logs where message ~ 'desde el grupo: B'), 4::bigint);
+select pg_temp.equal('queda anotado', (select count(*) from automation_logs where message ~ 'desde el grupo: B'), 5::bigint);
 select pg_temp.equal('y auditado', (select count(*) from audit_log where table_name = 'products' and changes -> 'status' ->> 1 = 'archived'), 1::bigint);
