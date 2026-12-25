@@ -12,12 +12,13 @@ import type { CategoryId } from "@/lib/types";
 import { categoryTone } from "./category-icon";
 import { ProductIcon } from "./product-icon";
 import { SearchField, shortcutHint } from "./search-field";
+import { useSearchIndex } from "./use-search-index";
 import { useSearchShortcut } from "./use-search-shortcut";
 
 type Option = { key: string; href: string; label: string; sub: string; kind: "deal" | "favorite" | "all"; item?: SearchItem };
 
 /** Buscador de toda la web, con resultados al instante y manejo completo con teclado. */
-export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () => void }) {
+export function SearchBar({ onDone }: { onDone?: () => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -25,13 +26,15 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
 
+  const { index, load } = useSearchIndex();
   useSearchShortcut(inputRef);
 
   const { options, approximate } = useMemo<{ options: Option[]; approximate: boolean }>(() => {
     const q = query.trim();
     if (!q) return { options: [], approximate: false };
-    const search = createSearch(q, index.map((i) => i.searchText));
-    const hits = byRelevance(index.filter((i) => search.matches(i.searchText)), search);
+    const products = index ?? [];
+    const search = createSearch(q, products.map((i) => i.searchText));
+    const hits = byRelevance(products.filter((i) => search.matches(i.searchText)), search);
     const deals = hits.filter((h) => h.kind === "deal").slice(0, 4);
     const favs = hits.filter((h) => h.kind === "favorite").slice(0, 5);
     const enc = encodeURIComponent(q);
@@ -111,7 +114,10 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
         value={query}
         onValue={(v) => { setQuery(v); setActive(0); }}
         data-autofocus
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          load();
+        }}
         onBlur={() => setFocused(false)}
         onKeyDown={onKeyDown}
         hint={shortcutHint}
@@ -121,7 +127,7 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
       {open && (
         <div id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-50 max-h-[70vh] animate-pop-in overflow-y-auto rounded-b-field border border-t-0 border-line-field bg-panel pb-2 shadow-pop">
           {hasResults && approximate && <p className="px-4 pt-3 text-label text-muted">No hay coincidencias exactas. Quizá buscabas:</p>}
-          {!hasResults && <p className="px-5 py-4 text-label text-muted">Sin coincidencias directas.</p>}
+          {!hasResults && <p className="px-5 py-4 text-label text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : "Sin coincidencias directas."}</p>}
           {group("deal", "Chollos")}
           {group("favorite", "Favoritos")}
           <div className="mx-1.5 border-t border-line pt-1.5">

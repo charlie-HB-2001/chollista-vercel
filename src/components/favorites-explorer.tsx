@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { categoryGroups } from "@/data/category-groups";
+import { categoryGroups, type GroupId } from "@/data/category-groups";
 import { countByGroup } from "@/lib/category-counts";
 import type { ViewMode } from "@/lib/deal-filters";
 import {
@@ -20,10 +20,14 @@ import { ApproximateNote } from "./approximate-note";
 import { buttonClass } from "./button";
 import { GroupIcon, groupTone } from "./category-icon";
 import { filterMenu, FilterPanel } from "./filter-panel";
+import { LimitedGrid } from "./limited-grid";
 import { SectionTitle } from "./page-header";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
 import { currentQuery, useUrlFilters } from "./use-url-filters";
+
+/** Productos de cada categoría en la vista sin filtros. */
+const PREVIEW = 12;
 
 export type ExplorerFavorite = FavoriteWithOffer & Pick<FilterableFavorite, "groupId" | "searchText">;
 
@@ -45,6 +49,10 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   const counts = useMemo(() => countByGroup(filterFavorites(items, { ...filters, group: "all" }, search)), [items, filters, search]);
 
   const set = <K extends keyof FavoriteFilterState>(key: K, value: FavoriteFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
+  const showGroup = (id: GroupId) => {
+    set("group", id);
+    window.scrollTo({ top: 0 });
+  };
   const clear = () => update(defaultFavoriteFilters);
   const isFiltered = favoriteFiltersToParams(filters).size > 0;
 
@@ -62,7 +70,6 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
     );
   }
 
-  const show = (list: ExplorerFavorite[], showCategory = true) => <ProductGrid items={list.map(favoriteListing)} view={view} showCategory={showCategory} />;
   const ungrouped = results.filter((r) => r.groupId === null);
 
   return (
@@ -94,7 +101,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
         <section className="mt-5">
           <h2 className="sr-only">Resultados</h2>
           {search.approximate && <ApproximateNote query={filters.query} />}
-          {show(results)}
+          <LimitedGrid key={favoriteFiltersToParams(filters).toString()} items={results.map(favoriteListing)} view={view} showCategory />
         </section>
       ) : (
         <div className="mt-6 space-y-9">
@@ -103,14 +110,19 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
             return list.length ? (
               <section key={g.id} id={g.id}>
                 <SectionTitle title={g.name} count={list.length} icon={<GroupIcon id={g.id} size={20} className={groupTone[g.id].text} />} />
-                {show(list, false)}
+                <ProductGrid items={list.slice(0, PREVIEW).map(favoriteListing)} view={view} showCategory={false} />
+                {list.length > PREVIEW && (
+                  <button type="button" onClick={() => showGroup(g.id)} className={buttonClass({ variant: "outline", className: "mx-auto mt-5 flex" })}>
+                    Ver los {list.length} de {g.name}
+                  </button>
+                )}
               </section>
             ) : null;
           })}
           {ungrouped.length > 0 && (
             <section>
               <SectionTitle title="Otros" count={ungrouped.length} />
-              {show(ungrouped)}
+              <LimitedGrid items={ungrouped.map(favoriteListing)} first={PREVIEW} view={view} showCategory />
             </section>
           )}
         </div>

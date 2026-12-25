@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
 import { CircleHelp, LayoutGrid, Menu, Search, X } from "lucide-react";
 import { categoryGroups } from "@/data/category-groups";
-import type { SearchItem } from "@/lib/search-index";
 import { iconButtonClass } from "./button";
 import { sectionIcons } from "./category-icon";
 import { Logo } from "./logo";
@@ -30,7 +29,7 @@ const searchSections: Record<string, string | undefined> = {
  * Cabecera de toda la web, con el único buscador de cada página. Las secciones
  * están en el menú lateral (escritorio), aquí (tablet) o en la barra inferior (móvil).
  */
-export function SiteHeader({ index, counts }: { index: SearchItem[]; counts: Record<string, number> }) {
+export function SiteHeader({ counts }: { counts: Record<string, number> }) {
   const pathname = usePathname();
   // El panel abierto se asocia a la ruta: al navegar se cierra solo.
   const [state, setState] = useState<{ panel: Panel; at: string }>({ panel: null, at: pathname });
@@ -75,7 +74,7 @@ export function SiteHeader({ index, counts }: { index: SearchItem[]; counts: Rec
                 <SectionSearch key={pathname} section={section} onLeave={() => setWideAt(pathname)} />
               </Suspense>
             ) : (
-              <SearchBar index={index} />
+              <SearchBar />
             )}
           </div>
           {!section && (
@@ -98,7 +97,7 @@ export function SiteHeader({ index, counts }: { index: SearchItem[]; counts: Rec
 
       <Modal open={panel === "search"} onClose={close} label="Buscar" className="h-dvh w-full bg-canvas md:hidden">
         <div className="flex items-center gap-1 p-3">
-          <SearchBar index={index} onDone={close} />
+          <SearchBar onDone={close} />
           <button type="button" onClick={close} className={iconButtonClass} aria-label="Cerrar búsqueda">
             <X size={20} strokeWidth={1.75} aria-hidden />
           </button>
