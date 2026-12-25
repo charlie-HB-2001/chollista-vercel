@@ -105,6 +105,19 @@ test("el buscador de toda la web encuentra un producto con el teclado", async ({
   await expect(page.getByRole("main")).toContainText("Tapo C200");
 });
 
+test("el buscador de toda la web también encuentra guías", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Buscar productos" }).click();
+  const search = page.getByRole("combobox", { name: "Buscar productos, marcas y ofertas" }).filter({ visible: true });
+  // Ningún producto habla de aviones: sin las guías no habría resultados.
+  await search.fill("avión");
+  const option = page.getByRole("option", { name: /Batería externa en el avión/ });
+  await expect(option).toBeVisible();
+  await expect(option).toHaveAttribute("aria-selected", "true");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/guias/bateria-externa-avion");
+});
+
 test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ page }) => {
   await page.goto("/producto/tapo-c200");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tapo C200");
