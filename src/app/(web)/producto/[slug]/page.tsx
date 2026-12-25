@@ -14,10 +14,12 @@ import { PriceDisplay, PriceStatusBadge } from "@/components/price-display";
 import { originLabel } from "@/components/product-card";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductMedia } from "@/components/product-media";
+import { ProductProfile } from "@/components/product-profile";
 import { SaveButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
 import { groupById, groupOf } from "@/data/category-groups";
 import { guidesOfProduct } from "@/data/guides";
+import { profileOf } from "@/data/product-profiles";
 import { formatDate } from "@/lib/format";
 import { favoriteListing } from "@/lib/listing";
 import { getProductDetail, productSlugs } from "@/lib/product-detail";
@@ -34,15 +36,18 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   const detail = await getProductDetail((await params).slug);
   if (!detail) return {};
   const { product } = detail;
-  const title = product.brand && !product.name.includes(product.brand) ? `${product.name} de ${product.brand}` : product.name;
+  const profile = profileOf(product);
+  const name = product.brand && !product.name.includes(product.brand) ? `${product.name} de ${product.brand}` : product.name;
+  const title = profile?.metaTitle ?? name;
+  const description = profile?.metaDescription ?? product.description;
   return {
     title,
-    description: product.description,
+    description,
     alternates: { canonical: productPath(product) },
     // La imagen la pone opengraph-image.tsx, en esta misma carpeta.
-    openGraph: openGraph({ title, description: product.description, path: productPath(product), ownImage: true }),
-    // Son fichas breves, sin precio ni foto: de momento no se piden a los buscadores.
-    robots: { index: false, follow: true },
+    openGraph: openGraph({ title: name, description: product.description, path: productPath(product), ownImage: true }),
+    // Sin datos del fabricante son fichas demasiado breves para pedírselas a los buscadores.
+    robots: profile ? undefined : { index: false, follow: true },
   };
 }
 
@@ -61,6 +66,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const detail = await getProductDetail((await params).slug);
   if (!detail) notFound();
   const { product, category, pricing, favorite, deal, related } = detail;
+  const profile = profileOf(product);
   const productGuides = guidesOfProduct(product.slug);
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];
@@ -116,7 +122,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             <AffiliateNote className="mt-1" />
           </section>
 
-          {deal && deal.highlights.length > 0 && (
+          {!profile && deal && deal.highlights.length > 0 && (
             <section className="mt-6">
               <h2 className="text-body font-semibold">Características</h2>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-body text-ink-soft marker:text-muted">
@@ -129,6 +135,8 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
           )}
         </div>
       </article>
+
+      {profile && <ProductProfile profile={profile} />}
 
       {productGuides.length > 0 && (
         <section className="mt-10">

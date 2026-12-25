@@ -1,11 +1,18 @@
 import type { MetadataRoute } from "next";
 import { categoryGroups } from "@/data/category-groups";
 import { guidePath, guides } from "@/data/guides";
+import { profileOf } from "@/data/product-profiles";
+import { getCatalog } from "@/lib/catalog/public";
 import { getDeals } from "@/lib/repository";
-import { site } from "@/lib/site";
+import { productPath, site } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const latest = (await getDeals())[0]?.publishedAt;
+  // Las demás fichas llevan noindex (ver producto/[slug]).
+  const products = (await getCatalog()).products.flatMap((p) => {
+    const profile = profileOf(p);
+    return profile ? [{ path: productPath(p), priority: 0.6, changeFrequency: "monthly" as const, lastModified: profile.reviewedAt }] : [];
+  });
   const routes = [
     { path: "/", priority: 1, changeFrequency: "daily" as const, lastModified: latest },
     { path: "/chollos", priority: 0.9, changeFrequency: "daily" as const, lastModified: latest },
@@ -13,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...categoryGroups.map((g) => ({ path: `/categoria/${g.id}`, priority: 0.7, changeFrequency: "weekly" as const })),
     { path: "/guias", priority: 0.8, changeFrequency: "weekly" as const, lastModified: guides.map((g) => g.reviewedAt).sort().at(-1) },
     ...guides.map((g) => ({ path: guidePath(g), priority: 0.8, changeFrequency: "monthly" as const, lastModified: g.reviewedAt })),
+    ...products,
     { path: "/sobre-nosotros", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/transparencia", priority: 0.3, changeFrequency: "yearly" as const },
     { path: "/aviso-legal", priority: 0.2, changeFrequency: "yearly" as const },

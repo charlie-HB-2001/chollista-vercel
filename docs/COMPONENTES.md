@@ -49,6 +49,8 @@ Están en `src/components`.
 | `Breadcrumbs`, `BreadcrumbData` | `breadcrumbs.tsx` | Ruta de la página, visible y en datos estructurados. `BreadcrumbData` solo añade los datos |
 | `GuideList` | `guide-list.tsx` | Tarjetas de guías. Con `compact`, sin resumen |
 | `GuideBlocks`, `GuideText` | `guide-blocks.tsx` | Texto de una guía: párrafos, listas, pasos, avisos y tablas |
+| `ProductProfile` | `product-profile.tsx` | En la ficha: datos del fabricante, para quién encaja y qué tener en cuenta |
+| `SourceList` | `source-list.tsx` | Fuentes de una guía o de una ficha |
 | `GuideProducts` | `guide-products.tsx` | Productos del catálogo relacionados con una guía |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
 | `buttonClass`, `iconButtonClass` | `button.ts` | Aspecto de los botones |
@@ -67,7 +69,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
 - **Chollos sin comprobar:** llevan «Sin verificar» y la nota de `UnverifiedNote`. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
-- **Fichas y buscadores:** llevan `noindex` y no están en el mapa del sitio mientras no tengan foto ni datos comprobados.
+- **Fichas y buscadores:** solo se ofrecen a Google y salen en el mapa del sitio las que tienen datos del fabricante (`src/data/product-profiles.ts`). Las demás llevan `noindex`, porque son demasiado breves.
 - **Guías (`/guias`):** se escriben según [GUIAS.md](GUIAS.md). La ficha enseña las guías que citan ese producto y la categoría, las suyas.
 - **Tarjetas:** el nombre enlaza a la ficha y su zona ocupa toda la tarjeta. Cualquier otro enlace o botón necesita `relative` para quedar por encima.
 - **Precio anterior y descuento:** solo aparecen si se comprobaron en Amazon hace menos de 24 horas. Lo decide `PriceDisplay`.

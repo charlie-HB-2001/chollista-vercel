@@ -174,7 +174,7 @@ test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
   await expect(page).toHaveURL(/\/producto\//);
 });
 
-for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/guias", "/guias/cuantos-vatios-cargador-usb-c"])
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c"])
   test(`${path} no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

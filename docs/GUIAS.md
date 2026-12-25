@@ -1,4 +1,4 @@
-# Guías de compra
+# Guías de compra y datos de las fichas
 
 Páginas de `/guias`: explican qué mirar antes de elegir un producto y sirven para que la web aparezca en búsquedas que una lista de enlaces no responde. Google no da visibilidad a las páginas de afiliado que solo repiten lo que ya dice la tienda.
 
@@ -28,3 +28,12 @@ Una guía nueva aparece sola en el índice, en su categoría, en las fichas de s
 ## Revisarlas
 
 `reviewedAt` es la última vez que se contrastó la guía con sus fuentes, y es la fecha que se enseña y la que recibe Google. Cámbiala solo después de contrastarla. Las que más cambian son las de normas: `bateria-externa-avion`, `soporte-movil-coche-multa`, `camara-vigilancia-casa-normas` y `descuento-real`.
+
+## Datos del fabricante en las fichas
+
+`src/data/product-profiles.ts` añade a la ficha de un producto los datos que publica su fabricante, para quién encaja y qué tener en cuenta. Las fichas que los tienen se ofrecen a Google; las demás llevan `noindex`.
+
+- Van **por ASIN**: si en el panel se cambia el enlace de un producto a otro modelo, sus datos dejan de salir. Si se cambia el nombre o la dirección de la ficha, siguen.
+- Valen las mismas reglas que para las guías. La fuente es la web o el manual del fabricante; una tienda, solo para un dato que él no dé.
+- Antes de escribirlos hay que saber **el modelo exacto**. Si las fuentes se contradicen en un dato, no se pone.
+- «Para quién encaja» y «Qué tener en cuenta» salen de esos datos. Son lo que hace útil la página: sin ellos sería una copia de la ficha del fabricante.

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { GuideBlocks } from "@/components/guide-blocks";
@@ -8,6 +7,7 @@ import { GuideList } from "@/components/guide-list";
 import { GuideProducts } from "@/components/guide-products";
 import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
+import { SourceList } from "@/components/source-list";
 import { groupById } from "@/data/category-groups";
 import { guideBySlug, guidePath, guides, relatedGuides } from "@/data/guides";
 import { formatDate } from "@/lib/format";
@@ -90,19 +90,7 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
 
       <section className="mt-10 max-w-3xl">
         <h2 className="text-heading font-semibold">Fuentes</h2>
-        <ul className="mt-3 space-y-2 text-label">
-          {guide.sources.map((s) => (
-            <li key={s.url}>
-              <a href={s.url} target="_blank" rel="noopener" className="inline-flex items-start gap-1.5 py-1 font-medium text-accent-strong hover:underline">
-                <span>
-                  {s.publisher}: {s.title}
-                  <span className="sr-only"> (se abre en una pestaña nueva)</span>
-                </span>
-                <ExternalLink size={14} strokeWidth={1.75} className="mt-1 shrink-0" aria-hidden />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <SourceList sources={guide.sources} />
       </section>
 
       <section className="mt-10">
