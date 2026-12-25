@@ -100,6 +100,17 @@ const topics: Topic[] = [
     note: <>Si alguien ha cambiado lo mismo después, ese cambio se respeta y te lo dice. Las altas y los enlaces de Amazon no se deshacen desde ahí.</>,
   },
   {
+    id: "avisos",
+    title: "Enterarme si el bot falla",
+    owner: true,
+    steps: [
+      <>Abre en Telegram el chat del bot y pulsa «Iniciar». Tiene que hacerlo cada persona que administre el grupo y quiera los avisos.</>,
+      <>En <To href="/admin/fuentes">Creadores y canales</To>, pulsa «Activar avisos».</>,
+      <>Pulsa «Enviar uno de prueba» y mira si te llega.</>,
+    ],
+    note: <>Vienen desactivados. El bot junta todo en un mensaje y no repite lo mismo en 24 horas.</>,
+  },
+  {
     id: "movil",
     title: "Tener el panel en el móvil",
     steps: [
