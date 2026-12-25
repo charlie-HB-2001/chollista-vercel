@@ -15,6 +15,7 @@ Qué se ve en la web:
 | Pantalla | Dirección | Para qué |
 |---|---|---|
 | Resumen | `/admin` | Pendientes, recuentos, productos nuevos de hoy, de ayer o de la semana, y últimos errores |
+| Buscar | `/admin/buscar` | Productos y chollos a la vez, desde la barra de cualquier pantalla. Un enlace de Amazon o un ASIN abre su producto |
 | Preparar enlaces | `/admin/preparar` | Pegar muchos enlaces de Amazon de una vez, copiarlos con la etiqueta propia y publicarlos en Favoritos |
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
@@ -62,6 +63,10 @@ Los posibles duplicados salen de comparar nombres, no de mirar Amazon: dos ASIN 
 ### Lo que ha entrado hoy
 
 El resumen enseña los productos nuevos de hoy, de ayer o de los últimos 7 días (en hora de Madrid), de dónde ha venido cada uno y qué le falta. «Desactivar» lo quita de Favoritos sin salir de ahí, y Telegram no puede volver a publicarlo. «Corregirlos a la vez» los abre en «Editar varios». El mismo filtro, «Alta», está en «Productos».
+
+### Buscar desde cualquier pantalla
+
+El buscador de la barra superior (la lupa, en el móvil) mira a la vez en productos y chollos. Si se pega un enlace de Amazon España, largo o corto, o un ASIN, se abre directamente su producto. Si no está en el catálogo, ofrece llevarlo a «Preparar enlaces». De un enlace corto solo se lee a qué dirección lleva: Amazon no se abre.
 
 ### De un mensaje a un chollo
 

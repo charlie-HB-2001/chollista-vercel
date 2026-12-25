@@ -21,7 +21,7 @@ const states: Record<LinkState, { label: string; tone: Tone }> = {
 
 const CANNOT_COPY = "El navegador no deja copiar. Selecciona el enlace y cópialo a mano.";
 
-export function LinkPreparer({ categories }: { categories: Option[] }) {
+export function LinkPreparer({ categories, initial = "" }: { categories: Option[]; /** Enlace que llega de otra pantalla. */ initial?: string }) {
   const id = useId();
   const box = useRef<HTMLTextAreaElement>(null);
   const [notice, setNotice] = useState("");
@@ -30,8 +30,13 @@ export function LinkPreparer({ categories }: { categories: Option[] }) {
   const [round, setRound] = useState(0);
 
   useEffect(() => {
-    if (box.current && !box.current.value) box.current.value = sessionStorage.getItem(DRAFT) ?? "";
-  }, []);
+    if (!box.current) return;
+    if (!box.current.value) box.current.value = sessionStorage.getItem(DRAFT) ?? "";
+    if (initial && !box.current.value.includes(initial)) {
+      box.current.value = [box.current.value.trimEnd(), initial, ""].filter((line, i) => i > 0 || line).join("\n");
+      sessionStorage.setItem(DRAFT, box.current.value);
+    }
+  }, [initial]);
 
   const save = () => sessionStorage.setItem(DRAFT, box.current!.value);
   /** Añade una línea al final, sin borrar lo que hubiera. */

@@ -478,6 +478,40 @@ test("el resumen enseña lo que ha entrado hoy y deja retirarlo o corregirlo", a
   await expect(page.locator('select[name="alta"]').filter({ visible: true })).toHaveValue("semana");
 });
 
+test("el buscador de la barra encuentra productos y chollos, y un enlace pegado abre su producto", async () => {
+  const search = field("Buscar en el panel");
+  await page.goto("/admin/chollos");
+  await search.fill("bascula");
+  await search.press("Enter");
+  await expect(page.getByRole("list", { name: "Productos encontrados" }).getByRole("link", { name: "Báscula inventada" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Chollos encontrados" }).getByRole("link", { name: "Chollo de la báscula" })).toBeVisible();
+
+  await search.fill(`https://www.amazon.es/Bascula-Inventada/dp/${ASIN}/ref=sr_1_1?tag=otra-21`);
+  await search.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Báscula inventada" })).toBeVisible();
+
+  // Un producto nuevo pasa a «Preparar enlaces» sin volver a pegarlo.
+  await search.fill("https://www.amazon.es/Paraguas-Inventado-Plegable/dp/B0BUSCAR01");
+  await search.press("Enter");
+  await expect(page.getByText("El producto B0BUSCAR01 no está en el catálogo.")).toBeVisible();
+  await link("Prepararlo para publicar").click();
+  await expect(field("Enlaces de Amazon")).toHaveValue(/Paraguas-Inventado-Plegable\/dp\/B0BUSCAR01\n$/);
+
+  // En el móvil el buscador es un botón y los filtros se abren aparte.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 800 });
+  await link("Buscar en el panel").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Buscar" })).toBeVisible();
+  await page.goto("/admin/productos?estado=active");
+  const category = page.locator('select[name="categoria"]').last();
+  await expect(category).toBeHidden();
+  await button("Filtros (1)").click();
+  await category.selectOption({ label: "Belleza" });
+  await button("Filtrar").click();
+  await expect(page).toHaveURL(/estado=active.*categoria=belleza/);
+  await page.setViewportSize(size);
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
@@ -531,7 +565,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "?dias=ayer", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
