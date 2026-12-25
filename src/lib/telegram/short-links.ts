@@ -8,8 +8,11 @@
 import { amazonProductUrl } from "../amazon";
 import { parseAmazonUrl, type AmazonUrl } from "../catalog/validators";
 
-/** Únicos servidores a los que se pregunta. Los enlaces llegan de fuera: ampliar la lista con cuidado. */
-const HOSTS = new Set(["amzn.to", "amzn.eu", "a.co", "link.amazon", "amzlink.to", "r.amzlink.to", "bit.ly"]);
+/**
+ * Únicos servidores a los que se pregunta. Los enlaces llegan de fuera: ampliar la lista con cuidado.
+ * link.amazon es de Amazon y redirige a amzlinks.in, que redirige a la ficha.
+ */
+const HOSTS = new Set(["amzn.to", "amzn.eu", "a.co", "link.amazon", "amzlinks.in", "amzlink.to", "r.amzlink.to", "bit.ly"]);
 const MAX_HOPS = 3;
 const MAX_LINKS = 5;
 const TIMEOUT_MS = 4000;

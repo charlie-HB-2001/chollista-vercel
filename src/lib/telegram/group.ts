@@ -60,7 +60,7 @@ export async function handleGroupMessage(m: GroupMessage, deps: GroupDeps): Prom
     }
     if (new Set(found.map((f) => f.asin)).size > 1) return deps.reply(m, TEXT.several);
     asin = found[0].asin;
-    const named = productName(found.map((f) => f.sourceUrl), m.text, m.forwarded);
+    const named = productName(found.map((f) => f.sourceUrl), m.text);
     if (!named.ok) return deps.reply(m, TEXT.topic);
     name = named.name;
   }

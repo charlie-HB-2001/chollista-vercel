@@ -8,7 +8,7 @@ import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 const ASIN = "B07XLML2YS";
 const page = `https://www.amazon.es/dp/${ASIN}`;
 const named = `https://www.amazon.es/Botella-T%C3%A9rmica-Acero-Inoxidable/dp/${ASIN}/ref=sr_1?tag=otra-21`;
-const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], forwarded: false, replyToBot: null, ...extra });
+const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], replyToBot: null, ...extra });
 const redirect = (to: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: to } })));
 
 /** Se comporta como la función de la base de datos con un producto nuevo. */
@@ -76,8 +76,8 @@ describe("grupo de Telegram", () => {
   it("avisa, sin abrirlo, de un enlace desconocido que parece de Amazon", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    for (const link of ["https://amzlinks.in/x", "https://amzn.asia/d/x", "https://www.amazon-ofertas.net/x"]) expect((await run(msg({ links: [link] }))).text, link).toMatch(/No reconozco ese enlace/);
-    expect((await run(msg({ links: ["https://amzlinks.in/x"] }), { active: async () => false })).reply).not.toHaveBeenCalled();
+    for (const link of ["https://amzlinks.example/x", "https://amzn.asia/d/x", "https://www.amazon-ofertas.net/x"]) expect((await run(msg({ links: [link] }))).text, link).toMatch(/No reconozco ese enlace/);
+    expect((await run(msg({ links: ["https://amzn.asia/d/x"] }), { active: async () => false })).reply).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -91,19 +91,19 @@ describe("grupo de Telegram", () => {
     expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "duplicate", slug: null, name: null }) })).reply).not.toHaveBeenCalled();
   });
 
-  it("de un mensaje reenviado toma el producto, nunca el texto de otra persona", async () => {
-    const text = `Cafetera Philips LatteGo 2200\nDe 399€ a 249€ ${page}`;
-    const update = (extra: object) => parseTelegramUpdate({ update_id: 1, message: { message_id: 7, chat: { id: -5, type: "supergroup" }, from: { id: 9, is_bot: false }, text, entities: [{ type: "url", offset: text.indexOf("https"), length: page.length }], ...extra } }) as GroupMessage;
-    const forwarded = update({ forward_origin: { type: "channel" } });
-    expect(forwarded).toMatchObject({ kind: "group", links: [page], forwarded: true });
-    const r = await run(forwarded);
-    expect(r.publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ asin: ASIN, name: null }));
-    expect(r.text).toContain(`(ref. ${ASIN})`);
-    expect((await run(update({}))).text).toContain("Cafetera Philips LatteGo 2200");
-    // El nombre de la dirección lo pone Amazon: vale también al reenviar.
-    expect((await run(msg({ text, links: [named], forwarded: true }))).text).toContain("Botella Térmica Acero Inoxidable");
-    // El texto ajeno sí sirve para excluir un tema.
-    expect((await run(msg({ text: "Vaper de menta", links: [page], forwarded: true }))).text).toMatch(/no se publica/);
+  it("publica un mensaje reenviado sin preguntar: solo toma el nombre corto del producto", async () => {
+    // Mismo formato y mismas redirecciones que el primer reenvío real.
+    const link = "https://link.amazon/B0bqTNTqz";
+    const text = `Catchmaster 100i – Trampas para Cucarachas 30 Piezas – Trampas Cucarachas Adhesivas de máxima Calidad – Sin Veneno ni Biocidas – Seguras para Niños y Mascotas – Adhesivo Natural\n\nPrecio: 17,99€\n\nReseña: "LO MAS EFECTIVO QUE HE COMPRADO"\n\n🔰Enlace: ${link}`;
+    const hops: Record<string, string> = { [link]: "https://amzlinks.in/B0bqTNTqz", "https://amzlinks.in/B0bqTNTqz": `https://www.amazon.es/dp/${ASIN}?th=1&linkCode=sl2&tag=otra-21` };
+    vi.stubGlobal("fetch", vi.fn(async (u: URL) => new Response(null, { status: 302, headers: { location: hops[String(u)] } })));
+    const m = parseTelegramUpdate({ update_id: 1, message: { message_id: 7, chat: { id: -5, type: "supergroup" }, from: { id: 9, is_bot: false }, photo: [], caption: text, caption_entities: [{ type: "url", offset: text.indexOf("https"), length: link.length }], forward_origin: { type: "channel" } } }) as GroupMessage;
+    const r = await run(m);
+    expect(r.publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ asin: ASIN, name: "Catchmaster 100i – Trampas para Cucarachas 30 Piezas" }));
+    expect(r.text).not.toMatch(/ref\./);
+    // El nombre de la dirección, que lo pone Amazon, manda sobre el texto.
+    expect((await run(msg({ text, links: [named] }))).text).toContain("Botella Térmica Acero Inoxidable");
+    expect((await run(msg({ text: "Vaper de menta", links: [page] }))).text).toMatch(/no se publica/);
   });
 
   it("filtra los nombres", () => {
@@ -115,7 +115,9 @@ describe("grupo de Telegram", () => {
 
   it("saca el nombre del mensaje solo si parece el de un producto", async () => {
     expect(nameInText("🔥 Cafetera Philips LatteGo 2200\nDe 399€ a 249€ (-38%)")).toBe("Cafetera Philips LatteGo 2200");
-    for (const text of ["Quiero esta botella para mi casa", "¿Alguien la tiene?", "Corred que vuela", "Mínimo histórico de Amazon", "Solo 19,99 €", ""]) expect(nameInText(text), text).toBeNull();
+    for (const text of ["Quiero esta botella para mi casa", "¿Alguien la tiene?", "Corred que vuela", "Mínimo histórico de Amazon", "Solo 19,99 €", "Últimas unidades a la venta", "Bajada de precio brutal", "Únete a nuestro canal ya", ""]) expect(nameInText(text), text).toBeNull();
+    expect(nameInText("🔥 CHOLLAZO DEL DÍA 🔥\nColágeno Bebible – Primabiotic Collagen 10 000 mg | 30 Botellitas de 30 ml (900 ml)")).toBe("Colágeno Bebible – Primabiotic Collagen 10 000 mg");
+    expect(nameInText("Altavoz " + "portátil ".repeat(20))!.length).toBeLessThanOrEqual(80);
     const r = await run(msg({ text: `Botella térmica Chilly's 500ml ${page}`, links: [page] }));
     expect(r.text).toContain("Ya está en Chollista: Botella térmica Chilly's 500ml");
   });
