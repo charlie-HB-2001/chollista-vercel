@@ -149,10 +149,10 @@ describe("análisis de los mensajes", () => {
     }
   });
 
-  it("si la dirección no trae nombre usa el del mensaje, salvo que sea reenviado", async () => {
+  it("si la dirección no trae nombre usa el del mensaje, también si es reenviado", async () => {
     const text = `🔥 CHOLLAZO 🔥\nFreidora de aire Cecotec por solo 39,99 €\n${url}`;
     expect((await auto({ text })).queue.publishChannelProduct).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: "Freidora de aire Cecotec" }));
-    expect((await auto({ text, forwarded: true })).queue.publishChannelProduct).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: null }));
+    expect((await auto({ text, forwarded: true })).queue.publishChannelProduct).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: expect.stringMatching(/./) }));
   });
 
   it("descarta lo que no da nada que publicar y deja en la cola lo que se puede completar", async () => {

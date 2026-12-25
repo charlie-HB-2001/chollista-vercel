@@ -37,7 +37,7 @@ async function analyse(queue: Queue, post: ClaimedPost, deps: ProcessDeps): Prom
   const found = await linkedProducts(post.links);
   const asins = [...new Set(found.map((f) => f.asin))];
   if (asins.length !== 1) return queue.sendToReview(post, null, [asins.length ? "varios_productos" : "enlace_no_reconocido"]);
-  const named = productName(found.map((f) => f.sourceUrl), post.text, post.forwarded);
+  const named = productName(found.map((f) => f.sourceUrl), post.text);
   if (!named.ok) return queue.skip(post, ["tema_excluido"]);
 
   const [asin] = asins;

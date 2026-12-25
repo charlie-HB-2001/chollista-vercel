@@ -4,7 +4,7 @@ import { nameInText, nameInUrl, checkName } from "./group-rules";
 import { isAmazonHost, isShortLink, resolveShortUrl } from "./short-links";
 
 /** Dos enlaces pegados sin espacio son dos enlaces, salvo que el segundo sea un parámetro del primero («?url=https://…»). */
-const LINK = /(?:https?:\/\/|\b(?:www\.)?(?:amazon\.es|amzn\.to|amzn\.eu|a\.co|amzlink\.to|bit\.ly)\/)(?:(?!(?<!=)https?:\/\/)[^\s<>"«»])+/gi;
+const LINK = /(?:https?:\/\/|\b(?:www\.)?(?:amazon\.es|amzn\.to|amzn\.eu|a\.co|link\.amazon|amzlinks\.in|amzlink\.to|bit\.ly)\/)(?:(?!(?<!=)https?:\/\/)[^\s<>"«»])+/gi;
 
 const cleanLink = (raw: string) => {
   const link = raw.replace(/[.,;:!?)\]}…]+$/, "");

@@ -30,7 +30,7 @@ export interface AmazonUrl {
 }
 
 const HOSTS = new Set(["amazon.es", "www.amazon.es"]);
-const SHORTENERS = new Set(["amzn.to", "amzn.eu", "a.co", "amzlink.to", "r.amzlink.to", "bit.ly"]);
+const SHORTENERS = new Set(["amzn.to", "amzn.eu", "a.co", "link.amazon", "amzlinks.in", "amzlink.to", "r.amzlink.to", "bit.ly"]);
 /**
  * Formas de la dirección de una ficha. El idioma («/-/es/») y «dp/product/» se admiten y se descartan.
  * Adaptado de telegram-bot-amazon, de Luca Zorzi (MIT): ver docs/LICENCIAS.md.

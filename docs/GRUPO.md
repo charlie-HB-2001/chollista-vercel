@@ -19,7 +19,7 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 | Filtro | En el grupo, el bot | En un canal, el mensaje |
 |---|---|---|
 | Grupo o canal autorizado en `/admin/fuentes` | Calla | No se guarda |
-| Lleva un enlace | Calla | Se descarta |
+| Lleva un enlace de Amazon, largo o corto (`amzn.to`, `amzn.eu`, `a.co`, `link.amazon`, `amzlinks.in`, `amzlink.to`, `bit.ly`) | Calla. Si parece de Amazon pero no se conoce, pide el enlace correcto, sin abrirlo | Se descarta |
 | Es una ficha de amazon.es | Pide el enlace correcto | Queda en la cola |
 | Es un solo producto | Pide enviarlos de uno en uno | Queda en la cola |
 | No dice que esté agotado | — | Se descarta |
@@ -38,13 +38,13 @@ Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límit
 
 No se leen canales ajenos de forma automática, ni con un programa ni por `t.me/s/`. Las condiciones de Telegram lo prohíben: el acceso al contenido de los usuarios es solo para su [uso normal](https://telegram.org/tos/content-licensing), y las de los bots ponen como ejemplo prohibido [extraer el contenido de canales públicos](https://telegram.org/tos/bot-developers) (4.3).
 
-Lo que se puede hacer: una persona ve un producto y lo envía al grupo, mejor solo con el enlace. Si reenvía el mensaje entero, el bot toma únicamente el producto. No usa el texto, el precio ni la foto, y el enlace que se publica es el de Chollista. Si la dirección no trae el nombre, lo pregunta. Conviene elegir producto a producto y no volcar un canal entero: la ley protege las recopilaciones frente a la extracción repetida o sistemática (artículo 133 de la Ley de Propiedad Intelectual).
+Lo que se puede hacer: una persona ve un producto y lo envía al grupo, con el enlace largo o reenviando el mensaje: con un enlace corto suelto no hay de dónde sacar el nombre y el bot lo pregunta. Si reenvía el mensaje entero, el bot toma el producto y, si la dirección no trae el nombre, el nombre corto que aparezca en el mensaje. No usa el resto del texto, el precio ni la foto, y el enlace que se publica es el de Chollista. Conviene elegir producto a producto y no volcar un canal entero: la ley protege las recopilaciones frente a la extracción repetida o sistemática (artículo 133 de la Ley de Propiedad Intelectual).
 
 Para conectar un canal ajeno de forma automática hace falta que su dueño añada el bot.
 
 ## Qué se publica sin la API de Amazon
 
-- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De un mensaje reenviado no se usa el texto.
+- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De los títulos largos solo se toma el principio.
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
 - **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 

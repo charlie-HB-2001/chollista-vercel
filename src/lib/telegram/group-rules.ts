@@ -57,14 +57,30 @@ export function nameInUrl(url: string): string | null {
 }
 
 /** Palabras de conversación o de anuncio: si aparecen, la frase no es el nombre de un producto. */
-const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buenas|gracias|mirad?|miren|esto|esta|este|estos|estas|eso|me|os|nos|te|se|yo|tu|he|ha|hay|es|son|tengo|tienes?|compro|comprar|compra|comprado|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|opinais|enlace|link|aqui|amazon|precio|minimo|historico|hoy|ahora|publicidad|disponible|envio)\b/;
+const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buenas|gracias|mirad?|miren|esto|esta|este|estos|estas|eso|me|os|nos|te|se|yo|tu|he|ha|hay|es|son|tengo|tienes?|compro|comprar|compra|comprado|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|opinais|enlace|link|aqui|amazon|precio|minimo|historico|hoy|ahora|publicidad|publi|disponible|envio|resenas?|valoraciones|ultimas?|bajada|bajon|brutal|increible|ventas|canal|unete|suscribete)\b/;
 const PRICE = /(?:(?<!\p{L})(?:antes|ahora|por|de|a|solo|desde)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*\d+\s*%)/giu;
 
-/** Primera línea de un mensaje que parece el nombre de un producto. Ante la duda, null. */
+const ENOUGH = 25;
+const MAX_FROM_TEXT = 80;
+
+/** Principio de un título de Amazon, sin la lista de ventajas que suele llevar detrás: «Marca X – Trampas 30 piezas – Sin veneno – …». */
+function shortTitle(line: string): string {
+  let title = "";
+  for (const part of line.split(/(\s+[–—|-]\s+|[,;]\s+|\s*\()/)) {
+    if (title.trim().length >= ENOUGH) break;
+    title += part;
+  }
+  return title.length <= MAX_FROM_TEXT ? title : title.slice(0, MAX_FROM_TEXT + 1).replace(/\s+\S*$/, "");
+}
+
+/**
+ * Primera línea de un mensaje que parece el nombre de un producto. Ante la duda, null.
+ * También vale para los reenviados: solo se toma el nombre corto del producto, nada de lo que escribe quien lo publicó.
+ */
 export function nameInText(text: string): string | null {
   for (const line of text.split(/\n+/)) {
-    const clean = line.replace(/(?:https?:\/\/|\b(?:www\.|amzn\.|amzlink\.|amazon\.))\S+/gi, " ").replace(PRICE, " ");
-    const check = checkName(clean);
+    const clean = line.replace(/(?:https?:\/\/|\b(?:www\.|amzn\.|amzlink\.|amzlinks\.|link\.amazon|amazon\.))\S+/gi, " ").replace(PRICE, " ");
+    const check = checkName(shortTitle(clean.trim()));
     if (check.ok && !CHATTY.test(normalize(check.name)) && check.name.split(" ").length >= 3) return check.name;
   }
   return null;
@@ -72,15 +88,12 @@ export function nameInText(text: string): string | null {
 
 export type NamedProduct = { ok: true; name: string | null } | { ok: false };
 
-/**
- * Nombre de un producto, de la dirección o del mensaje; null si ninguno vale. `ok: false` si es un tema excluido.
- * El texto de un mensaje reenviado puede ser de otra persona: sirve para excluir temas, nunca para dar nombre.
- */
-export function productName(urls: string[], text: string, forwarded: boolean): NamedProduct {
+/** Nombre de un producto, de la dirección o del mensaje; null si ninguno vale. `ok: false` si es un tema excluido. */
+export function productName(urls: string[], text: string): NamedProduct {
   const fromUrl = urls.map(nameInUrl).find((n) => n !== null);
   const check = fromUrl ? checkName(fromUrl) : null;
   if ((check && !check.ok && check.reason === "topic") || mentionsBlocked(text)) return { ok: false };
-  return { ok: true, name: check?.ok ? check.name : forwarded ? null : nameInText(text) };
+  return { ok: true, name: check?.ok ? check.name : nameInText(text) };
 }
 
 /** Dirección de una ficha con el nombre puesto igual que lo pone Amazon, para que siga el mismo camino que las demás. */
