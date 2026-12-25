@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminHeader, Badge, Empty, Filters, Pager, RowItem, Rows } from "@/components/admin/ui";
 import { buttonClass } from "@/components/button";
+import { allRows } from "@/lib/all-rows";
 import { requirePanel } from "@/lib/admin/access";
 import { linkStatus, productStatus } from "@/lib/admin/labels";
 import { categoryOptions, matches, paginate, readParams, rows, withParams } from "@/lib/admin/queries";
@@ -16,7 +17,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
   const { q, estado, enlace, categoria, pagina } = await readParams(searchParams, "q", "estado", "enlace", "categoria", "pagina");
   const [categories, products] = await Promise.all([
     categoryOptions(db),
-    db.from("products").select("id, name, brand, asin, status, link_status, category_id, keywords, favorites(status), deals(status)").order("name"),
+    allRows((from, to) => db.from("products").select("id, name, brand, asin, status, link_status, category_id, keywords, favorites(status), deals(status)").order("name").order("id").range(from, to)),
   ]);
   const found = rows(products).filter(
     (p) => (!estado || p.status === estado) && (!enlace || p.link_status === enlace) && (!categoria || p.category_id === categoria) && matches(q, p.name, p.brand, p.asin, ...p.keywords),

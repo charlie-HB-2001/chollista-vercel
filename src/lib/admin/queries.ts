@@ -1,5 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { allRows } from "../all-rows";
 import { normalize } from "../format";
 import type { Db } from "./access";
 
@@ -57,7 +58,7 @@ export async function categoryOptions(db: Db) {
 }
 
 export async function productList(db: Db) {
-  return rows(await db.from("products").select("id, name, asin, brand, category_id, status, link_status").order("name"));
+  return rows(await allRows((from, to) => db.from("products").select("id, name, asin, brand, category_id, status, link_status").order("name").order("id").range(from, to)));
 }
 
 export const productOption = (p: { id: string; name: string; asin: string | null }) => ({ value: p.id, label: p.asin ? `${p.name} (${p.asin})` : p.name });
