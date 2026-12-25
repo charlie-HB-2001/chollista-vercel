@@ -152,16 +152,16 @@ for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental"])
     expect(response.headers()["content-type"]).toBe("image/png");
   });
 
-test("en un móvil pequeño, «Ver en Amazon» se ve sin bajar", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Solo pasa en pantallas pequeñas");
-  await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/producto/tapo-c200", "/producto/lefant-m1"]) {
+// Una prueba por ficha: Safari anota como error una precarga cortada al cambiar de página.
+for (const path of ["/producto/tapo-c200", "/producto/lefant-m1"])
+  test(`${path}: en un móvil pequeño, «Ver en Amazon» se ve sin bajar`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Solo pasa en pantallas pequeñas");
+    await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(path);
     const button = await page.getByRole("main").getByRole("link", { name: /^Ver en Amazon/ }).first().boundingBox();
     const bar = await page.getByRole("navigation", { name: "Navegación rápida" }).boundingBox();
-    expect(button!.y + button!.height, path).toBeLessThanOrEqual(bar!.y);
-  }
-});
+    expect(button!.y + button!.height).toBeLessThanOrEqual(bar!.y);
+  });
 
 test("la respuesta rápida de una guía baja a sus productos", async ({ page }) => {
   await page.goto("/guias/bateria-externa-avion");
