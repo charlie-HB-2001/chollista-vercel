@@ -768,6 +768,26 @@ test("si se corta la conexión al guardar, no se pierde lo escrito", async () =>
   await expect(page.getByRole("heading", { level: 1, name: "Chollo sin conexión" })).toBeVisible();
 });
 
+test("las pulsaciones en «Ver en Amazon» se suman por producto y por página", async () => {
+  await page.goto("/admin/pulsaciones");
+  await expect(page.getByText("Nadie ha pulsado todavía")).toBeVisible();
+  await page.goto("/producto/tapo-c200");
+  await page.waitForLoadState("networkidle");
+  // El enlace no llega a abrirse: contaría como visita de afiliado.
+  await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault(), true));
+  const amazon = page.locator('a[data-producto="tapo-c200"]').filter({ visible: true }).first();
+  for (let i = 0; i < 2; i++) {
+    const answer = page.waitForResponse("**/api/pulsaciones");
+    await amazon.click();
+    expect((await answer).status()).toBe(204);
+  }
+  await expect(async () => {
+    await page.goto("/admin/pulsaciones");
+    await expect(page.getByRole("list", { name: "Pulsaciones por producto" }).getByRole("listitem")).toHaveText(/Tapo C200.*2 pulsaciones/, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(page.getByRole("list", { name: "Pulsaciones por página" }).getByRole("listitem")).toHaveText(/Fichas de producto.*2 pulsaciones/);
+});
+
 test("una palabra muy larga no ensancha la página en el móvil", async () => {
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: 320, height: 700 });
@@ -878,7 +898,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/favoritos/ordenar", "/mensaje?alta=hoy", "/ayuda", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/favoritos/ordenar", "/mensaje?alta=hoy", "/ayuda", "/chollos/nuevo", "/pulsaciones", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();

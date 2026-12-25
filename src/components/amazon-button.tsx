@@ -36,6 +36,8 @@ export function AmazonButton({
       href={href}
       target="_blank"
       rel={amazonLinkRel()}
+      // Lo lee AmazonClicks para sumar la pulsación.
+      data-producto={product.slug}
       className={buttonClass({ variant, className })}
       aria-label={`${label}: ${product.name} (se abre en una pestaña nueva)`}
     >
