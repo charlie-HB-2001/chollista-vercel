@@ -6,7 +6,7 @@ Páginas de `/guias`: explican qué mirar antes de elegir un producto y sirven p
 
 | Qué | Archivo |
 |---|---|
-| Textos, por temas | `src/data/guides/tecnologia.ts`, `casa.ts` y `personas.ts` |
+| Textos, por temas | `src/data/guides/tecnologia.ts`, `casa.ts`, `personas.ts` y `diario.ts` |
 | Forma de una guía | `src/data/guides/types.ts` |
 | Orden y búsquedas (de una categoría, de un producto) | `src/data/guides/index.ts` |
 | Páginas | `src/app/(web)/guias` |

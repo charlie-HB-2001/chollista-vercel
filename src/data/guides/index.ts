@@ -1,13 +1,16 @@
-import type { GroupId } from "@/data/category-groups";
+import { categoryGroups, type GroupId } from "@/data/category-groups";
 import { homeGuides } from "./casa";
+import { dailyGuides } from "./diario";
 import { peopleGuides } from "./personas";
 import { technologyGuides } from "./tecnologia";
 import type { Guide } from "./types";
 
 export type { Guide, GuideBlock, GuideSource } from "./types";
 
-/** En el orden del índice: primero la que vale para cualquier compra. */
-export const guides: Guide[] = [...peopleGuides.filter((g) => !g.group), ...technologyGuides, ...homeGuides, ...peopleGuides.filter((g) => g.group)];
+const written: Guide[] = [...technologyGuides, ...homeGuides, ...peopleGuides, ...dailyGuides];
+
+/** En el orden del índice: primero la que vale para cualquier compra y después, por categorías. */
+export const guides: Guide[] = [...written.filter((g) => !g.group), ...categoryGroups.flatMap((c) => written.filter((g) => g.group === c.id))];
 
 export const guidePath = (guide: Pick<Guide, "slug">) => `/guias/${guide.slug}`;
 export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug);
