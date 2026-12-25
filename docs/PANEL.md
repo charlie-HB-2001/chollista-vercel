@@ -40,6 +40,8 @@ En «Preparar enlaces» se pegan hasta 50 enlaces de Amazon España, largos o co
 
 - **Elige siempre una persona.** El panel no abre ni lee Amazon, ni la página de ofertas ni las fichas: la [licencia de Afiliados](https://afiliados.amazon.es/help/operating/policies) excluye los robots y las herramientas de extracción de datos, y no admite los enlaces en extensiones del navegador (requisito 5). De un enlace corto solo se lee a qué dirección lleva.
 - **Nombre:** sale de la dirección o del texto que acompaña al enlace. Si no hay ninguno que valga, se escribe. Pasa los mismos filtros que en [Telegram](GRUPO.md#filtros).
+- **Marca:** se propone si se reconoce en el nombre. Se puede corregir o dejar vacía.
+- **Después de publicar**, «Completar sus fichas» abre esos productos en «Editar varios» y «Preparar un mensaje» los lleva a «Mensaje para grupos».
 - **Sin precio ni foto**, igual que lo que llega por Telegram. No crea chollos.
 - Un producto retirado, en borrador o con el enlace sin comprobar no se publica desde aquí: se cambia en su ficha.
 - Los enlaces copiados son para la web y para los canales dados de alta en la cuenta de Afiliados.

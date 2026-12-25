@@ -28,7 +28,8 @@ const topics: Topic[] = [
     steps: [
       <>Copia en Amazon los enlaces que quieras, hasta 50.</>,
       <>Pégalos en <To href="/admin/preparar">Preparar enlaces</To> y pulsa «Preparar enlaces».</>,
-      <>Repasa los nombres y pulsa «Publicar en Favoritos». Se ven en la web al momento.</>,
+      <>Repasa el nombre, la marca y la categoría, y pulsa «Publicar en Favoritos». Se ven en la web al momento.</>,
+      <>Pulsa «Completar sus fichas» para escribir la descripción y las palabras clave, o «Preparar un mensaje» para mandarlos a un grupo.</>,
     ],
     note: <>También puedes mandar el enlace al grupo de Telegram: el bot lo publica solo.</>,
   },

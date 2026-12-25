@@ -16,6 +16,9 @@ export async function readParams<K extends string>(params: SearchParams, ...name
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
+/** Lo marcado o recién publicado, separado por comas. Se lee aparte porque ocupa más que un filtro. */
+export const readIds = (value: string | string[] | undefined) => (typeof value === "string" ? [...new Set(value.split(","))].filter((id) => UUID.test(id)).slice(0, PAGE_SIZE) : []);
+
 /** Mensaje de la cola desde el que se ha llegado a otra pantalla (`?mensaje=`), o null si no hay o no existe. */
 export async function linkedPost(db: Db, id: string) {
   if (!UUID.test(id)) return null;

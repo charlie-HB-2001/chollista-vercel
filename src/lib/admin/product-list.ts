@@ -4,13 +4,15 @@ import type { Db } from "./access";
 import { gaps, missing, type Gap } from "./completeness";
 import { linkStatus, productStatus } from "./labels";
 import { inPeriod, isPeriod, periods } from "./period";
-import { categoryOptions, matches, readParams, rows } from "./queries";
+import { categoryOptions, matches, readIds, readParams, rows } from "./queries";
 
 const options = (labels: Record<string, { label: string }>) => Object.entries(labels).map(([value, { label }]) => ({ value, label }));
 
 /** Productos con los filtros de la dirección. Lo comparten el listado y la edición de varios a la vez. */
 export async function filteredProducts(db: Db, searchParams: Parameters<typeof readParams>[0]) {
   const { pagina, ...filters } = await readParams(searchParams, "q", "estado", "enlace", "categoria", "falta", "alta", "pagina");
+  /** Unos productos concretos: los que se acaban de publicar en «Preparar enlaces». */
+  const only = readIds((await searchParams).productos);
   const { q, estado, enlace, categoria, falta, alta } = filters;
   const now = Date.now();
   const [categories, products] = await Promise.all([
@@ -30,9 +32,10 @@ export async function filteredProducts(db: Db, searchParams: Parameters<typeof r
     brands: [...new Set(all.map((p) => p.brand))],
     categories,
     filters,
+    only,
     pagina,
     found: all.filter(
-      (p) => (!estado || p.status === estado) && (!enlace || p.link_status === enlace) && (!categoria || p.category_id === categoria) && (!falta || missing(p).includes(falta as Gap)) && (!isPeriod(alta) || inPeriod(p.created_at, alta, now)) && matches(q, p.name, p.brand, p.asin, ...p.keywords),
+      (p) => (only.length === 0 || only.includes(p.id)) && (!estado || p.status === estado) && (!enlace || p.link_status === enlace) && (!categoria || p.category_id === categoria) && (!falta || missing(p).includes(falta as Gap)) && (!isPeriod(alta) || inPeriod(p.created_at, alta, now)) && matches(q, p.name, p.brand, p.asin, ...p.keywords),
     ),
     selects: [
       { name: "estado", label: "Estado", value: estado, options: options(productStatus) },
