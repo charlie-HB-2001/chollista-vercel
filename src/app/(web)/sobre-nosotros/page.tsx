@@ -59,7 +59,6 @@ export default function SobreNosotrosPage() {
             Las <Link href="/guias" className="font-medium text-accent hover:underline">guías de compra</Link> y los datos del fabricante de algunas fichas salen de fuentes que puedes abrir: organismos públicos, normas, fabricantes, organizaciones de consumidores y, cuando no hay otra mejor, medios especializados. Están al final de cada página.
           </p>
           <ul className="list-disc space-y-1.5 pl-5 marker:text-muted">
-            <li>Las redactamos con ayuda de inteligencia artificial, a partir de esas fuentes y con nuestras palabras.</li>
             <li>No hemos probado los productos. Si dos fuentes no coinciden en un dato, no lo ponemos.</li>
             <li>Que un producto aparezca en una guía no quiere decir que sea el mejor: es el que tenemos en el catálogo.</li>
             <li>Cada una lleva la fecha en que se contrastó por última vez. Las normas cambian: si vas a tomar una decisión importante, abre la fuente.</li>
