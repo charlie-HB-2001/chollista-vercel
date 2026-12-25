@@ -7,9 +7,10 @@ import { GuideList } from "@/components/guide-list";
 import { GuideProducts } from "@/components/guide-products";
 import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
+import { ShareButton } from "@/components/share-button";
 import { SourceList } from "@/components/source-list";
 import { groupById } from "@/data/category-groups";
-import { guideBySlug, guidePath, guides, relatedGuides } from "@/data/guides";
+import { guideBySlug, guideImagePath, guidePath, guides, relatedGuides } from "@/data/guides";
 import { formatDate } from "@/lib/format";
 import { getAllListings } from "@/lib/product-detail";
 import { openGraph, site } from "@/lib/site";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/guias/[slug]">): 
     title: metaTitle,
     description,
     alternates: { canonical: guidePath(guide) },
-    openGraph: { ...openGraph({ title: metaTitle, description, path: guidePath(guide) }), type: "article", publishedTime: guide.publishedAt, modifiedTime: guide.reviewedAt },
+    openGraph: { ...openGraph({ title: metaTitle, description, path: guidePath(guide), image: { url: guideImagePath(guide), alt: guide.title } }), type: "article", publishedTime: guide.publishedAt, modifiedTime: guide.reviewedAt },
   };
 }
 
@@ -52,7 +53,7 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
           "@type": "Article",
           headline: guide.title,
           description: guide.description,
-          image: `${site.url}/opengraph-image.png`,
+          image: `${site.url}${guideImagePath(guide)}`,
           datePublished: guide.publishedAt,
           dateModified: guide.reviewedAt,
           inLanguage: "es-ES",
@@ -77,6 +78,7 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
             <GuideBlocks blocks={s.blocks} />
           </section>
         ))}
+        <ShareButton title={guide.title} path={guidePath(guide)} className="mt-8" />
       </article>
 
       {products.length > 0 && (

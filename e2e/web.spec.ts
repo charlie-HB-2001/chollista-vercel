@@ -114,22 +114,23 @@ test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ pag
   await expect(link).toHaveAttribute("rel", /sponsored/);
 });
 
-test("la ficha se puede compartir y tiene su imagen", async ({ page, request }) => {
-  await page.addInitScript(() => {
-    // Sin menú del sistema y con un portapapeles de mentira, para que valga en todos los navegadores.
-    Object.defineProperty(navigator, "share", { value: undefined });
-    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void (document.title = text) } });
-  });
-  await page.goto("/producto/tapo-c200");
-  await page.getByRole("button", { name: "Compartir" }).click();
-  await expect(page.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
-  // Se comparte la ficha, no el enlace de afiliado.
-  await expect(page).toHaveTitle(/^http:\/\/localhost:\d+\/producto\/tapo-c200$/);
+for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental"])
+  test(`${path} se puede compartir y tiene su imagen`, async ({ page, request }) => {
+    await page.addInitScript(() => {
+      // Sin menú del sistema y con un portapapeles de mentira, para que valga en todos los navegadores.
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void (document.title = text) } });
+    });
+    await page.goto(path);
+    await page.getByRole("button", { name: "Compartir" }).click();
+    await expect(page.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
+    // Se comparte nuestra página, no el enlace de afiliado.
+    await expect(page).toHaveTitle(new RegExp(`^http://localhost:\\d+${path}$`));
 
-  const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
-  const response = await request.get(image.pathname + image.search);
-  expect(response.headers()["content-type"]).toBe("image/png");
-});
+    const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
+    const response = await request.get(image.pathname + image.search);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  });
 
 test("en móvil, el menú de categorías se abre y navega", async ({ page, isMobile }) => {
   test.skip(!isMobile, "En escritorio las categorías están siempre a la vista");
