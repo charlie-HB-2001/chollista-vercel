@@ -31,7 +31,11 @@ export interface AmazonUrl {
 
 const HOSTS = new Set(["amazon.es", "www.amazon.es"]);
 const SHORTENERS = new Set(["amzn.to", "amzn.eu", "a.co", "amzlink.to", "r.amzlink.to", "bit.ly"]);
-const ASIN_PATH = /^(\/(?:[^/]+\/)?dp\/|\/gp\/product\/|\/gp\/aw\/d\/)([A-Z0-9]{10})(?=\/|$)/;
+/**
+ * Formas de la dirección de una ficha. El idioma («/-/es/») y «dp/product/» se admiten y se descartan.
+ * Adaptado de telegram-bot-amazon, de Luca Zorzi (MIT): ver docs/LICENCIAS.md.
+ */
+const ASIN_PATH = /^(?:\/-\/[a-z]{2})?(\/(?:[^/]+\/)?dp\/|\/gp\/product\/|\/gp\/aw\/d\/)(?:product\/)?([A-Z0-9]{10})(?=\/|$)/;
 
 /** Acepta solo fichas de producto de amazon.es. No sigue redirecciones. */
 export function parseAmazonUrl(raw: string): Result<AmazonUrl> {

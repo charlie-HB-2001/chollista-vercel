@@ -71,7 +71,7 @@ export const reviewReason: Record<string, string> = {
   canal_con_revision_manual: "El canal exige revisión manual",
   mensaje_reenviado: "Es un mensaje reenviado",
   sin_enlace: "No tiene enlace",
-  enlace_no_reconocido: "Tiene un enlace acortado o que no es una ficha de Amazon España",
+  enlace_no_reconocido: "Tiene un enlace que no lleva a una ficha de Amazon España o que no se ha podido averiguar",
   varios_productos: "Habla de varios productos",
   producto_nuevo: "El producto no está en el catálogo",
   producto_no_activo: "El producto no está activo",

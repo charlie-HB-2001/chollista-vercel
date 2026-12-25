@@ -54,7 +54,7 @@ export function reviewPost(
   if (!source.autoPublish) reasons.push("canal_con_revision_manual");
   if (post.forwarded) reasons.push("mensaje_reenviado");
   if (post.links.length === 0) reasons.push("sin_enlace");
-  // Incluye los enlaces acortados: no se siguen, porque no se sabe a dónde llevan.
+  // Incluye los acortados que process.ts no ha podido cambiar por su ficha.
   if (parsed.some((r) => !r.ok)) reasons.push("enlace_no_reconocido");
   if (asins.length > 1) reasons.push("varios_productos");
   if (asin && !product) reasons.push("producto_nuevo");

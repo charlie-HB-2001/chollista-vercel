@@ -1,11 +1,15 @@
 /**
  * Averigua a qué ficha lleva un enlace acortado, leyendo solo la dirección a la que redirige.
  * Nunca abre Amazon: no cuenta como visita ni usa la etiqueta de quien creó el enlace.
+ *
+ * Seguir la cadena de redirecciones y sustituir cada enlace por su ficha está adaptado de
+ * telegram-bot-amazon, de Luca Zorzi (MIT): ver docs/LICENCIAS.md.
  */
+import { amazonProductUrl } from "../amazon";
 import { parseAmazonUrl } from "../catalog/validators";
 
 /** Únicos servidores a los que se pregunta. Los enlaces llegan de fuera: ampliar la lista con cuidado. */
-const HOSTS = new Set(["amzn.to", "amzn.eu", "a.co", "amzlink.to", "r.amzlink.to"]);
+const HOSTS = new Set(["amzn.to", "amzn.eu", "a.co", "amzlink.to", "r.amzlink.to", "bit.ly"]);
 const MAX_HOPS = 3;
 const MAX_LINKS = 5;
 const TIMEOUT_MS = 4000;
@@ -47,6 +51,14 @@ export async function resolveShortLink(raw: string, request: typeof fetch = fetc
     next = shortUrl(target);
   }
   return null;
+}
+
+/** Cambia cada enlace acortado por la ficha a la que lleva. Los que no se averiguan quedan igual. */
+export async function expandShortLinks(links: string[], request: typeof fetch = fetch): Promise<string[]> {
+  const short = links.filter(isShortLink).slice(0, MAX_LINKS);
+  const asins = await Promise.all(short.map((l) => resolveShortLink(l, request)));
+  const pages = new Map(short.map((l, i) => [l, amazonProductUrl(asins[i], null)]));
+  return links.map((l) => pages.get(l) ?? l);
 }
 
 /** ASIN de los enlaces acortados de un mensaje, sin repetir. */

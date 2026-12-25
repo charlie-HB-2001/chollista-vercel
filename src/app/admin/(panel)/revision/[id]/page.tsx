@@ -57,7 +57,7 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
                 <ul className="mt-1 space-y-1">{p.links.map((l) => <li key={l} className="break-all font-mono text-caption">{l}</li>)}</ul>
                 {resolved.length > 0 ? (
                   <p className="mt-3">Los enlaces acortados llevan a: <span className="font-mono">{resolved.join(", ")}</span></p>
-                ) : open && p.links.some(isShortLink) && (
+                ) : open && !p.product_id && p.links.some(isShortLink) && (
                   <div className="mt-3">
                     <ActionForm action={findLinkedProducts} hidden={{ id: p.id }} className="flex flex-col gap-2">
                       <SubmitButton size="sm" variant="outline" busy="Averiguando…">Averiguar a qué producto llevan</SubmitButton>
