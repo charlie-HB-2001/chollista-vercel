@@ -4,12 +4,14 @@ import { AffiliateNote } from "@/components/affiliate-note";
 import { buttonClass } from "@/components/button";
 import { CategoryCard } from "@/components/category-card";
 import { FeedLink } from "@/components/feed-link";
+import { GuideList } from "@/components/guide-list";
 import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionCard } from "@/components/section-card";
 import { UnverifiedNote } from "@/components/unverified-note";
 import { categoryGroups } from "@/data/category-groups";
+import { guides } from "@/data/guides";
 import { associateTag } from "@/lib/amazon";
 import { countByGroup } from "@/lib/category-counts";
 import { dealListing, favoriteListing } from "@/lib/listing";
@@ -17,6 +19,9 @@ import { getHomeSelection } from "@/lib/repository";
 import { site } from "@/lib/site";
 
 export const metadata = { alternates: { canonical: "/" } };
+
+/** Una por categoría, para no enseñar tres seguidas de lo mismo. */
+const homeGuides = guides.filter((g, i) => guides.findIndex((o) => o.group === g.group) === i).slice(0, 6);
 
 export default async function HomePage() {
   const { favorites, deals, homeDeals, dealsVerified, homeFavorites } = await getHomeSelection();
@@ -33,7 +38,6 @@ export default async function HomePage() {
   return (
     <>
       <FeedLink />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, inLanguage: "es" }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
       <section className="mb-9">
@@ -72,6 +76,11 @@ export default async function HomePage() {
           <ProductGrid items={homeFavorites.map(favoriteListing)} layout="home" />
         </section>
       )}
+
+      <section className="mb-9">
+        <SectionTitle title="Guías de compra" href="/guias" linkLabel={`Ver las ${guides.length} guías`} />
+        <GuideList guides={homeGuides} compact />
+      </section>
 
       <section className="rounded-card bg-canvas p-5 md:p-6">
         <h2 className="text-heading font-semibold">Cómo funciona Chollista</h2>

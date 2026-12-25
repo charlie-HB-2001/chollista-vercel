@@ -1,4 +1,5 @@
 import { groupById, groupOf } from "@/data/category-groups";
+import { guides, type Guide } from "@/data/guides";
 import { buildSearchText } from "./deal-filters";
 import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
 
@@ -6,7 +7,7 @@ export interface SearchItem {
   id: string;
   productId: string;
   slug: string;
-  kind: "deal" | "favorite";
+  kind: "deal" | "favorite" | "guide";
   title: string;
   brand: string | null;
   category: string;
@@ -28,6 +29,9 @@ export function favoriteSearchText(f: FavoriteEntry) {
   // El texto de los que llegan de Telegram es el mismo en todos: buscar «grupo» o «precio» los traería todos.
   return buildSearchText([f.product.name, f.product.brand, f.origin ? null : f.product.description, ...(f.product.keywords ?? []), f.category.name, group && groupById[group].name]);
 }
+
+/** Título y resumen, no el texto entero: si no, casi cualquier palabra traería alguna guía. */
+const guideSearchText = (g: Guide) => buildSearchText([g.title, g.metaTitle, g.description, g.group && groupById[g.group].name]);
 
 /** Índice ligero para el buscador global de la barra superior. */
 export async function getSearchIndex(): Promise<SearchItem[]> {
@@ -58,6 +62,19 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
       price: null,
       priceChecked: false,
       searchText: favoriteSearchText(f),
+    })),
+    ...guides.map((g) => ({
+      id: `guia-${g.slug}`,
+      productId: "",
+      slug: g.slug,
+      kind: "guide" as const,
+      title: g.title,
+      brand: null,
+      category: g.group ? groupById[g.group].name : "Para cualquier compra",
+      categoryId: g.group ? groupById[g.group].categories[0] : "otros",
+      price: null,
+      priceChecked: false,
+      searchText: guideSearchText(g),
     })),
   ];
 }

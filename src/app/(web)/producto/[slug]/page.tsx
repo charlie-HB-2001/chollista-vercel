@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgePercent, CalendarDays, ChevronRight, CircleHelp, MessageCircle, Star } from "lucide-react";
+import { BadgePercent, CalendarDays, CircleHelp, MessageCircle, Star } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { AmazonButton } from "@/components/amazon-button";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { categoryTone } from "@/components/category-icon";
 import { DealEnding } from "@/components/deal-ending";
 import { FavoritePrice } from "@/components/favorite-extras";
-import { JsonLd } from "@/components/json-ld";
+import { GuideList } from "@/components/guide-list";
 import { SectionTitle } from "@/components/page-header";
 import { PriceDisplay, PriceStatusBadge } from "@/components/price-display";
 import { originLabel } from "@/components/product-card";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductMedia } from "@/components/product-media";
+import { ProductProfile } from "@/components/product-profile";
 import { SaveButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
 import { groupById, groupOf } from "@/data/category-groups";
+import { guidesOfProduct } from "@/data/guides";
+import { profileOf } from "@/data/product-profiles";
 import { formatDate } from "@/lib/format";
 import { favoriteListing } from "@/lib/listing";
 import { getProductDetail, productSlugs } from "@/lib/product-detail";
-import { openGraph, productPath, site } from "@/lib/site";
+import { openGraph, productPath } from "@/lib/site";
 
 // Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
 export const instant = false;
@@ -32,15 +36,18 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   const detail = await getProductDetail((await params).slug);
   if (!detail) return {};
   const { product } = detail;
-  const title = product.brand && !product.name.includes(product.brand) ? `${product.name} de ${product.brand}` : product.name;
+  const profile = profileOf(product);
+  const name = product.brand && !product.name.includes(product.brand) ? `${product.name} de ${product.brand}` : product.name;
+  const title = profile?.metaTitle ?? name;
+  const description = profile?.metaDescription ?? product.description;
   return {
     title,
-    description: product.description,
+    description,
     alternates: { canonical: productPath(product) },
     // La imagen la pone opengraph-image.tsx, en esta misma carpeta.
-    openGraph: openGraph({ title, description: product.description, path: productPath(product), ownImage: true }),
-    // Son fichas breves, sin precio ni foto: de momento no se piden a los buscadores.
-    robots: { index: false, follow: true },
+    openGraph: openGraph({ title: name, description: product.description, path: productPath(product), ownImage: true }),
+    // Sin datos del fabricante son fichas demasiado breves para pedírselas a los buscadores.
+    robots: profile ? undefined : { index: false, follow: true },
   };
 }
 
@@ -59,34 +66,15 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const detail = await getProductDetail((await params).slug);
   if (!detail) notFound();
   const { product, category, pricing, favorite, deal, related } = detail;
+  const profile = profileOf(product);
+  const productGuides = guidesOfProduct(product.slug);
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];
   const trail = [{ name: "Inicio", href: "/" }, group ? { name: group.name, href: `/categoria/${group.id}` } : { name: "Favoritos", href: "/favoritos" }];
 
   return (
     <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [...trail, { name: product.name, href: productPath(product) }].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: `${site.url}${t.href}` })),
-        }}
-      />
-      <nav aria-label="Ruta de navegación" className="-mt-2 mb-3 md:mb-5">
-        <ol className="flex flex-wrap items-center gap-x-1.5 text-label text-muted">
-          {trail.map((t) => (
-            <li key={t.href} className="inline-flex items-center gap-1.5">
-              <Link href={t.href} className="inline-flex h-11 items-center font-medium text-accent-strong hover:underline md:h-8">
-                {t.name}
-              </Link>
-              <ChevronRight size={14} strokeWidth={1.75} aria-hidden />
-            </li>
-          ))}
-          <li aria-current="page" className="line-clamp-1 min-w-0 max-md:sr-only">
-            {product.name}
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumbs trail={[...trail, { name: product.name, href: productPath(product) }]} />
 
       <article className="grid gap-x-8 gap-y-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-x-12">
         <ProductMedia product={product} variant="detail" eager className="self-start" />
@@ -105,10 +93,20 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             ) : (
               pricing && <FavoritePrice pricing={pricing} />
             )}
-            <ul className="mt-3 space-y-1.5 text-label text-ink-soft first:mt-0">
-              {product.linkStatus !== "verified" && (
+            {/* El aviso va antes del botón. Las fechas, después: en un móvil pequeño lo empujaban fuera de la pantalla. */}
+            {product.linkStatus !== "verified" && (
+              <ul className="mt-3 text-label text-ink-soft first:mt-0">
                 <Fact icon={<CircleHelp {...iconProps} />}>No hemos comprobado esta ficha en Amazon. Confirma el modelo antes de comprar.</Fact>
-              )}
+              </ul>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2 first:mt-0">
+              <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />
+              <SaveButton productId={product.id} name={product.name} withText className="max-sm:flex-1" />
+              <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
+            </div>
+            <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>
+            <AffiliateNote className="mt-1" />
+            <ul className="mt-3 space-y-1.5 text-label text-ink-soft">
               {deal && (
                 <Fact icon={<BadgePercent {...iconProps} />}>
                   Publicado en <Link href={`/chollos?q=${encodeURIComponent(deal.headline)}`} className="font-medium text-accent-strong underline">Chollos</Link> el {formatDate(deal.publishedAt)}
@@ -125,16 +123,9 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               )}
               {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
             </ul>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />
-              <SaveButton productId={product.id} name={product.name} withText className="max-sm:flex-1" />
-              <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
-            </div>
-            <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>
-            <AffiliateNote className="mt-1" />
           </section>
 
-          {deal && deal.highlights.length > 0 && (
+          {!profile && deal && deal.highlights.length > 0 && (
             <section className="mt-6">
               <h2 className="text-body font-semibold">Características</h2>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-body text-ink-soft marker:text-muted">
@@ -147,6 +138,15 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
           )}
         </div>
       </article>
+
+      {profile && <ProductProfile profile={profile} />}
+
+      {productGuides.length > 0 && (
+        <section className="mt-10">
+          <SectionTitle title="Antes de comprar" href="/guias" linkLabel="Ver guías" />
+          <GuideList guides={productGuides} compact />
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-10">

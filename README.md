@@ -12,6 +12,7 @@ Web de favoritos y chollos de Amazon España. Next.js (App Router) + TypeScript 
 | `/guardados` | Lista personal de cada visitante. Vive en su navegador (`localStorage`), sin registro |
 | `/producto/[slug]` | Ficha de un producto: descripción, estado, fechas, enlace a Amazon y otros de su categoría |
 | `/categoria/[slug]` | Chollos y favoritos de una categoría (tecnologia, hogar, cocina, belleza, cuidado-personal, ninos-familia) |
+| `/guias`, `/guias/[slug]` | Guías de compra con sus fuentes ([cómo se escriben](docs/GUIAS.md)) |
 | `/sobre-nosotros` | Quiénes somos y cómo elegimos |
 | `/transparencia` | Transparencia y afiliación (cambia sola al configurar tu etiqueta de afiliado) |
 | `/aviso-legal`, `/privacidad` | Titular, condiciones, datos personales y cookies |

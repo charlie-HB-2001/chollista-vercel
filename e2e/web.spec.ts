@@ -107,6 +107,19 @@ test("el buscador de toda la web encuentra un producto con el teclado", async ({
   await expect(page.getByRole("main")).toContainText("Tapo C200");
 });
 
+test("el buscador de toda la web también encuentra guías", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Buscar productos" }).click();
+  const search = page.getByRole("combobox", { name: "Buscar productos, marcas y ofertas" }).filter({ visible: true });
+  // Ningún producto habla de aviones: sin las guías no habría resultados.
+  await search.fill("avión");
+  const option = page.getByRole("option", { name: /Batería externa en el avión/ });
+  await expect(option).toBeVisible();
+  await expect(option).toHaveAttribute("aria-selected", "true");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/guias/bateria-externa-avion");
+});
+
 test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ page }) => {
   await page.goto("/producto/tapo-c200");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tapo C200");
@@ -116,21 +129,46 @@ test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ pag
   await expect(link).toHaveAttribute("rel", /sponsored/);
 });
 
-test("la ficha se puede compartir y tiene su imagen", async ({ page, request }) => {
-  await page.addInitScript(() => {
-    // Sin menú del sistema y con un portapapeles de mentira, para que valga en todos los navegadores.
-    Object.defineProperty(navigator, "share", { value: undefined });
-    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void (document.title = text) } });
-  });
-  await page.goto("/producto/tapo-c200");
-  await page.getByRole("button", { name: "Compartir" }).click();
-  await expect(page.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
-  // Se comparte la ficha, no el enlace de afiliado.
-  await expect(page).toHaveTitle(/^http:\/\/localhost:\d+\/producto\/tapo-c200$/);
+for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental"])
+  test(`${path} se puede compartir y tiene su imagen`, async ({ page, request }) => {
+    await page.addInitScript(() => {
+      // Sin menú del sistema y con un portapapeles de mentira, para que valga en todos los navegadores.
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void (document.title = text) } });
+    });
+    await page.goto(path);
+    await page.getByRole("button", { name: "Compartir" }).click();
+    const menu = page.getByRole("dialog", { name: "Compartir" });
+    // Solo se leen los enlaces: no se abren WhatsApp ni Telegram.
+    const message = new URL((await menu.getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!);
+    expect(message.searchParams.get("text")).toMatch(new RegExp(`\\nhttp://localhost:\\d+${path}$`));
+    const telegram = new URL((await menu.getByRole("link", { name: "Telegram" }).getAttribute("href"))!);
+    expect(new URL(telegram.searchParams.get("url")!).pathname).toBe(path);
+    await menu.getByRole("button", { name: "Copiar enlace" }).click();
+    await expect(menu.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
+    // Se comparte nuestra página, no el enlace de afiliado.
+    await expect(page).toHaveTitle(new RegExp(`^http://localhost:\\d+${path}$`));
 
-  const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
-  const response = await request.get(image.pathname + image.search);
-  expect(response.headers()["content-type"]).toBe("image/png");
+    const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
+    const response = await request.get(image.pathname + image.search);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  });
+
+// Una prueba por ficha: Safari anota como error una precarga cortada al cambiar de página.
+for (const path of ["/producto/tapo-c200", "/producto/lefant-m1"])
+  test(`${path}: en un móvil pequeño, «Ver en Amazon» se ve sin bajar`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Solo pasa en pantallas pequeñas");
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(path);
+    const button = await page.getByRole("main").getByRole("link", { name: /^Ver en Amazon/ }).first().boundingBox();
+    const bar = await page.getByRole("navigation", { name: "Navegación rápida" }).boundingBox();
+    expect(button!.y + button!.height).toBeLessThanOrEqual(bar!.y);
+  });
+
+test("la respuesta rápida de una guía baja a sus productos", async ({ page }) => {
+  await page.goto("/guias/bateria-externa-avion");
+  await page.getByRole("link", { name: "Ir a los 2 productos relacionados" }).click();
+  await expect(page.getByRole("heading", { name: "Productos relacionados" })).toBeInViewport();
 });
 
 test("en móvil, el menú de categorías se abre y navega", async ({ page, isMobile }) => {
@@ -167,7 +205,35 @@ test("un producto se guarda, se conserva al volver y se puede quitar", async ({ 
   await expect(page.getByText("Todavía no has guardado nada")).toBeVisible();
 });
 
-for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200"])
+test("una lista guardada se comparte y otra persona la abre y la guarda", async ({ page, browser }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    localStorage.setItem("chollista:guardados", JSON.stringify(["p-soundcore-p31i", "no-existe"]));
+  });
+  await page.goto("/guardados");
+  await page.getByRole("button", { name: "Compartir lista" }).click();
+  const href = await page.getByRole("dialog").getByRole("link", { name: "Telegram" }).getAttribute("href");
+  const url = new URL(href!).searchParams.get("url")!;
+
+  const other = await (await browser.newContext()).newPage();
+  await other.goto(url);
+  await expect(names(other)).toHaveText([/P31i/]);
+  await other.getByRole("button", { name: "Guardar en mi lista" }).click();
+  await expect(other.getByRole("button", { name: "En tu lista" })).toBeDisabled();
+  await other.goto(new URL("/guardados", url).toString());
+  await expect(names(other)).toHaveText([/P31i/]);
+});
+
+test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
+  await page.goto("/producto/anker-zolo-20000");
+  await page.getByRole("main").getByRole("link", { name: /cargador USB-C/ }).click();
+  await expect(page).toHaveURL("/guias/cuantos-vatios-cargador-usb-c");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("vatios");
+  await page.getByRole("main").getByRole("link", { name: "Cargador Anker Nano II 65 W", exact: true }).click();
+  await expect(page).toHaveURL(/\/producto\//);
+});
+
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c"])
   test(`${path} no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
