@@ -54,3 +54,6 @@ export const productImage = (product: PublicProduct, categoryName: string) =>
   card({ group: groupOf(product.categoryId), label: product.brand ? `${categoryName} · ${product.brand}` : categoryName, title: product.name });
 
 export const guideImage = (guide: Guide) => card({ group: guide.group, label: "Guía de compra", title: guide.title });
+
+/** La misma para todas las listas: el servidor no sabe qué productos llevan. */
+export const listImage = () => card({ group: null, label: "Lista compartida", title: "Te han enviado una lista de productos" });

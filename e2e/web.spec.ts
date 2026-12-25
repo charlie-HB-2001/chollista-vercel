@@ -136,7 +136,14 @@ for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental"])
     });
     await page.goto(path);
     await page.getByRole("button", { name: "Compartir" }).click();
-    await expect(page.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
+    const menu = page.getByRole("dialog", { name: "Compartir" });
+    // Solo se leen los enlaces: no se abren WhatsApp ni Telegram.
+    const message = new URL((await menu.getByRole("link", { name: "WhatsApp" }).getAttribute("href"))!);
+    expect(message.searchParams.get("text")).toMatch(new RegExp(`\\nhttp://localhost:\\d+${path}$`));
+    const telegram = new URL((await menu.getByRole("link", { name: "Telegram" }).getAttribute("href"))!);
+    expect(new URL(telegram.searchParams.get("url")!).pathname).toBe(path);
+    await menu.getByRole("button", { name: "Copiar enlace" }).click();
+    await expect(menu.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
     // Se comparte nuestra página, no el enlace de afiliado.
     await expect(page).toHaveTitle(new RegExp(`^http://localhost:\\d+${path}$`));
 
@@ -194,6 +201,25 @@ test("un producto se guarda, se conserva al volver y se puede quitar", async ({ 
   await page.getByRole("button", { name: "Vaciar la lista" }).click();
   await page.getByRole("button", { name: "Sí, vaciar" }).click();
   await expect(page.getByText("Todavía no has guardado nada")).toBeVisible();
+});
+
+test("una lista guardada se comparte y otra persona la abre y la guarda", async ({ page, browser }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    localStorage.setItem("chollista:guardados", JSON.stringify(["p-soundcore-p31i", "no-existe"]));
+  });
+  await page.goto("/guardados");
+  await page.getByRole("button", { name: "Compartir lista" }).click();
+  const href = await page.getByRole("dialog").getByRole("link", { name: "Telegram" }).getAttribute("href");
+  const url = new URL(href!).searchParams.get("url")!;
+
+  const other = await (await browser.newContext()).newPage();
+  await other.goto(url);
+  await expect(names(other)).toHaveText([/P31i/]);
+  await other.getByRole("button", { name: "Guardar en mi lista" }).click();
+  await expect(other.getByRole("button", { name: "En tu lista" })).toBeDisabled();
+  await other.goto(new URL("/guardados", url).toString());
+  await expect(names(other)).toHaveText([/P31i/]);
 });
 
 test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {

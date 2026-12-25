@@ -63,6 +63,7 @@ export default function PrivacidadPage() {
           <p>
             Si guardas productos en <Link href="/guardados">Guardados</Link>, la lista se queda en el almacenamiento de tu navegador para poder
             enseñártela otra vez. No la recibimos ni la usamos para nada más. Se borra al vaciarla o al borrar los datos de navegación.
+            Si la compartes, los productos van en el propio enlace, en una parte que tu navegador no nos envía: los verá quien tenga ese enlace.
           </p>
           <p>
             La zona de administración, reservada al equipo de Chollista, usa cookies técnicas para mantener la sesión iniciada.
