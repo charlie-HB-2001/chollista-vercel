@@ -2,7 +2,8 @@
 import { formatDateTime } from "../format";
 import { productPath, site } from "../site";
 
-export const MAX_MESSAGE_ITEMS = 20;
+/** Con nombres largos y la dirección real de la web, 20 no cabían en Telegram. */
+export const MAX_MESSAGE_ITEMS = 15;
 /** Lo que admite Telegram en un mensaje. */
 export const TELEGRAM_LIMIT = 4096;
 
