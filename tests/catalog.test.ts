@@ -28,9 +28,14 @@ describe("validadores", () => {
       "https://www.amazon.es/TP-Link-C%C3%A1mara/dp/B07XLML2YS/ref=sr_1_1?keywords=x",
       "https://www.amazon.es/gp/product/B07XLML2YS?tag=otro-21",
       "https://www.amazon.es/gp/aw/d/B07XLML2YS",
+      "https://www.amazon.es/-/es/dp/B07XLML2YS",
+      "https://www.amazon.es/-/en/TP-Link/dp/B07XLML2YS/ref=x",
+      "https://www.amazon.es/-/pt/gp/product/B07XLML2YS",
+      "https://www.amazon.es/dp/product/B07XLML2YS",
     ]) expect(parseAmazonUrl(u), u).toMatchObject({ ok: true, value: { asin: "B07XLML2YS", canonicalUrl: "https://www.amazon.es/dp/B07XLML2YS" } });
     const tagged = parseAmazonUrl("https://www.amazon.es/Camara/dp/B07XLML2YS/ref=as_li_tl?tag=otro-21&linkCode=ll1");
     expect(tagged).toMatchObject({ value: { sourceUrl: "https://www.amazon.es/Camara/dp/B07XLML2YS", hadAffiliateTag: true } });
+    expect(parseAmazonUrl("https://www.amazon.es/-/es/Camara/dp/product/B07XLML2YS")).toMatchObject({ value: { sourceUrl: "https://www.amazon.es/Camara/dp/B07XLML2YS" } });
   });
 
   it("URL: rechaza otros dominios, acortadores y páginas que no son fichas", () => {
@@ -40,7 +45,7 @@ describe("validadores", () => {
       "https://www.amazon.es@ejemplo.com/dp/B07XLML2YS",
       "https://ejemplo.com/?u=https://www.amazon.es/dp/B07XLML2YS",
       "https://amzn.to/abc", "https://amzlink.to/abc",
-      "https://www.amazon.es/s?k=camara", "https://www.amazon.es/dp/B07XLML2YSX",
+      "https://www.amazon.es/s?k=camara", "https://www.amazon.es/s?u=/dp/B07XLML2YS", "https://www.amazon.es/-/es/s/B07XLML2YS", "https://www.amazon.es/dp/B07XLML2YSX",
       "javascript:alert(1)", "amazon.es/dp/B07XLML2YS", "",
     ]) expect(parseAmazonUrl(u).ok, u).toBe(false);
   });

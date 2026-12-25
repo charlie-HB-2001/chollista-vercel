@@ -151,6 +151,7 @@ test("si la creadora marca el mensaje como agotado, el chollo deja de verse y la
   await expect(page.locator("article").filter({ hasText: "Chollo de la báscula" })).toBeVisible();
 });
 
+// El enlace no existe: al analizarlo no se averigua nada, haya o no conexión.
 test("con un enlace acortado se puede averiguar el producto y se usa al elegirlo", async () => {
   expect((await telegram(message(4, "Otra oferta", "https://amzn.to/inventado"))).status()).toBe(200);
   await expect(async () => {

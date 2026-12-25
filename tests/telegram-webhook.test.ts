@@ -88,6 +88,7 @@ describe("entrada de avisos de Telegram", () => {
 });
 
 describe("análisis de los mensajes", () => {
+  afterEach(() => vi.unstubAllGlobals());
   const claimed = (extra: Partial<ClaimedPost> = {}): ClaimedPost => ({ id: "a", revision: 1, autoPublish: false, text: url, links: [url], forwarded: false, ...extra });
 
   it("deja siempre el mensaje en revisión, aunque el canal tuviera publicación automática", async () => {
@@ -97,7 +98,17 @@ describe("análisis de los mensajes", () => {
     expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "B07XLML2YS", ["sin_precio_de_amazon"]);
   });
 
-  it("no adivina el producto de un enlace acortado", async () => {
+  it("averigua el producto de un enlace acortado y lo deja en revisión, sin cambiar el mensaje", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: `${url}?tag=otra-21` } })));
+    const products = vi.fn(async () => [{ id: "p", asin: "B07XLML2YS", status: "active" as const, linkStatus: "verified" as const }]);
+    const queue = fakeQueue({ claim: async () => [claimed({ links: ["https://amzn.to/abc"] })], products });
+    await processPending(queue);
+    expect(products).toHaveBeenCalledWith(["B07XLML2YS"]);
+    expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ links: ["https://amzn.to/abc"] }), "B07XLML2YS", ["canal_con_revision_manual", "sin_precio_de_amazon"]);
+  });
+
+  it("no adivina el producto si el acortador no responde", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("sin red"); }));
     const queue = fakeQueue({ claim: async () => [claimed({ links: ["https://amzn.to/abc"] })] });
     await processPending(queue);
     expect(queue.products).not.toHaveBeenCalled();
