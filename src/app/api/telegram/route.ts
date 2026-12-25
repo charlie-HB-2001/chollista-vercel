@@ -17,8 +17,8 @@ export async function POST(request: Request): Promise<Response> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   if (!webhookSecret || !databaseUrl) return new Response(null, { status: 404 });
   const getQueue = () => (queue ??= openQueue(databaseUrl));
-  const reply: Reply = async (to, text, ask) => {
-    const problem = await sendReply(to, text, ask);
+  const reply: Reply = async (to, text, options) => {
+    const problem = await sendReply(to, text, options);
     if (!problem) return;
     console.error(`[telegram] No se ha podido contestar: ${problem}`);
     // Que no se pueda anotar tampoco debe hacer que Telegram repita el aviso.

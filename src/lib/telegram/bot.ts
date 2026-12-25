@@ -5,7 +5,7 @@ import { site } from "../site";
 import { telegramConfig, WEBHOOK_PATH } from "./config";
 import { databaseUrlProblem, explainDatabaseError, projectRef } from "./diagnosis";
 import { openQueue } from "./queue";
-import type { ReplyTarget } from "./replies";
+import type { ReplyOptions, ReplyTarget } from "./replies";
 import { ALLOWED_UPDATES } from "./update";
 
 export const webhookUrl = () => `${site.url}${WEBHOOK_PATH}`;
@@ -31,13 +31,14 @@ async function call<T>(token: string, method: string, body?: object): Promise<Ap
 }
 
 /** Contesta a un mensaje. Si Telegram falla no se repite, porque el producto ya está publicado: devuelve el motivo. */
-export async function sendReply(to: ReplyTarget, text: string, ask = false): Promise<string | null> {
+export async function sendReply(to: ReplyTarget, text: string, { ask, noPreview }: ReplyOptions = {}): Promise<string | null> {
   const { botToken } = telegramConfig();
   if (!botToken) return "Falta la clave del bot en Vercel";
   const result = await call(botToken, "sendMessage", {
     chat_id: to.chatId,
     text,
     reply_parameters: { message_id: to.messageId, allow_sending_without_reply: true },
+    ...(noPreview && { link_preview_options: { is_disabled: true } }),
     ...(ask && { reply_markup: { force_reply: true, selective: true, input_field_placeholder: "Nombre del producto" } }),
   });
   return result.ok ? null : result.description;

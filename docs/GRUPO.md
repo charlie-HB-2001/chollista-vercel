@@ -20,13 +20,15 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 |---|---|---|
 | Grupo o canal autorizado en `/admin/fuentes` | Calla | No se guarda |
 | Lleva un enlace de Amazon, largo o corto (`amzn.to`, `amzn.eu`, `a.co`, `link.amazon`, `amzlinks.in`, `amzlink.to`, `bit.ly`) | Calla. Si parece de Amazon pero no se conoce, pide el enlace correcto, sin abrirlo | Se descarta |
-| Es una ficha de amazon.es | Pide el enlace correcto | Queda en la cola |
-| Es un solo producto | Pide enviarlos de uno en uno | Queda en la cola |
+| Es una ficha de amazon.es | Explica qué le pasa: es de otro país, no es un producto o el enlace corto no responde | Queda en la cola |
+| Es un solo producto | Añade hasta 10 y contesta una vez, con todos | Queda en la cola |
 | No dice que esté agotado | — | Se descarta |
 | No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que no se publica | Se descarta |
 | No lo ha retirado una persona | Dice que no está disponible | Se descarta |
-| Hay un nombre válido | Lo pregunta | Queda en la cola |
+| Hay un nombre válido | Lo pregunta. Si faltan varios, en un solo mensaje: se contesta con un nombre por línea | Queda en la cola |
 | Menos de 40 productos nuevos en 24 horas, entre todos | Pide probar mañana | Queda en la cola |
+
+Con varios productos en un mensaje, el nombre de cada uno sale de su dirección o del texto que lo acompaña: en su misma línea, encima o debajo (`src/lib/telegram/link-text.ts`). Lo que no se puede añadir se explica en la misma respuesta y no detiene al resto.
 
 La cola de revisión es opcional: guarda lo que se podría completar a mano. Para exigir revisión en un canal, desmarcar «Publicar solo, sin revisión» en `/admin/fuentes`.
 

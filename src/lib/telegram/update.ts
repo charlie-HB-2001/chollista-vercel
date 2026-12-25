@@ -6,6 +6,7 @@
  * necesario. No se guarda la firma del autor ni ningún otro dato de personas.
  */
 import { namedPage } from "./group-rules";
+import { textByLink, type LinkSpan } from "./link-text";
 import { askedProduct } from "./replies";
 
 export interface ChannelPost {
@@ -30,6 +31,8 @@ export interface GroupMessage {
   messageId: number;
   text: string;
   links: string[];
+  /** Texto que acompaña a cada enlace, en el mismo orden: de ahí sale el nombre cuando hay varios productos. */
+  linkTexts: string[];
   /** Si contesta a un mensaje de este mismo bot, el texto de ese mensaje. */
   replyToBot: string | null;
 }
@@ -68,22 +71,28 @@ const string = (v: unknown): string => (typeof v === "string" ? v : "");
 const withoutNull = (s: string) => s.replaceAll("\0", "");
 const integer = (v: unknown): number | null => (Number.isSafeInteger(v) ? (v as number) : null);
 
-function findLinks(message: Json, text: string): string[] {
-  const found: string[] = [];
+function findLinks(message: Json, text: string): LinkSpan[] {
+  const found: LinkSpan[] = [];
   for (const raw of list(message.entities ?? message.caption_entities)) {
     const entity = object(raw);
-    if (entity?.type === "text_link") found.push(string(entity.url));
+    // Telegram mide las posiciones en unidades UTF-16, igual que JavaScript.
+    const start = integer(entity?.offset) ?? 0;
+    const end = start + (integer(entity?.length) ?? 0);
+    if (entity?.type === "text_link") found.push({ url: string(entity.url), start, end });
     if (entity?.type === "url") {
-      // Telegram mide las posiciones en unidades UTF-16, igual que JavaScript.
-      const offset = integer(entity.offset) ?? 0;
-      const url = text.slice(offset, offset + (integer(entity.length) ?? 0));
-      found.push(/^https?:\/\//i.test(url) ? url : `https://${url}`);
+      const url = text.slice(start, end);
+      found.push({ url: /^https?:\/\//i.test(url) ? url : `https://${url}`, start, end });
     }
   }
   for (const row of list(object(message.reply_markup)?.inline_keyboard)) {
-    for (const button of list(row)) found.push(string(object(button)?.url));
+    // Un botón no está en el texto: su sitio es el final.
+    for (const button of list(row)) found.push({ url: string(object(button)?.url), start: text.length, end: text.length });
   }
-  return [...new Set(found.map(withoutNull).filter((u) => u.length <= MAX_URL && /^https?:\/\/./i.test(u)))].slice(0, MAX_LINKS);
+  const seen = new Set<string>();
+  return found
+    .map((l) => ({ ...l, url: withoutNull(l.url) }))
+    .filter(({ url }) => url.length <= MAX_URL && /^https?:\/\/./i.test(url) && !seen.has(url) && seen.add(url))
+    .slice(0, MAX_LINKS);
 }
 
 function isoDate(seconds: number): string | null {
@@ -104,7 +113,17 @@ function parseGroupMessage(message: Json, updateId: number, botId: number | null
   const text = (string(message.text) || string(message.caption)).slice(0, MAX_TEXT);
   const answered = object(message.reply_to_message);
   const isOwn = botId !== null && integer(object(answered?.from)?.id) === botId;
-  return { kind: "group", updateId, chatId, messageId, text: withoutNull(text), links: findLinks(message, text), replyToBot: isOwn ? string(answered?.text) : null };
+  const links = findLinks(message, text);
+  return {
+    kind: "group",
+    updateId,
+    chatId,
+    messageId,
+    text: withoutNull(text),
+    links: links.map((l) => l.url),
+    linkTexts: textByLink(text, links).map(withoutNull),
+    replyToBot: isOwn ? string(answered?.text) : null,
+  };
 }
 
 /**
@@ -138,7 +157,7 @@ export function parseTelegramUpdate(input: unknown, botId: number | null = null)
   if (!message || messageId === null || sentAt === null) return ignored;
   const text = (string(message.text) || string(message.caption)).slice(0, MAX_TEXT);
   // Con el texto original: las posiciones de los enlaces cuentan todos los caracteres.
-  const links = findLinks(message, text);
+  const links = findLinks(message, text).map((l) => l.url);
   // En un canal solo escriben sus administradores: contestar a una pregunta del bot da nombre al producto.
   const asked = askedProduct(string(object(message.reply_to_message)?.text));
   if (asked && links.length === 0) links.push(namedPage(asked, text));

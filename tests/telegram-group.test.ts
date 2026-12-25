@@ -8,7 +8,7 @@ import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 const ASIN = "B07XLML2YS";
 const page = `https://www.amazon.es/dp/${ASIN}`;
 const named = `https://www.amazon.es/Botella-T%C3%A9rmica-Acero-Inoxidable/dp/${ASIN}/ref=sr_1?tag=otra-21`;
-const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], replyToBot: null, ...extra });
+const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], linkTexts: [], replyToBot: null, ...extra });
 const redirect = (to: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: to } })));
 
 /** Se comporta como la función de la base de datos con un producto nuevo. */
@@ -42,7 +42,7 @@ describe("grupo de Telegram", () => {
 
   it("si no hay nombre lo pregunta, y publica con la respuesta", async () => {
     const asked = await run(msg({ text: `Quiero esto ${page}`, links: [page] }));
-    expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`), true);
+    expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`), { ask: true });
     expect(asked.onPublished).not.toHaveBeenCalled();
     const answered = await run(msg({ text: "botella térmica de 1 litro", replyToBot: asked.text }));
     expect(answered.text).toContain("Ya está en Chollista: Botella térmica de 1 litro");
@@ -83,7 +83,7 @@ describe("grupo de Telegram", () => {
 
   it("explica lo que no puede publicar", async () => {
     expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/Amazon España/);
-    expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toMatch(/uno en uno/);
+    expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toContain("Me falta el nombre de estos 2");
     const topic = await run(msg({ links: [`https://www.amazon.es/Escopeta-Airsoft-Muelle/dp/${ASIN}`] }));
     expect(topic.publish).not.toHaveBeenCalled();
     expect(topic.text).toMatch(/no se publica/);
