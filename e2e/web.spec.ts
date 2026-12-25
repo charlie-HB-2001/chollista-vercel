@@ -95,6 +95,8 @@ test("la categoría se combina con la búsqueda y se puede limpiar", async ({ pa
 
 test("el buscador de toda la web encuentra un producto con el teclado", async ({ page, isMobile }) => {
   await page.goto("/");
+  // En Safari, lo que se escribe mientras la página termina de cargar puede perderse.
+  await page.waitForLoadState("networkidle");
   if (isMobile) await page.getByRole("button", { name: "Buscar productos" }).click();
   const search = page.getByRole("combobox", { name: "Buscar productos, marcas y ofertas" }).filter({ visible: true });
   await search.fill("tapo");
@@ -109,6 +111,8 @@ test("el buscador de toda la web encuentra un producto con el teclado", async ({
 
 test("el buscador de toda la web también encuentra guías", async ({ page, isMobile }) => {
   await page.goto("/");
+  // En Safari, lo que se escribe mientras la página termina de cargar puede perderse.
+  await page.waitForLoadState("networkidle");
   if (isMobile) await page.getByRole("button", { name: "Buscar productos" }).click();
   const search = page.getByRole("combobox", { name: "Buscar productos, marcas y ofertas" }).filter({ visible: true });
   // Ningún producto habla de aviones: sin las guías no habría resultados.
