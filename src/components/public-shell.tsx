@@ -1,3 +1,4 @@
+import { AmazonClicks } from "@/components/amazon-clicks";
 import { JsonLd } from "@/components/json-ld";
 import { SidebarNav } from "@/components/sidebar";
 import { SiteFooter } from "@/components/site-footer";
@@ -22,6 +23,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, description: site.description, inLanguage: "es-ES" }} />
+      <AmazonClicks />
       <SiteHeader counts={counts} />
       <div className="mx-auto max-w-[100rem] lg:flex">
         <aside className="sticky top-17 hidden h-[calc(100dvh-4.25rem)] w-58 shrink-0 overflow-y-auto px-3 pb-6 pt-2 lg:block">
