@@ -38,6 +38,13 @@ describe("ficha de producto", () => {
     expect(relatedFavorites(anker.product, favorites).slice(0, 2).map((r) => r.product.brand)).toEqual(["Anker", "Anker"]);
   });
 
+  it("un producto sin categoría propia también lleva a otros, primero los que se le parecen", () => {
+    const camera = { ...favorites[0].product, id: "nuevo", brand: null, keywords: [], categoryId: "otros" as const, name: "Soporte de pared para cámara" };
+    const related = relatedFavorites(camera, favorites);
+    expect(related).toHaveLength(3);
+    expect(related[0].product.name).toMatch(/cámara|soporte/i);
+  });
+
   it("si la oferta caduca, la ficha sigue y ya no la anuncia", async () => {
     vi.resetModules();
     vi.doMock("@/data/deals", async (original) => {

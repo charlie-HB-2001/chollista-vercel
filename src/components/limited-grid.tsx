@@ -8,8 +8,8 @@ import { ProductGrid } from "./product-grid";
 const STEP = 48;
 
 /** Listado largo por partes. Al ampliar, el foco pasa al primer producto nuevo. Con otra `key` vuelve a empezar. */
-export function LimitedGrid({ items, first = STEP, ...grid }: React.ComponentProps<typeof ProductGrid> & { first?: number }) {
-  const [shown, setShown] = useState(first);
+export function LimitedGrid({ items, ...grid }: React.ComponentProps<typeof ProductGrid>) {
+  const [shown, setShown] = useState(STEP);
   const ref = useRef<HTMLDivElement>(null);
   const left = items.length - shown;
   const more = () => {

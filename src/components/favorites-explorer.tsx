@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { categoryGroups, type GroupId } from "@/data/category-groups";
+import { categoryGroups, UNGROUPED, type GroupChoice } from "@/data/category-groups";
 import { countByGroup } from "@/lib/category-counts";
 import type { ViewMode } from "@/lib/deal-filters";
 import {
@@ -53,11 +53,10 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   const search = useMemo(() => createSearch(filters.query, items.map((i) => i.searchText)), [items, filters.query]);
   const results = useMemo(() => filterFavorites(items, filters, search), [items, filters, search]);
   // Cada categoría indica cuántos productos quedarían con la búsqueda actual.
-  const everyGroup = useMemo(() => filterFavorites(items, { ...filters, group: "all" }, search), [items, filters, search]);
-  const counts = useMemo(() => countByGroup(everyGroup), [everyGroup]);
+  const counts = useMemo(() => countByGroup(filterFavorites(items, { ...filters, group: "all" }, search)), [items, filters, search]);
 
   const set = <K extends keyof FavoriteFilterState>(key: K, value: FavoriteFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
-  const showGroup = (id: GroupId) => {
+  const showGroup = (id: GroupChoice) => {
     set("group", id);
     // El botón pulsado desaparece: sin esto, quien usa el teclado volvería al principio de la página.
     ref.current?.focus({ preventScroll: true });
@@ -80,12 +79,22 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
     );
   }
 
+  const preview = (list: ExplorerFavorite[], id: GroupChoice, name: string) => (
+    <>
+      <ProductGrid items={list.slice(0, PREVIEW).map(favoriteListing)} view={view} showCategory={false} />
+      {list.length > PREVIEW && (
+        <button type="button" onClick={() => showGroup(id)} className={buttonClass({ variant: "outline", className: "mx-auto mt-5 flex" })}>
+          Ver los {list.length} de {name}
+        </button>
+      )}
+    </>
+  );
   const ungrouped = results.filter((r) => r.groupId === null);
 
   return (
     <div ref={ref} tabIndex={-1} className="outline-none">
       <FilterPanel
-        groups={{ value: filters.group, onChange: (v) => set("group", v), counts, total: everyGroup.length }}
+        groups={{ value: filters.group, onChange: (v) => set("group", v), counts }}
         view={view}
         onView={setView}
         resultText={`${results.length} ${results.length === 1 ? "producto" : "productos"}`}
@@ -123,19 +132,14 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
             return list.length ? (
               <section key={g.id} id={g.id}>
                 <SectionTitle title={g.name} count={list.length} icon={<GroupIcon id={g.id} size={20} className={groupTone[g.id].text} />} />
-                <ProductGrid items={list.slice(0, PREVIEW).map(favoriteListing)} view={view} showCategory={false} />
-                {list.length > PREVIEW && (
-                  <button type="button" onClick={() => showGroup(g.id)} className={buttonClass({ variant: "outline", className: "mx-auto mt-5 flex" })}>
-                    Ver los {list.length} de {g.name}
-                  </button>
-                )}
+                {preview(list, g.id, g.name)}
               </section>
             ) : null;
           })}
           {ungrouped.length > 0 && (
             <section>
               <SectionTitle title="Otros" count={ungrouped.length} />
-              <LimitedGrid items={ungrouped.map(favoriteListing)} first={PREVIEW} view={view} showCategory />
+              {preview(ungrouped, UNGROUPED, "Otros")}
             </section>
           )}
         </div>

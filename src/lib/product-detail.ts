@@ -1,6 +1,7 @@
 import { groupOf } from "@/data/category-groups";
 import { getAmazonItems } from "./amazon-api";
 import { getCatalog } from "./catalog/public";
+import { normalize } from "./format";
 import { dealListing, favoriteListing, type ProductListing } from "./listing";
 import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
 import type { Category, DealPricing, PublicProduct } from "./types";
@@ -39,18 +40,21 @@ export interface ProductDetail {
   related: FavoriteEntry[];
 }
 
+const nameWords = (name: string) => [...new Set(normalize(name).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3))];
+
 /**
- * Favoritos de la misma categoría, primero los de la misma marca y después los que
- * comparten más palabras clave. Sin relación de categoría no se propone nada.
+ * Favoritos de la misma categoría, primero los de la misma marca y después los que más se
+ * parecen en nombre y palabras clave. Un producto de «Otros» se compara con toda la lista:
+ * quien llega a su ficha desde Telegram también tiene por dónde seguir.
  */
 export function relatedFavorites(product: PublicProduct, favorites: FavoriteEntry[], limit = 3): FavoriteEntry[] {
   const group = groupOf(product.categoryId);
-  if (!group) return [];
   const keywords = new Set(product.keywords);
+  const name = new Set(nameWords(product.name));
   const score = (f: FavoriteEntry) =>
-    (product.brand && f.product.brand === product.brand ? 100 : 0) + (f.product.categoryId === product.categoryId ? 10 : 0) + f.product.keywords.filter((k) => keywords.has(k)).length;
+    (product.brand && f.product.brand === product.brand ? 100 : 0) + (f.product.categoryId === product.categoryId ? 10 : 0) + f.product.keywords.filter((k) => keywords.has(k)).length + 3 * nameWords(f.product.name).filter((w) => name.has(w)).length;
   return favorites
-    .filter((f) => f.productId !== product.id && groupOf(f.product.categoryId) === group)
+    .filter((f) => f.productId !== product.id && (!group || groupOf(f.product.categoryId) === group))
     .sort((a, b) => score(b) - score(a) || a.sortOrder - b.sortOrder)
     .slice(0, limit);
 }

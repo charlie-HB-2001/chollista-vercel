@@ -24,6 +24,14 @@ it("una categoría larga se enseña por partes", () => {
   expect(html).toContain("de 252 que quedan");
 });
 
+it("«Otros» tiene su filtro cuando hay productos sin categoría propia", () => {
+  const other: typeof many = many.map((f) => ({ ...f, groupId: null, categoryId: "otros" }));
+  const html = (urlQuery: string, items = other) => renderToStaticMarkup(<FavoritesExplorer items={items} urlQuery={urlQuery} />);
+  expect(html("")).toContain("Ver los 300 de Otros");
+  expect(cards(html("categoria=otros"))).toBe(48);
+  expect(html("", many)).not.toContain("Otros");
+});
+
 it("el texto repetido de Telegram no cuenta para buscar, y el de los elegidos sí", () => {
   expect(many[0].searchText).not.toContain("telegram");
   expect(withFavoriteFilterFields({ ...base, origin: undefined, product: { ...base.product, description: "Con radar trasero" } }).searchText).toContain("radar");

@@ -60,9 +60,15 @@ test("una categoría larga se amplía desde Favoritos sin perder el sitio con el
   await more.press("Enter");
   await expect(page).toHaveURL(/categoria=hogar/);
   await expect(page.getByText(`${total} productos`, { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Hogar/ })).toBeInViewport();
   // El foco se queda en el listado: el siguiente tabulador entra en sus filtros.
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => document.activeElement?.closest("main") !== null)).toBe(true);
+});
+
+test("la categoría elegida queda a la vista aunque la fila se desplace", async ({ page }) => {
+  await page.goto("/favoritos?categoria=ninos-familia");
+  await expect(page.getByRole("group", { name: "Filtrar por categoría" }).getByRole("button", { pressed: true })).toBeInViewport({ ratio: 1 });
 });
 
 test("una errata enseña lo más parecido y lo dice", async ({ page }) => {

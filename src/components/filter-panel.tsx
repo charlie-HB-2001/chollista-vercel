@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
-import { categoryGroups, type GroupId } from "@/data/category-groups";
+import { categoryGroups, UNGROUPED, type GroupChoice } from "@/data/category-groups";
+import type { GroupCounts } from "@/lib/category-counts";
 import type { ViewMode } from "@/lib/deal-filters";
 import { buttonClass, iconButtonClass } from "./button";
-import { GroupIcon, groupTone } from "./category-icon";
+import { CategoryIcon, GroupIcon, groupTone } from "./category-icon";
 import { Modal } from "./modal";
 
 export function FilterChip({ active, onClick, children, count, icon }: { active: boolean; onClick: () => void; children: React.ReactNode; count: number; icon?: React.ReactNode }) {
@@ -140,9 +141,18 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
   );
 }
 
-function GroupChips({ value, onChange, counts, total }: NonNullable<FilterPanelProps["groups"]>) {
+function GroupChips({ value, onChange, counts }: NonNullable<FilterPanelProps["groups"]>) {
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const ungrouped = counts[UNGROUPED] ?? 0;
+  const ref = useRef<HTMLDivElement>(null);
+  // En móvil la fila se desplaza: la categoría elegida tiene que quedar a la vista.
+  useEffect(() => {
+    const row = ref.current;
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && chip) row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+  }, [value]);
   return (
-    <div role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
+    <div ref={ref} role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
       <FilterChip active={value === "all"} onClick={() => onChange("all")} count={total}>
         Todas
       </FilterChip>
@@ -151,13 +161,18 @@ function GroupChips({ value, onChange, counts, total }: NonNullable<FilterPanelP
           {g.name}
         </FilterChip>
       ))}
+      {(ungrouped > 0 || value === UNGROUPED) && (
+        <FilterChip active={value === UNGROUPED} onClick={() => onChange(UNGROUPED)} count={ungrouped} icon={<CategoryIcon id="otros" size={16} />}>
+          Otros
+        </FilterChip>
+      )}
     </div>
   );
 }
 
 interface FilterPanelProps {
-  /** Filtro por categoría; `total` incluye los productos sin categoría propia. No lo llevan las páginas de una sola categoría. */
-  groups?: { value: GroupId | "all"; onChange: (v: GroupId | "all") => void; counts: Partial<Record<GroupId, number>>; total: number };
+  /** Filtro por categoría. No lo llevan las páginas de una sola categoría. */
+  groups?: { value: GroupChoice; onChange: (v: GroupChoice) => void; counts: GroupCounts };
   view: ViewMode;
   onView: (v: ViewMode) => void;
   /** Texto del recuento, p. ej. «43 productos». */

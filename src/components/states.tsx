@@ -54,13 +54,13 @@ export function LoadingState({ cards = 8 }: { cards?: number }) {
 }
 
 /** Página inexistente de la web pública. */
-export function NotFoundState() {
+export function NotFoundState({ title = "Esta página no existe", text = "Puede que el enlace haya cambiado. Prueba desde Favoritos o Chollos." }: { title?: string; text?: string }) {
   return (
     <div className="py-10">
       <EmptyState
         titleAs="h1"
-        title="Esta página no existe"
-        text="Puede que el enlace haya cambiado. Prueba desde Favoritos o Chollos."
+        title={title}
+        text={text}
         action={
           <div className="flex gap-2">
             <Link href="/favoritos" className={buttonClass()}>Favoritos</Link>

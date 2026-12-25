@@ -14,6 +14,18 @@ import { linkedAsins, suggestProducts } from "@/lib/telegram/suggest";
 type Prev = ActionState | null;
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
 
+/** Un producto, su Favorito y sus chollos cambian juntos de categoría. El que ya tuviera otra distinta la conserva. */
+async function moveCategory(db: Db, productId: string, from: string, to: string): Promise<ActionState | null> {
+  if (from === to) return null;
+  const results = await Promise.all([
+    db.from("products").update({ category_id: to }).eq("id", productId).eq("category_id", from),
+    db.from("favorites").update({ category_id: to }).eq("product_id", productId).eq("category_id", from),
+    db.from("deals").update({ category_id: to }).eq("product_id", productId).eq("category_id", from),
+  ]);
+  const failure = results.find((r) => r.error)?.error;
+  return failure ? explain(failure) : null;
+}
+
 // ---------- Productos ----------
 
 export async function createProduct(_: Prev, form: FormData): Promise<ActionState> {
@@ -47,7 +59,11 @@ export async function updateProduct(_: Prev, form: FormData): Promise<ActionStat
     const values = readProduct(f, await categoryIds(db));
     const status = f.oneOf("status", ["active", "pending_review", "unavailable", "archived", "rejected"]);
     if (!f.valid) return invalid(f);
-    return written(await db.from("products").update({ ...values, status }).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Producto guardado.");
+    const before = await db.from("products").select("category_id").eq("id", id).maybeSingle();
+    if (before.error) return explain(before.error);
+    const saved = written(await db.from("products").update({ ...values, status }).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Producto guardado.");
+    if (!saved.ok || !before.data) return saved;
+    return (await moveCategory(db, id, before.data.category_id, values.category_id)) ?? saved;
   });
 }
 
@@ -150,7 +166,11 @@ export async function updateFavorite(_: Prev, form: FormData): Promise<ActionSta
       sort_order: f.integer("sort_order", { min: 0, max: 9999 }),
     };
     if (!f.valid) return invalid(f);
-    return written(await db.from("favorites").update(values).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Favorito guardado.");
+    const before = await db.from("favorites").select("product_id, category_id").eq("id", id).maybeSingle();
+    if (before.error) return explain(before.error);
+    const saved = written(await db.from("favorites").update(values).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Favorito guardado.");
+    if (!saved.ok || !before.data) return saved;
+    return (await moveCategory(db, before.data.product_id, before.data.category_id, values.category_id)) ?? saved;
   });
 }
 

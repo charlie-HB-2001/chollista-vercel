@@ -26,7 +26,7 @@ export default async function FavoritePage({ params }: PageProps<"/admin/favorit
           <ActionForm action={updateFavorite} hidden={version}>
             <TextArea name="editorial_note" label="Nota propia" hint="Por qué lo recomendamos. Sin enlaces, máximo 400 caracteres." defaultValue={x.editorial_note ?? ""} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField name="category_id" label="Categoría" options={categories} defaultValue={x.category_id} />
+              <SelectField name="category_id" label="Categoría" options={categories} defaultValue={x.category_id} hint="Cambia también en su ficha." />
               <TextField name="sort_order" label="Orden" inputMode="numeric" defaultValue={x.sort_order} hint="Los números menores salen antes." />
             </div>
             <CheckField name="featured" label="Puede salir en la portada" defaultChecked={x.featured} />

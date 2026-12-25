@@ -1,4 +1,4 @@
-import { groupById, type GroupId } from "@/data/category-groups";
+import { groupById, inGroup, UNGROUPED, type GroupChoice, type GroupId } from "@/data/category-groups";
 import { normalize } from "./format";
 import { createSearch } from "./search";
 import type { DealPricing } from "./types";
@@ -12,7 +12,7 @@ export type ViewMode = "grid" | "list";
 
 export interface DealFilterState {
   query: string;
-  group: GroupId | "all";
+  group: GroupChoice;
   sort: SortKey;
   discount: DiscountKey;
   price: PriceKey;
@@ -79,7 +79,7 @@ export function filterDeals<T extends FilterableDeal>(items: T[], f: DealFilterS
   const minDiscount = f.discount === "all" ? null : Number(f.discount);
 
   const out = items.filter((d) => {
-    if (f.group !== "all" && d.groupId !== f.group) return false;
+    if (!inGroup(d.groupId, f.group)) return false;
     if (minDiscount !== null && (d.discountPercent ?? -1) < minDiscount) return false;
     if (!inPriceRange(d.price, f.price)) return false;
     if (f.status !== "all" && d.priceState !== f.status) return false;
@@ -135,8 +135,9 @@ export function applicableFilters(f: DealFilterState, can: FilterAvailability): 
 
 const oneOf = <T extends string>(options: { value: T }[], value: string | null, fallback: T): T => options.find((o) => o.value === value)?.value ?? fallback;
 
-export function groupFromParams(params: URLSearchParams): GroupId | "all" {
+export function groupFromParams(params: URLSearchParams): GroupChoice {
   const group = params.get("categoria");
+  if (group === UNGROUPED) return group;
   return group && Object.hasOwn(groupById, group) ? (group as GroupId) : "all";
 }
 
