@@ -6,6 +6,7 @@ import "server-only";
 import postgres from "postgres";
 import type { Product } from "../types";
 import type { GroupOutcome, GroupProduct } from "./group";
+import type { ReplyTarget } from "./replies";
 import type { BotMembership, ChannelPost, GroupMessage, GroupMove } from "./update";
 
 export type IngestResult = "recorded" | "updated" | "unchanged" | "outdated" | "duplicate" | "unauthorized";
@@ -21,6 +22,14 @@ export interface ClaimedPost {
 
 export type ReviewProduct = Pick<Product, "id" | "asin" | "status" | "linkStatus">;
 
+export interface ChannelResult {
+  outcome: "published" | "existing" | "needs_name" | "blocked" | "limit" | "outdated" | "manual";
+  slug: string | null;
+  name: string | null;
+  /** Mensaje al que hay que contestar; null si el canal no quiere respuestas. */
+  replyTo: ReplyTarget | null;
+}
+
 export interface Queue {
   /** Lanza un error si no se puede conectar o si faltan funciones o permisos. No escribe nada. */
   check(): Promise<void>;
@@ -32,7 +41,9 @@ export interface Queue {
   retry(post: ClaimedPost, error: string): Promise<void>;
   /** Descarta el mensaje: no da nada que publicar. */
   skip(post: ClaimedPost, reasons: string[]): Promise<void>;
-  publishChannelProduct(post: ClaimedPost, p: GroupProduct): Promise<"published" | "existing" | "needs_name" | "blocked" | "limit" | "outdated" | "manual">;
+  publishChannelProduct(post: ClaimedPost, p: GroupProduct): Promise<ChannelResult>;
+  /** Anota un fallo donde el propietario lo ve: Automatizaciones, en el panel. */
+  logError(message: string): Promise<void>;
   moveGroup(m: GroupMove): Promise<void>;
   groupIsActive(chatId: number): Promise<boolean>;
   publishGroupProduct(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
@@ -86,8 +97,13 @@ export function openQueue(databaseUrl: string): Queue {
     },
     async publishChannelProduct(post, p) {
       const [row] = await sql`
-        select public.publish_channel_product(${post.id}::uuid, ${post.revision}::int, ${p.asin}, ${p.name}::text, ${p.slug}::text, ${p.categoryId}) as outcome`;
-      return row.outcome;
+        select outcome, product_slug, product_name, chat_id, message_id
+        from public.publish_channel_product(${post.id}::uuid, ${post.revision}::int, ${p.asin}, ${p.name}::text, ${p.slug}::text, ${p.categoryId})`;
+      const replyTo = row.chat_id === null ? null : { chatId: Number(row.chat_id), messageId: Number(row.message_id) };
+      return { outcome: row.outcome, slug: row.product_slug, name: row.product_name, replyTo };
+    },
+    async logError(message) {
+      await sql`select public.log_automation('telegram', 'error', ${message})`;
     },
     async moveGroup(m) {
       await sql`select public.move_bot_group(${m.from}::bigint, ${m.to}::bigint)`;

@@ -5,7 +5,8 @@ import { site } from "../site";
 import { telegramConfig, WEBHOOK_PATH } from "./config";
 import { databaseUrlProblem, explainDatabaseError, projectRef } from "./diagnosis";
 import { openQueue } from "./queue";
-import { ALLOWED_UPDATES, type GroupMessage } from "./update";
+import type { ReplyTarget } from "./replies";
+import { ALLOWED_UPDATES } from "./update";
 
 export const webhookUrl = () => `${site.url}${WEBHOOK_PATH}`;
 
@@ -29,17 +30,17 @@ async function call<T>(token: string, method: string, body?: object): Promise<Ap
   }
 }
 
-/** Contesta a un mensaje de un grupo. Si Telegram falla no se repite: el producto ya está publicado. */
-export async function replyInGroup(m: GroupMessage, text: string, ask = false): Promise<void> {
+/** Contesta a un mensaje. Si Telegram falla no se repite, porque el producto ya está publicado: devuelve el motivo. */
+export async function sendReply(to: ReplyTarget, text: string, ask = false): Promise<string | null> {
   const { botToken } = telegramConfig();
-  if (!botToken) return;
+  if (!botToken) return "Falta la clave del bot en Vercel";
   const result = await call(botToken, "sendMessage", {
-    chat_id: m.chatId,
+    chat_id: to.chatId,
     text,
-    reply_parameters: { message_id: m.messageId, allow_sending_without_reply: true },
+    reply_parameters: { message_id: to.messageId, allow_sending_without_reply: true },
     ...(ask && { reply_markup: { force_reply: true, selective: true, input_field_placeholder: "Nombre del producto" } }),
   });
-  if (!result.ok) console.error(`[telegram] No se ha podido contestar en un grupo: ${result.description}`);
+  return result.ok ? null : result.description;
 }
 
 /** Por qué no se pueden guardar los mensajes; null si la base de datos está lista. */

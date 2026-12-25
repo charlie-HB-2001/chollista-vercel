@@ -80,6 +80,12 @@ export function productName(urls: string[], text: string): NamedProduct {
   return { ok: true, name: check?.ok ? check.name : nameInText(text) };
 }
 
+/** Dirección de una ficha con el nombre puesto igual que lo pone Amazon, para que siga el mismo camino que las demás. */
+export function namedPage(asin: string, rawName: string): string {
+  const check = checkName(rawName);
+  return `https://www.amazon.es/${check.ok ? `${encodeURIComponent(check.name.replace(/[\s/]+/g, "-"))}/` : ""}dp/${asin}`;
+}
+
 /** Lleva el ASIN, así que nunca choca con la dirección de otro producto. */
 export const productSlug = (name: string | null, asin: string): string | null => name && `${slugify(name).slice(0, 60).replace(/-+$/, "")}-${asin.toLowerCase()}`;
 

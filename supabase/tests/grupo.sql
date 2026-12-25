@@ -84,16 +84,20 @@ insert into sources (id, external_chat_id, creator_id, status, authorized_at) va
 insert into source_posts (id, source_id, message_id, text, status, last_event_at, last_update_id) select ('40000000-0000-0000-0000-00000000000' || n)::uuid, '30000000-0000-0000-0000-000000000001', n, 'x', 'processing', now(), n from generate_series(1, 4) n;
 update products set created_at = now() - interval '2 days';
 create function pg_temp.post(n int, asin text, name text default 'Cafetera de prueba', revision int default 1) returns text language sql as $$
-  select publish_channel_product(('40000000-0000-0000-0000-00000000000' || n)::uuid, revision, asin, name, 'cafetera-' || lower(asin), 'otros');
+  select outcome || coalesce(':' || chat_id || ':' || message_id, '') from publish_channel_product(('40000000-0000-0000-0000-00000000000' || n)::uuid, revision, asin, name, 'cafetera-' || lower(asin), 'otros');
 $$;
 set role chollista_automation;
 select pg_temp.equal('mensaje editado', pg_temp.post(1, 'D000000001', revision => 2), 'outdated');
-select pg_temp.equal('publica', pg_temp.post(1, 'D000000001'), 'published');
+select pg_temp.equal('publica', pg_temp.post(1, 'D000000001'), 'published:-9:1');
 select pg_temp.equal('una sola vez', pg_temp.post(1, 'D000000001'), 'outdated');
-select pg_temp.equal('sin nombre', pg_temp.post(2, 'D000000002', null), 'needs_name');
+select pg_temp.equal('sin nombre', pg_temp.post(2, 'D000000002', null), 'needs_name:-9:2');
 select pg_temp.equal('descarta', skip_source_post('40000000-0000-0000-0000-000000000003', 1, '{sin_enlace}'), true);
 reset role;
 select pg_temp.equal('estados', (select string_agg(status::text, ' ' order by message_id) from source_posts), 'processed processing ignored processing');
 select pg_temp.equal('señalado como de canal', (select origin from favorites f join products p on p.id = f.product_id where p.asin = 'D000000001'), 'channel');
+update source_posts set status = 'processing', revision = 2 where message_id = 1;
+select pg_temp.equal('una edición no repite la respuesta', pg_temp.post(1, 'D000000001', revision => 2), 'existing');
+update sources set replies = false where external_chat_id = -9;
+select pg_temp.equal('sin respuestas', pg_temp.post(2, 'D000000001'), 'existing');
 update sources set auto_publish = false where external_chat_id = -9;
 select pg_temp.equal('con revisión no publica', pg_temp.post(4, 'D000000004'), 'manual');

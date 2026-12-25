@@ -5,7 +5,7 @@ Lo que llega por Telegram se publica solo, con filtros en lugar de revisión. Lo
 | De dónde viene | Dónde se publica | Etiqueta |
 |---|---|---|
 | Alguien del **grupo** envía un enlace de Amazon | Favoritos. El bot contesta con la ficha | Propuesto por nuestros usuarios |
-| Un mensaje de un **canal** autorizado | Favoritos. El bot no escribe en los canales | Visto en Telegram |
+| Un mensaje de un **canal** autorizado | Favoritos. El bot contesta en el canal con la ficha | Visto en Telegram |
 | Producto de un canal que **Amazon tiene rebajado** al menos un 10 % | Además, en Chollos, mientras dure la rebaja | — |
 
 Lo que propone el grupo no pasa nunca a Chollos.
@@ -29,6 +29,8 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 | Menos de 40 productos nuevos en 24 horas, entre todos | Pide probar mañana | Queda en la cola |
 
 La cola de revisión es opcional: guarda lo que se podría completar a mano. Para exigir revisión en un canal, desmarcar «Publicar solo, sin revisión» en `/admin/fuentes`.
+
+En un canal el bot solo escribe dos cosas: la ficha del producto o, si falta el nombre, la pregunta. Necesita ser administrador **con permiso para publicar mensajes**, y lo leen todos los suscriptores. Para que solo lea, desmarcar «Contestar en el canal» en `/admin/fuentes`. Si no puede contestar, el motivo sale en `/admin/automatizaciones`.
 
 Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario, en `supabase/migrations/0007_grupo.sql`.
 

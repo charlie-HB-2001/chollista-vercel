@@ -628,6 +628,7 @@ export type Database = {
           kind: string;
           last_event_at: string | null;
           platform: string;
+          replies: boolean;
           status: Database["public"]["Enums"]["source_status"];
         };
         ComputedFields: never;
@@ -642,6 +643,7 @@ export type Database = {
           kind?: string;
           last_event_at?: string | null;
           platform?: string;
+          replies?: boolean;
           status?: Database["public"]["Enums"]["source_status"];
         };
         Update: {
@@ -655,6 +657,7 @@ export type Database = {
           kind?: string;
           last_event_at?: string | null;
           platform?: string;
+          replies?: boolean;
           status?: Database["public"]["Enums"]["source_status"];
         };
         Relationships: [

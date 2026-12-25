@@ -15,6 +15,13 @@ describe("lectura de avisos de Telegram", () => {
     expect(result).toEqual({ kind: "post", updateId: 1, chatId: chat.id, messageId: 7, sentAt: "2026-12-20T20:53:20.000Z", text: url, links: [url], forwarded: false });
   });
 
+  it("en un canal, contestar a la pregunta del bot da nombre al producto", () => {
+    const answer = (text: string) => post({ text, entities: undefined, reply_to_message: { text: "¿Qué producto es? (ref. B07XLML2YS)" } }).links;
+    expect(answer("Botella azul")).toEqual(["https://www.amazon.es/Botella-azul/dp/B07XLML2YS"]);
+    expect(answer("¿Cuál?")).toEqual(["https://www.amazon.es/dp/B07XLML2YS"]);
+    expect(post({ text: "Hola", entities: undefined, reply_to_message: { text: "Otra cosa" } }).links).toEqual([]);
+  });
+
   it("usa la fecha de edición en las ediciones", () => {
     const result = parseTelegramUpdate({ update_id: 2, edited_channel_post: message({ edit_date: 1797800060 }) });
     expect(result).toMatchObject({ kind: "edit", messageId: 7, sentAt: "2026-12-20T20:54:20.000Z" });

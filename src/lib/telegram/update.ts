@@ -5,6 +5,9 @@
  * Un aviso llega de fuera, así que se valida campo a campo y solo se conserva lo
  * necesario. No se guarda la firma del autor ni ningún otro dato de personas.
  */
+import { namedPage } from "./group-rules";
+import { askedProduct } from "./replies";
+
 export interface ChannelPost {
   kind: "post" | "edit";
   updateId: number;
@@ -134,6 +137,11 @@ export function parseTelegramUpdate(input: unknown, botId: number | null = null)
   const sentAt = isoDate(integer(edit ? edit.edit_date : message?.date) ?? 0);
   if (!message || messageId === null || sentAt === null) return ignored;
   const text = (string(message.text) || string(message.caption)).slice(0, MAX_TEXT);
+  // Con el texto original: las posiciones de los enlaces cuentan todos los caracteres.
+  const links = findLinks(message, text);
+  // En un canal solo escriben sus administradores: contestar a una pregunta del bot da nombre al producto.
+  const asked = askedProduct(string(object(message.reply_to_message)?.text));
+  if (asked && links.length === 0) links.push(namedPage(asked, text));
   return {
     kind: edit ? "edit" : "post",
     updateId,
@@ -141,8 +149,7 @@ export function parseTelegramUpdate(input: unknown, botId: number | null = null)
     messageId,
     sentAt,
     text: withoutNull(text),
-    // Con el texto original: las posiciones de los enlaces cuentan todos los caracteres.
-    links: findLinks(message, text),
+    links,
     forwarded: object(message.forward_origin) !== null,
   };
 }

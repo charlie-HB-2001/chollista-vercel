@@ -1,10 +1,11 @@
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/public";
-import { replyInGroup } from "@/lib/telegram/bot";
+import { sendReply } from "@/lib/telegram/bot";
 import { telegramConfig } from "@/lib/telegram/config";
 import { processPending } from "@/lib/telegram/process";
 import { openQueue, type Queue } from "@/lib/telegram/queue";
+import type { Reply } from "@/lib/telegram/replies";
 import { receiveUpdate } from "@/lib/telegram/webhook";
 
 let queue: Queue | null = null;
@@ -15,13 +16,21 @@ const refreshCatalog = () => revalidateTag(CATALOG_TAG, { expire: 0 });
 export async function POST(request: Request): Promise<Response> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   if (!webhookSecret || !databaseUrl) return new Response(null, { status: 404 });
+  const getQueue = () => (queue ??= openQueue(databaseUrl));
+  const reply: Reply = async (to, text, ask) => {
+    const problem = await sendReply(to, text, ask);
+    if (!problem) return;
+    console.error(`[telegram] No se ha podido contestar: ${problem}`);
+    // Que no se pueda anotar tampoco debe hacer que Telegram repita el aviso.
+    await getQueue().logError(`El bot no ha podido contestar: ${problem}`).catch(() => {});
+  };
   return receiveUpdate(request, {
     secret: webhookSecret,
-    queue: () => (queue ??= openQueue(databaseUrl)),
+    queue: getQueue,
     onPending: (q) =>
       after(async () => {
         try {
-          if (await processPending(q)) refreshCatalog();
+          await processPending(q, { reply, onPublished: refreshCatalog });
         } catch (e) {
           // El mensaje ya está guardado: se analizará con el siguiente aviso.
           console.error(`[telegram] Análisis pendiente: ${e instanceof Error ? e.message : "error desconocido"}`);
@@ -30,6 +39,6 @@ export async function POST(request: Request): Promise<Response> {
     onRetired: refreshCatalog,
     onPublished: refreshCatalog,
     botId: Number.parseInt(botToken ?? "", 10) || null,
-    replyInGroup,
+    reply,
   });
 }

@@ -4,9 +4,9 @@
  *
  * No se guarda quién escribe ni qué dice. Lo que no lleva un enlace de Amazon se descarta sin mirar.
  */
-import { productPath, site } from "../site";
 import { checkName, guessCategory, productName, productSlug } from "./group-rules";
-import { isShortLink, linkedProducts } from "./short-links";
+import { askedProduct, askName, badName, productReply, type Reply } from "./replies";
+import { isAmazonHost, isShortLink, linkedProducts } from "./short-links";
 import type { GroupMessage } from "./update";
 
 export type GroupOutcome = "published" | "existing" | "needs_name" | "blocked" | "limit" | "duplicate" | "unauthorized";
@@ -21,15 +21,10 @@ export interface GroupProduct {
 export interface GroupDeps {
   active(chatId: number): Promise<boolean>;
   publish(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
-  /** Contesta al mensaje. `ask` abre en Telegram el cuadro para responder. */
-  reply(m: GroupMessage, text: string, ask?: boolean): Promise<void>;
+  reply: Reply;
   /** Hay un producto nuevo: la web tiene que enseñarlo antes de enviar su enlace. */
   onPublished(): void;
 }
-
-const REF = /\(ref\. ([A-Z0-9]{10})\)\s*$/;
-const askName = (asin: string) => `¿Qué producto es? Responde a este mensaje con su nombre, por ejemplo «Botella térmica de acero de 1 litro», y lo añado a Chollista. (ref. ${asin})`;
-const badName = (asin: string) => `Ese nombre no me vale. Responde a este mensaje solo con el nombre del producto: al menos dos palabras, sin precios, enlaces ni preguntas. (ref. ${asin})`;
 
 const TEXT = {
   topic: "Ese tipo de producto no se publica en Chollista.",
@@ -39,13 +34,12 @@ const TEXT = {
   several: "Envía los productos de uno en uno, cada enlace en su mensaje.",
 };
 
-const isAmazonHost = (link: string) => URL.canParse(link) && /(^|\.)amazon\.[a-z.]{2,6}$/.test(new URL(link).hostname);
 /** bit.ly sirve para cualquier web: solo interesa si acaba en Amazon. */
 const isGenericShort = (link: string) => new URL(link).hostname === "bit.ly";
 
 export async function handleGroupMessage(m: GroupMessage, deps: GroupDeps): Promise<void> {
   const links = m.links.filter((l) => isAmazonHost(l) || isShortLink(l));
-  const askedFor = links.length === 0 && m.replyToBot ? REF.exec(m.replyToBot)?.[1] : undefined;
+  const askedFor = links.length === 0 && m.replyToBot ? askedProduct(m.replyToBot) : null;
   if (links.length === 0 && !askedFor) return;
   if (!(await deps.active(m.chatId))) return;
 
@@ -75,10 +69,7 @@ export async function handleGroupMessage(m: GroupMessage, deps: GroupDeps): Prom
     case "published":
     case "existing":
       if (result.outcome === "published") deps.onPublished();
-      return deps.reply(
-        m,
-        `${result.outcome === "published" ? "Ya está en Chollista" : "Lo tenemos en Chollista"}: ${result.name}\n${site.url}${productPath({ slug: result.slug! })}\n\nEl botón de la ficha lleva a Amazon con nuestro enlace de afiliado: si compras, recibimos una comisión y tú pagas lo mismo.`,
-      );
+      return deps.reply(m, productReply(result.outcome === "published", result.name!, result.slug!));
     case "needs_name":
       return deps.reply(m, askedFor ? badName(asin) : askName(asin), true);
     case "blocked":

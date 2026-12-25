@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { explainDatabaseError } from "./diagnosis";
-import { handleGroupMessage, type GroupDeps } from "./group";
+import { handleGroupMessage } from "./group";
 import type { Queue } from "./queue";
+import type { Reply } from "./replies";
 import { parseTelegramUpdate } from "./update";
 
 const MAX_BODY = 256 * 1024;
@@ -35,7 +36,7 @@ export interface WebhookDeps {
   botId: number | null;
   /** Un grupo ha publicado un producto. */
   onPublished: () => void;
-  replyInGroup: GroupDeps["reply"];
+  reply: Reply;
 }
 
 /**
@@ -71,7 +72,7 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
       await handleGroupMessage(update, {
         active: (id) => queue.groupIsActive(id),
         publish: (m, p) => queue.publishGroupProduct(m, p),
-        reply: deps.replyInGroup,
+        reply: deps.reply,
         onPublished: deps.onPublished,
       });
       return reply(200);

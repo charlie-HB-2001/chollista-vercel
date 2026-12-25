@@ -22,6 +22,9 @@ function shortUrl(raw: string): URL | null {
   return url;
 }
 
+/** Cualquier página de Amazon, también de otros países. */
+export const isAmazonHost = (raw: string): boolean => URL.canParse(raw) && /(^|\.)amazon\.[a-z.]{2,6}$/.test(new URL(raw).hostname);
+
 export const isShortLink = (raw: string): boolean => shortUrl(raw) !== null;
 
 const asinOf = (raw: string): string | null => {

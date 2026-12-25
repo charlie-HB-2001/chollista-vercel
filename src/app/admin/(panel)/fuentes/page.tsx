@@ -97,7 +97,12 @@ export default async function SourcesPage() {
                       {s.kind === "channel" && <SelectField name="creator_id" label="Creador" placeholder="Sin asignar" options={creators.map((c) => ({ value: c.id, label: c.name }))} defaultValue={s.creator_id ?? ""} />}
                       <SelectField name="status" label="Estado" options={Object.entries(sourceStatus).map(([value, { label }]) => ({ value, label }))} defaultValue={s.status} />
                     </div>
-                    {s.kind === "channel" && <CheckField name="auto_publish" label="Publicar solo, sin revisión" defaultChecked={s.auto_publish} />}
+                    {s.kind === "channel" && (
+                      <div>
+                        <CheckField name="auto_publish" label="Publicar solo, sin revisión" defaultChecked={s.auto_publish} />
+                        <CheckField name="replies" label="Contestar en el canal con la ficha (el bot necesita permiso para publicar mensajes)" defaultChecked={s.replies} />
+                      </div>
+                    )}
                     <p className="text-caption text-muted">
                       {s.kind === "group"
                         ? `Grupo ${s.external_chat_id}. Los productos que se piden se publican sin revisión, si pasan los filtros. Para retirar uno, archívalo en Productos: el grupo no podrá volver a publicarlo.`

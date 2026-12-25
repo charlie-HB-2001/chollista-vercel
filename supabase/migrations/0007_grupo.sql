@@ -14,6 +14,8 @@ alter table public.sources
 -- Los canales publican solos salvo que el propietario lo desactive en el panel.
 alter table public.sources alter column auto_publish set default true;
 update public.sources set auto_publish = true;
+-- El bot contesta en el propio canal con la ficha. Se puede desactivar canal a canal.
+alter table public.sources add column replies boolean not null default true;
 
 -- Quién ha propuesto un favorito. La web lo señala si no es de la selección propia.
 alter table public.favorites add column origin text not null default 'editorial' check (origin in ('editorial', 'users', 'channel'));
@@ -119,21 +121,28 @@ end;
 $$;
 
 -- El producto de un mensaje de un canal. Si se publica, el mensaje sale de la cola.
--- Puede devolver además outdated (el mensaje ha cambiado) y manual (el canal exige revisión).
-create function public.publish_channel_product(p_id uuid, p_revision int, p_asin text, p_name text, p_slug text, p_category_id text) returns text
-language plpgsql security definer set search_path = '' as $$
+-- El resultado puede ser además outdated (el mensaje ha cambiado) y manual (el canal exige revisión).
+-- chat_id y message_id dicen a qué mensaje contestar; van vacíos si no hay que hacerlo.
+create function public.publish_channel_product(
+  p_id uuid, p_revision int, p_asin text, p_name text, p_slug text, p_category_id text,
+  out outcome text, out product_slug text, out product_name text, out chat_id bigint, out message_id bigint
+) language plpgsql security definer set search_path = '' as $$
 declare
   post public.source_posts;
+  src public.sources;
   result record;
 begin
   select * into post from public.source_posts where id = p_id and revision = p_revision and status = 'processing' for update;
-  if post.id is null then return 'outdated'; end if;
-  if not exists (select 1 from public.sources where id = post.source_id and status = 'active' and kind = 'channel' and auto_publish) then return 'manual'; end if;
+  if post.id is null then outcome := 'outdated'; return; end if;
+  select * into src from public.sources where id = post.source_id;
+  if src.status <> 'active' or src.kind <> 'channel' or not src.auto_publish then outcome := 'manual'; return; end if;
   select * into result from private.publish_favorite(post.source_id, 'channel', p_asin, p_name, p_slug, p_category_id);
   if result.outcome in ('published', 'existing') then
     update public.source_posts set status = 'processed', reasons = '{}', retry_at = null, processed_at = now(), product_id = result.product_id where id = post.id;
   end if;
-  return result.outcome;
+  outcome := result.outcome; product_slug := result.product_slug; product_name := result.product_name;
+  -- Al editar un mensaje no se repite la respuesta, salvo que la edición lo publique.
+  if src.replies and (post.revision = 1 or outcome = 'published') then chat_id := src.external_chat_id; message_id := post.message_id; end if;
 end;
 $$;
 

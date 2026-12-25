@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { processPending } from "@/lib/telegram/process";
-import type { ClaimedPost, Queue } from "@/lib/telegram/queue";
+import type { ChannelResult, ClaimedPost, Queue } from "@/lib/telegram/queue";
 import { receiveUpdate } from "@/lib/telegram/webhook";
 
 vi.mock("server-only", () => ({}));
@@ -9,6 +9,8 @@ vi.mock("server-only", () => ({}));
 const SECRET = "clave-inventada-para-las-pruebas-0123456789";
 const url = "https://www.amazon.es/dp/B07XLML2YS";
 const channelPost = { message_id: 7, chat: { id: -100123, type: "channel", title: "Canal" }, date: 1797800000, text: url, entities: [{ type: "url", offset: 0, length: url.length }] };
+
+const channelResult = (outcome: ChannelResult["outcome"]): ChannelResult => ({ outcome, slug: "botella-b07xlml2ys", name: "Botella", replyTo: { chatId: -100123, messageId: 7 } });
 
 function fakeQueue(extra: Partial<Queue> = {}) {
   return {
@@ -20,7 +22,8 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     sendToReview: vi.fn(async () => {}),
     retry: vi.fn(async () => {}),
     skip: vi.fn(async () => {}),
-    publishChannelProduct: vi.fn(async () => "published" as const),
+    publishChannelProduct: vi.fn(async (): Promise<ChannelResult> => channelResult("published")),
+    logError: vi.fn(async () => {}),
     moveGroup: vi.fn(async () => {}),
     groupIsActive: vi.fn(async () => true),
     publishGroupProduct: vi.fn(async () => ({ outcome: "duplicate" as const, slug: null, name: null })),
@@ -31,14 +34,14 @@ function fakeQueue(extra: Partial<Queue> = {}) {
 function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as string | null, headers = {} as Record<string, string> } = {}) {
   const onPending = vi.fn();
   const onRetired = vi.fn();
-  const replyInGroup = vi.fn(async () => {});
+  const reply = vi.fn(async () => {});
   const onPublished = vi.fn();
   const request = new Request("https://ejemplo.test/api/telegram", {
     method: "POST",
     headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, replyInGroup, botId: 99 }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, replyInGroup, queue }));
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, reply, botId: 99 }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, reply, queue }));
 }
 
 describe("entrada de avisos de Telegram", () => {
@@ -104,7 +107,7 @@ describe("mensajes de un grupo", () => {
     expect(r.status).toBe(200);
     expect(JSON.stringify(publishGroupProduct.mock.calls)).not.toContain("Ana");
     expect(r.onPublished).toHaveBeenCalledOnce();
-    expect(r.replyInGroup).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500, messageId: 7 }), expect.stringContaining("/producto/x-b07xlml2ys"));
+    expect(r.reply).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500, messageId: 7 }), expect.stringContaining("/producto/x-b07xlml2ys"));
     expect(r.queue.ingest).not.toHaveBeenCalled();
   });
 
@@ -118,7 +121,7 @@ describe("mensajes de un grupo", () => {
   it("si la base de datos falla, no contesta y Telegram lo repite", async () => {
     const r = await send({ update_id: 9, message }, { queue: fakeQueue({ publishGroupProduct: async () => { throw new Error("sin conexión"); } }) });
     expect(r.status).toBe(500);
-    expect(r.replyInGroup).not.toHaveBeenCalled();
+    expect(r.reply).not.toHaveBeenCalled();
   });
 });
 
@@ -129,14 +132,18 @@ describe("análisis de los mensajes", () => {
   const named = "https://www.amazon.es/Botella-Termica-Acero/dp/B07XLML2YS";
   const auto = async (post: Partial<ClaimedPost>, extra: Partial<Queue> = {}) => {
     const queue = fakeQueue({ claim: async () => [claimed({ autoPublish: true, ...post })], ...extra });
-    return { queue, published: await processPending(queue) };
+    const reply = vi.fn(async () => {});
+    const onPublished = vi.fn();
+    await processPending(queue, { reply, onPublished });
+    return { queue, reply, onPublished };
   };
 
   it("publica solo, igual con enlace largo que corto", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: `${named}?tag=otra-21` } })));
     for (const link of [named, "https://amzn.to/abc", "https://amzn.eu/d/abc"]) {
-      const { queue, published } = await auto({ text: link, links: [link, "https://t.me/canal"] });
-      expect(published, link).toBe(true);
+      const { queue, reply, onPublished } = await auto({ text: link, links: [link, "https://t.me/canal"] });
+      expect(onPublished).toHaveBeenCalledBefore(reply);
+      expect(reply, link).toHaveBeenCalledWith({ chatId: -100123, messageId: 7 }, expect.stringContaining("/producto/botella-b07xlml2ys"));
       expect(queue.publishChannelProduct).toHaveBeenCalledWith(expect.anything(), { asin: "B07XLML2YS", name: "Botella Termica Acero", slug: "botella-termica-acero-b07xlml2ys", categoryId: "cocina" });
       expect(queue.sendToReview).not.toHaveBeenCalled();
     }
@@ -152,17 +159,19 @@ describe("análisis de los mensajes", () => {
     expect((await auto({ links: [], text: "Buenos días" })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["sin_enlace"]);
     expect((await auto({ text: `AGOTADO ${url}` })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["oferta_terminada"]);
     expect((await auto({ text: `Vaper desechable ${url}` })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["tema_excluido"]);
-    expect((await auto({}, { publishChannelProduct: async () => "blocked" })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["producto_no_activo"]);
-    const noName = await auto({}, { publishChannelProduct: async () => "needs_name" });
+    expect((await auto({}, { publishChannelProduct: async () => channelResult("blocked") })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["producto_no_activo"]);
+    const noName = await auto({}, { publishChannelProduct: async () => channelResult("needs_name") });
     expect(noName.queue.sendToReview).toHaveBeenCalledWith(expect.anything(), "B07XLML2YS", ["producto_sin_nombre"]);
-    expect(noName.published).toBe(false);
+    expect(noName.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("(ref. B07XLML2YS)"));
+    expect((await auto({ text: named, links: [named] }, { publishChannelProduct: async () => ({ ...channelResult("published"), replyTo: null }) })).reply).not.toHaveBeenCalled();
+    expect((await auto({ links: ["https://chollista-vercel.vercel.app/producto/x"] })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["sin_enlace"]);
     expect((await auto({ links: [url, "https://www.amazon.es/dp/B0CPMDY8GL"] })).queue.sendToReview).toHaveBeenCalledWith(expect.anything(), null, ["varios_productos"]);
   });
 
   it("si el canal exige revisión, el mensaje espera en la cola", async () => {
     const products = async () => [{ id: "p", asin: "B07XLML2YS", status: "active" as const, linkStatus: "verified" as const }];
     const queue = fakeQueue({ claim: async () => [claimed()], products });
-    await processPending(queue);
+    await processPending(queue, { reply: vi.fn(), onPublished: vi.fn() });
     expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "B07XLML2YS", ["canal_con_revision_manual", "sin_precio_de_amazon"]);
     expect(queue.publishChannelProduct).not.toHaveBeenCalled();
   });
@@ -171,7 +180,7 @@ describe("análisis de los mensajes", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: `${url}?tag=otra-21` } })));
     const products = vi.fn(async () => [{ id: "p", asin: "B07XLML2YS", status: "active" as const, linkStatus: "verified" as const }]);
     const queue = fakeQueue({ claim: async () => [claimed({ links: ["https://amzn.to/abc"] })], products });
-    await processPending(queue);
+    await processPending(queue, { reply: vi.fn(), onPublished: vi.fn() });
     expect(products).toHaveBeenCalledWith(["B07XLML2YS"]);
     expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ links: ["https://amzn.to/abc"] }), "B07XLML2YS", ["canal_con_revision_manual", "sin_precio_de_amazon"]);
   });
@@ -179,7 +188,7 @@ describe("análisis de los mensajes", () => {
   it("no adivina el producto si el acortador no responde", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("sin red"); }));
     const queue = fakeQueue({ claim: async () => [claimed({ links: ["https://amzn.to/abc"] })] });
-    await processPending(queue);
+    await processPending(queue, { reply: vi.fn(), onPublished: vi.fn() });
     expect(queue.products).not.toHaveBeenCalled();
     expect(queue.sendToReview).toHaveBeenCalledWith(expect.anything(), null, ["canal_con_revision_manual", "enlace_no_reconocido"]);
   });
@@ -187,7 +196,7 @@ describe("análisis de los mensajes", () => {
   it("si uno falla lo deja para luego y sigue con los demás", async () => {
     const products = vi.fn().mockRejectedValueOnce(new Error("sin conexión")).mockResolvedValue([]);
     const queue = fakeQueue({ claim: async () => [claimed(), claimed({ id: "b" })], products });
-    await processPending(queue);
+    await processPending(queue, { reply: vi.fn(), onPublished: vi.fn() });
     expect(queue.retry).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "sin conexión");
     expect(queue.sendToReview).toHaveBeenCalledOnce();
   });
