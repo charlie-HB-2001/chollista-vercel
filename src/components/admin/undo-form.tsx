@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActionForm, SubmitButton, type FormAction } from "./form";
 
 /** Lista de cambios con casillas para deshacer varios. El botón solo sale cuando hay alguno marcado. */
 export function UndoForm({ action, children }: { action: FormAction; children: React.ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
   const [marked, setMarked] = useState(0);
   const count = (form: HTMLFormElement | null) => setMarked(form?.querySelectorAll('input[name="entry"]:checked').length ?? 0);
   return (
-    <div onChange={(e) => count((e.target as HTMLInputElement).form)}>
+    <div ref={root} tabIndex={-1} aria-label="Cambios" role="group" onChange={(e) => count((e.target as HTMLInputElement).form)}>
       <ActionForm
         label="Deshacer cambios"
         className="flex flex-col gap-3"
@@ -17,6 +18,7 @@ export function UndoForm({ action, children }: { action: FormAction; children: R
           if (result.ok) {
             document.querySelectorAll<HTMLInputElement>('input[name="entry"]:checked').forEach((box) => (box.checked = false));
             setMarked(0);
+            root.current?.focus(); // el botón pulsado desaparece
           }
           return result;
         }}

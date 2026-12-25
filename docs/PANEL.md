@@ -84,7 +84,8 @@ El panel se instala aparte de la web. En Android, con Chrome: abrir `/admin`, me
 
 En «Auditoría» y al pie de cada ficha, el propietario marca uno o varios cambios (hasta 50) y los deshace a la vez. Sirve, por ejemplo, si se ha puesto la categoría equivocada a muchos productos.
 
-- Se pueden deshacer las correcciones de textos, categoría, estado, orden y visibilidad de productos, Favoritos, chollos y categorías. Lo que no tiene casilla no se deshace desde aquí: altas, borrados, ASIN, verificación del enlace, publicar o retirar un chollo, canales y accesos.
+- Se pueden deshacer las correcciones de textos, categoría, estado, orden y visibilidad de productos, Favoritos, chollos y categorías. Lo que no tiene casilla no se deshace desde aquí: altas, borrados, ASIN, verificación del enlace, canales y accesos.
+- Un chollo pausado o retirado vuelve a publicarse solo si su producto está activo, su enlace está comprobado, la fecha no ha pasado y su creador no ha retirado el mensaje.
 - Si un campo se ha vuelto a cambiar después, ese registro no se toca y se avisa.
 - Deshacer también queda anotado en la auditoría, así que se puede deshacer a su vez.
 

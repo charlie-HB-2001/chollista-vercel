@@ -119,7 +119,7 @@ async function changeMarked(form: FormData, [one, many]: [string, string], prepa
     if (typeof change !== "function") return change;
     const apply = async (item: Marked) => {
       const result = await change(item);
-      const problem = typeof result === "string" ? result : result.error ? explain(result.error).message : result.data?.length ? null : "Ha cambiado desde que abriste esta página. Recárgala y vuelve a intentarlo.";
+      const problem = typeof result === "string" ? result : result.error ? explain(result.error).message : result.data?.length ? null : "Ha cambiado desde que abriste esta página. Ahora se ve como está: vuelve a aplicarlo si aún hace falta.";
       if (problem) rowErrors[item.id] = { row: problem };
       else saved.push(item.id);
     };

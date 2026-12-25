@@ -410,6 +410,13 @@ test("se corrigen varios productos a la vez y solo se guarda lo que ha cambiado"
   await expect(page.getByText("1 producto guardado. 1 con problemas: están marcados.")).toBeVisible();
   await expect(knife.getByText("Ha cambiado desde que abriste esta página")).toBeVisible();
   await expect(renamed.getByLabel(/^Categoría/).locator("option:checked")).toHaveText("Cocina");
+  // Al descartar se ve lo que puso la otra persona, y ya se puede cambiar.
+  await knife.getByRole("button", { name: /^Descartar cambios/ }).click();
+  await expect(knife.getByLabel(/^Marca de/)).toHaveValue("Otra marca");
+  await knife.getByLabel(/^Marca de/).fill("Marca final");
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.", { exact: true })).toBeVisible();
+  await knife.getByLabel(/^Marca de/).fill("Sin guardar");
 
   // Salir con cambios pendientes pregunta antes.
   let asked = 0;
@@ -418,7 +425,7 @@ test("se corrigen varios productos a la vez y solo se guarda lo que ha cambiado"
   await expect(page.getByRole("heading", { level: 1, name: "Editar varios productos" })).toBeVisible();
   expect(asked).toBe(1);
   await knife.getByRole("button", { name: /Descartar cambios/ }).click();
-  await expect(knife.getByLabel(/^Marca de/)).toHaveValue("Otra marca");
+  await expect(knife.getByLabel(/^Marca de/)).toHaveValue("Marca final");
 
   const size = page.viewportSize()!;
   if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/varios.png` });
@@ -719,6 +726,17 @@ test("los chollos y Favoritos marcados cambian a la vez, y el que ha cambiado mi
   await bar.getByRole("button", { name: "Aplicar a 1" }).click();
   await expect(page.getByText("1 sin cambiar: el motivo está en su fila.")).toBeVisible();
   await expect(row.getByText("Ha cambiado desde que abriste esta página", { exact: false })).toBeVisible();
+  await expect(row.getByText("Publicado", { exact: true })).toBeVisible();
+  // Ya se ve la versión actual y se puede repetir. Con el teclado, el foco acaba en la barra.
+  await bar.getByRole("button", { name: "Aplicar a 1" }).press("Enter");
+  await expect(page.getByText("1 chollo cambiado.")).toBeVisible();
+  await expect(bar).toBeFocused();
+
+  // Retirarlo por error se deshace en la auditoría y vuelve a la web.
+  await page.goto("/admin/auditoria?tabla=deals");
+  await page.locator('input[name="entry"]').first().check();
+  await button("Deshacer el cambio marcado").click();
+  await expect(page.getByText("1 cambio deshecho.")).toBeVisible();
   await page.goto("/chollos?q=bascula");
   await expect(page.getByText("Chollo de la báscula").first()).toBeVisible();
 

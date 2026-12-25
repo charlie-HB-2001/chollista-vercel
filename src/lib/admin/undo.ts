@@ -3,12 +3,12 @@ import type { Json, Row } from "./database.types";
 
 /**
  * Columnas que se pueden devolver a su valor anterior. Lo demás tiene su propia acción, con sus comprobaciones:
- * el ASIN y la verificación del enlace, publicar un chollo, los permisos de los canales y los accesos.
+ * el ASIN y la verificación del enlace, los permisos de los canales y los accesos.
  */
 const COLUMNS = {
   products: ["name", "brand", "description", "category_id", "subcategory", "keywords", "status", "review_notes"],
   favorites: ["category_id", "editorial_note", "featured", "sort_order", "status", "published_at"],
-  deals: ["headline", "summary", "highlights", "valid_until", "category_id"],
+  deals: ["headline", "summary", "highlights", "valid_until", "category_id", "status", "published_at"],
   categories: ["name", "description", "sort_order", "is_active"],
 } as const;
 export type UndoTable = keyof typeof COLUMNS;

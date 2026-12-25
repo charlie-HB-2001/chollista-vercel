@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useId, useState } from "react";
 import { updateProducts, type BulkState } from "@/app/admin/_acciones/catalogo";
 import type { BulkChange, BulkField, BulkValues } from "@/lib/admin/bulk";
@@ -76,6 +77,7 @@ function Control({ label, value, onChange, error, changed, options, rows, compac
 
 /** Tabla para corregir muchos productos y guardarlos de una vez. Solo se envía lo que ha cambiado. */
 export function BulkEditor({ products, categories, statuses }: { products: BulkProduct[]; categories: Option[]; statuses: Option[] }) {
+  const router = useRouter();
   const [edits, setEdits] = useState<Edits>({});
   const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
   const [category, setCategory] = useState("");
@@ -85,6 +87,8 @@ export function BulkEditor({ products, categories, statuses }: { products: BulkP
       const result = await updateProducts(previous, form);
       // En la misma transición que los datos nuevos: si no, se vería un momento lo anterior.
       if (result.saved?.length) startTransition(() => setEdits((all) => Object.fromEntries(Object.entries(all).filter(([id]) => !result.saved!.includes(id)))));
+      // Trae la versión actual de lo que ha cambiado otra persona: es la que se ve al descartar.
+      if (result.rowErrors && Object.values(result.rowErrors).some((e) => e.row)) startTransition(() => router.refresh());
       return result;
     }),
     null,
@@ -205,7 +209,7 @@ export function BulkEditor({ products, categories, statuses }: { products: BulkP
             const name = product.values.name;
             const changed = edits[id]?.values ?? {};
             // Los errores son del último intento: al descartar los cambios de una fila dejan de valer.
-            const errors = (edits[id] && !pending && state?.rowErrors?.[id]) || {};
+            const errors = ((edits[id] || state?.saved?.includes(id)) && !pending && state?.rowErrors?.[id]) || {};
             const control = (field: BulkField, label: string, extra: { options?: Option[]; rows?: number; compact?: boolean } = {}) => (
               <Control name={name} label={label} value={changed[field] ?? product.values[field]} changed={changed[field] !== undefined} error={errors[field]} onChange={(value) => edit([{ product, values: { [field]: value } }])} {...extra} />
             );

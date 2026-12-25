@@ -5,6 +5,7 @@ import type { Db } from "@/lib/admin/access";
 import { explain, failed, invalid, moveCategory, run, written } from "@/lib/admin/action";
 import type { Row } from "@/lib/admin/database.types";
 import type { ActionState, FormReader } from "@/lib/admin/forms";
+import { whyNotPublishable } from "@/lib/admin/marked";
 import { canUndo, MAX_UNDO, undoPatch } from "@/lib/admin/undo";
 import { connectBot, disconnectBot } from "@/lib/telegram/bot";
 
@@ -139,6 +140,15 @@ export async function setRole(_: Prev, form: FormData): Promise<ActionState> {
 
 // ---------- Auditoría ----------
 
+/** Volver a publicar un chollo al deshacer exige lo mismo que publicarlo, y que su creador no haya retirado el mensaje. */
+async function whyNotRepublish(db: Db, id: string, patch: Record<string, unknown>): Promise<ActionState | null> {
+  const { data: deal, error } = await db.from("deals").select("valid_until, products(status, link_status), source_posts(status)").eq("id", id).single();
+  if (error) return explain(error);
+  if (deal.source_posts && deal.source_posts.status !== "processed") return failed("El mensaje de ese chollo se retiró o espera revisión. Decídelo en la cola de revisión.");
+  const problem = whyNotPublishable(deal.products, "valid_until" in patch ? (patch.valid_until as string | null) : deal.valid_until, Date.now());
+  return problem ? failed(`Un chollo no se ha vuelto a publicar. ${problem}`) : null;
+}
+
 /** Devuelve un registro a como estaba antes de un cambio. Avisa si no se puede, sin tocar nada. */
 async function undoOne(db: Db, entry: Row<"audit_log">): Promise<"undone" | "same" | "changed" | ActionState> {
   if (!canUndo(entry)) return "changed";
@@ -149,6 +159,10 @@ async function undoOne(db: Db, entry: Row<"audit_log">): Promise<"undone" | "sam
   const patch = current && undoPatch(entry, current);
   if (!current || !patch) return "changed";
   if (Object.keys(patch).length === 0) return "same";
+  if (entry.table_name === "deals" && patch.status === "published") {
+    const problem = await whyNotRepublish(db, entry.record_id, patch);
+    if (problem) return problem;
+  }
   const saved = written(await db.from(table).update(patch as Partial<Row<"products">>).eq("id", current.id).eq("updated_at", current.updated_at).select("id"), "");
   if (!saved.ok) return saved;
   if (typeof patch.category_id === "string" && entry.table_name !== "categories") {

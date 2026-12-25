@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { BulkState } from "@/app/admin/_acciones/catalogo";
 import { writeMarked, type Marked } from "@/lib/admin/marked";
 import { buttonClass } from "../button";
@@ -25,6 +26,8 @@ export function MarkedRows({ label, rows, action, choices, messageParam }: {
   /** Nombre con el que /admin/mensaje recibe los marcados. */
   messageParam: "favoritos" | "chollos";
 }) {
+  const router = useRouter();
+  const bar = useRef<HTMLFormElement>(null);
   const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
   const [values, setValues] = useState<Record<string, string>>({});
   const [state, dispatch, pending] = useActionState(
@@ -36,10 +39,15 @@ export function MarkedRows({ label, rows, action, choices, messageParam }: {
           setMarked((all) => new Set([...all].filter((id) => !result.saved!.includes(id))));
           if (result.saved!.length === form.get("items")?.toString().split(",").length) setValues({});
         });
+      if (result.rowErrors && Object.keys(result.rowErrors).length > 0) startTransition(() => router.refresh());
       return result;
     }),
     null,
   );
+  useEffect(() => {
+    // El botón pulsado desaparece al quedar todo desmarcado: el foco pasa a la barra, donde está el resultado.
+    if (state?.ok && Object.keys(state.rowErrors ?? {}).length === 0) bar.current?.focus();
+  }, [state]);
   // Al filtrar o pasar de página cambian las filas: lo que ya no está a la vista ni cuenta ni se envía.
   const selected = rows.filter((r) => marked.has(r.id));
   const chosen = choices.filter((c) => values[c.name]);
@@ -74,6 +82,8 @@ export function MarkedRows({ label, rows, action, choices, messageParam }: {
       </Rows>
       {(selected.length > 0 || pending || state) && (
         <form
+          ref={bar}
+          tabIndex={-1}
           aria-label="Cambiar los marcados"
           noValidate
           onSubmit={(e) => {
