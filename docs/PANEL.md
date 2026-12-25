@@ -103,7 +103,7 @@ En «Chollos» y «Favoritos», al marcar filas aparece abajo una barra para cam
 «Mensaje para grupos» escribe un texto con los productos marcados en «Favoritos» o «Chollos», o con lo que ha entrado hoy, ayer o en 7 días. Se copia, se abre en WhatsApp o se comparte desde el móvil.
 
 - Lleva a las fichas de Chollista, no a Amazon, y no dice precios.
-- Solo entra lo que se ve en la web en ese momento, hasta 20 productos.
+- Solo entra lo que se ve en la web en ese momento, hasta 15 productos.
 - No envía nada: lo manda una persona. Los retoques no se guardan.
 
 ### Con miles de productos
