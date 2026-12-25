@@ -1,5 +1,6 @@
 import { groupById, groupOf } from "@/data/category-groups";
 import { guides, type Guide } from "@/data/guides";
+import { REYES_PATH, REYES_TITLE } from "@/data/reyes";
 import { buildSearchText } from "./deal-filters";
 import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
 
@@ -16,6 +17,8 @@ export interface SearchItem {
   /** false si el precio no se ha comprobado nunca en Amazon. */
   priceChecked: boolean;
   searchText: string;
+  /** Página propia, cuando no es la de una guía ni la de un producto. */
+  path?: string;
 }
 
 /** Solo campos públicos. Incluye el nombre del grupo para que «hogar» encuentre también los básicos de casa. */
@@ -32,6 +35,9 @@ export function favoriteSearchText(f: FavoriteEntry) {
 
 /** Título y resumen, no el texto entero: si no, casi cualquier palabra traería alguna guía. */
 const guideSearchText = (g: Guide) => buildSearchText([g.title, g.metaTitle, g.description, g.group && groupById[g.group].name]);
+
+/** Con qué palabras se buscan regalos. Sin nombres de categorías: quien escribe «cocina» no busca regalos. */
+const reyesSearchText = buildSearchText([REYES_TITLE, "regalo regalos regalar Reyes Magos Navidad Papá Noel amigo invisible", "niño niña niños niñas hijo hija familia madre padre abuelo abuela pareja amigo amiga"]);
 
 /** Índice ligero para el buscador global de la barra superior. */
 export async function getSearchIndex(): Promise<SearchItem[]> {
@@ -76,6 +82,20 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
       priceChecked: false,
       searchText: guideSearchText(g),
     })),
+    {
+      id: "ideas-para-reyes",
+      productId: "",
+      slug: "ideas-para-reyes",
+      kind: "guide" as const,
+      title: REYES_TITLE,
+      brand: null,
+      category: "Regalos por persona",
+      categoryId: "otros",
+      price: null,
+      priceChecked: false,
+      searchText: reyesSearchText,
+      path: REYES_PATH,
+    },
   ];
 }
 

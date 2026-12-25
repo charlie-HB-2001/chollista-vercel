@@ -42,3 +42,6 @@ export const openGraph = (page: { title: string; description?: string; path: str
 
 /** Dirección de la ficha de un producto. */
 export const productPath = (product: { slug: string }) => `/producto/${product.slug}`;
+
+/** Dirección de un resultado del buscador que no es un producto: una guía o una página propia. */
+export const readingPath = (item: { slug: string; path?: string }) => item.path ?? `/guias/${item.slug}`;

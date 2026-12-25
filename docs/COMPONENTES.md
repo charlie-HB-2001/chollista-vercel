@@ -65,7 +65,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 
 - **Un solo buscador por pantalla:** en `/chollos`, `/favoritos` y `/categoria/…`, el de la cabecera escribe `q` en la dirección y el listado la lee de ahí. Al quitar la etiqueta («En Chollos», «En Cocina»…) se busca en toda la web.
 - **Búsqueda (`src/lib/search.ts`):** ignora tildes, plurales y palabras de relleno, conoce unos pocos sinónimos (`SYNONYMS`) y perdona erratas. Solo busca parecidos si una palabra no aparece en ningún producto, y entonces lo dice con `ApproximateNote`.
-- **Guías en el buscador de toda la web:** salen debajo de los productos, hasta tres, y solo si lo escrito aparece en su título o su resumen.
+- **Guías en el buscador de toda la web:** salen debajo de los productos, hasta tres, y solo si lo escrito aparece en su título o su resumen. «Ideas para Reyes» sale con ellas al buscar regalos; sus palabras están en `src/lib/search-index.ts`.
 - **Un solo panel:** `layout.tsx` pone el contenido sobre un panel blanco. Los bloques de página no añaden otro panel alrededor.
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
 - **Altura de controles:** 44 px en móvil; 36 a 48 px desde 768 px.
