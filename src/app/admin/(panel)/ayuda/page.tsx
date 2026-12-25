@@ -112,6 +112,16 @@ const topics: Topic[] = [
     note: <>Vienen desactivados. El bot junta todo en un mensaje y no repite lo mismo en 24 horas.</>,
   },
   {
+    id: "resumen",
+    title: "Mandar cada día lo nuevo al grupo",
+    owner: true,
+    steps: [
+      <>En <To href="/admin/fuentes">Creadores y canales</To>, busca «Resumen diario en el grupo» y pulsa «Enviar un ejemplo por privado». Solo te llega si has pulsado «Iniciar» en el chat del bot.</>,
+      <>Si te gusta, pulsa «Activar resumen».</>,
+    ],
+    note: <>Sale por la mañana, sin sonido y sin precios. Los días con menos de tres productos nuevos no escribe: los junta para el siguiente. Para pararlo, «Desactivar resumen».</>,
+  },
+  {
     id: "movil",
     title: "Tener el panel en el móvil",
     steps: [

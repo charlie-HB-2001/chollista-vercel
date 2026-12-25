@@ -324,6 +324,23 @@ test("el bot avisa en privado de sus averías solo cuando se le pide, y una vez"
   expect(alerts()).toHaveLength(1);
 });
 
+test("el resumen diario del grupo viene apagado, se enseña por privado y se enciende y apaga con un botón", async () => {
+  await page.goto("/admin/fuentes");
+  const row = page.getByRole("listitem", { name: "Resumen de Grupo de prueba" });
+  await expect(row.getByText("Resumen desactivado")).toBeVisible();
+  const inGroup = sentTo(-500600).length;
+  await row.getByRole("button", { name: "Enviar un ejemplo por privado" }).click();
+  await expect(page.getByText("Ejemplo enviado por privado.")).toBeVisible();
+  expect(sentTo(1).at(-1)).toMatch(/^Así quedaría el resumen diario en el grupo:\n\n#publicidad\n\nLo nuevo en Chollista:\n• /);
+  expect(sentTo(1).at(-1)).not.toContain("€");
+  await row.getByRole("button", { name: "Activar resumen" }).click();
+  await expect(row.getByText("Resumen activado")).toBeVisible();
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/resumen.png`, fullPage: true });
+  await row.getByRole("button", { name: "Desactivar resumen" }).click();
+  await expect(row.getByText("Resumen desactivado")).toBeVisible();
+  expect(sentTo(-500600)).toHaveLength(inGroup);
+});
+
 test("si la creadora marca el mensaje como agotado, el chollo deja de verse y la cola lo señala", async () => {
   const { channel_post } = message(3, "AGOTADO Báscula de prueba", `https://www.amazon.es/dp/${ASIN}`);
   const edit = { update_id: 200, edited_channel_post: { ...channel_post, edit_date: channel_post.date + 60 } };

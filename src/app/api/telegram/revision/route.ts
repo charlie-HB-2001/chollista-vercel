@@ -3,15 +3,20 @@ import { after } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/public";
 import { alertDeps } from "@/lib/telegram/alert-deps";
 import { checkBot } from "@/lib/telegram/alerts";
+import { sendToGroup } from "@/lib/telegram/bot";
+import { botCatalog } from "@/lib/telegram/catalog";
 import { telegramConfig } from "@/lib/telegram/config";
+import { sendDigests } from "@/lib/telegram/digest";
 import { processPending } from "@/lib/telegram/process";
 import { openQueue, type Queue } from "@/lib/telegram/queue";
 
 let queue: Queue | null = null;
 let last = 0;
 
+const madridHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" });
+
 /**
- * Revisión diaria (vercel.json): si no llega ningún mensaje, nada más despertaría al bot.
+ * Revisión diaria (vercel.json): si no llega ningún mensaje, nada más despertaría al bot. También manda el resumen a los grupos que lo tengan activado.
  * Cualquiera puede abrir esta dirección, así que no devuelve nada y no hace nada si se repite.
  */
 export async function GET(): Promise<Response> {
@@ -24,6 +29,14 @@ export async function GET(): Promise<Response> {
       // Lo que se quedó a medias se intenta otra vez antes de dar por hecho que está atascado.
       const prepare = () => processPending(q, { reply: async () => {}, onPublished: () => revalidateTag(CATALOG_TAG, { expire: 0 }) }).then(() => {}, () => {});
       await checkBot(alertDeps(q), prepare).catch((e) => console.error(`[telegram] No se ha podido revisar el bot: ${e instanceof Error ? e.message : "error desconocido"}`));
+      await sendDigests({
+        hour: () => Number(madridHour.format(new Date())),
+        due: () => q.dueDigests(),
+        claim: (chatId) => q.claimDigest(chatId),
+        catalog: botCatalog,
+        send: sendToGroup,
+        log: (message) => q.logError(message),
+      }).catch((e) => console.error(`[telegram] No se ha podido enviar el resumen: ${e instanceof Error ? e.message : "error desconocido"}`));
     });
   }
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
