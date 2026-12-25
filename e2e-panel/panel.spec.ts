@@ -208,6 +208,8 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   expect(sentTo(group.id).at(-1)).toMatch(/Lo último en Chollista:\n• (Manta de sofa|Cafetera de viaje) inventada/);
   await say(2, direct, "cafetera de viaje inventada");
   expect(sentTo(direct.id)).toEqual([expect.stringContaining("/producto/cafetera-de-viaje-inventada-b0grupo003")]);
+  await say(5, group, "/chollos");
+  expect(sentTo(group.id).at(-1)).toMatch(/^(Chollos activos:|Ahora mismo no hay ningún chollo activo)/);
   const answers = sentTo(group.id).length;
   await say(3, group, "/ultimos@OtroBot");
   await say(4, { ...group, id: -500601 }, "/ultimos");

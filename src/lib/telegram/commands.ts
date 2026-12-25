@@ -3,7 +3,7 @@
  * Solo leen el catálogo público. No se guarda quién pregunta ni qué busca.
  */
 import { readLink } from "./amazon-link";
-import { latestProducts, searchProducts, type BotProduct } from "./catalog";
+import { activeDeals, latestProducts, searchProducts, type BotProduct } from "./catalog";
 import { AFFILIATE_SEVERAL, listReply, productReply, type Reply, type ReplyTarget } from "./replies";
 import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
 import type { BotCommand, PrivateMessage } from "./update";
@@ -18,6 +18,7 @@ const MAX_QUERY = 100;
 /** Las que enseña Telegram al escribir «/». Se registran al conectar el bot. */
 export const COMMANDS = [
   { command: "buscar", description: "Buscar un producto en Chollista" },
+  { command: "chollos", description: "Ver los chollos activos" },
   { command: "ultimos", description: "Ver los últimos productos añadidos" },
   { command: "ayuda", description: "Cómo funciona el bot" },
 ] as const;
@@ -30,7 +31,7 @@ export const ADMIN_COMMANDS = [
 ] as const;
 
 type Known = (typeof COMMANDS)[number]["command"];
-const ALIASES: Record<string, Known> = { buscar: "buscar", busca: "buscar", ultimos: "ultimos", ultimo: "ultimos", nuevos: "ultimos", ayuda: "ayuda", help: "ayuda", start: "ayuda" };
+const ALIASES: Record<string, Known> = { buscar: "buscar", busca: "buscar", chollos: "chollos", chollo: "chollos", ofertas: "chollos", ultimos: "ultimos", ultimo: "ultimos", nuevos: "ultimos", ayuda: "ayuda", help: "ayuda", start: "ayuda" };
 
 export interface CommandDeps {
   catalog(): Promise<BotProduct[]>;
@@ -50,6 +51,7 @@ export const knownCommand = (command: BotCommand | null, deps: Pick<CommandDeps,
 const HELP_GROUP = `Envía aquí el enlace de un producto de Amazon España y lo añado a Chollista. Puedes poner hasta 10 en el mismo mensaje y 15 nuevos al día, con enlaces largos o cortos.
 
 /buscar cafetera: busca en lo que ya tenemos
+/chollos: los chollos activos
 /ultimos: lo último que se ha añadido
 
 Quien administra el grupo puede contestar a la ficha de un producto con «/nombre» y el nombre correcto, con «/categoria» y la suya, o con /quitar.
@@ -58,6 +60,7 @@ La web: ${site.url}`;
 
 const HELP_PRIVATE = `Hola. Escribe qué producto buscas, por ejemplo «cafetera», y te digo si está en Chollista.
 
+/chollos: los chollos activos
 /ultimos: lo último que se ha añadido
 
 Para añadir un producto, envía su enlace en nuestro grupo: en este chat solo puedo buscar.
@@ -82,6 +85,14 @@ const latestAnswer = (items: BotProduct[]): Answer => ({
   text: [listReply("Lo último en Chollista", latestProducts(items).slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), AFFILIATE_SEVERAL].join("\n\n"),
 });
 
+/** Sin precios: el mensaje se queda en el chat y el precio cambia. */
+function dealsAnswer(items: BotProduct[]): Answer {
+  const deals = activeDeals(items);
+  if (deals.length === 0) return { text: "Ahora mismo no hay ningún chollo activo. Con /ultimos ves lo último que hemos añadido." };
+  const more = deals.length > SHOWN ? `Hay ${deals.length - SHOWN} más: ${site.url}/chollos` : null;
+  return { text: [listReply("Chollos activos", deals.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more, "Los precios cambian: comprueba el de Amazon antes de comprar.", AFFILIATE_SEVERAL].filter(Boolean).join("\n\n") };
+}
+
 /** En privado no se añade nada, porque no hay un grupo que lo autorice. Si el producto ya está, se enseña. */
 async function linkAnswer(link: string, deps: CommandDeps): Promise<Answer> {
   const read = await readLink(link);
@@ -105,6 +116,7 @@ async function answer(to: ReplyTarget, deps: CommandDeps, build: () => Answer | 
 const commandAnswer = (command: Known, args: string, inGroup: boolean, deps: CommandDeps) => async (): Promise<Answer> => {
   if (command === "ayuda") return { text: inGroup ? HELP_GROUP : HELP_PRIVATE };
   const items = await deps.catalog();
+  if (command === "chollos") return dealsAnswer(items);
   return command === "ultimos" ? latestAnswer(items) : searchAnswer(items, args, inGroup);
 };
 

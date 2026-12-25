@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getDeals } from "@/lib/repository";
 import { botCatalog, type BotProduct } from "@/lib/telegram/catalog";
 import { COMMANDS, handleGroupCommand, handlePrivateMessage, knownCommand, type CommandDeps } from "@/lib/telegram/commands";
 import { parseTelegramUpdate, type PrivateMessage } from "@/lib/telegram/update";
 
 // Productos inventados. Nada sale a la red.
-const item = (n: number, title: string, day: number): BotProduct => ({ productId: `p-${n}`, asin: `B0ORDEN00${n}`, slug: `producto-${n}`, title, searchText: title.toLowerCase(), publishedAt: `2026-12-${day}T10:00:00Z` });
+const item = (n: number, title: string, day: number): BotProduct => ({ productId: `p-${n}`, asin: `B0ORDEN00${n}`, slug: `producto-${n}`, title, searchText: title.toLowerCase(), publishedAt: `2026-12-${day}T10:00:00Z`, dealSince: null });
 const ITEMS = [item(1, "Cafetera de goteo", 10), item(2, "Manta de viaje", 24), item(3, "Molinillo para cafe", 12), ...[4, 5, 6, 7, 8, 9].map((n) => item(n, `Taza numero ${n}`, n + 10))];
 const TO = { chatId: -5, messageId: 7 };
 
@@ -57,6 +58,16 @@ describe("órdenes del bot", () => {
     expect(text).toContain("afiliado");
   });
 
+  it("enseña los chollos activos, el más nuevo primero y sin precios", async () => {
+    const deals = ITEMS.map((i, n) => ({ ...i, dealSince: n < 6 ? `2026-12-${10 + n}T10:00:00Z` : null }));
+    const text = await group("chollos", "", deps({ catalog: async () => deals }));
+    expect(text.match(/• .+/g)).toEqual(["• Taza numero 6", "• Taza numero 5", "• Taza numero 4", "• Molinillo para cafe", "• Manta de viaje"]);
+    expect(text).toMatch(/Hay 1 más: \S+\/chollos\n/);
+    expect(text).toContain("afiliado");
+    expect(text).not.toContain("€");
+    expect(await group("chollos")).toMatch(/no hay ningún chollo activo/);
+  });
+
   it("si no puede leer el catálogo lo dice, sin fallar", async () => {
     const broken = deps({ catalog: async () => { throw new Error("sin conexión"); } });
     expect(await group("ultimos", "", broken)).toMatch(/no puedo consultar/);
@@ -90,5 +101,7 @@ describe("órdenes del bot", () => {
     const items = await botCatalog();
     expect(items.length).toBeGreaterThan(20);
     expect(new Set(items.map((i) => i.productId)).size).toBe(items.length);
+    const deals = await getDeals();
+    expect(items.filter((i) => i.dealSince).map((i) => i.productId).sort()).toEqual([...new Set(deals.map((d) => d.productId))].sort());
   });
 });

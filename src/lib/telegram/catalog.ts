@@ -10,17 +10,19 @@ export interface BotProduct {
   title: string;
   searchText: string;
   publishedAt: string;
+  /** Desde cuándo está en Chollos; null si solo está en Favoritos. */
+  dealSince: string | null;
 }
 
 /** Un producto que está en Chollos y en Favoritos sale una vez. */
 export async function botCatalog(): Promise<BotProduct[]> {
   const [favorites, deals] = await Promise.all([getFavorites(), getDeals()]);
   const all = [
-    ...favorites.map((f) => ({ ...f, searchText: favoriteSearchText(f) })),
-    ...deals.map((d) => ({ ...d, searchText: dealSearchText(d) })),
+    ...favorites.map((f) => ({ ...f, searchText: favoriteSearchText(f), dealSince: null })),
+    ...deals.map((d) => ({ ...d, searchText: dealSearchText(d), dealSince: d.publishedAt })),
   ];
   const byId = new Map<string, BotProduct>();
-  for (const { productId, product, searchText, publishedAt } of all) {
+  for (const { productId, product, searchText, publishedAt, dealSince } of all) {
     const seen = byId.get(productId);
     byId.set(productId, {
       productId,
@@ -29,6 +31,8 @@ export async function botCatalog(): Promise<BotProduct[]> {
       title: product.name,
       searchText: seen ? `${seen.searchText} ${searchText}` : searchText,
       publishedAt: seen && seen.publishedAt > publishedAt ? seen.publishedAt : publishedAt,
+      // Los chollos llegan del más nuevo al más antiguo: si un producto tiene dos, vale el primero.
+      dealSince: seen?.dealSince ?? dealSince,
     });
   }
   return [...byId.values()];
@@ -38,5 +42,7 @@ export function searchProducts(items: BotProduct[], query: string): { found: Bot
   const search = createSearch(query, items.map((i) => i.searchText));
   return { found: byRelevance(items.filter((i) => search.matches(i.searchText)), search), approximate: search.approximate };
 }
+
+export const activeDeals = (items: BotProduct[]): BotProduct[] => items.filter((i) => i.dealSince !== null).sort((a, b) => Date.parse(b.dealSince!) - Date.parse(a.dealSince!));
 
 export const latestProducts = (items: BotProduct[]): BotProduct[] => [...items].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
