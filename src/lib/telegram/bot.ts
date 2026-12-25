@@ -11,7 +11,7 @@ import { ALLOWED_UPDATES } from "./update";
 
 export const webhookUrl = () => `${site.url}${WEBHOOK_PATH}`;
 
-type ApiResult<T> = { ok: true; result: T } | { ok: false; description: string };
+type ApiResult<T> = { ok: true; result: T } | { ok: false; description: string; /** Segundos que pide esperar Telegram antes de repetirlo. */ retryAfter?: number };
 
 /** La dirección lleva la clave del bot, así que un error de red nunca se copia tal cual. */
 async function call<T>(token: string, method: string, body?: object): Promise<ApiResult<T>> {
@@ -23,25 +23,37 @@ async function call<T>(token: string, method: string, body?: object): Promise<Ap
       cache: "no-store",
       signal: AbortSignal.timeout(8_000),
     });
-    const data = (await res.json()) as { ok?: boolean; result?: T; description?: string };
+    const data = (await res.json()) as { ok?: boolean; result?: T; description?: string; parameters?: { retry_after?: number } };
     if (data.ok) return { ok: true, result: data.result as T };
-    return { ok: false, description: res.status === 401 || res.status === 404 ? "Telegram no reconoce la clave del bot" : (data.description ?? `Telegram ha respondido ${res.status}`).replaceAll(token, "(clave oculta)") };
+    return { ok: false, description: res.status === 401 || res.status === 404 ? "Telegram no reconoce la clave del bot" : (data.description ?? `Telegram ha respondido ${res.status}`).replaceAll(token, "(clave oculta)"), ...(res.status === 429 && { retryAfter: data.parameters?.retry_after ?? 1 }) };
   } catch {
     return { ok: false, description: "Telegram no responde" };
   }
 }
 
-/** Contesta a un mensaje. Si Telegram falla no se repite, porque el producto ya está publicado: devuelve el motivo. */
+/** Lo máximo que se espera para repetir una respuesta. */
+const MAX_WAIT_SECONDS = 5;
+
+/**
+ * Contesta a un mensaje. Devuelve el motivo si no se puede. Solo se repite, una vez, si Telegram dice que
+ * no lo ha enviado por ir demasiado deprisa: con cualquier otro fallo podría salir dos veces.
+ */
 export async function sendReply(to: ReplyTarget, text: string, { ask, noPreview }: ReplyOptions = {}): Promise<string | null> {
   const { botToken } = telegramConfig();
   if (!botToken) return "Falta la clave del bot en Vercel";
-  const result = await call(botToken, "sendMessage", {
+  const send = () => call(botToken, "sendMessage", {
     chat_id: to.chatId,
     text,
     reply_parameters: { message_id: to.messageId, allow_sending_without_reply: true },
     ...(noPreview && { link_preview_options: { is_disabled: true } }),
     ...(ask && { reply_markup: { force_reply: true, selective: true, input_field_placeholder: "Nombre del producto" } }),
   });
+  let result = await send();
+  const wait = result.ok ? undefined : result.retryAfter;
+  if (wait && wait <= MAX_WAIT_SECONDS) {
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+    result = await send();
+  }
   return result.ok ? null : result.description;
 }
 

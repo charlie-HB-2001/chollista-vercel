@@ -130,6 +130,7 @@ describe("grupo de Telegram", () => {
       ["Producto: Freidora de aire Cecotec", "Freidora de aire Cecotec"],
       ["¡Freidora de aire Cecotec 5L!", "Freidora de aire Cecotec 5L"],
       ["Quiero esta cafetera Philips", "Cafetera Philips"],
+      ["(Nuevo) Freidora de aire Cecotec", "Freidora de aire Cecotec"],
       ["Cuchillos chuleteros", "Cuchillos chuleteros"],
       ["#publi Freidora de aire Cecotec #cocina", "Freidora de aire Cecotec"],
       ["Freidora de aire Cecotec PVP 59,99€ -20% dto", "Freidora de aire Cecotec"],
@@ -164,6 +165,21 @@ describe("grupo de Telegram", () => {
       ["Tabla de Cortar Bambú Grande", "cocina"],
       ["Aspirador Mano Coche Potente", "limpieza-hogar"],
       ["Pastillas Lavavajillas Todo en 1", "basicos-casa"],
+      ["Báscula digital de alimentos", "cocina"],
+      ["Tarros herméticos cristal con tapa", "cocina"],
+      ["Bayetas de microfibra pack 10", "basicos-casa"],
+      ["Colchón viscoelástico 150x190", "limpieza-hogar"],
+      ["Aire acondicionado portátil", "limpieza-hogar"],
+      ["Protector de pantalla cristal templado", "tecnologia"],
+      ["Máscara de pestañas volumen", "belleza"],
+      ["Pasta de dientes Colgate", "cuidado-personal"],
+      ["Silla de coche grupo 1 2 3", "ninos-familia"],
+      ["Soporte de móvil para coche", "tecnologia"],
+      // De mascotas, deporte, jardín o coche: no tienen sección, aunque lleven una palabra que sí.
+      ["Cama para perro lavable", "otros"],
+      ["Mochila de senderismo 40L", "otros"],
+      ["Funda para el coche", "otros"],
+      ["Tabla de equilibrio gimnasio", "otros"],
     ];
     expect(names.map(([n]) => [n, guessCategory(n)])).toEqual(names);
   });

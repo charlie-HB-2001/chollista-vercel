@@ -279,6 +279,32 @@ describe("conexión del bot", () => {
     expect(await botStatus()).toMatchObject({ connected: true, outdated: false });
   });
 
+  it("si Telegram pide esperar un poco, repite la respuesta una vez; con otro fallo, no", async () => {
+    const { sendReply } = await import("@/lib/telegram/bot");
+    const to = { chatId: -5, messageId: 7 };
+    const fail = (status: number, extra: object = {}) => Response.json({ ok: false, description: "fallo", ...extra }, { status });
+    const wait = (seconds: number) => fail(429, { parameters: { retry_after: seconds } });
+    vi.useFakeTimers();
+    try {
+      for (const [replies, calls, problem] of [
+        [[wait(2), Response.json({ ok: true, result: {} })], 2, null],
+        [[wait(2), wait(2)], 2, "fallo"],
+        [[wait(60)], 1, "fallo"],
+        [[fail(500)], 1, "fallo"],
+      ] as const) {
+        const queue = [...replies];
+        const fetchMock = vi.fn(async () => queue.shift()!);
+        vi.stubGlobal("fetch", fetchMock);
+        const sent = sendReply(to, "Hola");
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(await sent).toBe(problem);
+        expect(fetchMock).toHaveBeenCalledTimes(calls);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("no enseña la clave del bot cuando algo falla", async () => {
     const { botStatus } = await import("@/lib/telegram/bot");
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error(`fallo en https://api.telegram.org/bot${TOKEN}/getMe`); }));
