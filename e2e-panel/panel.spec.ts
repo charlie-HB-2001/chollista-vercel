@@ -541,8 +541,17 @@ test("las fichas incompletas llevan a corregirlas y los repetidos se archivan o 
   await page.goto("/admin/preparar");
   await field("Enlaces de Amazon").fill(["Lampara-Repetida-Salon/dp/B0REPE0001", "Lampara-Repetida-Salon/dp/B0REPE0002", "Alfombra-Parecida-Pasillo/dp/B0REPE0003", "Alfombra-Parecida-Pasillo/dp/B0REPE0004"].map((p) => `https://www.amazon.es/${p}`).join("\n"));
   await button("Preparar enlaces").click();
+  await expect(page.getByText("de esta misma lista", { exact: false })).toHaveCount(4);
   await button("Publicar en Favoritos").click();
   await expect(page.getByText("4 productos publicados en Favoritos.")).toBeVisible();
+
+  // Lo que ya está en el catálogo con otro ASIN se avisa antes de publicarlo.
+  await button("Vaciar").click();
+  await field("Enlaces de Amazon").fill("https://www.amazon.es/Lampara-Repetida-Salon/dp/B0REPE0005");
+  await button("Preparar enlaces").click();
+  await expect(page.getByText("que ya está en el catálogo", { exact: false })).toBeVisible();
+  await expect(link(/^Lampara Repetida Salon/)).toHaveAttribute("href", /\/admin\/productos\//);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/parecido.png`, fullPage: true });
 
   await link("Completar fichas").click();
   await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
