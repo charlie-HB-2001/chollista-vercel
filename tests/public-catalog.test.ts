@@ -34,7 +34,10 @@ async function withSupabase(answer: (table: string) => { data: unknown; error: u
   vi.doMock("@supabase/supabase-js", () => ({
     createClient: () => ({
       from: (table: string) => {
-        const query = { select: (columns: string) => (asked.push(`${table}: ${columns}`), query), order: () => query, abortSignal: async () => answer(table) };
+        let page: [number, number] | null = null;
+        // Como Supabase: nunca más de 1000 filas, aunque haya más.
+        const cut = (a: { data: unknown; error: unknown }) => (Array.isArray(a.data) ? { ...a, data: a.data.slice(page?.[0] ?? 0, Math.min((page?.[1] ?? Infinity) + 1, (page?.[0] ?? 0) + 1000)) } : a);
+        const query = { select: (columns: string) => (asked.push(`${table}: ${columns}`), query), order: () => query, range: (from: number, to: number) => ((page = [from, to]), query), abortSignal: async () => cut(answer(table)) };
         return query;
       },
     }),
@@ -74,6 +77,20 @@ describe("catálogo leído de Supabase", () => {
     expect(await detail.productSlugs()).toEqual(["a", "b"]);
     expect((await detail.getProductDetail("b"))?.category.name).toBe("Cocina");
     expect(asked.some((q) => /deal_prices|review_notes|source_|verification/.test(q))).toBe(false);
+  });
+
+  it("con más de 1000 productos no se pierde ninguno, y al compilar solo se preparan las fichas propias", async () => {
+    const ids = Array.from({ length: 2300 }, (_, i) => `t${i}`);
+    const many: PublicRows = {
+      ...rows,
+      products: [...ids.map((id) => product(id)), ...rows.products],
+      favorites: [...rows.favorites, ...ids.map((id) => ({ ...favorite(id), origin: "users" }))],
+    };
+    const { repo, detail } = await withSupabase((t) => ({ data: many[t as keyof PublicRows], error: null }));
+    expect(await repo.getFavorites()).toHaveLength(2301);
+    expect(await repo.getDeals()).toHaveLength(1);
+    expect(await detail.productSlugs()).toEqual(["a", "b"]);
+    expect((await detail.getProductDetail("t2299"))?.favorite?.origin).toBe("users");
   });
 });
 

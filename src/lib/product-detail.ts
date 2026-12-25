@@ -6,8 +6,14 @@ import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./re
 import type { Category, DealPricing, PublicProduct } from "./types";
 import { applyAmazonLink, currentPrice } from "./verification";
 
+/**
+ * Fichas que se preparan al compilar. Las de Telegram pueden ser miles y alargarían cada
+ * publicación: se generan en su primera visita y quedan guardadas igual que las demás.
+ */
 export async function productSlugs(): Promise<string[]> {
-  return (await getCatalog()).products.map((p) => p.slug);
+  const { products, favorites } = await getCatalog();
+  const automatic = new Set(favorites.filter((f) => f.origin).map((f) => f.productId));
+  return products.filter((p) => !automatic.has(p.id)).map((p) => p.slug);
 }
 
 /** Todos los productos con ficha: como chollo si lo son ahora, si no como favorito, y si no como ficha suelta. */

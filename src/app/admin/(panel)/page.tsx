@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AdminHeader, Badge, Empty, Notice, RowItem, Rows } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/format";
+import { allRows } from "@/lib/all-rows";
 import { requirePanel } from "@/lib/admin/access";
 import { endingFilter, type EndingFilter } from "@/lib/admin/ending";
 import { logStatus, OPEN_POSTS } from "@/lib/admin/labels";
@@ -41,10 +42,10 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
   const { db, role } = await requirePanel();
   const { aviso } = await readParams(searchParams, "aviso");
   const [posts, products, favorites, deals, sources, logs] = await Promise.all([
-    db.from("source_posts").select("id").in("status", OPEN_POSTS),
-    db.from("products").select("status, link_status"),
-    db.from("favorites").select("status"),
-    db.from("deals").select("id, headline, status, valid_until"),
+    allRows((from, to) => db.from("source_posts").select("id").in("status", OPEN_POSTS).order("id").range(from, to)),
+    allRows((from, to) => db.from("products").select("status, link_status").order("id").range(from, to)),
+    allRows((from, to) => db.from("favorites").select("status").order("id").range(from, to)),
+    allRows((from, to) => db.from("deals").select("id, headline, status, valid_until").order("id").range(from, to)),
     db.from("sources").select("id, channel_name, status, authorized_at, last_event_at"),
     db.from("automation_logs").select("id, workflow, status, message, created_at").in("status", ["error", "warning"]).order("id", { ascending: false }).limit(5),
   ]);

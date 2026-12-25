@@ -3,6 +3,7 @@ import { archiveLink, registerLink } from "@/app/admin/_acciones/propietario";
 import { ActionButton } from "@/components/admin/form";
 import { AdminHeader, Badge, Empty, Filters, Notice, Pager, RowItem, Rows } from "@/components/admin/ui";
 import { associateTag, publicProductUrl } from "@/lib/amazon";
+import { allRows } from "@/lib/all-rows";
 import { requirePanel } from "@/lib/admin/access";
 import { linkStatus } from "@/lib/admin/labels";
 import { matches, paginate, readParams, rows, withParams } from "@/lib/admin/queries";
@@ -13,7 +14,7 @@ export const instant = false;
 export default async function LinksPage({ searchParams }: PageProps<"/admin/enlaces">) {
   const { db, role } = await requirePanel();
   const { q, enlace, pagina } = await readParams(searchParams, "q", "enlace", "pagina");
-  const products = rows(await db.from("products").select("id, name, asin, link_status, affiliate_links(id, url, associates_tag, status)").order("name"));
+  const products = rows(await allRows((from, to) => db.from("products").select("id, name, asin, link_status, affiliate_links(id, url, associates_tag, status)").order("name").order("id").range(from, to)));
   const found = products.filter((p) => (!enlace || p.link_status === enlace) && matches(q, p.name, p.asin));
   const { items, page, pages } = paginate(found, pagina);
   const tag = associateTag();

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { addFavorite, setFavoriteStatus } from "@/app/admin/_acciones/catalogo";
 import { ActionButton, ActionForm, SelectField, SubmitButton } from "@/components/admin/form";
 import { AdminHeader, Badge, Empty, Filters, Pager, RowItem, Rows } from "@/components/admin/ui";
+import { allRows } from "@/lib/all-rows";
 import { requirePanel } from "@/lib/admin/access";
 import { favoriteStatus, productStatus } from "@/lib/admin/labels";
 import { categoryOptions, matches, paginate, productOptions, readParams, rows, withParams } from "@/lib/admin/queries";
@@ -15,7 +16,7 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/admin/
   const [categories, products, favorites] = await Promise.all([
     categoryOptions(db),
     productOptions(db),
-    db.from("favorites").select("id, product_id, category_id, status, featured, sort_order, updated_at, products(name, brand, asin, status)").order("sort_order"),
+    allRows((from, to) => db.from("favorites").select("id, product_id, category_id, status, featured, sort_order, updated_at, products(name, brand, asin, status)").order("sort_order").order("id").range(from, to)),
   ]);
   const all = rows(favorites);
   const found = all.filter((x) => (!estado || x.status === estado) && (!categoria || x.category_id === categoria) && matches(q, x.products.name, x.products.brand, x.products.asin));
