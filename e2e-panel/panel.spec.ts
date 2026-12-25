@@ -786,6 +786,20 @@ test("una palabra muy larga no ensancha la página en el móvil", async () => {
   await page.setViewportSize(size);
 });
 
+test("el resumen lleva a lo pendiente y la ayuda, a cada pantalla", async () => {
+  await page.goto("/admin");
+  await page.getByRole("list", { name: "Cuando puedas" }).getByRole("link", { name: /fichas? incompletas?/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
+
+  await page.goto("/admin/ayuda");
+  const paths = await page.locator("main details a").evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute("href")!))]);
+  expect(paths.length).toBeGreaterThan(8);
+  for (const path of paths) expect((await page.request.get(path)).status(), path).toBe(200);
+  await page.getByText("Quitar algo de la web").click();
+  await page.locator("#quitar").getByRole("link", { name: "Favoritos" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Favoritos" })).toBeVisible();
+});
+
 test("los chollos y Favoritos marcados cambian a la vez, y el que ha cambiado mientras tanto dice por qué no", async () => {
   await page.goto("/admin/chollos?q=bascula");
   const bar = page.getByRole("form", { name: "Cambiar los marcados" });
@@ -864,7 +878,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/favoritos/ordenar", "/mensaje?alta=hoy", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/favoritos/ordenar", "/mensaje?alta=hoy", "/ayuda", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ClipboardPaste, Gauge, Inbox, Layers, Link2, ListChecks, Menu, MessageSquareText, Package, ScrollText, Settings, Star, Tag, Users, UserRoundCheck, Workflow, X } from "lucide-react";
+import { CircleHelp, ClipboardPaste, Gauge, Inbox, Layers, Link2, ListChecks, Menu, MessageSquareText, Package, ScrollText, Settings, Star, Tag, Users, UserRoundCheck, Workflow, X } from "lucide-react";
 import { iconButtonClass } from "../button";
 import { Modal } from "../modal";
 
@@ -20,6 +20,7 @@ const items = [
   { href: "/admin/fuentes", label: "Creadores y canales", icon: UserRoundCheck },
   { href: "/admin/enlaces", label: "Enlaces de afiliado", icon: Link2 },
   { href: "/admin/automatizaciones", label: "Automatizaciones", icon: Workflow },
+  { href: "/admin/ayuda", label: "Ayuda", icon: CircleHelp },
   { href: "/admin/auditoria", label: "Auditoría", icon: ScrollText, owner: true },
   { href: "/admin/accesos", label: "Accesos", icon: Users, owner: true },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings, owner: true },
