@@ -1,7 +1,11 @@
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
+import { alertDeps, botMemory } from "@/lib/telegram/alert-deps";
+import { checkBot } from "@/lib/telegram/alerts";
+import { personalAllowance } from "@/lib/telegram/allowance";
 import { CATALOG_TAG } from "@/lib/catalog/public";
-import { sendReply } from "@/lib/telegram/bot";
+import { botUsername, isGroupAdmin, sendReply } from "@/lib/telegram/bot";
+import { botCatalog } from "@/lib/telegram/catalog";
 import { telegramConfig } from "@/lib/telegram/config";
 import { processPending } from "@/lib/telegram/process";
 import { openQueue, type Queue } from "@/lib/telegram/queue";
@@ -17,14 +21,16 @@ export async function POST(request: Request): Promise<Response> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   if (!webhookSecret || !databaseUrl) return new Response(null, { status: 404 });
   const getQueue = () => (queue ??= openQueue(databaseUrl));
-  const reply: Reply = async (to, text, ask) => {
-    const problem = await sendReply(to, text, ask);
+  const reply: Reply = async (to, text, options) => {
+    const problem = await sendReply(to, text, options);
     if (!problem) return;
     console.error(`[telegram] No se ha podido contestar: ${problem}`);
+    // En privado suele ser que esa persona ha bloqueado al bot: no es un fallo que haya que mirar.
+    if (to.chatId > 0) return;
     // Que no se pueda anotar tampoco debe hacer que Telegram repita el aviso.
     await getQueue().logError(`El bot no ha podido contestar: ${problem}`).catch(() => {});
   };
-  return receiveUpdate(request, {
+  const response = await receiveUpdate(request, {
     secret: webhookSecret,
     queue: getQueue,
     onPending: (q) =>
@@ -40,5 +46,12 @@ export async function POST(request: Request): Promise<Response> {
     onPublished: refreshCatalog,
     botId: Number.parseInt(botToken ?? "", 10) || null,
     reply,
+    allowance: personalAllowance(botMemory(), webhookSecret, isGroupAdmin),
+    catalog: botCatalog,
+    username: botUsername,
+    isAdmin: isGroupAdmin,
   });
+  // También si no se ha podido guardar: es justo cuando hay que avisar.
+  if (response.status === 200 || response.status === 500) after(() => checkBot(alertDeps(getQueue())).catch((e) => console.error(`[telegram] No se ha podido comprobar el bot: ${e instanceof Error ? e.message : "error desconocido"}`)));
+  return response;
 }

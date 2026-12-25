@@ -1,12 +1,14 @@
 /**
  * Cola de mensajes en Supabase. Usa un usuario propio que no puede leer ni escribir
- * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 y 0007.
+ * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006, 0007, 0008 y 0009.
  */
 import "server-only";
 import postgres from "postgres";
 import type { Product } from "../types";
 import type { GroupOutcome, GroupProduct } from "./group";
+import type { AlertState } from "./alerts";
 import type { ReplyTarget } from "./replies";
+import type { Correction, CorrectionResult } from "./moderation";
 import type { BotMembership, ChannelPost, GroupMessage, GroupMove } from "./update";
 
 export type IngestResult = "recorded" | "updated" | "unchanged" | "outdated" | "duplicate" | "unauthorized";
@@ -44,8 +46,14 @@ export interface Queue {
   publishChannelProduct(post: ClaimedPost, p: GroupProduct): Promise<ChannelResult>;
   /** Anota un fallo donde el propietario lo ve: Automatizaciones, en el panel. */
   logError(message: string): Promise<void>;
+  alertState(): Promise<AlertState>;
+  /** Reserva un aviso de avería; false si no toca enviarlo. */
+  claimAlert(problems: string): Promise<boolean>;
+  /** Anota el servidor de un enlace que el bot no ha entendido. */
+  reportUnknownLink(chatId: number, host: string): Promise<void>;
   moveGroup(m: GroupMove): Promise<void>;
   groupIsActive(chatId: number): Promise<boolean>;
+  correctGroupProduct(chatId: number, c: Correction): Promise<CorrectionResult>;
   publishGroupProduct(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
 }
 
@@ -105,12 +113,28 @@ export function openQueue(databaseUrl: string): Queue {
     async logError(message) {
       await sql`select public.log_automation('telegram', 'error', ${message})`;
     },
+    async alertState() {
+      const [row] = await sql`select enabled, group_ids, stuck, unknown_links from public.bot_alert_state()`;
+      return { enabled: row.enabled, groupIds: row.group_ids.map(Number), stuck: row.stuck, unknownLinks: row.unknown_links };
+    },
+    async claimAlert(problems) {
+      const [row] = await sql`select public.claim_bot_alert(${problems}) as claimed`;
+      return row.claimed;
+    },
+    async reportUnknownLink(chatId, host) {
+      await sql`select public.report_unknown_link(${chatId}::bigint, ${host})`;
+    },
     async moveGroup(m) {
       await sql`select public.move_bot_group(${m.from}::bigint, ${m.to}::bigint)`;
     },
     async groupIsActive(chatId) {
       const [row] = await sql`select public.group_is_active(${chatId}::bigint) as active`;
       return row.active;
+    },
+    async correctGroupProduct(chatId, c) {
+      const [row] = await sql`
+        select outcome, product_name from public.correct_group_product(${chatId}::bigint, ${c.slug}, ${c.name}::text, ${c.categoryId}::text, ${c.retire})`;
+      return { outcome: row.outcome, name: row.product_name };
     },
     async publishGroupProduct(m, p) {
       const [row] = await sql`

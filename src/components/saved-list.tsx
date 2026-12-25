@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ProductListing } from "@/lib/listing";
 import { clearSaved, useSaved } from "@/lib/saved";
+import { MAX_SHARED, sharedListPath } from "@/lib/shared-list";
 import { buttonClass } from "./button";
 import { ProductGrid } from "./product-grid";
+import { ShareButton } from "./share-button";
 import { EmptyState } from "./states";
 import { UnverifiedNote } from "./unverified-note";
 
@@ -47,9 +49,13 @@ export function SavedList({ items }: { items: ProductListing[] }) {
             <button type="button" onClick={() => setAsking(false)} className={buttonClass({ size: "sm", variant: "ghost" })}>Cancelar</button>
           </span>
         ) : (
-          <button type="button" onClick={() => setAsking(true)} className={buttonClass({ size: "sm", variant: "ghost" })}>Vaciar la lista</button>
+          <span className="flex items-center gap-2">
+            {found.length > 0 && <ShareButton label="Compartir lista" title="Mi lista de productos en Chollista" path={sharedListPath(found.map((i) => i.product.slug))} />}
+            <button type="button" onClick={() => setAsking(true)} className={buttonClass({ size: "sm", variant: "ghost" })}>Vaciar la lista</button>
+          </span>
         )}
       </div>
+      {found.length > MAX_SHARED && <p className="text-label text-muted">Al compartirla se envían los {MAX_SHARED} últimos que has guardado.</p>}
       {gone > 0 && <p className="text-label text-muted">{gone === 1 ? "Un producto que guardaste ya no está" : `${gone} productos que guardaste ya no están`} en Chollista.</p>}
       <UnverifiedNote deals={found.flatMap((i) => (i.kind === "deal" && i.pricing ? [{ pricing: i.pricing }] : []))} />
       <ProductGrid items={found} view="list" saveOnMobile />

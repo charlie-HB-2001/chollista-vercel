@@ -20,19 +20,38 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 |---|---|---|
 | Grupo o canal autorizado en `/admin/fuentes` | Calla | No se guarda |
 | Lleva un enlace de Amazon, largo o corto (`amzn.to`, `amzn.eu`, `a.co`, `link.amazon`, `amzlinks.in`, `amzlink.to`, `bit.ly`) | Calla. Si parece de Amazon pero no se conoce, pide el enlace correcto, sin abrirlo | Se descarta |
-| Es una ficha de amazon.es | Pide el enlace correcto | Queda en la cola |
-| Es un solo producto | Pide enviarlos de uno en uno | Queda en la cola |
+| Es una ficha de amazon.es | Explica qué le pasa: es de otro país, no es un producto o el enlace corto no responde | Queda en la cola |
+| Es un solo producto | Añade hasta 10 y contesta una vez, con todos | Queda en la cola |
 | No dice que esté agotado | — | Se descarta |
 | No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que no se publica | Se descarta |
 | No lo ha retirado una persona | Dice que no está disponible | Se descarta |
-| Hay un nombre válido | Lo pregunta | Queda en la cola |
+| Hay un nombre válido | Lo pregunta. Si faltan varios, en un solo mensaje: se contesta con un nombre por línea | Queda en la cola |
+| Quien lo pide lleva menos de 15 productos nuevos hoy. Los administradores no tienen este máximo | Pide probar mañana. Si el producto ya estaba, enseña su ficha | — |
 | Menos de 40 productos nuevos en 24 horas, entre todos | Pide probar mañana | Queda en la cola |
+
+Con varios productos en un mensaje, el nombre de cada uno sale de su dirección o del texto que lo acompaña: en su misma línea, encima o debajo (`src/lib/telegram/link-text.ts`). Lo que no se puede añadir se explica en la misma respuesta y no detiene al resto.
+
+Si alguien edita su mensaje para añadir un enlace o corregir un nombre, el bot lo atiende y solo contesta si así añade algo nuevo. Necesita «Actualizar la conexión» en `/admin/fuentes`.
 
 La cola de revisión es opcional: guarda lo que se podría completar a mano. Para exigir revisión en un canal, desmarcar «Publicar solo, sin revisión» en `/admin/fuentes`.
 
 En un canal el bot solo escribe dos cosas: la ficha del producto o, si falta el nombre, la pregunta. Necesita ser administrador **con permiso para publicar mensajes**, y lo leen todos los suscriptores. Para que solo lea, desmarcar «Contestar en el canal» en `/admin/fuentes`. Si no puede contestar, el motivo sale en `/admin/automatizaciones`.
 
-Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario, en `supabase/migrations/0007_grupo.sql`.
+Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario común, en `supabase/migrations/0007_grupo.sql`.
+
+El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común.
+
+## Consultas
+
+| Dónde | Qué se escribe | Qué contesta el bot |
+|---|---|---|
+| Grupo autorizado | `/buscar cafetera` | Hasta 5 productos del catálogo, con las mismas reglas que el buscador de la web |
+| Grupo autorizado | `/ultimos` | Los 5 últimos añadidos |
+| Grupo autorizado | `/ayuda` | Cómo se usa |
+| Chat privado con el bot | Cualquier texto, con o sin orden | Lo busca |
+| Chat privado con el bot | Un enlace de Amazon | La ficha, si ya está. Si no, pide enviarlo en el grupo |
+
+En privado no se añade nada: puede escribirle cualquiera y no hay un grupo que lo autorice. Las consultas leen el catálogo público y no se guardan (`src/lib/telegram/commands.ts`). Telegram sugiere las órdenes al escribir «/» después de pulsar «Actualizar la conexión» en `/admin/fuentes`; sin pulsarlo funcionan igual.
 
 ## Productos vistos en canales de otras personas
 
@@ -44,7 +63,7 @@ Para conectar un canal ajeno de forma automática hace falta que su dueño añad
 
 ## Qué se publica sin la API de Amazon
 
-- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De los títulos largos solo se toma el principio.
+- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De los títulos largos solo se toma el principio. También se entienden frases corrientes («Quiero esta freidora de aire Cecotec»); si lo que queda no es concreto, el bot pregunta.
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
 - **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 
@@ -56,9 +75,34 @@ Pulsar «Desactivar» en `/admin/favoritos`, o archivarlo en `/admin/productos`.
 
 El filtro «Origen» de `/admin/favoritos` separa lo que llega del grupo y de los canales, y «Más recientes primero» enseña lo último. Desde el Resumen se llega con un clic.
 
+También desde el grupo, quien lo administra puede contestar al mensaje del bot que lleva la ficha:
+
+- `/nombre Freidora de aire Cecotec` corrige el nombre y, si da pistas, la categoría. La dirección de la ficha no cambia.
+- `/categoria cocina` lo cambia de sección. Vale una parte del nombre: «hogar», «niños».
+- `/quitar` lo archiva. Para volver a ponerlo hay que ir al panel.
+- Si el mensaje lleva varios productos, se dice cuál: `/quitar 2`, `/nombre 2 Freidora de aire`.
+
+Solo alcanza a lo que ha añadido el grupo, nunca a la selección propia. Necesitan la migración `0008_corregir_desde_telegram.sql`; sin ella, el bot contesta que no están activadas y lo demás funciona igual.
+
 ## Privacidad
 
-De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto.
+De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto. Con las órdenes de administrador se pregunta a Telegram si quien escribe administra el grupo; la respuesta tampoco se guarda.
+
+## Avisos de averías
+
+El bot puede escribir en privado a quienes administran los grupos autorizados cuando algo falla. **Vienen desactivados**: los enciende el propietario en `/admin/fuentes`, donde también se puede enviar uno de prueba. Necesitan la migración `0009_avisos_del_bot.sql`; sin ella, el panel lo dice y lo demás funciona igual.
+
+| Avisa de | Cuándo |
+|---|---|
+| Mensajes de canales sin procesar | Llevan más de 30 minutos esperando, o han fallado del todo en las últimas 24 horas |
+| Enlaces no reconocidos | 3 o más que parecían de Amazon en 24 horas. En Automatizaciones queda el servidor de cada uno, sin el mensaje ni quién lo envió |
+| Conexión con Telegram | Hay mensajes que Telegram no consigue entregar, o el bot está conectado a otra dirección |
+| Base de datos | No responde en dos intentos seguidos. Como mucho, un aviso cada 12 horas |
+
+- **Agrupados:** un solo mensaje con todo lo que pasa. Lo mismo no se repite en 24 horas, y si aparece algo nuevo se espera al menos 6.
+- **Cuándo se comprueba:** al llegar mensajes, como mucho cada 10 minutos, y una vez al día (`/api/telegram/revision`, programada en `vercel.json`). Si no llega ningún mensaje, una avería puede tardar hasta un día en avisarse.
+- **A quién:** se pregunta a Telegram en cada envío quién administra el grupo. No se guarda. Telegram solo deja escribir a quien ha abierto antes el chat del bot y ha pulsado «Iniciar».
+- **Lo que no puede avisar:** si se cae Vercel entero o el token del bot deja de valer, no hay quien envíe el mensaje. De la web avisa por correo la revisión diaria de GitHub.
 
 ## Normas de Amazon
 

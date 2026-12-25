@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { approvePost, dismissPost, findLinkedProducts } from "@/app/admin/_acciones/cola";
 import { DealFields } from "@/components/admin/deal-fields";
-import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/admin/form";
+import { ActionForm, SearchSelectField, SubmitButton, TextField } from "@/components/admin/form";
 import { RecordHistory } from "@/components/admin/history";
 import { AdminHeader, Badge, Details, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
 import { buttonClass } from "@/components/button";
@@ -110,7 +110,7 @@ export default async function PostPage({ params, searchParams }: PageProps<"/adm
             <Section title={deal ? "Aprobar los cambios" : "Aprobar"} description="Redacta el texto con tus palabras: recibir el mensaje no da permiso para copiarlo.">
               <ActionForm action={approvePost} hidden={{ id: p.id, revision: p.revision }}>
                 {/* La clave lo rehace al volver con un producto recién creado: si no, React conserva lo que había. */}
-                <SelectField key={chosen?.id} name="product_id" label="Producto" options={products.map(productOption)} suggested={{ label: linked.length > 0 ? "Enlazados en el mensaje" : "Parecidos al mensaje", options: suggested.map(productOption) }} defaultValue={chosen?.id} placeholder="Elige uno" />
+                <SearchSelectField key={chosen?.id} name="product_id" label="Producto" options={products.map(productOption)} suggested={{ label: linked.length > 0 ? "Enlazados en el mensaje" : "Parecidos al mensaje", options: suggested.map(productOption) }} defaultValue={chosen?.id} placeholder="Elige uno" />
                 {chosen && !publishable && (
                   <p className="text-caption text-warning">
                     Para publicar falta comprobar su enlace o activarlo. <Link href={`/admin/productos/${chosen.id}?mensaje=${p.id}`} className="font-medium underline">Abrir su ficha</Link>. En pausa sí se puede aprobar.

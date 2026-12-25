@@ -3,18 +3,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AffiliateNote } from "@/components/affiliate-note";
+import { BreadcrumbData } from "@/components/breadcrumbs";
 import { buttonClass } from "@/components/button";
 import { CategoryExplorer } from "@/components/category-explorer";
 import { GroupIcon, groupTone } from "@/components/category-icon";
-import { JsonLd } from "@/components/json-ld";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader, SectionTitle } from "@/components/page-header";
+import { GuideText } from "@/components/guide-blocks";
+import { GuideList } from "@/components/guide-list";
 import { EmptyState } from "@/components/states";
 import { CategoryFromUrl } from "@/components/url-params";
+import { categoryAdvice } from "@/data/category-advice";
 import { categoryGroups, groupById, type GroupId } from "@/data/category-groups";
+import { guidesOfGroup } from "@/data/guides";
 import { withFavorites, withOffers } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
 import { withDealFilterFields, withFavoriteFilterFields } from "@/lib/search-index";
-import { openGraph, site } from "@/lib/site";
+import { openGraph } from "@/lib/site";
 import type { CategoryId } from "@/lib/types";
 
 // Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
@@ -24,12 +28,11 @@ export function generateStaticParams() {
   return categoryGroups.map((g) => ({ slug: g.id }));
 }
 
-
 export async function generateMetadata({ params }: PageProps<"/categoria/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const g = groupById[slug as GroupId];
   if (!g) return {};
-  const description = `${g.description} Productos y ofertas de ${g.name.toLowerCase()} en Amazon España.`;
+  const description = categoryAdvice[g.id].metaDescription;
   return {
     title: `${g.name}: favoritos y chollos de Amazon`,
     description,
@@ -48,16 +51,12 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
   const deals = withFavorites(allDeals.filter(inGroup), allFavorites).map(withDealFilterFields);
   const items = withOffers(allFavorites.filter(inGroup), allDeals).map(withFavoriteFilterFields);
   const tone = groupTone[g.id];
+  const guides = guidesOfGroup(g.id);
+  const advice = categoryAdvice[g.id];
 
   return (
     <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [{ name: "Inicio", href: "/" }, { name: g.name, href: `/categoria/${g.id}` }].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: `${site.url}${t.href}` })),
-        }}
-      />
+      <BreadcrumbData trail={[{ name: "Inicio", href: "/" }, { name: g.name, href: `/categoria/${g.id}` }]} />
       <PageHeader icon={<GroupIcon id={g.id} size={22} />} iconClassName={`${tone.soft} ${tone.text}`} title={g.name} description={g.description} />
       <AffiliateNote />
       {deals.length + items.length === 0 ? (
@@ -66,6 +65,25 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
         <Suspense fallback={<CategoryExplorer group={g} deals={deals} items={items} />}>
           <CategoryFromUrl group={g} deals={deals} items={items} />
         </Suspense>
+      )}
+      <section className="mt-10">
+        <SectionTitle title={advice.title} />
+        <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+          {advice.points.map((p) => (
+            <div key={p.title}>
+              <dt className="text-body font-semibold">{p.title}</dt>
+              <dd className="mt-1 text-body text-ink-soft">
+                <GuideText>{p.text}</GuideText>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      {guides.length > 0 && (
+        <section className="mt-10">
+          <SectionTitle title={`Guías de ${g.name.toLowerCase()}`} href="/guias" linkLabel="Ver todas" />
+          <GuideList guides={guides} compact />
+        </section>
       )}
     </>
   );

@@ -144,6 +144,27 @@ export type Database = {
           },
         ];
       };
+      bot_alerts: {
+        Row: {
+          enabled: boolean;
+          id: boolean;
+          last_problems: string;
+          last_sent_at: string | null;
+        };
+        Insert: {
+          enabled?: boolean;
+          id?: boolean;
+          last_problems?: string;
+          last_sent_at?: string | null;
+        };
+        Update: {
+          enabled?: boolean;
+          id?: boolean;
+          last_problems?: string;
+          last_sent_at?: string | null;
+        };
+        Relationships: [];
+      };
       categories: {
         Row: {
           description: string | null;

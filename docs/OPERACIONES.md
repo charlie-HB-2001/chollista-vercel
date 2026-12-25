@@ -7,6 +7,7 @@ Se definen en Vercel (Settings → Environment Variables), nunca en el repositor
 | Variable | Secreta | Estado |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | No | Necesaria al conectar un dominio propio |
+| `GOOGLE_SITE_VERIFICATION` | No | Opcional: para [Google Search Console](#google-search-console) |
 | `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG` | No | Opcional: por defecto se usa la de Chollista |
 | `LEGAL_OWNER_NAME`, `LEGAL_OWNER_NIF`, `LEGAL_OWNER_ADDRESS`, `LEGAL_CONTACT_EMAIL` | No, pero son datos personales | **Necesarias para el lanzamiento** |
 | `AMAZON_CREATORS_CREDENTIAL_ID` | Sí | Cuando Amazon dé acceso a la API |
@@ -78,6 +79,17 @@ where status = 'failed' or (status = 'pending_review' and received_at < now() - 
 -- Canales activos sin actividad en 7 días
 select channel_name, last_event_at from sources where status = 'active' and coalesce(last_event_at, authorized_at) < now() - interval '7 days';
 ```
+
+### Google Search Console
+
+Es la herramienta gratuita de Google que dice qué páginas enseña, con qué búsquedas y qué errores ve. Para darla de alta:
+
+1. Entrar en https://search.google.com/search-console y añadir una propiedad de tipo «Prefijo de la URL» con la dirección de la web.
+2. Elegir la verificación «Etiqueta HTML» y copiar solo lo que va dentro de `content="…"`.
+3. Guardarlo en Vercel como `GOOGLE_SITE_VERIFICATION` (Production), volver a desplegar y pulsar «Verificar».
+4. En «Sitemaps», enviar `sitemap.xml`.
+
+Al cambiar de dominio hay que añadir el nuevo y repetir los pasos. `check:site` avisa si una página para Google no tiene título o resumen propios, o si no coincide con el mapa del sitio.
 
 ## Copias de seguridad
 

@@ -14,3 +14,14 @@ export const sessionCookie = { path: "/admin", httpOnly: true, sameSite: "lax", 
 export const LOGIN = "/admin/entrar";
 export const SECOND_FACTOR = "/admin/verificacion";
 export const LOGOUT = "/admin/salir";
+
+/** Página que se pidió sin sesión, para volver a ella después de entrar. */
+export const RETURN_COOKIE = "chollista-volver";
+
+/** Dónde volver, o null si no compensa o no es una página del panel. El inicio y las pantallas de acceso no se guardan. */
+export function returnPath(raw: string | undefined): string | null {
+  if (!raw || raw.length > 2000 || !raw.startsWith("/admin/") || raw.includes("\\")) return null;
+  const { pathname, search } = new URL(raw, "https://panel.invalid");
+  if (!pathname.startsWith("/admin/") || [LOGIN, SECOND_FACTOR, LOGOUT, "/admin/sin-acceso"].includes(pathname)) return null;
+  return pathname + search;
+}

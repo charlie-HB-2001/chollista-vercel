@@ -1,5 +1,5 @@
 import { groupOf } from "@/data/category-groups";
-import { getAmazonItems } from "./amazon-api";
+import { getAmazonItems } from "./amazon-prices";
 import { getCatalog } from "./catalog/public";
 import { normalize } from "./format";
 import { dealListing, favoriteListing, type ProductListing } from "./listing";

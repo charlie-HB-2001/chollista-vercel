@@ -25,6 +25,7 @@ import { LimitedGrid } from "./limited-grid";
 import { SectionTitle } from "./page-header";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
+import { Suggestions } from "./suggestions";
 import { currentQuery, useUrlFilters } from "./use-url-filters";
 
 /** Productos de cada categoría en la vista sin filtros. */
@@ -118,6 +119,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
               </button>
             }
           />
+          {filters.query.trim() && <Suggestions query={filters.query} />}
         </section>
       ) : isFiltered ? (
         <section className="mt-5">

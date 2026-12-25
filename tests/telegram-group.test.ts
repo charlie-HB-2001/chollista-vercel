@@ -8,7 +8,7 @@ import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 const ASIN = "B07XLML2YS";
 const page = `https://www.amazon.es/dp/${ASIN}`;
 const named = `https://www.amazon.es/Botella-T%C3%A9rmica-Acero-Inoxidable/dp/${ASIN}/ref=sr_1?tag=otra-21`;
-const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], replyToBot: null, ...extra });
+const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], linkTexts: [], replyToBot: null, command: null, sender: null, person: 5, edited: false, ...extra });
 const redirect = (to: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: to } })));
 
 /** Se comporta como la función de la base de datos con un producto nuevo. */
@@ -18,6 +18,8 @@ async function run(m: GroupMessage, extra: Partial<Pick<GroupDeps, "active" | "p
     publish: vi.fn<GroupDeps["publish"]>(async (_, p) => (p.name ? { outcome: "published", slug: p.slug, name: p.name } : { outcome: "needs_name", slug: null, name: null })),
     reply: vi.fn<GroupDeps["reply"]>(async () => {}),
     onPublished: vi.fn(),
+    allowance: { left: async () => Infinity, spend: vi.fn(async () => {}) },
+    onUnknown: vi.fn<GroupDeps["onUnknown"]>(async () => {}),
   };
   await handleGroupMessage(m, { ...deps, ...extra });
   return { ...deps, text: deps.reply.mock.calls[0]?.[1] ?? null };
@@ -42,7 +44,7 @@ describe("grupo de Telegram", () => {
 
   it("si no hay nombre lo pregunta, y publica con la respuesta", async () => {
     const asked = await run(msg({ text: `Quiero esto ${page}`, links: [page] }));
-    expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`), true);
+    expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`), { ask: true });
     expect(asked.onPublished).not.toHaveBeenCalled();
     const answered = await run(msg({ text: "botella térmica de 1 litro", replyToBot: asked.text }));
     expect(answered.text).toContain("Ya está en Chollista: Botella térmica de 1 litro");
@@ -83,7 +85,7 @@ describe("grupo de Telegram", () => {
 
   it("explica lo que no puede publicar", async () => {
     expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/Amazon España/);
-    expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toMatch(/uno en uno/);
+    expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toContain("Me falta el nombre de estos 2");
     const topic = await run(msg({ links: [`https://www.amazon.es/Escopeta-Airsoft-Muelle/dp/${ASIN}`] }));
     expect(topic.publish).not.toHaveBeenCalled();
     expect(topic.text).toMatch(/no se publica/);
@@ -122,6 +124,28 @@ describe("grupo de Telegram", () => {
     expect(r.text).toContain("Ya está en Chollista: Botella térmica Chilly's 500ml");
   });
 
+  it("entiende frases corrientes sin preguntar el nombre", () => {
+    const names: [string, string][] = [
+      ["Quiero esta freidora de aire Cecotec", "Freidora de aire Cecotec"],
+      ["Hola, os paso una botella térmica de acero", "Botella térmica de acero"],
+      ["Mira lo que he encontrado en Amazon: Botella térmica de acero", "Botella térmica de acero"],
+      ["Producto: Freidora de aire Cecotec", "Freidora de aire Cecotec"],
+      ["¡Freidora de aire Cecotec 5L!", "Freidora de aire Cecotec 5L"],
+      ["Quiero esta cafetera Philips", "Cafetera Philips"],
+      ["(Nuevo) Freidora de aire Cecotec", "Freidora de aire Cecotec"],
+      ["Cuchillos chuleteros", "Cuchillos chuleteros"],
+      ["#publi Freidora de aire Cecotec #cocina", "Freidora de aire Cecotec"],
+      ["Freidora de aire Cecotec PVP 59,99€ -20% dto", "Freidora de aire Cecotec"],
+      // Marcas y productos con palabras que también se usan al hablar.
+      ...["Cámara TP-Link Tapo C200", "Amazon Echo Dot 5.ª generación", "Amazon Basics Pilas alcalinas AA", "Carro de la compra plegable", "Caja para té de bambú", "Camiseta 100 % algodón orgánico"].map((n): [string, string] => [n, n]),
+    ];
+    expect(names.map(([text]) => [text, nameInText(text)])).toEqual(names);
+  });
+
+  it("no publica como nombre un saludo, una opinión ni un reclamo", () => {
+    for (const text of ["Un saludo para todos", "Mañana quedamos a las 8", "Llamad a Marta Ruiz García", "Feliz Navidad a todos", "Lo uso todos los días", "Para los que tenéis perro", "Muy recomendable para el verano", "Valoración 4,5 estrellas de 1.200 opiniones", "Código: AHORRA20 al tramitar", "Busco un regalo para el abuelo", "¡Qué pasada de producto!", "Para la cocina", "Muy chulo", "Quiero esta botella para mi casa", "Se lo he regalado a mi hermana"]) expect(nameInText(text), text).toBeNull();
+  });
+
   it("lee el nombre de la dirección y elige categoría", () => {
     expect(nameInUrl(page)).toBeNull();
     expect(nameInUrl("https://www.amazon.es/%E0%A4%A/dp/B07XLML2YS")).toBeNull();
@@ -143,6 +167,21 @@ describe("grupo de Telegram", () => {
       ["Tabla de Cortar Bambú Grande", "cocina"],
       ["Aspirador Mano Coche Potente", "limpieza-hogar"],
       ["Pastillas Lavavajillas Todo en 1", "basicos-casa"],
+      ["Báscula digital de alimentos", "cocina"],
+      ["Tarros herméticos cristal con tapa", "cocina"],
+      ["Bayetas de microfibra pack 10", "basicos-casa"],
+      ["Colchón viscoelástico 150x190", "limpieza-hogar"],
+      ["Aire acondicionado portátil", "limpieza-hogar"],
+      ["Protector de pantalla cristal templado", "tecnologia"],
+      ["Máscara de pestañas volumen", "belleza"],
+      ["Pasta de dientes Colgate", "cuidado-personal"],
+      ["Silla de coche grupo 1 2 3", "ninos-familia"],
+      ["Soporte de móvil para coche", "tecnologia"],
+      // De mascotas, deporte, jardín o coche: no tienen sección, aunque lleven una palabra que sí.
+      ["Cama para perro lavable", "otros"],
+      ["Mochila de senderismo 40L", "otros"],
+      ["Funda para el coche", "otros"],
+      ["Tabla de equilibrio gimnasio", "otros"],
     ];
     expect(names.map(([n]) => [n, guessCategory(n)])).toEqual(names);
   });

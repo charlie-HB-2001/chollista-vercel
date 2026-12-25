@@ -66,7 +66,11 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Añade varios de una vez, en su orden, delante de lo que ya había. */
+export const merged = (ids: readonly string[], more: readonly string[]): readonly string[] => [...new Set([...more, ...ids])].slice(0, MAX);
+
 export const toggleSaved = (id: string) => write(toggled(read(), id));
+export const saveAll = (ids: readonly string[]) => write(merged(read(), ids));
 export const clearSaved = () => write(EMPTY);
 
 /** Identificadores guardados, primero los últimos; null en el HTML del servidor, que no los conoce. */

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { groupOf, type GroupId } from "@/data/category-groups";
+import type { Guide } from "@/data/guides";
 import type { PublicProduct } from "./types";
 
 /** Imagen que enseñan WhatsApp, Telegram o X al compartir un enlace. No admite clases de Tailwind. */
@@ -25,8 +26,8 @@ const frame = { width: "100%", height: "100%", display: "flex", background: "#ff
 /** Un nombre largo se reduce para que quepa en cuatro líneas. */
 const titleSize = (title: string) => (title.length > 60 ? 50 : title.length > 34 ? 60 : 72);
 
-export async function productImage(product: PublicProduct, categoryName: string): Promise<ImageResponse> {
-  const tone = tones[groupOf(product.categoryId) ?? "acento"];
+async function card({ group, label, title }: { group: GroupId | null; label: string; title: string }): Promise<ImageResponse> {
+  const tone = tones[group ?? "acento"];
   const src = await logo();
   return new ImageResponse(
     (
@@ -37,8 +38,8 @@ export async function productImage(product: PublicProduct, categoryName: string)
         </div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "70px 64px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <div style={{ fontSize: 32, color: tone.text }}>{product.brand ? `${categoryName} · ${product.brand}` : categoryName}</div>
-            <div style={{ fontSize: titleSize(product.name), lineHeight: 1.12, letterSpacing: -2 }}>{product.name}</div>
+            <div style={{ fontSize: 32, color: tone.text }}>{label}</div>
+            <div style={{ fontSize: titleSize(title), lineHeight: 1.12, letterSpacing: -2 }}>{title}</div>
           </div>
           <div style={{ fontSize: 34, letterSpacing: 2 }}>CHOLLISTA</div>
         </div>
@@ -48,3 +49,11 @@ export async function productImage(product: PublicProduct, categoryName: string)
     { ...socialImageSize, headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" } },
   );
 }
+
+export const productImage = (product: PublicProduct, categoryName: string) =>
+  card({ group: groupOf(product.categoryId), label: product.brand ? `${categoryName} · ${product.brand}` : categoryName, title: product.name });
+
+export const guideImage = (guide: Guide) => card({ group: guide.group, label: "Guía de compra", title: guide.title });
+
+/** La misma para todas las listas: el servidor no sabe qué productos llevan. */
+export const listImage = () => card({ group: null, label: "Lista compartida", title: "Te han enviado una lista de productos" });

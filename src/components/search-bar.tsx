@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState } from "react";
-import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
+import { ArrowRight, BookOpen, CornerDownLeft, Search } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { byRelevance, createSearch } from "@/lib/search";
 import type { SearchItem } from "@/lib/search-index";
@@ -15,7 +15,7 @@ import { SearchField, shortcutHint } from "./search-field";
 import { useSearchIndex } from "./use-search-index";
 import { useSearchShortcut } from "./use-search-shortcut";
 
-type Option = { key: string; href: string; label: string; sub: string; kind: "deal" | "favorite" | "all"; item?: SearchItem };
+type Option = { key: string; href: string; label: string; sub: string; kind: SearchItem["kind"] | "all"; item?: SearchItem };
 
 /** Buscador de toda la web, con resultados al instante y manejo completo con teclado. */
 export function SearchBar({ onDone }: { onDone?: () => void }) {
@@ -32,15 +32,27 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
   const { options, approximate } = useMemo<{ options: Option[]; approximate: boolean }>(() => {
     const q = query.trim();
     if (!q) return { options: [], approximate: false };
-    const products = index ?? [];
+    const products = (index ?? []).filter((i) => i.kind !== "guide");
     const search = createSearch(q, products.map((i) => i.searchText));
     const hits = byRelevance(products.filter((i) => search.matches(i.searchText)), search);
     const deals = hits.filter((h) => h.kind === "deal").slice(0, 4);
     const favs = hits.filter((h) => h.kind === "favorite").slice(0, 5);
+    // Las guías se buscan aparte, para que sus palabras no cambien qué productos salen, y solo si coinciden de verdad.
+    const allGuides = (index ?? []).filter((i) => i.kind === "guide");
+    const guideSearch = createSearch(q, allGuides.map((i) => i.searchText));
+    const guides = guideSearch.approximate ? [] : byRelevance(allGuides.filter((i) => guideSearch.matches(i.searchText)), guideSearch).slice(0, 3);
     const enc = encodeURIComponent(q);
-    return { approximate: search.approximate, options: [
+    // Sin nada parecido, buscar lo mismo en Chollos o en Favoritos tampoco da nada.
+    if (index?.length && hits.length + guides.length === 0) {
+      return { approximate: false, options: [
+        { key: "favorites", kind: "all", href: "/favoritos", label: "Ver todos los favoritos", sub: "" },
+        { key: "guides", kind: "all", href: "/guias", label: "Ver las guías de compra", sub: "" },
+      ] };
+    }
+    return { approximate: search.approximate && hits.length > 0, options: [
       ...deals.map((d) => ({ key: d.id, kind: "deal" as const, href: productPath(d), label: d.title, sub: d.category, item: d })),
       ...favs.map((f) => ({ key: f.id, kind: "favorite" as const, href: productPath(f), label: f.title, sub: [f.brand, f.category].filter(Boolean).join(" · "), item: f })),
+      ...guides.map((g) => ({ key: g.id, kind: "guide" as const, href: `/guias/${g.slug}`, label: g.title, sub: g.category, item: g })),
       { key: "all-deals", kind: "all" as const, href: `/chollos?q=${enc}`, label: `Buscar «${q}» en Chollos`, sub: "" },
       { key: "all-favs", kind: "all" as const, href: `/favoritos?q=${enc}`, label: `Buscar «${q}» en Favoritos`, sub: "" },
     ] };
@@ -63,7 +75,7 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
   };
 
   const hasResults = options.some((o) => o.kind !== "all");
-  const group = (kind: "deal" | "favorite", title: string) => {
+  const group = (kind: SearchItem["kind"], title: string) => {
     const rows = options.map((o, i) => ({ o, i })).filter(({ o }) => o.kind === kind);
     if (!rows.length) return null;
     return (
@@ -82,7 +94,7 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
             className={`mx-1.5 flex items-center gap-3 rounded-control px-2.5 py-2 ${active === i ? "bg-accent-softer" : ""}`}
           >
             <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${categoryTone(o.item!.categoryId as CategoryId).soft} ${categoryTone(o.item!.categoryId as CategoryId).text}`}>
-              <ProductIcon productId={o.item!.productId} categoryId={o.item!.categoryId as CategoryId} size={17} />
+              {kind === "guide" ? <BookOpen size={17} strokeWidth={1.75} aria-hidden /> : <ProductIcon productId={o.item!.productId} categoryId={o.item!.categoryId as CategoryId} size={17} />}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-label font-medium text-ink">{o.label}</span>
@@ -127,9 +139,10 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
       {open && (
         <div id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-50 max-h-[70vh] animate-pop-in overflow-y-auto rounded-b-field border border-t-0 border-line-field bg-panel pb-2 shadow-pop">
           {hasResults && approximate && <p className="px-4 pt-3 text-label text-muted">No hay coincidencias exactas. Quizá buscabas:</p>}
-          {!hasResults && <p className="px-5 py-4 text-label text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : "Sin coincidencias directas."}</p>}
+          {!hasResults && <p className="px-5 py-4 text-label text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : `No tenemos nada que coincida con «${query.trim()}».`}</p>}
           {group("deal", "Chollos")}
           {group("favorite", "Favoritos")}
+          {group("guide", "Guías de compra")}
           <div className="mx-1.5 border-t border-line pt-1.5">
             {options.map((o, i) =>
               o.kind === "all" ? (

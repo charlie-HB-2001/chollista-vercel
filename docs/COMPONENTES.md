@@ -43,9 +43,17 @@ Están en `src/components`.
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
 | `DealEnding` | `deal-ending.tsx` | Cuándo termina un chollo: la fecha, «Termina hoy», «Termina mañana» u «Oferta terminada». Sin fecha no se muestra |
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
-| `ShareButton` | `share-button.tsx` | Abre el menú de compartir del móvil o copia la dirección de la ficha. Nunca comparte el enlace de afiliado |
+| `ShareButton` | `share-button.tsx` | Abre el menú de compartir del móvil o, si no lo hay, ofrece WhatsApp, Telegram y copiar. Nunca comparte el enlace de afiliado |
+| `SharedList` | `shared-list.tsx` | Lista de `/lista` que alguien ha compartido desde Guardados |
 | `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |
+| `Suggestions`, `PathSuggestions` | `suggestions.tsx` | Por dónde seguir si una búsqueda no da nada o la página no existe: productos y guías parecidos o, si no hay, las categorías |
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
+| `Breadcrumbs`, `BreadcrumbData` | `breadcrumbs.tsx` | Ruta de la página, visible y en datos estructurados. `BreadcrumbData` solo añade los datos |
+| `GuideList` | `guide-list.tsx` | Tarjetas de guías. Con `compact`, sin resumen |
+| `GuideBlocks`, `GuideText` | `guide-blocks.tsx` | Texto de una guía: párrafos, listas, pasos, avisos y tablas |
+| `ProductProfile` | `product-profile.tsx` | En la ficha: datos del fabricante, para quién encaja y qué tener en cuenta |
+| `SourceList` | `source-list.tsx` | Fuentes de una guía o de una ficha |
+| `GuideProducts` | `guide-products.tsx` | Productos del catálogo relacionados con una guía |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
 | `buttonClass`, `iconButtonClass` | `button.ts` | Aspecto de los botones |
 
@@ -57,25 +65,28 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 
 - **Un solo buscador por pantalla:** en `/chollos`, `/favoritos` y `/categoria/…`, el de la cabecera escribe `q` en la dirección y el listado la lee de ahí. Al quitar la etiqueta («En Chollos», «En Cocina»…) se busca en toda la web.
 - **Búsqueda (`src/lib/search.ts`):** ignora tildes, plurales y palabras de relleno, conoce unos pocos sinónimos (`SYNONYMS`) y perdona erratas. Solo busca parecidos si una palabra no aparece en ningún producto, y entonces lo dice con `ApproximateNote`.
+- **Guías en el buscador de toda la web:** salen debajo de los productos, hasta tres, y solo si lo escrito aparece en su título o su resumen.
 - **Un solo panel:** `layout.tsx` pone el contenido sobre un panel blanco. Los bloques de página no añaden otro panel alrededor.
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
 - **Altura de controles:** 44 px en móvil; 36 a 48 px desde 768 px.
 - **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
 - **Chollos sin comprobar:** llevan «Sin verificar» y la nota de `UnverifiedNote`. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
-- **Fichas y buscadores:** llevan `noindex` y no están en el mapa del sitio mientras no tengan foto ni datos comprobados.
+- **Fichas y buscadores:** solo se ofrecen a Google y salen en el mapa del sitio las que tienen datos del fabricante (`src/data/product-profiles.ts`). Las demás llevan `noindex`, porque son demasiado breves.
+- **Guías (`/guias`):** se escriben según [GUIAS.md](GUIAS.md). La ficha enseña las guías que citan ese producto y la categoría, las suyas.
 - **Tarjetas:** el nombre enlaza a la ficha y su zona ocupa toda la tarjeta. Cualquier otro enlace o botón necesita `relative` para quedar por encima.
 - **Precio anterior y descuento:** solo aparecen si se comprobaron en Amazon hace menos de 24 horas. Lo decide `PriceDisplay`.
 - **Fotos:** en cuanto un producto del listado tiene `image`, las tarjetas de ese listado pasan al marco de foto 4:3. La foto se ve completa, sin recortar ni deformar.
 - **Iconos de producto:** son orientativos. Los productos nuevos usan el de su categoría hasta que se añadan a `product-icon.tsx`.
 - **`LoadingState`:** todavía no lo usa ninguna página, porque todas se sirven ya generadas. Un `loading.tsx` en `/chollos` o `/favoritos` escondería el contenido hasta que cargue JavaScript.
-- **Al compartir un enlace:** las fichas generan su imagen (`src/lib/social-image.tsx`) y el resto usa `src/app/opengraph-image.png`. Las páginas con `openGraph` propio tienen que crearlo con `openGraph()` de `src/lib/site.ts`, porque Next.js no lo combina con el general.
+- **Al compartir un enlace:** las fichas y las guías generan su imagen (`src/lib/social-image.tsx`) y el resto usa `src/app/opengraph-image.png`. Las páginas con `openGraph` propio tienen que crearlo con `openGraph()` de `src/lib/site.ts`, porque Next.js no lo combina con el general.
 - **Pantalla de inicio del móvil:** `src/app/manifest.ts`. Sus iconos están en `public/iconos`.
 - **Tamaños de pantalla:** menú lateral desde 1024 px, secciones en la cabecera entre 768 y 1023 px y barra inferior por debajo.
 - **Filtros de precio y descuento, y sus órdenes:** solo aparecen si algún chollo tiene ese dato comprobado en Amazon hace menos de 24 horas. Lo decide `filterAvailability` (`src/lib/deal-filters.ts`).
 - **Filtros de Chollos en la dirección:** `q`, `categoria`, `orden`, `precio`, `descuento` y `estado`. Los valores desconocidos o sin datos detrás se ignoran.
 - **Filtros de Favoritos en la dirección:** `q`, `categoria` y `orden` (`name` o `recent`). «Incorporación reciente» solo aparece si los favoritos tienen fechas distintas.
 - **Recuentos por categoría:** salen siempre de `countByGroup` (`src/lib/category-counts.ts`). Cuenta productos: uno que esté en Favoritos y en Chollos suma una vez.
+- **Listas compartidas (`/lista`):** los productos van detrás de `#` en el enlace (`src/lib/shared-list.ts`), que el navegador no envía al servidor. Por eso la vista previa es igual para todas.
 - **Guardados:** la lista solo existe en el navegador de quien la hace; el servidor no la conoce, así que `useSaved` devuelve `null` hasta que carga la página. En móvil, las filas cortas de Favoritos no llevan marcador por falta de sitio: se guarda desde la ficha.
 - **Favoritos no es un listado de ofertas:** nunca muestra precio anterior ni descuento. El precio y «También en Chollos» solo aparecen con datos de Amazon de menos de 24 horas.
 - **Portada:** `getHomeSelection` (`src/lib/repository.ts`) elige hasta 3 chollos y 4 favoritos de categorías distintas, sin repetir productos. El título «Últimos chollos verificados» solo aparece si lo están; si no hay ninguno, se titula «Últimos chollos».

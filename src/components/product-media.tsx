@@ -27,7 +27,7 @@ export function ProductMedia({ product, variant, eager = false, className = "" }
   const image = product.image?.src === failedSrc ? null : product.image;
   const frame = frames[variant];
   // En móvil la foto principal merece más alto que un icono. Depende del dato, no de si ha fallado.
-  const sizeByPhoto = variant === "detail" ? (product.image ? "h-60" : "h-28") : "";
+  const sizeByPhoto = variant === "detail" ? (product.image ? "h-60" : "h-20") : "";
   const tone = categoryTone(product.categoryId);
   return (
     <div className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-field ${image ? "bg-panel" : `${tone.soft} ${tone.text}`} ${frame.box} ${sizeByPhoto} ${className}`}>

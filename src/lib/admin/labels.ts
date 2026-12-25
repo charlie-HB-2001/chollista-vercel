@@ -103,4 +103,11 @@ export const tableLabel: Record<string, string> = {
   source_posts: "Mensaje",
   admin_users: "Acceso",
 };
+/** Columnas que se cambian desde el panel, para decir en la auditoría qué se tocó. Las demás salen con su nombre. */
+export const columnLabel: Record<string, string> = {
+  name: "nombre", brand: "marca", description: "descripción", category_id: "categoría", subcategory: "subcategoría", keywords: "palabras clave", status: "estado", review_notes: "notas internas",
+  asin: "ASIN", link_status: "estado del enlace", verification_method: "forma de comprobación", verified_on: "fecha de comprobación", verification_reference: "referencia",
+  editorial_note: "nota propia", featured: "portada", sort_order: "orden", published_at: "fecha de publicación",
+  headline: "titular", summary: "resumen", highlights: "puntos", valid_until: "fecha de fin", is_active: "visible",
+};
 export const actionLabel: Record<string, string> = { insert: "Creado", update: "Cambiado", delete: "Borrado" };

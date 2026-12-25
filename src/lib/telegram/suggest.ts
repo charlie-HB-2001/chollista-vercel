@@ -15,7 +15,7 @@ const COMMON = new Set("amazon antes ahora chollo color como con cupon del descu
 export const asinsFromParam = (value: string): string[] => [...new Set(value.split(",").filter(isValidAsin))];
 
 /** Palabras que distinguen un producto. Un modelo como «C200» cuenta, un precio como «19,99» no. */
-const terms = (text: string) =>
+export const terms = (text: string) =>
   new Set(
     normalize(text.replace(/https?:\/\/\S+/gi, " "))
       .split(/[^\p{L}\p{N}]+/u)

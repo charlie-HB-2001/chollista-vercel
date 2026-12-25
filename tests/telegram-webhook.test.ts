@@ -24,8 +24,12 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     skip: vi.fn(async () => {}),
     publishChannelProduct: vi.fn(async (): Promise<ChannelResult> => channelResult("published")),
     logError: vi.fn(async () => {}),
+    alertState: vi.fn(async () => ({ enabled: false, groupIds: [], stuck: 0, unknownLinks: 0 })),
+    claimAlert: vi.fn(async () => false),
+    reportUnknownLink: vi.fn(async () => {}),
     moveGroup: vi.fn(async () => {}),
     groupIsActive: vi.fn(async () => true),
+    correctGroupProduct: vi.fn(async () => ({ outcome: "retired" as const, name: "Botella" })),
     publishGroupProduct: vi.fn(async () => ({ outcome: "duplicate" as const, slug: null, name: null })),
     ...extra,
   };
@@ -41,7 +45,7 @@ function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as 
     headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, reply, botId: 99 }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, reply, queue }));
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onRetired, onPublished, reply, allowance: { left: async () => Infinity, spend: async () => {} }, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot", isAdmin: async () => true }).then((r) => ({ status: r.status, onPending, onRetired, onPublished, reply, queue }));
 }
 
 describe("entrada de avisos de Telegram", () => {
@@ -109,6 +113,29 @@ describe("mensajes de un grupo", () => {
     expect(r.onPublished).toHaveBeenCalledOnce();
     expect(r.reply).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500, messageId: 7 }), expect.stringContaining("/producto/x-b07xlml2ys"));
     expect(r.queue.ingest).not.toHaveBeenCalled();
+  });
+
+  it("contesta a las órdenes solo en grupos autorizados, y en privado sin tocar la base de datos", async () => {
+    const order = { ...message, text: "/buscar manta", entities: [] };
+    const asked = await send({ update_id: 9, message: order });
+    expect(asked.reply).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500 }), expect.stringContaining("«manta»"), { noPreview: true });
+    expect((await send({ update_id: 9, message: order }, { queue: fakeQueue({ groupIsActive: async () => false }) })).reply).not.toHaveBeenCalled();
+    const direct = await send({ update_id: 9, message: { ...order, chat: { id: 5, type: "private" }, text: "manta" } }, { queue: fakeQueue({ groupIsActive: async () => { throw new Error("sin conexión"); } }) });
+    expect(direct.status).toBe(200);
+    expect(direct.reply).toHaveBeenCalledOnce();
+    const fix = { ...order, text: "/quitar", reply_to_message: { from: { id: 99, is_bot: true }, text: "Ya está en Chollista: Botella\nhttps://ejemplo.test/producto/botella-b07xlml2ys" } };
+    const removed = await send({ update_id: 9, message: fix });
+    expect(removed.queue.correctGroupProduct).toHaveBeenCalledWith(-500, { slug: "botella-b07xlml2ys", name: null, categoryId: null, retire: true });
+    expect(removed.onPublished).toHaveBeenCalledOnce();
+    const paused = await send({ update_id: 9, message: fix }, { queue: fakeQueue({ groupIsActive: async () => false }) });
+    expect(paused.reply).not.toHaveBeenCalled();
+    expect(paused.queue.correctGroupProduct).not.toHaveBeenCalled();
+    const edited = await send({ update_id: 9, edited_message: fix });
+    expect(edited.queue.correctGroupProduct).not.toHaveBeenCalled();
+    expect(edited.reply).not.toHaveBeenCalled();
+    // Una orden con un enlace es un producto que añadir.
+    const both = await send({ update_id: 9, message: { ...message, text: `/ayuda ${url}`, entities: [{ type: "url", offset: 7, length: url.length }] } });
+    expect(both.queue.publishGroupProduct).toHaveBeenCalledOnce();
   });
 
   it("registra la entrada en un grupo y el cambio de número", async () => {
@@ -185,6 +212,15 @@ describe("análisis de los mensajes", () => {
     expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ links: ["https://amzn.to/abc"] }), "B07XLML2YS", ["canal_con_revision_manual", "sin_precio_de_amazon"]);
   });
 
+  it("anota solo el servidor de un enlace que no entiende, una vez, y contesta aunque no se pueda anotar", async () => {
+    const link = "https://www.amazon.raro.es/algo?quien=yo";
+    const queue = fakeQueue({ reportUnknownLink: vi.fn(async () => Promise.reject(new Error("falta la 0009"))) });
+    const r = await send({ update_id: 9, message: { message_id: 1, chat: { id: -5, type: "supergroup" }, from: { id: 9, is_bot: false }, text: `${link} ${link}2`, entities: [{ type: "url", offset: 0, length: link.length }, { type: "url", offset: link.length + 1, length: link.length + 1 }] } }, { queue });
+    expect(queue.reportUnknownLink).toHaveBeenCalledExactlyOnceWith(-5, "www.amazon.raro.es");
+    expect(r.reply).toHaveBeenCalledOnce();
+    expect(r.status).toBe(200);
+  });
+
   it("no adivina el producto si el acortador no responde", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("sin red"); }));
     const queue = fakeQueue({ claim: async () => [claimed({ links: ["https://amzn.to/abc"] })] });
@@ -239,9 +275,49 @@ describe("conexión del bot", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
       url: "https://ejemplo.test/api/telegram",
       secret_token: SECRET,
-      allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message"],
+      allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message", "edited_message"],
       max_connections: 1,
     });
+    // Después, las órdenes que Telegram sugiere al escribir «/».
+    const orders = fetchMock.mock.calls.slice(1).map(([address, init]) => ({ method: address.split("/").at(-1), ...JSON.parse(init.body as string) }));
+    expect(orders.map((o) => [o.method, o.scope.type])).toEqual([["setMyCommands", "all_group_chats"], ["setMyCommands", "all_private_chats"], ["setMyCommands", "all_chat_administrators"]]);
+    expect(orders[0].commands).toContainEqual({ command: "buscar", description: expect.any(String) });
+  });
+
+  it("pide actualizar la conexión si a Telegram le faltan órdenes", async () => {
+    const { botStatus } = await import("@/lib/telegram/bot");
+    const telegram = (commands: string[]) =>
+      vi.stubGlobal("fetch", vi.fn(async (address: string) => Response.json({ ok: true, result: address.endsWith("/getMyCommands") ? commands.map((command) => ({ command })) : address.endsWith("/getMe") ? { username: "Chollista_Bot" } : { url: "https://ejemplo.test/api/telegram", allowed_updates: ["channel_post", "edited_channel_post", "my_chat_member", "message", "edited_message"] } })));
+    telegram([]);
+    expect(await botStatus()).toMatchObject({ connected: true, outdated: true });
+    telegram(["buscar", "ultimos", "ayuda", "nombre", "categoria", "quitar"]);
+    expect(await botStatus()).toMatchObject({ connected: true, outdated: false });
+  });
+
+  it("si Telegram pide esperar un poco, repite la respuesta una vez; con otro fallo, no", async () => {
+    const { sendReply } = await import("@/lib/telegram/bot");
+    const to = { chatId: -5, messageId: 7 };
+    const fail = (status: number, extra: object = {}) => Response.json({ ok: false, description: "fallo", ...extra }, { status });
+    const wait = (seconds: number) => fail(429, { parameters: { retry_after: seconds } });
+    vi.useFakeTimers();
+    try {
+      for (const [replies, calls, problem] of [
+        [[wait(2), Response.json({ ok: true, result: {} })], 2, null],
+        [[wait(2), wait(2)], 2, "fallo"],
+        [[wait(60)], 1, "fallo"],
+        [[fail(500)], 1, "fallo"],
+      ] as const) {
+        const queue = [...replies];
+        const fetchMock = vi.fn(async () => queue.shift()!);
+        vi.stubGlobal("fetch", fetchMock);
+        const sent = sendReply(to, "Hola");
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(await sent).toBe(problem);
+        expect(fetchMock).toHaveBeenCalledTimes(calls);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("no enseña la clave del bot cuando algo falla", async () => {

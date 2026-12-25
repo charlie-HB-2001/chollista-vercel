@@ -1,6 +1,10 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { explainDatabaseError } from "./diagnosis";
+import type { Allowance } from "./allowance";
+import type { BotProduct } from "./catalog";
+import { handleGroupCommand, handlePrivateMessage, knownCommand } from "./commands";
 import { handleGroupMessage } from "./group";
+import { adminCommand, handleCorrection } from "./moderation";
 import type { Queue } from "./queue";
 import type { Reply } from "./replies";
 import { parseTelegramUpdate } from "./update";
@@ -37,6 +41,14 @@ export interface WebhookDeps {
   /** Un grupo ha publicado un producto. */
   onPublished: () => void;
   reply: Reply;
+  /** Cuántos productos nuevos puede añadir hoy cada persona de un grupo. */
+  allowance: Allowance;
+  /** Productos que enseña la web, para contestar a las consultas. */
+  catalog: () => Promise<BotProduct[]>;
+  /** Nombre del bot, sin la @. */
+  username: () => Promise<string | null>;
+  /** Si una persona administra el grupo; null si Telegram no lo dice. */
+  isAdmin: (chatId: number, userId: number) => Promise<boolean | null>;
 }
 
 /**
@@ -63,17 +75,39 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
   if (update.kind === "post" && !update.text.trim() && update.links.length === 0) return reply(200);
 
   try {
+    // No necesita la base de datos de la automatización: solo lee lo que ya es público.
+    if (update.kind === "private") {
+      await handlePrivateMessage(update, deps);
+      return reply(200);
+    }
     const queue = deps.queue();
     if (update.kind === "move") {
       await queue.moveGroup(update);
       return reply(200);
     }
     if (update.kind === "group") {
+      // Una orden corregida no se repite: la primera ya tuvo respuesta.
+      if (update.edited && update.command) return reply(200);
+      const command = update.links.length === 0 ? await knownCommand(update.command, deps) : null;
+      if (command) {
+        if (await queue.groupIsActive(update.chatId)) await handleGroupCommand(update, command, update.command!.args, deps);
+        return reply(200);
+      }
+      const correction = await adminCommand(update.command, deps);
+      if (correction) {
+        if (await queue.groupIsActive(update.chatId)) await handleCorrection(update, correction, { isAdmin: deps.isAdmin, reply: deps.reply, onChanged: deps.onPublished, correct: (c) => queue.correctGroupProduct(update.chatId, c) });
+        return reply(200);
+      }
       await handleGroupMessage(update, {
         active: (id) => queue.groupIsActive(id),
         publish: (m, p) => queue.publishGroupProduct(m, p),
+        allowance: deps.allowance,
         reply: deps.reply,
         onPublished: deps.onPublished,
+        // Es solo una nota: si falla (o falta la migración 0009), el mensaje se atiende igual.
+        onUnknown: async (links) => {
+          for (const host of new Set(links.map((l) => new URL(l).hostname))) await queue.reportUnknownLink(update.chatId, host).catch(() => {});
+        },
       });
       return reply(200);
     }
