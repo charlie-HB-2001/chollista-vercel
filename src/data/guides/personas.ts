@@ -43,7 +43,6 @@ export const peopleGuides: Guide[] = [
                 ["Con piezas pequeñas", "Que no haya hermanos menores de tres años que puedan cogerlas"],
                 ["Peluches", "Que ojos, nariz y costuras estén firmes"],
                 ["Plastilina y manualidades", "La edad mínima y si pide la vigilancia de un adulto"],
-                ["Juegos de mesa", "La edad y el número de jugadores, para que se use de verdad"],
               ],
             },
           },

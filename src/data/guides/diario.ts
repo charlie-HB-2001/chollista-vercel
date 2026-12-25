@@ -194,10 +194,10 @@ export const dailyGuides: Guide[] = [
     slug: "cuidar-cuchillos-cocina",
     title: "Cómo lavar, guardar y afilar los cuchillos de cocina",
     metaTitle: "Cuidar los cuchillos: lavavajillas, chaira y filo",
-    description: "Por qué los fabricantes desaconsejan el lavavajillas para los cuchillos, a qué ángulo se pasa la chaira y cómo guardarlos para que corten más tiempo.",
+    description: "Por qué no conviene meter los cuchillos en el lavavajillas, a qué ángulo se pasa la chaira y cómo guardarlos para que corten más tiempo.",
     group: "cocina",
     answer:
-      "Lávalos a mano nada más usarlos y sécalos enseguida. Arcos y Zwilling desaconsejan el lavavajillas. Pasa la chaira a menudo, con la hoja a unos 20 grados, y no los guardes sueltos en el cajón.",
+      "Lávalos a mano nada más usarlos y sécalos enseguida. Arcos desaconseja el lavavajillas y Zwilling avisa de que puede acortar su vida. Pasa la chaira a menudo, con la hoja a unos 20 grados, y no los guardes sueltos en el cajón.",
     sections: [
       {
         title: "Lavarlos",
@@ -238,7 +238,6 @@ export const dailyGuides: Guide[] = [
             ],
           },
           { p: "Si después de pasarla sigue sin cortar, toca afilar de verdad, con un afilador o una piedra." },
-          { note: "Los cuchillos de sierra, como muchos chuleteros, no se repasan con la chaira." },
         ],
       },
       {
@@ -264,8 +263,15 @@ export const dailyGuides: Guide[] = [
     description: "Si el cepillo eléctrico limpia mejor que el manual, qué funciones merecen la pena, cada cuánto cambiar el cabezal y qué extras te puedes ahorrar.",
     group: "cuidado-personal",
     answer:
-      "Los eléctricos suelen limpiar mejor, pero un cepillado manual bien hecho puede ser igual de eficaz. Si compras uno, busca temporizador, sensor de presión y recambios fáciles de encontrar. La app y la pantalla son prescindibles.",
+      "Los eléctricos quitan algo más de placa, según los estudios, pero un cepillado manual bien hecho puede ser igual de eficaz. Si compras uno, busca temporizador, sensor de presión y recambios fáciles de encontrar. La app y la pantalla son prescindibles.",
     sections: [
+      {
+        title: "Cuánto se nota la diferencia",
+        blocks: [
+          { p: "Cochrane, una organización que revisa estudios médicos, comparó los dos tipos en 2014. A partir de los tres meses, con el eléctrico había un 21 % menos de placa y un 11 % menos de inflamación de las encías." },
+          { p: "La misma revisión avisa de que no está claro cuánto importa esa diferencia para la salud de la boca. Si te cepillas bien a mano y tu dentista no te dice lo contrario, no tienes por qué cambiar." },
+        ],
+      },
       {
         title: "Qué funciones merecen la pena",
         blocks: [
@@ -288,7 +294,7 @@ export const dailyGuides: Guide[] = [
         title: "El gasto que no se ve: los cabezales",
         blocks: [
           { p: "Hay que cambiar el cabezal cada tres meses, igual que un cepillo manual. Son cuatro al año por persona. Antes de elegir un modelo, mira cuánto cuestan los suyos: en unos años pueden sumar más que el cepillo." },
-          { p: "Comprueba también que sean compatibles. Los de una gama no siempre encajan en otra, aunque sean de la misma marca." },
+          { p: "Comprueba también cuáles le sirven. Algunos fabricantes usan cabezales exclusivos; otros admiten genéricos, que suelen ser más baratos." },
         ],
       },
       {
@@ -307,7 +313,10 @@ export const dailyGuides: Guide[] = [
       },
     ],
     products: [{ slug: "oral-b-io-9", why: "Gama alta: tiene temporizador y sensor de presión, y añade pantalla y seguimiento." }],
-    sources: [{ publisher: "OCU", title: "Cepillos de dientes eléctricos", url: "https://www.ocu.org/salud/higiene-diaria/informe/cepillos-dientes-electricos" }],
+    sources: [
+      { publisher: "Cochrane", title: "Cepillos eléctricos y manuales para la salud de la boca (2014, en inglés)", url: "https://pubmed.ncbi.nlm.nih.gov/24934383/" },
+      { publisher: "OCU", title: "Cepillos de dientes eléctricos", url: "https://www.ocu.org/salud/higiene-diaria/informe/cepillos-dientes-electricos" },
+    ],
     publishedAt: "2026-12-25",
     reviewedAt: "2026-12-25",
   },
@@ -358,7 +367,7 @@ export const dailyGuides: Guide[] = [
             steps: [
               "Llena el depósito con agua templada.",
               "Empieza con la presión más baja y súbela poco a poco otros días.",
-              "Dirige el chorro a la línea entre el diente y la encía, no al centro de la encía.",
+              "Pon la punta en la línea de la encía, a unos 90 grados, y recorre la boca despacio empezando por las muelas.",
               "Vacía el depósito y sécalo al acabar.",
               "Cambia la boquilla cada tres a seis meses. Cada persona, la suya.",
             ],

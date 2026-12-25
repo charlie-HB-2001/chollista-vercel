@@ -254,7 +254,7 @@ export const technologyGuides: Guide[] = [
             },
           },
           { p: "Un semáforo en rojo o un atasco no cambian nada: sigues conduciendo. Para escribir una dirección, estaciona antes." },
-          { p: "Aparte está la visión. Si un agente considera que el soporte te la quita, puede denunciarte por el artículo 19 del Reglamento General de Circulación." },
+          { p: "Aparte está la visión. Si un agente considera que el soporte te la quita, puede denunciarte por el artículo 19 del Reglamento General de Circulación: 100 euros, según el RACE." },
         ],
       },
       {

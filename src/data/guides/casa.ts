@@ -199,7 +199,7 @@ export const homeGuides: Guide[] = [
               "Navegación: los de movimiento aleatorio son más baratos y rinden peor en habitaciones grandes. Los que usan láser, cámara o giroscopio saben por dónde han pasado.",
               "Fregado: los hay que friegan suelos duros como la baldosa. Otros solo pasan una mopa húmeda.",
               "Recarga: casi todos vuelven solos a la base, pero tardan entre dos y casi cinco horas en cargarse.",
-              "Mascotas: elige un depósito grande y cepillos fáciles de limpiar, porque los pelos se enredan.",
+              "Mascotas: hace un trabajo aceptable, pero la OCU no lo considera el más indicado por su poca potencia. Limpia a menudo los cepillos, donde se enreda el pelo.",
               "Alergias: busca un filtro HEPA.",
             ],
           },
