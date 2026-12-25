@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { categoryGroups } from "@/data/category-groups";
 import { guidePath, guides } from "@/data/guides";
 import { profileOf } from "@/data/product-profiles";
+import { REYES_PATH } from "@/data/reyes";
 import { getCatalog } from "@/lib/catalog/public";
 import { getDeals } from "@/lib/repository";
 import { productPath, site } from "@/lib/site";
@@ -20,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...categoryGroups.map((g) => ({ path: `/categoria/${g.id}`, priority: 0.7, changeFrequency: "weekly" as const })),
     { path: "/guias", priority: 0.8, changeFrequency: "weekly" as const, lastModified: guides.map((g) => g.reviewedAt).sort().at(-1) },
     ...guides.map((g) => ({ path: guidePath(g), priority: 0.8, changeFrequency: "monthly" as const, lastModified: g.reviewedAt })),
+    { path: REYES_PATH, priority: 0.7, changeFrequency: "monthly" as const },
     ...products,
     { path: "/sobre-nosotros", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/transparencia", priority: 0.3, changeFrequency: "yearly" as const },

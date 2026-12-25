@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgePercent, CircleDollarSign, HandCoins, ListChecks, Star } from "lucide-react";
+import { BadgePercent, CircleDollarSign, Gift, HandCoins, ListChecks, Star } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { buttonClass } from "@/components/button";
 import { CategoryCard } from "@/components/category-card";
@@ -12,6 +12,7 @@ import { SectionCard } from "@/components/section-card";
 import { UnverifiedNote } from "@/components/unverified-note";
 import { categoryGroups } from "@/data/category-groups";
 import { guides } from "@/data/guides";
+import { isReyesSeason, REYES_PATH, REYES_TITLE } from "@/data/reyes";
 import { associateTag } from "@/lib/amazon";
 import { countByGroup } from "@/lib/category-counts";
 import { dealListing, favoriteListing } from "@/lib/listing";
@@ -24,7 +25,7 @@ export const metadata = { alternates: { canonical: "/" } };
 const homeGuides = guides.filter((g, i) => guides.findIndex((o) => o.group === g.group) === i).slice(0, 6);
 
 export default async function HomePage() {
-  const { favorites, deals, homeDeals, dealsVerified, homeFavorites } = await getHomeSelection();
+  const { favorites, deals, homeDeals, dealsVerified, homeFavorites, now } = await getHomeSelection();
   const counts = countByGroup([...favorites, ...deals]);
 
   const transparency = [
@@ -46,6 +47,11 @@ export default async function HomePage() {
         <nav aria-label="Secciones principales" className="mt-5 grid gap-2.5 md:grid-cols-2 md:gap-3.5">
           <SectionCard href="/chollos" title="Chollos" text="Ofertas temporales, con su fecha de publicación." count={deals.length} icon={<BadgePercent size={21} strokeWidth={1.75} aria-hidden />} />
           <SectionCard href="/favoritos" title="Favoritos" text="Productos para consultar en cualquier momento." count={favorites.length} icon={<Star size={21} strokeWidth={1.75} aria-hidden />} />
+          {isReyesSeason(now) && (
+            <div className="md:col-span-2">
+              <SectionCard href={REYES_PATH} title={REYES_TITLE} text="Regalos según la persona: niños, familia, cocina, móvil y cuidado personal." icon={<Gift size={21} strokeWidth={1.75} aria-hidden />} />
+            </div>
+          )}
         </nav>
       </section>
 
