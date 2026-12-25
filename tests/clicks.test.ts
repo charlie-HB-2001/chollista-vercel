@@ -20,6 +20,7 @@ describe("recuento de pulsaciones", () => {
     expect(clickPage("/producto/tapo-c200")).toBe("/producto");
     expect(clickPage("/categoria/hogar")).toBe("/categoria/hogar");
     expect(clickPage("/guias/irrigador-dental")).toBe("/guias/irrigador-dental");
+    expect(clickPage("/ideas-para-reyes")).toBe("/ideas-para-reyes");
     for (const path of ["", "/guias", "/guias/mi-nombre", "/categoria/constructor", "/categoria/hogar/mas", "/chollos?q=algo", "/toString", "/admin"]) expect(clickPage(path), path).toBeNull();
     expect(pageLabel("/categoria/hogar")).toBe("Hogar");
   });

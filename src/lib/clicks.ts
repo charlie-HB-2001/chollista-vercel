@@ -1,7 +1,8 @@
 import { categoryGroups } from "@/data/category-groups";
 import { guideBySlug } from "@/data/guides";
+import { REYES_PATH, REYES_TITLE } from "@/data/reyes";
 
-const fixed: Record<string, string> = { "/": "Inicio", "/chollos": "Chollos", "/favoritos": "Favoritos", "/guardados": "Guardados", "/lista": "Listas compartidas", "/producto": "Fichas de producto" };
+const fixed: Record<string, string> = { "/": "Inicio", "/chollos": "Chollos", "/favoritos": "Favoritos", "/guardados": "Guardados", "/lista": "Listas compartidas", "/producto": "Fichas de producto", [REYES_PATH]: REYES_TITLE };
 
 /** Página que se anota. Solo las de la web: nada de lo que alguien pueda haber escrito en la dirección. */
 export function clickPage(pathname: string): string | null {
