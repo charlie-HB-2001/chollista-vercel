@@ -27,7 +27,7 @@ Qué se ve en la web:
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
 | Enlaces de afiliado | `/admin/enlaces` | Ver la dirección de cada producto y registrarla |
 | Automatizaciones | `/admin/automatizaciones` | Últimas ejecuciones y fallos |
-| Auditoría | `/admin/auditoria` | Quién ha cambiado qué. También al pie de cada ficha. Solo propietario |
+| Auditoría | `/admin/auditoria` | Quién ha cambiado qué, y deshacer cambios. También al pie de cada ficha. Solo propietario |
 | Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
 | Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
 
@@ -76,6 +76,14 @@ El panel se instala aparte de la web. En Android, con Chrome: abrir `/admin`, me
 - Lo compartido se va sumando a la lista de la pestaña hasta pulsar «Vaciar».
 - Si la sesión ha caducado, después de entrar se vuelve a la página que se había pedido, con el enlace. Pasa igual al abrir cualquier dirección del panel sin sesión.
 - El archivo es `public/panel.webmanifest`. Está fuera de `/admin` porque el navegador lo pide sin la sesión.
+
+### Deshacer cambios
+
+En «Auditoría» y al pie de cada ficha, el propietario marca uno o varios cambios (hasta 50) y los deshace a la vez. Sirve, por ejemplo, si se ha puesto la categoría equivocada a muchos productos.
+
+- Se pueden deshacer las correcciones de textos, categoría, estado, orden y visibilidad de productos, Favoritos, chollos y categorías. Lo que no tiene casilla no se deshace desde aquí: altas, borrados, ASIN, verificación del enlace, publicar o retirar un chollo, canales y accesos.
+- Si un campo se ha vuelto a cambiar después, ese registro no se toca y se avisa.
+- Deshacer también queda anotado en la auditoría, así que se puede deshacer a su vez.
 
 ### De un mensaje a un chollo
 

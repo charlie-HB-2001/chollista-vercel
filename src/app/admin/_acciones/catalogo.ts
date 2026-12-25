@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { LIMITS } from "@/lib/catalog/validators";
-import { categoryIds, explain, failed, invalid, run, written } from "@/lib/admin/action";
+import { categoryIds, explain, failed, invalid, moveCategory, run, written } from "@/lib/admin/action";
 import type { Db } from "@/lib/admin/access";
 import { differentNote } from "@/lib/admin/completeness";
 import { MAX_CHANGES, parseChanges, readPatch } from "@/lib/admin/bulk";
@@ -15,18 +15,6 @@ import { linkedAsins, suggestProducts } from "@/lib/telegram/suggest";
 
 type Prev = ActionState | null;
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
-
-/** Un producto, su Favorito y sus chollos cambian juntos de categoría. El que ya tuviera otra distinta la conserva. */
-async function moveCategory(db: Db, productId: string, from: string, to: string): Promise<ActionState | null> {
-  if (from === to) return null;
-  const results = await Promise.all([
-    db.from("products").update({ category_id: to }).eq("id", productId).eq("category_id", from),
-    db.from("favorites").update({ category_id: to }).eq("product_id", productId).eq("category_id", from),
-    db.from("deals").update({ category_id: to }).eq("product_id", productId).eq("category_id", from),
-  ]);
-  const failure = results.find((r) => r.error)?.error;
-  return failure ? explain(failure) : null;
-}
 
 // ---------- Productos ----------
 

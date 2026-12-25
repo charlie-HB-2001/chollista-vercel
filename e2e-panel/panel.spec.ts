@@ -549,6 +549,47 @@ test("lo que se comparte desde el móvil llega preparado, también si hay que en
   await context.close();
 });
 
+test("el propietario deshace varios cambios a la vez, sin pisar lo que se ha cambiado después", async () => {
+  await page.goto("/admin/productos/varios?q=inventad");
+  const row = (name: string) => page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: name, visible: true });
+  const toaster = row("Tostadora inventada corregida");
+  const knife = row("Cuchillo inventado de cocina");
+  for (const product of [toaster, knife]) await product.getByRole("checkbox").check();
+  await field("Categoría para los marcados").selectOption({ label: "Tecnología" });
+  await button("Aplicar a los marcados").click();
+  await button("Guardar 2 productos").click();
+  await expect(page.getByText("2 productos guardados.")).toBeVisible();
+  // La marca se cambia dos veces: deshacer solo la primera pisaría la segunda.
+  for (const brand of ["Marca uno", "Marca dos"]) {
+    await toaster.getByLabel(/^Marca de/).fill(brand);
+    await button("Guardar").click();
+    await expect(page.getByText("1 producto guardado.")).toBeVisible();
+    await expect(button("Guardar")).toBeDisabled();
+  }
+
+  await page.goto("/admin/auditoria?tabla=products");
+  const entry = (text: string) => page.getByRole("listitem").filter({ hasText: text, visible: true });
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/auditoria.png` });
+  // De más reciente a más antiguo: marca dos, marca uno y la categoría de cada uno.
+  await entry("Tostadora inventada corregida").nth(1).getByRole("checkbox").check();
+  await button("Deshacer el cambio marcado").click();
+  await expect(page.getByText("1 no se ha tocado porque se ha vuelto a cambiar después.")).toBeVisible();
+  await entry("Tostadora inventada corregida").nth(1).getByRole("checkbox").uncheck();
+
+  await entry("Tostadora inventada corregida").nth(2).getByRole("checkbox").check();
+  await entry("Cuchillo inventado de cocina").first().getByRole("checkbox").check();
+  await button("Deshacer los 2 cambios marcados").click();
+  await expect(page.getByText("2 cambios deshechos.")).toBeVisible();
+
+  await page.goto("/admin/productos/varios?q=inventad");
+  await expect(toaster.getByLabel(/^Categoría/).locator("option:checked")).toHaveText("Cocina");
+  await expect(knife.getByLabel(/^Categoría/).locator("option:checked")).toHaveText("Belleza");
+  await expect(toaster.getByLabel(/^Marca de/)).toHaveValue("Marca dos");
+  // El Favorito vuelve con su producto.
+  await page.goto("/admin/favoritos?q=cuchillo+inventado");
+  await expect(page.getByRole("listitem").filter({ hasText: "Cuchillo inventado de cocina", visible: true })).toContainText("Belleza");
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
