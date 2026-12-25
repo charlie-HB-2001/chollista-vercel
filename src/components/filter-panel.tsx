@@ -140,8 +140,7 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
   );
 }
 
-function GroupChips({ value, onChange, counts }: NonNullable<FilterPanelProps["groups"]>) {
-  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+function GroupChips({ value, onChange, counts, total }: NonNullable<FilterPanelProps["groups"]>) {
   return (
     <div role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
       <FilterChip active={value === "all"} onClick={() => onChange("all")} count={total}>
@@ -157,8 +156,8 @@ function GroupChips({ value, onChange, counts }: NonNullable<FilterPanelProps["g
 }
 
 interface FilterPanelProps {
-  /** Filtro por categoría. No lo llevan las páginas de una sola categoría. */
-  groups?: { value: GroupId | "all"; onChange: (v: GroupId | "all") => void; counts: Partial<Record<GroupId, number>> };
+  /** Filtro por categoría; `total` incluye los productos sin categoría propia. No lo llevan las páginas de una sola categoría. */
+  groups?: { value: GroupId | "all"; onChange: (v: GroupId | "all") => void; counts: Partial<Record<GroupId, number>>; total: number };
   view: ViewMode;
   onView: (v: ViewMode) => void;
   /** Texto del recuento, p. ej. «43 productos». */

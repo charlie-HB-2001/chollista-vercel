@@ -25,7 +25,7 @@ export function CategoryExplorer({ group, deals, items, urlQuery = "" }: { group
   const [view, setView] = useState<ViewMode>("grid");
   const sorts = useMemo(() => availableFavoriteSorts(items), [items]);
   const filters = useMemo<FavoriteFilterState>(
-    () => ({ query: requested.query, group: "all", sort: sorts.some((o) => o.value === requested.sort) ? requested.sort : defaultFavoriteFilters.sort }),
+    () => ({ ...defaultFavoriteFilters, query: requested.query, sort: sorts.some((o) => o.value === requested.sort) ? requested.sort : defaultFavoriteFilters.sort }),
     [requested, sorts],
   );
   const search = useMemo(() => createSearch(filters.query, [...items, ...deals].map((i) => i.searchText)), [items, deals, filters.query]);

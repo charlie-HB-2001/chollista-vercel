@@ -4,29 +4,31 @@ import { ActionButton, ActionForm, SelectField, SubmitButton } from "@/component
 import { AdminHeader, Badge, Empty, Filters, Pager, RowItem, Rows } from "@/components/admin/ui";
 import { allRows } from "@/lib/all-rows";
 import { requirePanel } from "@/lib/admin/access";
-import { favoriteStatus, productStatus } from "@/lib/admin/labels";
+import { favoriteOrigin, favoriteStatus, productStatus } from "@/lib/admin/labels";
 import { categoryOptions, matches, paginate, productOptions, readParams, rows, withParams } from "@/lib/admin/queries";
+import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Favoritos" };
 export const instant = false;
 
 export default async function FavoritesPage({ searchParams }: PageProps<"/admin/favoritos">) {
   const { db } = await requirePanel();
-  const { q, estado, categoria, pagina } = await readParams(searchParams, "q", "estado", "categoria", "pagina");
+  const { q, estado, categoria, origen, orden, pagina } = await readParams(searchParams, "q", "estado", "categoria", "origen", "orden", "pagina");
   const [categories, products, favorites] = await Promise.all([
     categoryOptions(db),
     productOptions(db),
-    allRows((from, to) => db.from("favorites").select("id, product_id, category_id, status, featured, sort_order, updated_at, products(name, brand, asin, status)").order("sort_order").order("id").range(from, to)),
+    allRows((from, to) => db.from("favorites").select("id, product_id, category_id, status, featured, sort_order, origin, created_at, updated_at, products(name, brand, asin, status)").order("sort_order").order("id").range(from, to)),
   ]);
   const all = rows(favorites);
-  const found = all.filter((x) => (!estado || x.status === estado) && (!categoria || x.category_id === categoria) && matches(q, x.products.name, x.products.brand, x.products.asin));
+  const found = all.filter((x) => (!estado || x.status === estado) && (!categoria || x.category_id === categoria) && (!origen || (origen === "telegram" ? x.origin !== "editorial" : x.origin === origen)) && matches(q, x.products.name, x.products.brand, x.products.asin));
+  if (orden === "recientes") found.sort((a, b) => b.created_at.localeCompare(a.created_at));
   const { items, page, pages } = paginate(found, pagina);
   const included = new Set(all.map((x) => x.product_id));
   const names = Object.fromEntries(categories.map((c) => [c.value, c.label]));
 
   return (
     <>
-      <AdminHeader title="Favoritos" description={`${found.length} en la lista. Activar o desactivar uno no cambia su producto ni sus chollos.`} />
+      <AdminHeader title="Favoritos" description={`${found.length} en la lista. Activar o desactivar uno no cambia su producto ni sus chollos. Lo que desactivas deja de verse en la web y Telegram no puede volver a publicarlo.`} />
       <Filters
         action="/admin/favoritos"
         query={q}
@@ -34,6 +36,8 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/admin/
         selects={[
           { name: "estado", label: "Estado", value: estado, options: Object.entries(favoriteStatus).map(([value, { label }]) => ({ value, label })) },
           { name: "categoria", label: "Categoría", value: categoria, options: categories },
+          { name: "origen", label: "Origen", value: origen, options: [{ value: "telegram", label: "Todo lo de Telegram" }, ...Object.entries(favoriteOrigin).map(([value, label]) => ({ value, label }))] },
+          { name: "orden", label: "Orden", value: orden, all: "Orden de la web", options: [{ value: "recientes", label: "Más recientes primero" }] },
         ]}
       />
       {items.length === 0 ? <Empty>Ningún Favorito coincide con la búsqueda.</Empty> : (
@@ -43,7 +47,7 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/admin/
               key={x.id}
               href={`/admin/favoritos/${x.id}`}
               title={x.products.name}
-              detail={[`Orden ${x.sort_order}`, names[x.category_id], x.featured && "Destacado"].filter(Boolean).join(" · ")}
+              detail={[x.origin === "editorial" ? `Orden ${x.sort_order}` : `${favoriteOrigin[x.origin]}, ${formatDateTime(x.created_at)}`, names[x.category_id], x.featured && "Destacado"].filter(Boolean).join(" · ")}
               badges={<>{x.products.status !== "active" && <Badge label={`Producto: ${productStatus[x.products.status].label.toLowerCase()}`} tone="warning" />}<Badge {...favoriteStatus[x.status]} /></>}
               actions={
                 <ActionButton action={setFavoriteStatus} describe={x.products.name} fields={{ id: x.id, updated_at: x.updated_at, status: x.status === "published" ? "archived" : "published" }}>
@@ -54,7 +58,7 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/admin/
           ))}
         </Rows>
       )}
-      <Pager page={page} pages={pages} href={(n) => withParams("/admin/favoritos", { q, estado, categoria, pagina: n })} />
+      <Pager page={page} pages={pages} href={(n) => withParams("/admin/favoritos", { q, estado, categoria, origen, orden, pagina: n })} />
       <section className="mt-8 max-w-xl">
         <h2 className="mb-3 text-heading font-semibold">Añadir un producto</h2>
         <ActionForm action={addFavorite}>

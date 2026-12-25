@@ -190,6 +190,17 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   expect((await ask(13)).status()).toBe(200);
   await page.goto("/favoritos?q=termica+inventada");
   await expect(page.getByRole("link", { name: "Botella Termica Inventada", exact: true })).toHaveCount(0);
+
+  // Desde la lista de lo llegado por Telegram se retira con un clic, y el canal tampoco puede volver a publicarlo.
+  await page.goto("/admin/favoritos?origen=telegram&orden=recientes");
+  const row = page.getByRole("listitem").filter({ hasText: "Freidora de aire inventada" });
+  await expect(row).toContainText("Visto en un canal");
+  await expect(page.getByRole("listitem").filter({ hasText: "Añadido en el panel" })).toHaveCount(0);
+  await row.getByRole("button", { name: /Desactivar/ }).click();
+  await expect(row).toContainText("Desactivado");
+  expect((await send(14, channel, "Freidora de aire inventada\nhttps://www.amazon.es/dp/B0CANAL001", "channel_post")).status()).toBe(200);
+  await page.goto("/favoritos?q=inventada");
+  await expect(page.getByRole("link", { name: "Freidora de aire inventada", exact: true })).toHaveCount(0);
   // Que terminen las precargas del menú: si no, se cruzan con el cambio de la prueba siguiente.
   await page.waitForLoadState("networkidle");
 });

@@ -23,6 +23,13 @@ export const favoriteStatus: Labels<Enum<"publication_status">> = {
   archived: { label: "Desactivado", tone: "neutral" },
 };
 
+/** De dónde salió cada Favorito (columna `origin`). */
+export const favoriteOrigin: Record<string, string> = {
+  editorial: "Añadido en el panel",
+  users: "Propuesto en el grupo",
+  channel: "Visto en un canal",
+};
+
 export const dealStatus: Labels<Enum<"deal_status">> = {
   published: { label: "Publicado", tone: "positive" },
   pending: { label: "En pausa", tone: "neutral" },
