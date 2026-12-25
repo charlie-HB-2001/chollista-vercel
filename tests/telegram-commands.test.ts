@@ -64,7 +64,7 @@ describe("órdenes del bot", () => {
   });
 
   it("en privado busca lo que se escribe, sin necesitar órdenes", async () => {
-    for (const text of ["/start", "Hola", "hola!", "👍", "/loquesea"]) expect(await direct(text), text).toMatch(/Escribe qué producto buscas/);
+    for (const text of ["/start", "Hola", "hola!", "Buenos días", "Hola, muy buenas tardes", "👍", "/loquesea"]) expect(await direct(text), text).toMatch(/Escribe qué producto buscas/);
     expect(await direct("cafetera")).toContain("Cafetera de goteo");
     expect(await direct("/buscar manta")).toContain("Manta de viaje");
     expect(await direct("hola busco patinete")).toMatch(/envía su enlace en nuestro grupo/);

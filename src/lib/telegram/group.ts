@@ -149,7 +149,7 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     if (summary.unnamed.length) return deps.reply(m, asked.length ? badName(wanted[0].asin) : askName(wanted[0].asin), { ask: true });
     return;
   }
-  if (tooMany > 0) summary.problems.push(`Solo miro ${MAX_PRODUCTS} productos por mensaje. Envía en otro los ${tooMany} que faltan`);
+  if (tooMany > 0) summary.problems.push(`Solo miro ${MAX_PRODUCTS} productos por mensaje. Envía en otro ${tooMany === 1 ? "el que falta" : `los ${tooMany} que faltan`}`);
   if (summary.added.length + summary.existing.length + summary.unnamed.length + summary.problems.length === 0) return;
   return deps.reply(m, summaryReply(summary), { noPreview: true, ...(summary.unnamed.length > 0 && { ask: true }) });
 }

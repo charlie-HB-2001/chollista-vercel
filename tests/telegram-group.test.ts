@@ -141,7 +141,7 @@ describe("grupo de Telegram", () => {
   });
 
   it("no publica como nombre un saludo, una opinión ni un reclamo", () => {
-    for (const text of ["Un saludo para todos", "Feliz Navidad a todos", "Lo uso todos los días", "Para los que tenéis perro", "Muy recomendable para el verano", "Valoración 4,5 estrellas de 1.200 opiniones", "Código: AHORRA20 al tramitar", "Busco un regalo para el abuelo", "¡Qué pasada de producto!", "Para la cocina", "Muy chulo", "Quiero esta botella para mi casa", "Se lo he regalado a mi hermana"]) expect(nameInText(text), text).toBeNull();
+    for (const text of ["Un saludo para todos", "Mañana quedamos a las 8", "Llamad a Marta Ruiz García", "Feliz Navidad a todos", "Lo uso todos los días", "Para los que tenéis perro", "Muy recomendable para el verano", "Valoración 4,5 estrellas de 1.200 opiniones", "Código: AHORRA20 al tramitar", "Busco un regalo para el abuelo", "¡Qué pasada de producto!", "Para la cocina", "Muy chulo", "Quiero esta botella para mi casa", "Se lo he regalado a mi hermana"]) expect(nameInText(text), text).toBeNull();
   });
 
   it("lee el nombre de la dirección y elige categoría", () => {

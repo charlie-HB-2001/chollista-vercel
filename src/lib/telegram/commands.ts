@@ -7,8 +7,11 @@ import { latestProducts, searchProducts, type BotProduct } from "./catalog";
 import { AFFILIATE_SEVERAL, listReply, productReply, type Reply, type ReplyTarget } from "./replies";
 import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
 import type { BotCommand, PrivateMessage } from "./update";
+import { normalize } from "../format";
 import { site } from "../site";
 
+/** Un saludo suelto, sin tildes ni mayúsculas. Con algo más detrás, se busca. */
+const GREETING = /^[^a-z0-9]*(?:(?:hola|hey|ayuda|gracias|buen[oa]s|muy|dias?|tardes|noches|que tal)[^a-z0-9]*)+$/;
 const SHOWN = 5;
 const MAX_QUERY = 100;
 
@@ -115,6 +118,6 @@ export async function handlePrivateMessage(m: PrivateMessage, deps: CommandDeps)
     return answer(m, deps, commandAnswer(known ?? "ayuda", m.command.args, false, deps));
   }
   // Una foto, un sticker o un saludo: se explica para qué sirve.
-  if (!/[\p{L}\p{N}]/u.test(m.text) || /^\s*(?:hola|buenas|hey|ayuda)\b[\s!.,]*(?:buenos dias|tardes|noches)?[\s!.,]*$/i.test(m.text)) return answer(m, deps, () => ({ text: HELP_PRIVATE }));
+  if (!/[\p{L}\p{N}]/u.test(m.text) || GREETING.test(normalize(m.text))) return answer(m, deps, () => ({ text: HELP_PRIVATE }));
   return answer(m, deps, commandAnswer("buscar", m.text, false, deps));
 }
