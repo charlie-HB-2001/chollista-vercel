@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { products } from "@/data/products";
 import { handleGroupMessage, type GroupDeps } from "@/lib/telegram/group";
 import { checkName, guessCategory, nameInText, nameInUrl } from "@/lib/telegram/group-rules";
 import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
@@ -91,6 +92,24 @@ describe("grupo de Telegram", () => {
     expect(nameInUrl("https://www.amazon.es/%E0%A4%A/dp/B07XLML2YS")).toBeNull();
     expect(guessCategory("Auriculares Bluetooth inalámbricos")).toBe("tecnologia");
     expect(guessCategory("Cosa rarísima sin pistas")).toBe("otros");
+  });
+
+  it("acierta la categoría o la deja en Otros, sin poner una equivocada", () => {
+    const real = products.map((p) => ({ name: p.name, right: p.categoryId, guess: guessCategory(p.name) }));
+    expect(real.filter((r) => r.guess !== r.right && r.guess !== "otros")).toEqual([]);
+    expect(real.filter((r) => r.guess === r.right).length / real.length).toBeGreaterThan(0.8);
+    // Nombres tal como los abrevia Amazon en la dirección. El primero es el de la primera prueba real.
+    const names: [string, string][] = [
+      ["Masajeador Eléctrico Cuero Cabelludo Impermeable", "cuidado-personal"],
+      ["Cepillo Eléctrico de Limpieza Giratorio", "limpieza-hogar"],
+      ["Mascarilla Capilar Reparadora", "cuidado-personal"],
+      ["Mascarilla FFP2 Homologada", "otros"],
+      ["Batería Externa 10000mAh Carga Rápida", "tecnologia"],
+      ["Tabla de Cortar Bambú Grande", "cocina"],
+      ["Aspirador Mano Coche Potente", "limpieza-hogar"],
+      ["Pastillas Lavavajillas Todo en 1", "basicos-casa"],
+    ];
+    expect(names.map(([n]) => [n, guessCategory(n)])).toEqual(names);
   });
 
   it("reconoce solo las respuestas a sus propios mensajes, sin guardar quién escribe", () => {
