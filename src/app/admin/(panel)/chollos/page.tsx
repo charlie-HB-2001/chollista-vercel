@@ -42,6 +42,7 @@ export default async function DealsPage({ searchParams }: PageProps<"/admin/chol
         <MarkedRows
           label="Chollos"
           action={updateDeals}
+          messageParam="chollos"
           choices={[
             { name: "end", label: "Fecha de fin", options: endChoices },
             { name: "status", label: "Estado", options: dealStatusChoices },

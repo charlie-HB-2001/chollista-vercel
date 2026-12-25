@@ -89,6 +89,7 @@ export async function NewProducts({ db, period, now }: { db: Db; period: Period;
           </Rows>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href={withParams("/admin/productos/varios", { alta: period })} className={buttonClass({ variant: "soft" })}>Corregirlos a la vez</Link>
+            <Link href={withParams("/admin/mensaje", { alta: period })} className={buttonClass({ variant: "outline" })}>Preparar un mensaje</Link>
             {products.length > MAX && <Link href={withParams("/admin/productos", { alta: period })} className={buttonClass({ variant: "outline" })}>Ver los {products.length}</Link>}
           </div>
         </>

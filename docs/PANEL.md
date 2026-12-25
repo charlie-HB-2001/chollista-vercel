@@ -24,6 +24,7 @@ Qué se ve en la web:
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar. Filtra por origen (panel, grupo o canal) y por los más recientes |
 | Ordenar Favoritos | `/admin/favoritos/ordenar` | Subir y bajar los de cada categoría y elegir cuáles pueden salir en la portada, sin escribir números |
 | Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
+| Mensaje para grupos | `/admin/mensaje` | Escribir un texto con varios productos para pegarlo en un grupo o en un canal |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
 | Enlaces de afiliado | `/admin/enlaces` | Ver la dirección de cada producto y registrarla |
@@ -94,6 +95,14 @@ En «Chollos» y «Favoritos», al marcar filas aparece abajo una barra para cam
 - Para publicar un chollo valen las mismas normas que en su ficha: producto activo, enlace verificado y fecha sin pasar. Si se elige también una fecha nueva, cuenta la nueva.
 - El que no se pueda cambiar se queda marcado con el motivo en su fila. Los demás se guardan.
 - Cada cambio sale en la auditoría por separado y se puede deshacer allí.
+
+### Un mensaje con varios productos
+
+«Mensaje para grupos» escribe un texto con los productos marcados en «Favoritos» o «Chollos», o con lo que ha entrado hoy, ayer o en 7 días. Se copia, se abre en WhatsApp o se comparte desde el móvil.
+
+- Lleva a las fichas de Chollista, no a Amazon, y no dice precios.
+- Solo entra lo que se ve en la web en ese momento, hasta 20 productos.
+- No envía nada: lo manda una persona. Los retoques no se guardan.
 
 ### Con miles de productos
 

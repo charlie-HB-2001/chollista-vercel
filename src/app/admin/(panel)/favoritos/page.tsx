@@ -47,6 +47,7 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/admin/
         <MarkedRows
           label="Favoritos"
           action={updateFavorites}
+          messageParam="favoritos"
           choices={[
             { name: "status", label: "Estado", options: [{ value: "published", label: "Activar" }, { value: "archived", label: "Desactivar" }] },
             { name: "featured", label: "Portada", options: [{ value: "si", label: "Destacar" }, { value: "no", label: "Quitar de destacados" }] },

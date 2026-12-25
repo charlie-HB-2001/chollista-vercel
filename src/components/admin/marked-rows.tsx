@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { BulkState } from "@/app/admin/_acciones/catalogo";
 import { writeMarked, type Marked } from "@/lib/admin/marked";
@@ -16,11 +17,13 @@ export interface MarkedRow extends Marked {
 }
 
 /** Listado con casillas: al marcar alguna aparece abajo una barra para cambiar todas las marcadas a la vez. */
-export function MarkedRows({ label, rows, action, choices }: {
+export function MarkedRows({ label, rows, action, choices, messageParam }: {
   label: string;
   rows: MarkedRow[];
   action: (state: BulkState | null, form: FormData) => Promise<BulkState>;
   choices: { name: string; label: string; options: Option[] }[];
+  /** Nombre con el que /admin/mensaje recibe los marcados. */
+  messageParam: "favoritos" | "chollos";
 }) {
   const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
   const [values, setValues] = useState<Record<string, string>>({});
@@ -97,6 +100,9 @@ export function MarkedRows({ label, rows, action, choices }: {
               <button type="submit" disabled={pending || chosen.length === 0} className={buttonClass()}>
                 {pending ? "Guardando…" : `Aplicar a ${selected.length}`}
               </button>
+              <Link href={`/admin/mensaje?${messageParam}=${selected.map((r) => r.id).join(",")}`} className={buttonClass({ variant: "outline" })}>
+                Preparar mensaje
+              </Link>
             </>
           )}
           <FormMessage state={pending ? null : state} />

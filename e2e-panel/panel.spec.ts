@@ -724,6 +724,13 @@ test("los chollos y Favoritos marcados cambian a la vez, y el que ha cambiado mi
 
   await page.goto("/admin/favoritos?q=propuesta");
   await page.getByLabel("Marcar todos").check();
+  await bar.getByRole("link", { name: "Preparar mensaje" }).click();
+  await expect(field("Mensaje")).toHaveValue(/^Selección de Chollista\n\n• Cecotec Freidora Propuesta\nhttp\S+\/producto\/\S+\n\n[^]*#publicidad$/);
+  await expect(page.getByRole("link", { name: "Abrir en WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=Selecci%C3%B3n/);
+  await link("Hoy").click();
+  await expect(field("Mensaje")).toHaveValue(/^Lo nuevo de hoy en Chollista[^]*Cecotec Freidora Propuesta/);
+  await page.goto("/admin/favoritos?q=propuesta");
+  await page.getByLabel("Marcar todos").check();
   await bar.getByLabel("Estado para los marcados").selectOption({ label: "Desactivar" });
   await bar.getByRole("button", { name: "Aplicar a 1" }).click();
   await expect(page.getByText("1 Favorito cambiado.")).toBeVisible();
@@ -752,7 +759,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/favoritos/ordenar", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/favoritos/ordenar", "/mensaje?alta=hoy", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
