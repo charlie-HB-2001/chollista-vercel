@@ -10,6 +10,7 @@ import {
   defaultFavoriteFilters,
   favoriteFiltersFromParams,
   favoriteFiltersToParams,
+  favoriteSources,
   filterFavorites,
   type FavoriteFilterState,
   type FilterableFavorite,
@@ -38,15 +39,21 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   const [view, setView] = useState<ViewMode>("grid");
 
   const sorts = useMemo(() => availableFavoriteSorts(items), [items]);
-  // Un enlace antiguo puede pedir un orden que ahora no tiene datos detrás.
+  const sources = useMemo(() => favoriteSources(items), [items]);
+  // Un enlace antiguo puede pedir un orden o un origen que ahora no tiene datos detrás.
   const filters = useMemo<FavoriteFilterState>(
-    () => (sorts.some((o) => o.value === requested.sort) ? requested : { ...requested, sort: defaultFavoriteFilters.sort }),
-    [requested, sorts],
+    () => ({
+      ...requested,
+      sort: sorts.some((o) => o.value === requested.sort) ? requested.sort : defaultFavoriteFilters.sort,
+      source: sources.length ? requested.source : defaultFavoriteFilters.source,
+    }),
+    [requested, sorts, sources],
   );
   const search = useMemo(() => createSearch(filters.query, items.map((i) => i.searchText)), [items, filters.query]);
   const results = useMemo(() => filterFavorites(items, filters, search), [items, filters, search]);
   // Cada categoría indica cuántos productos quedarían con la búsqueda actual.
-  const counts = useMemo(() => countByGroup(filterFavorites(items, { ...filters, group: "all" }, search)), [items, filters, search]);
+  const everyGroup = useMemo(() => filterFavorites(items, { ...filters, group: "all" }, search), [items, filters, search]);
+  const counts = useMemo(() => countByGroup(everyGroup), [everyGroup]);
 
   const set = <K extends keyof FavoriteFilterState>(key: K, value: FavoriteFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
   const showGroup = (id: GroupId) => {
@@ -75,12 +82,15 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   return (
     <div>
       <FilterPanel
-        groups={{ value: filters.group, onChange: (v) => set("group", v), counts }}
+        groups={{ value: filters.group, onChange: (v) => set("group", v), counts, total: everyGroup.length }}
         view={view}
         onView={setView}
         resultText={`${results.length} ${results.length === 1 ? "producto" : "productos"}`}
         onClear={isFiltered ? clear : undefined}
-        menus={[filterMenu("Ordenar por", filters.sort, sorts, (v) => set("sort", v))]}
+        menus={[
+          ...(sources.length ? [filterMenu("Origen", filters.source, sources, (v) => set("source", v))] : []),
+          filterMenu("Ordenar por", filters.sort, sorts, (v) => set("sort", v)),
+        ]}
       />
 
       {/* Sin filtros: catálogo agrupado por categoría. Con filtros u otro orden: resultados seguidos. */}
@@ -89,7 +99,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
           <h2 className="sr-only">Resultados</h2>
           <EmptyState
             title="No hemos encontrado productos"
-            text="Ningún favorito coincide con la búsqueda y la categoría elegidas. Bórralas para ver todos o prueba con otras palabras."
+            text="Ningún favorito coincide con la búsqueda y los filtros elegidos. Bórralos para ver todos o prueba con otras palabras."
             action={
               <button type="button" onClick={clear} className={buttonClass()}>
                 Ver todos los favoritos

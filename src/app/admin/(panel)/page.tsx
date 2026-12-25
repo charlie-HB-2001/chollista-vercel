@@ -44,7 +44,7 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
   const [posts, products, favorites, deals, sources, logs] = await Promise.all([
     allRows((from, to) => db.from("source_posts").select("id").in("status", OPEN_POSTS).order("id").range(from, to)),
     allRows((from, to) => db.from("products").select("status, link_status").order("id").range(from, to)),
-    allRows((from, to) => db.from("favorites").select("status").order("id").range(from, to)),
+    allRows((from, to) => db.from("favorites").select("status, origin").order("id").range(from, to)),
     allRows((from, to) => db.from("deals").select("id, headline, status, valid_until").order("id").range(from, to)),
     db.from("sources").select("id, channel_name, status, authorized_at, last_event_at"),
     db.from("automation_logs").select("id, workflow, status, message, created_at").in("status", ["error", "warning"]).order("id", { ascending: false }).limit(5),
@@ -53,6 +53,7 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
   const catalog = rows(products);
   const unlinked = catalog.filter((p) => p.link_status === "pending_review" && p.status !== "archived" && p.status !== "rejected").length;
   const favs = rows(favorites);
+  const fromTelegram = favs.filter((f) => f.status === "published" && f.origin !== "editorial").length;
   const allDeals = rows(deals);
   const published = allDeals.filter((d) => d.status === "published");
   const now = new Date().getTime();
@@ -89,7 +90,12 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat href="/admin/revision" value={queue} label="Por revisar" detail={queue ? "Mensajes recibidos" : "Cola vacía"} alert={queue > 0} />
         <Stat href="/admin/productos" value={catalog.length} label="Productos" detail={`${unlinked} con el enlace sin verificar`} alert={unlinked > 0} />
-        <Stat href="/admin/favoritos" value={favs.filter((f) => f.status === "published").length} label="Favoritos activos" detail={`${favs.length} en total`} />
+        <Stat
+          href={fromTelegram ? "/admin/favoritos?origen=telegram&orden=recientes" : "/admin/favoritos"}
+          value={favs.filter((f) => f.status === "published").length}
+          label="Favoritos activos"
+          detail={fromTelegram ? `${fromTelegram} de Telegram, ver los últimos` : `${favs.length} en total`}
+        />
         <Stat href="/admin/chollos" value={published.length} label="Chollos publicados" detail={`${allDeals.length} en total`} />
       </div>
       <div className="mt-8 grid items-start gap-8 xl:grid-cols-2">
