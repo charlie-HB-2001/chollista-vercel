@@ -289,13 +289,14 @@ export async function arrangeFavorites(_: Prev, form: FormData): Promise<ActionS
   return run("editor", form, async ({ db }, f) => {
     const wanted = f.raw("order").split(",").filter(Boolean);
     const featured = new Set(f.raw("featured").split(",").filter(Boolean));
-    const seen = f.raw("seen").split(",");
+    const seen = new Set(f.raw("seen").split(","));
     if (wanted.length === 0 || wanted.length > MAX_ORDERED) return failed("No se ha entendido el orden. Recarga la página y vuelve a intentarlo.");
     const { data, error } = await allRows((from, to) => db.from("favorites").select("id, sort_order, featured, published_at, updated_at").eq("category_id", f.raw("category_id")).eq("status", "published").order("id").range(from, to));
     if (error) return explain(error);
     // Lo que haya entrado mientras tanto se queda donde esté.
-    const items = data!.filter((x) => wanted.includes(x.id));
-    if (items.length !== wanted.length || items.some((x) => !seen.includes(`${x.id}|${x.updated_at}`))) return failed("La lista ha cambiado desde que abriste esta página. Recárgala y vuelve a ordenarla.");
+    const ids = new Set(wanted);
+    const items = data!.filter((x) => ids.has(x.id));
+    if (items.length !== wanted.length || items.some((x) => !seen.has(`${x.id}|${x.updated_at}`))) return failed("La lista ha cambiado desde que abriste esta página. Recárgala y vuelve a ordenarla.");
     const orders = newOrders(items.map((x) => ({ id: x.id, order: x.sort_order, publishedAt: x.published_at })), wanted);
     const changed = items.filter((x) => orders.has(x.id) || x.featured !== featured.has(x.id));
     if (changed.length === 0) return failed("No has cambiado nada.");
