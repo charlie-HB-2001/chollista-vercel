@@ -160,3 +160,10 @@ Primero en el proyecto de prueba. En el definitivo, solo con la aprobación del 
 | Migraciones, carga, comparación por huella de cada tabla y 45 comprobaciones de permisos dentro de una transacción que se deshace | Proyecto de prueba real |
 | Copia por la API y restauración en otro proyecto vacío, con comparación campo a campo | Entre dos proyectos reales |
 | Registro cerrado | Proyecto de prueba real: sí, desde el 23/12/2026 |
+
+## Con muchos productos
+
+- Supabase entrega como mucho 1000 filas por lectura y no avisa. Toda lectura que pueda pasar de ahí usa `allRows` (`src/lib/all-rows.ts`).
+- Las fichas llegadas de Telegram no se preparan al compilar: se generan en su primera visita.
+- El buscador lee `/buscador.json`, que se pide al entrar en la caja. No se incluye en las páginas.
+- Pendiente para cuando haya claves de la API de Amazon: `amazon-api.ts` consulta el catálogo entero de una vez, a unos 10 productos por segundo, y repite la consulta al añadir un producto. Con cientos de productos hay que repartirla antes de activarla.

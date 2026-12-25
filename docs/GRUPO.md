@@ -44,7 +44,9 @@ Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límit
 
 ## Retirar un producto
 
-Archivarlo en `/admin/productos`, o quitarlo de Favoritos. Telegram no puede volver a publicarlo.
+Pulsar «Desactivar» en `/admin/favoritos`, o archivarlo en `/admin/productos`. Telegram no puede volver a publicarlo.
+
+El filtro «Origen» de `/admin/favoritos` separa lo que llega del grupo y de los canales, y «Más recientes primero» enseña lo último. Desde el Resumen se llega con un clic.
 
 ## Privacidad
 
