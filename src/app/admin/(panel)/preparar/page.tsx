@@ -16,7 +16,8 @@ export const instant = false;
 async function sharedText(searchParams: PageProps<"/admin/preparar">["searchParams"]) {
   const params = await searchParams;
   const parts = ["texto", "enlace", "titulo"].map((name) => params[name]).flatMap((v) => (typeof v === "string" && v.trim() ? [v.trim().slice(0, 2000)] : []));
-  const withLink = parts.find((text) => amazonLinksInText(text).length > 0);
+  // «Mira este producto: Paraguas azul https://…»: sin la presentación se reconoce el nombre.
+  const withLink = parts.find((text) => amazonLinksInText(text).length > 0)?.replace(/^(?:mira|echa|he encontrado|te recomiendo)[^:\n]{0,60}:\s+/i, "");
   return { shared: withLink ?? parts[0], ready: withLink !== undefined };
 }
 

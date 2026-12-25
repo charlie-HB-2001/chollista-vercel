@@ -533,6 +533,8 @@ test("lo que se comparte desde el móvil llega preparado, también si hay que en
 
   await expect(phone.getByRole("heading", { name: "1 producto" })).toBeVisible();
   await expect(phone.getByRole("list", { name: "Productos" })).toContainText("/dp/B0COMPAR01?tag=");
+  await expect(phone.getByLabel("Nombre")).toHaveValue("Paraguas inventado plegable azul");
+  await expect(phone.getByRole("heading", { name: "1 producto" })).toBeInViewport();
   await expect(phone).toHaveURL(/\/admin\/preparar$/);
   if (process.env.CAPTURAS) await phone.screenshot({ path: `${process.env.CAPTURAS}/compartir.png`, fullPage: true });
   // Un segundo producto se suma al primero, y al recargar no se repite nada.

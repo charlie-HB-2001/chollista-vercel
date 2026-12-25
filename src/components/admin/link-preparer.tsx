@@ -161,56 +161,65 @@ function PreparedLinks({ items, categories }: { items: PreparedLink[]; categorie
   const canPublish = (item: PreparedLink) => !published[item.asin] && (item.state === "new" || item.state === "listed");
   const pendingItems = items.filter(canPublish);
 
+  const top = useRef<HTMLDivElement>(null);
+  // En el móvil el resultado queda por debajo de lo que se ve.
+  useEffect(() => {
+    // Con llaves: en los navegadores nuevos devuelve una promesa, y React la tomaría por la función de limpieza.
+    void top.current?.scrollIntoView({ block: "start" });
+  }, []);
+
   return (
-    <Section title={items.length === 1 ? "1 producto" : `${items.length} productos`} description="Los enlaces se muestran como texto: abrirlos contaría como una visita de afiliado.">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => copy(items.map((i) => i.url).join("\n"), items.length === 1 ? "Enlace copiado." : `${items.length} enlaces copiados.`)} className={buttonClass({ variant: "soft" })}>
-          <Copy size={16} strokeWidth={1.75} aria-hidden />
-          Copiar todos los enlaces
-        </button>
-        <span role="status" className="text-label text-muted">
-          {copied}
-        </span>
-      </div>
-      <ActionForm action={publish} hidden={{ asins: pendingItems.map((i) => i.asin).join(",") }} label="Publicar en Favoritos">
-        <ul aria-label="Productos" className="divide-y divide-line border-y border-line">
-          {items.map((item) => {
-            const { asin, url, name, state, productId } = item;
-            return (
-              <li key={asin} className="flex flex-col gap-3 py-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="min-w-0 break-all text-label">{url}</span>
-                  <button type="button" onClick={() => copy(url, `Copiado el enlace de ${name || asin}.`)} className={buttonClass({ size: "sm", variant: "outline" })}>
-                    Copiar<span className="sr-only"> el enlace de {name || asin}</span>
-                  </button>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-label">
-                  {published[asin] ? <Badge label="Publicado" tone="positive" /> : <Badge {...states[state]} />}
-                  {published[asin] && <Link href={published[asin]} className="font-medium text-accent-strong underline">Ver en la web<span className="sr-only"> {name || asin}</span></Link>}
-                  {state !== "new" && productId && <Link href={`/admin/productos/${productId}`} className="font-medium text-accent-strong underline">{name}</Link>}
-                </div>
-                {canPublish(item) && (
-                  <>
-                    {state === "new" && (
-                      <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-                        <TextField name={`name_${asin}`} label="Nombre" defaultValue={name} hint={name ? undefined : "El enlace no lo trae: escríbelo para publicarlo."} />
-                        <SelectField name={`category_${asin}`} label="Categoría" options={categories} defaultValue={item.categoryId} />
-                      </div>
-                    )}
-                    <CheckField name={`publish_${asin}`} label={`Publicar ${name || asin}`} defaultChecked={name !== ""} />
-                  </>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        {pendingItems.length > 0 && (
-          <>
-            <p className="text-caption text-muted">Se publican los marcados, sin precio ni foto. Se ven en la web al momento.</p>
-            <SubmitButton busy="Publicando…">Publicar en Favoritos</SubmitButton>
-          </>
-        )}
-      </ActionForm>
-    </Section>
+    <div ref={top} className="scroll-mt-20">
+      <Section title={items.length === 1 ? "1 producto" : `${items.length} productos`} description="Los enlaces se muestran como texto: abrirlos contaría como una visita de afiliado.">
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => copy(items.map((i) => i.url).join("\n"), items.length === 1 ? "Enlace copiado." : `${items.length} enlaces copiados.`)} className={buttonClass({ variant: "soft" })}>
+            <Copy size={16} strokeWidth={1.75} aria-hidden />
+            Copiar todos los enlaces
+          </button>
+          <span role="status" className="text-label text-muted">
+            {copied}
+          </span>
+        </div>
+        <ActionForm action={publish} hidden={{ asins: pendingItems.map((i) => i.asin).join(",") }} label="Publicar en Favoritos">
+          <ul aria-label="Productos" className="divide-y divide-line border-y border-line">
+            {items.map((item) => {
+              const { asin, url, name, state, productId } = item;
+              return (
+                <li key={asin} className="flex flex-col gap-3 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="min-w-0 break-all text-label">{url}</span>
+                    <button type="button" onClick={() => copy(url, `Copiado el enlace de ${name || asin}.`)} className={buttonClass({ size: "sm", variant: "outline" })}>
+                      Copiar<span className="sr-only"> el enlace de {name || asin}</span>
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-label">
+                    {published[asin] ? <Badge label="Publicado" tone="positive" /> : <Badge {...states[state]} />}
+                    {published[asin] && <Link href={published[asin]} className="font-medium text-accent-strong underline">Ver en la web<span className="sr-only"> {name || asin}</span></Link>}
+                    {state !== "new" && productId && <Link href={`/admin/productos/${productId}`} className="font-medium text-accent-strong underline">{name}</Link>}
+                  </div>
+                  {canPublish(item) && (
+                    <>
+                      {state === "new" && (
+                        <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+                          <TextField name={`name_${asin}`} label="Nombre" defaultValue={name} hint={name ? undefined : "El enlace no lo trae: escríbelo para publicarlo."} />
+                          <SelectField name={`category_${asin}`} label="Categoría" options={categories} defaultValue={item.categoryId} />
+                        </div>
+                      )}
+                      <CheckField name={`publish_${asin}`} label={`Publicar ${name || asin}`} defaultChecked={name !== ""} />
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {pendingItems.length > 0 && (
+            <>
+              <p className="text-caption text-muted">Se publican los marcados, sin precio ni foto. Se ven en la web al momento.</p>
+              <SubmitButton busy="Publicando…">Publicar en Favoritos</SubmitButton>
+            </>
+          )}
+        </ActionForm>
+      </Section>
+    </div>
   );
 }
