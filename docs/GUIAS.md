@@ -25,6 +25,10 @@ Una guía nueva aparece sola en el índice, en su categoría, en las fichas de s
 - **Pocas y útiles.** Google penaliza las páginas hechas en serie. Antes de añadir una, comprueba que responde a una duda real y que aporta algo.
 - **Enlaces internos:** `[texto](/ruta)`. Los externos van solo en `sources`.
 
+## Consejos de las categorías
+
+Cada página de categoría termina con unos consejos cortos (`src/data/category-advice.ts`). Resumen lo que ya explican las guías y enlazan a ellas. Un dato nuevo va primero en una guía, con su fuente.
+
 ## Revisarlas
 
 `reviewedAt` es la última vez que se contrastó la guía con sus fuentes, y es la fecha que se enseña y la que recibe Google. Cámbiala solo después de contrastarla. Las que más cambian son las de normas: `bateria-externa-avion`, `soporte-movil-coche-multa`, `camara-vigilancia-casa-normas` y `descuento-real`.

@@ -8,9 +8,11 @@ import { buttonClass } from "@/components/button";
 import { CategoryExplorer } from "@/components/category-explorer";
 import { GroupIcon, groupTone } from "@/components/category-icon";
 import { PageHeader, SectionTitle } from "@/components/page-header";
+import { GuideText } from "@/components/guide-blocks";
 import { GuideList } from "@/components/guide-list";
 import { EmptyState } from "@/components/states";
 import { CategoryFromUrl } from "@/components/url-params";
+import { categoryAdvice } from "@/data/category-advice";
 import { categoryGroups, groupById, type GroupId } from "@/data/category-groups";
 import { guidesOfGroup } from "@/data/guides";
 import { withFavorites, withOffers } from "@/lib/listing";
@@ -26,12 +28,11 @@ export function generateStaticParams() {
   return categoryGroups.map((g) => ({ slug: g.id }));
 }
 
-
 export async function generateMetadata({ params }: PageProps<"/categoria/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const g = groupById[slug as GroupId];
   if (!g) return {};
-  const description = `${g.description} Productos y ofertas de ${g.name.toLowerCase()} en Amazon España.`;
+  const description = categoryAdvice[g.id].metaDescription;
   return {
     title: `${g.name}: favoritos y chollos de Amazon`,
     description,
@@ -51,6 +52,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
   const items = withOffers(allFavorites.filter(inGroup), allDeals).map(withFavoriteFilterFields);
   const tone = groupTone[g.id];
   const guides = guidesOfGroup(g.id);
+  const advice = categoryAdvice[g.id];
 
   return (
     <>
@@ -64,6 +66,19 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
           <CategoryFromUrl group={g} deals={deals} items={items} />
         </Suspense>
       )}
+      <section className="mt-10">
+        <SectionTitle title={advice.title} />
+        <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+          {advice.points.map((p) => (
+            <div key={p.title}>
+              <dt className="text-body font-semibold">{p.title}</dt>
+              <dd className="mt-1 text-body text-ink-soft">
+                <GuideText>{p.text}</GuideText>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       {guides.length > 0 && (
         <section className="mt-10">
           <SectionTitle title={`Guías de ${g.name.toLowerCase()}`} href="/guias" linkLabel="Ver todas" />

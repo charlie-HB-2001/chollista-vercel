@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
+  // Código de Google Search Console (docs/OPERACIONES.md). Sin él no se añade nada.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined },
 };
 
 export const viewport: Viewport = {

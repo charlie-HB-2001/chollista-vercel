@@ -5,10 +5,9 @@ import { FavoritesExplorer } from "@/components/favorites-explorer";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { FavoritesFromUrl } from "@/components/url-params";
-import { publicProductUrl } from "@/lib/amazon";
 import { withOffers } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
-import { openGraph } from "@/lib/site";
+import { openGraph, productPath, site } from "@/lib/site";
 import { withFavoriteFilterFields } from "@/lib/search-index";
 
 export const metadata: Metadata = {
@@ -34,7 +33,7 @@ export default async function FavoritosPage() {
             "@type": "ListItem",
             position: i + 1,
             name: f.product.brand ? `${f.product.brand} ${f.product.name}` : f.product.name,
-            ...(publicProductUrl(f.product, null) ? { url: publicProductUrl(f.product, null) } : {}),
+            url: `${site.url}${productPath(f.product)}`,
           })),
         }}
       />
