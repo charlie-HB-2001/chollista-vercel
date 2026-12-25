@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/pulsaciones/route";
 import { clickPage, pageLabel, totals } from "@/lib/clicks";
 
@@ -9,6 +9,10 @@ const { query, connect } = vi.hoisted(() => {
 vi.mock("server-only", () => ({}));
 vi.mock("postgres", () => ({ default: connect }));
 vi.mock("next/server", () => ({ after: (work: () => Promise<void>) => work() }));
+
+// Vercel también ejecuta estas pruebas, y allí las copias de prueba no cuentan.
+beforeEach(() => vi.stubEnv("VERCEL_ENV", "production"));
+afterEach(() => vi.unstubAllEnvs());
 
 describe("recuento de pulsaciones", () => {
   it("anota la página de la web y nada de lo que alguien pueda escribir en la dirección", () => {
@@ -43,7 +47,6 @@ describe("recuento de pulsaciones", () => {
     for (const bad of ["{", "null", {}, { slug: "tapo-c200", page: "/otra" }, { slug: 5, page: "/" }]) expect(await send(bad)).toEqual([]);
     vi.stubEnv("VERCEL_ENV", "preview");
     expect(await send(good)).toEqual([]);
-    vi.unstubAllEnvs();
   });
 
   it("un fallo de la base de datos no llega a quien pulsa", async () => {
@@ -53,7 +56,6 @@ describe("recuento de pulsaciones", () => {
     const response = await POST(new Request("https://chollista.test/api/pulsaciones", { method: "POST", headers: { "sec-fetch-site": "same-origin" }, body: JSON.stringify({ slug: "a", page: "/" }) }));
     expect(response.status).toBe(204);
     expect(log.mock.calls.flat().join()).toBe("[pulsaciones] No se ha podido sumar: 42883");
-    vi.unstubAllEnvs();
     log.mockRestore();
   });
 });
