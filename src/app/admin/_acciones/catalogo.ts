@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { allRows } from "@/lib/all-rows";
 import { LIMITS } from "@/lib/catalog/validators";
 import { categoryIds, explain, failed, invalid, moveCategory, run, written } from "@/lib/admin/action";
 import type { Db } from "@/lib/admin/access";
@@ -8,6 +9,7 @@ import { differentNote } from "@/lib/admin/completeness";
 import { MAX_CHANGES, parseChanges, readPatch } from "@/lib/admin/bulk";
 import { endFromText } from "@/lib/admin/end-date";
 import { readDeal, readHighlights, readProduct, slugify, type ActionState } from "@/lib/admin/forms";
+import { newOrders } from "@/lib/admin/reorder";
 import { productList, withParams } from "@/lib/admin/queries";
 import { linksInText } from "@/lib/telegram/paste";
 import { resolveShortLinks } from "@/lib/telegram/short-links";
@@ -230,6 +232,32 @@ export async function updateFavorite(_: Prev, form: FormData): Promise<ActionSta
     const saved = written(await db.from("favorites").update(values).eq("id", id).eq("updated_at", f.raw("updated_at")).select("id"), "Favorito guardado.");
     if (!saved.ok || !before.data) return saved;
     return (await moveCategory(db, before.data.product_id, before.data.category_id, values.category_id)) ?? saved;
+  });
+}
+
+const MAX_ORDERED = 1000;
+
+/** Guarda el orden de una categoría y cuáles pueden salir en la portada. */
+export async function arrangeFavorites(_: Prev, form: FormData): Promise<ActionState> {
+  return run("editor", form, async ({ db }, f) => {
+    const wanted = f.raw("order").split(",").filter(Boolean);
+    const featured = new Set(f.raw("featured").split(",").filter(Boolean));
+    const seen = f.raw("seen").split(",");
+    if (wanted.length === 0 || wanted.length > MAX_ORDERED) return failed("No se ha entendido el orden. Recarga la página y vuelve a intentarlo.");
+    const { data, error } = await allRows((from, to) => db.from("favorites").select("id, sort_order, featured, published_at, updated_at").eq("category_id", f.raw("category_id")).eq("status", "published").order("id").range(from, to));
+    if (error) return explain(error);
+    // Lo que haya entrado mientras tanto se queda donde esté.
+    const items = data!.filter((x) => wanted.includes(x.id));
+    if (items.length !== wanted.length || items.some((x) => !seen.includes(`${x.id}|${x.updated_at}`))) return failed("La lista ha cambiado desde que abriste esta página. Recárgala y vuelve a ordenarla.");
+    const orders = newOrders(items.map((x) => ({ id: x.id, order: x.sort_order, publishedAt: x.published_at })), wanted);
+    const changed = items.filter((x) => orders.has(x.id) || x.featured !== featured.has(x.id));
+    if (changed.length === 0) return failed("No has cambiado nada.");
+    for (let i = 0; i < changed.length; i += 10) {
+      const results = await Promise.all(changed.slice(i, i + 10).map((x) => db.from("favorites").update({ sort_order: orders.get(x.id) ?? x.sort_order, featured: featured.has(x.id) }).eq("id", x.id)));
+      const failure = results.find((r) => r.error)?.error;
+      if (failure) return { ...explain(failure), message: "Se ha cortado a medias. Recarga la página para ver cómo ha quedado." };
+    }
+    return { ok: true, message: "Orden guardado." };
   });
 }
 

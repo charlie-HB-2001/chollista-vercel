@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { addFavorite, setFavoriteStatus } from "@/app/admin/_acciones/catalogo";
 import { ActionButton, ActionForm, SelectField, SubmitButton } from "@/components/admin/form";
 import { AdminHeader, Badge, Empty, Filters, Pager, RowItem, Rows } from "@/components/admin/ui";
+import { buttonClass } from "@/components/button";
 import { allRows } from "@/lib/all-rows";
 import { requirePanel } from "@/lib/admin/access";
 import { favoriteOrigin, favoriteStatus, productStatus } from "@/lib/admin/labels";
@@ -28,7 +30,7 @@ export default async function FavoritesPage({ searchParams }: PageProps<"/admin/
 
   return (
     <>
-      <AdminHeader title="Favoritos" description={`${found.length} en la lista. Activar o desactivar uno no cambia su producto ni sus chollos. Lo que desactivas deja de verse en la web y Telegram no puede volver a publicarlo.`} />
+      <AdminHeader title="Favoritos" description={`${found.length} en la lista. Activar o desactivar uno no cambia su producto ni sus chollos. Lo que desactivas deja de verse en la web y Telegram no puede volver a publicarlo.`} action={<Link href={withParams("/admin/favoritos/ordenar", { categoria })} className={buttonClass({ variant: "outline" })}>Ordenar y portada</Link>} />
       <Filters
         action="/admin/favoritos"
         query={q}

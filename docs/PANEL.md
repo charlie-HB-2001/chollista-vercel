@@ -22,6 +22,7 @@ Qué se ve en la web:
 | Editar varios productos | `/admin/productos/varios` | Corregir nombre, marca, categoría, estado, descripción y palabras clave de hasta 50 productos y guardarlo todo de una vez |
 | Completar fichas | `/admin/completar` | Qué le falta a cada producto y cuáles parecen repetidos |
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar. Filtra por origen (panel, grupo o canal) y por los más recientes |
+| Ordenar Favoritos | `/admin/favoritos/ordenar` | Subir y bajar los de cada categoría y elegir cuáles pueden salir en la portada, sin escribir números |
 | Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |

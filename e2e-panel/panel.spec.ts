@@ -590,6 +590,37 @@ test("el propietario deshace varios cambios a la vez, sin pisar lo que se ha cam
   await expect(page.getByRole("listitem").filter({ hasText: "Cuchillo inventado de cocina", visible: true })).toContainText("Belleza");
 });
 
+test("los Favoritos de una categoría se ordenan con botones y la web los enseña igual", async () => {
+  await page.goto("/admin/favoritos?categoria=cocina");
+  await link("Ordenar y portada").click();
+  const list = page.getByRole("list", { name: "Favoritos de la categoría" }).filter({ visible: true });
+  const toaster = list.getByRole("listitem").filter({ hasText: "Tostadora inventada corregida" });
+  await expect(list.getByRole("listitem").first()).not.toContainText("Tostadora");
+  await toaster.getByRole("button", { name: /Poner al principio/ }).click();
+  await expect(list.getByRole("listitem").first()).toContainText("Tostadora");
+  await toaster.getByRole("button", { name: /Bajar/ }).press("Enter");
+  await expect(page.getByText(/^Tostadora inventada corregida: posición 2 de/)).toBeAttached();
+  await toaster.getByRole("button", { name: /Subir/ }).click();
+  await toaster.getByRole("checkbox").check();
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/ordenar.png` });
+  await button("Guardar el orden").click();
+  await expect(page.getByText("Orden guardado.")).toBeVisible();
+  await expect(button("Guardar el orden")).toHaveCount(0);
+  // Una segunda vez sin recargar: las versiones son las nuevas.
+  await toaster.getByRole("checkbox").uncheck();
+  await button("Guardar el orden").click();
+  await expect(button("Guardar el orden")).toHaveCount(0);
+
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/ordenar-movil.png` });
+  await page.setViewportSize(size);
+  await page.goto("/categoria/cocina");
+  await expect(page.getByRole("article").first()).toContainText("Tostadora inventada corregida");
+  await page.waitForLoadState("networkidle");
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
@@ -643,7 +674,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/favoritos/ordenar", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();

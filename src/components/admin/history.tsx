@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatDateTime } from "@/lib/format";
 import type { Db } from "@/lib/admin/access";
 import type { Json, Row } from "@/lib/admin/database.types";
-import { actionLabel, tableLabel } from "@/lib/admin/labels";
+import { actionLabel, columnLabel, tableLabel } from "@/lib/admin/labels";
 import { rows } from "@/lib/admin/queries";
 import { canUndo, changesOf } from "@/lib/admin/undo";
 import { undoChanges } from "@/app/admin/_acciones/propietario";
@@ -60,6 +60,7 @@ export function History({ entries, emails, subjects = {} }: { entries: Row<"audi
             <details className="min-w-0 flex-1">
               <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 text-label md:min-h-0">
                 <span className="font-medium">{what}</span>
+                {e.action === "update" && <span className="text-ink-soft">({changes.map(([field]) => columnLabel[field] ?? field).join(", ")})</span>}
                 <span className="text-muted">
                   {formatDateTime(e.created_at)} · {e.actor ? (emails[e.actor] ?? "Cuenta borrada") : "Sistema o carga de datos"}
                 </span>
@@ -67,7 +68,7 @@ export function History({ entries, emails, subjects = {} }: { entries: Row<"audi
               <dl className="mt-2 space-y-1 text-caption">
                 {changes.map(([field, [before, after]]) => (
                   <div key={field} className="break-words">
-                    <dt className="inline font-medium">{field}: </dt>
+                    <dt className="inline font-medium">{columnLabel[field] ?? field}: </dt>
                     <dd className="inline text-ink-soft">{e.action === "insert" ? show(after) : <><del className="text-muted">{show(before)}</del> → {show(after)}</>}</dd>
                   </div>
                 ))}
