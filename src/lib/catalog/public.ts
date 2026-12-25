@@ -26,8 +26,6 @@ export interface Catalog {
   products: PublicProduct[];
   favorites: (FavoritePublication & { featured: boolean })[];
   deals: DealPublication[];
-  /** Productos pedidos en el grupo de Telegram, los últimos primero. */
-  community: { productId: string; publishedAt: string }[];
 }
 
 /** Estados de un chollo que se ha llegado a publicar. */
@@ -54,7 +52,6 @@ const localCatalog: Catalog = {
     .map(toPublicProduct),
   favorites: localFavorites,
   deals: localDeals,
-  community: [],
 };
 
 type Tables = Database["public"]["Tables"];
@@ -62,9 +59,9 @@ export interface PublicRows {
   categories: Pick<Tables["categories"]["Row"], "id" | "name" | "description" | "sort_order">[];
   products: Pick<
     Tables["products"]["Row"],
-    "id" | "app_id" | "slug" | "name" | "brand" | "description" | "category_id" | "subcategory" | "asin" | "link_status" | "image_url" | "image_alt" | "image_source" | "keywords" | "status" | "community_at"
+    "id" | "app_id" | "slug" | "name" | "brand" | "description" | "category_id" | "subcategory" | "asin" | "link_status" | "image_url" | "image_alt" | "image_source" | "keywords" | "status"
   >[];
-  favorites: Pick<Tables["favorites"]["Row"], "app_id" | "product_id" | "category_id" | "editorial_note" | "featured" | "sort_order" | "status" | "published_at">[];
+  favorites: Pick<Tables["favorites"]["Row"], "app_id" | "product_id" | "category_id" | "editorial_note" | "featured" | "sort_order" | "status" | "published_at" | "origin">[];
   deals: Pick<Tables["deals"]["Row"], "app_id" | "product_id" | "category_id" | "headline" | "summary" | "highlights" | "status" | "published_at" | "valid_until">[];
 }
 
@@ -106,6 +103,7 @@ export function catalogFromRows(rows: PublicRows): Catalog {
       publishedAt: f.publishedAt,
       status: f.status,
       featured: f.featured,
+      ...((f.origin === "users" || f.origin === "channel") && { origin: f.origin }),
     })),
     deals: rows.deals.flatMap(shown).map((d) => ({
       id: d.app_id,
@@ -120,9 +118,6 @@ export function catalogFromRows(rows: PublicRows): Catalog {
       validUntil: d.valid_until,
       status: d.status,
     })),
-    community: products
-      .flatMap((p) => (p.community_at ? [{ productId: p.app_id, publishedAt: p.community_at }] : []))
-      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
   };
 }
 
@@ -137,10 +132,10 @@ async function readRows(url: string, key: string): Promise<PublicRows> {
     db.from("categories").select("id, name, description, sort_order").order("sort_order").order("id").abortSignal(signal),
     db
       .from("products")
-      .select("id, app_id, slug, name, brand, description, category_id, subcategory, asin, link_status, image_url, image_alt, image_source, keywords, status, community_at")
+      .select("id, app_id, slug, name, brand, description, category_id, subcategory, asin, link_status, image_url, image_alt, image_source, keywords, status")
       .order("app_id")
       .abortSignal(signal),
-    db.from("favorites").select("app_id, product_id, category_id, editorial_note, featured, sort_order, status, published_at").order("sort_order").order("app_id").abortSignal(signal),
+    db.from("favorites").select("app_id, product_id, category_id, editorial_note, featured, sort_order, status, published_at, origin").order("sort_order").order("app_id").abortSignal(signal),
     db.from("deals").select("app_id, product_id, category_id, headline, summary, highlights, status, published_at, valid_until").order("published_at", { ascending: false }).order("app_id").abortSignal(signal),
   ]);
   const error = categories.error ?? products.error ?? favorites.error ?? deals.error;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Star } from "lucide-react";
+import { CalendarDays, MessageCircle, Star } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import type { ProductListing } from "@/lib/listing";
 import { productPath } from "@/lib/site";
@@ -34,6 +34,19 @@ function Meta({ item, category = true }: { item: ProductListing; category?: bool
       {showCategory && <span className={`font-semibold ${categoryTone(categoryId).text}`}>{item.categoryName}</span>}
       {showCategory && brand && " · "}
       {brand}
+    </p>
+  );
+}
+
+/** Quién ha propuesto un favorito que no es de la selección propia. */
+export const originLabel = { users: "Propuesto por nuestros usuarios", channel: "Visto en Telegram" } as const;
+
+function OriginBadge({ origin }: { origin: ProductListing["origin"] }) {
+  if (!origin) return null;
+  return (
+    <p className="mt-1 inline-flex items-center gap-1 rounded-control bg-accent-softer px-1.5 py-0.5 text-caption font-medium text-accent-strong">
+      <MessageCircle size={12} strokeWidth={1.75} className="shrink-0" aria-hidden />
+      {originLabel[origin]}
     </p>
   );
 }
@@ -136,6 +149,7 @@ function FavoriteItem({ item, view, media, showCategory, saveOnMobile = false }:
       <div className={`min-w-0 ${photo ? "md:col-span-full" : ""}`}>
         <Title item={item} className="text-body" />
         <Meta item={item} category={showCategory} />
+        <OriginBadge origin={item.origin} />
       </div>
       <p className={`max-md:hidden text-label text-muted ${full} ${card ? "line-clamp-2 self-start" : "line-clamp-1"}`}>{item.text}</p>
       {(item.pricing || item.offer) && (

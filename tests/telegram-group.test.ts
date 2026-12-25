@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleGroupMessage, type GroupDeps } from "@/lib/telegram/group";
-import { checkName, guessCategory, nameInUrl } from "@/lib/telegram/group-rules";
+import { checkName, guessCategory, nameInText, nameInUrl } from "@/lib/telegram/group-rules";
 import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 
 // Mensajes inventados. Nada sale a la red.
@@ -77,6 +77,13 @@ describe("grupo de Telegram", () => {
     expect(checkName("  pistola   de silicona 🔥 ")).toEqual({ ok: true, name: "Pistola de silicona" });
     for (const name of ["Botella", "a b", "¿Me lo compras?", "Botella a 5 euros", "Botella muy barata", "Mira www.x.es ya", "Entra en midominio.com ahora", "Llama al 612 345 678", "Sigue a @alguien ya", "x".repeat(130), "12345 67890", "العربية نص"]) expect(checkName(name), name).toEqual({ ok: false, reason: "invalid" });
     for (const name of ["Vaper desechable sabor menta", "Navaja automática negra", "Menuda PUTA mierda"]) expect(checkName(name), name).toEqual({ ok: false, reason: "topic" });
+  });
+
+  it("saca el nombre del mensaje solo si parece el de un producto", async () => {
+    expect(nameInText("🔥 Cafetera Philips LatteGo 2200\nDe 399€ a 249€ (-38%)")).toBe("Cafetera Philips LatteGo 2200");
+    for (const text of ["Quiero esta botella para mi casa", "¿Alguien la tiene?", "Corred que vuela", "Mínimo histórico de Amazon", "Solo 19,99 €", ""]) expect(nameInText(text), text).toBeNull();
+    const r = await run(msg({ text: `Botella térmica Chilly's 500ml ${page}`, links: [page] }));
+    expect(r.text).toContain("Ya está en Chollista: Botella térmica Chilly's 500ml");
   });
 
   it("lee el nombre de la dirección y elige categoría", () => {

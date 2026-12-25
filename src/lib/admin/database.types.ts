@@ -355,6 +355,7 @@ export type Database = {
           editorial_note: string | null;
           featured: boolean;
           id: string;
+          origin: string;
           product_id: string;
           published_at: string | null;
           sort_order: number;
@@ -369,6 +370,7 @@ export type Database = {
           editorial_note?: string | null;
           featured?: boolean;
           id?: string;
+          origin?: string;
           product_id: string;
           published_at?: string | null;
           sort_order?: number;
@@ -382,6 +384,7 @@ export type Database = {
           editorial_note?: string | null;
           featured?: boolean;
           id?: string;
+          origin?: string;
           product_id?: string;
           published_at?: string | null;
           sort_order?: number;
@@ -411,7 +414,6 @@ export type Database = {
           asin: string | null;
           brand: string | null;
           category_id: string;
-          community_at: string | null;
           created_at: string;
           description: string;
           id: string;
@@ -439,7 +441,6 @@ export type Database = {
           asin?: string | null;
           brand?: string | null;
           category_id: string;
-          community_at?: string | null;
           created_at?: string;
           description: string;
           id?: string;
@@ -466,7 +467,6 @@ export type Database = {
           asin?: string | null;
           brand?: string | null;
           category_id?: string;
-          community_at?: string | null;
           created_at?: string;
           description?: string;
           id?: string;

@@ -14,7 +14,7 @@ import { ProductIcon } from "./product-icon";
 import { SearchField, shortcutHint } from "./search-field";
 import { useSearchShortcut } from "./use-search-shortcut";
 
-type Option = { key: string; href: string; label: string; sub: string; kind: SearchItem["kind"] | "all"; item?: SearchItem };
+type Option = { key: string; href: string; label: string; sub: string; kind: "deal" | "favorite" | "all"; item?: SearchItem };
 
 /** Buscador de toda la web, con resultados al instante y manejo completo con teclado. */
 export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () => void }) {
@@ -34,12 +34,10 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
     const hits = byRelevance(index.filter((i) => search.matches(i.searchText)), search);
     const deals = hits.filter((h) => h.kind === "deal").slice(0, 4);
     const favs = hits.filter((h) => h.kind === "favorite").slice(0, 5);
-    const asked = hits.filter((h) => h.kind === "community").slice(0, 4);
     const enc = encodeURIComponent(q);
     return { approximate: search.approximate, options: [
       ...deals.map((d) => ({ key: d.id, kind: "deal" as const, href: productPath(d), label: d.title, sub: d.category, item: d })),
       ...favs.map((f) => ({ key: f.id, kind: "favorite" as const, href: productPath(f), label: f.title, sub: [f.brand, f.category].filter(Boolean).join(" · "), item: f })),
-      ...asked.map((c) => ({ key: c.id, kind: "community" as const, href: productPath(c), label: c.title, sub: c.category, item: c })),
       { key: "all-deals", kind: "all" as const, href: `/chollos?q=${enc}`, label: `Buscar «${q}» en Chollos`, sub: "" },
       { key: "all-favs", kind: "all" as const, href: `/favoritos?q=${enc}`, label: `Buscar «${q}» en Favoritos`, sub: "" },
     ] };
@@ -62,7 +60,7 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
   };
 
   const hasResults = options.some((o) => o.kind !== "all");
-  const group = (kind: SearchItem["kind"], title: string) => {
+  const group = (kind: "deal" | "favorite", title: string) => {
     const rows = options.map((o, i) => ({ o, i })).filter(({ o }) => o.kind === kind);
     if (!rows.length) return null;
     return (
@@ -126,7 +124,6 @@ export function SearchBar({ index, onDone }: { index: SearchItem[]; onDone?: () 
           {!hasResults && <p className="px-5 py-4 text-label text-muted">Sin coincidencias directas.</p>}
           {group("deal", "Chollos")}
           {group("favorite", "Favoritos")}
-          {group("community", "Pedidos del grupo")}
           <div className="mx-1.5 border-t border-line pt-1.5">
             {options.map((o, i) =>
               o.kind === "all" ? (

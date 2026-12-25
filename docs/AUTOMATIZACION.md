@@ -2,7 +2,7 @@
 
 **Estado: construido y sin conectar.** La web sabe recibir mensajes, guardarlos y dejarlos en la cola de revisión. Se ha probado con avisos inventados y un Supabase local, no con mensajes reales. Falta poner las claves, aplicar la migración `0006` y conectar el bot. n8n no está conectado ni hace falta para recibir.
 
-Nada de un canal se publica solo: todo mensaje espera a una persona. La única excepción son los productos que se piden en un grupo autorizado: ver [GRUPO.md](GRUPO.md).
+**Desde la migración `0007`, lo que llega de grupos y canales autorizados se publica solo en Favoritos si pasa los filtros: ver [GRUPO.md](GRUPO.md).** Lo que sigue describe la revisión manual, que se usa si el canal tiene desmarcado «Publicar solo, sin revisión».
 
 ## Cómo funciona
 
@@ -26,18 +26,9 @@ Nada de un canal se publica solo: todo mensaje espera a una persona. La única e
 | Conectar, desconectar y comprobar el bot | `/admin/fuentes` (`src/lib/telegram/bot.ts` y `src/lib/telegram/diagnosis.ts`) |
 | Flujos de n8n | Sin construir |
 
-## Cuándo se podrá publicar sin revisión
+## Publicar un chollo sin revisión
 
-`reviewPost` solo devuelve `publish` si se cumple todo a la vez:
-
-- El canal está activo y el propietario le ha dado permiso para publicar solo (`auto_publish`, desactivado por defecto).
-- El mensaje no es un reenvío y todos sus enlaces son fichas de amazon.es del mismo producto.
-- El producto ya existe, está activo y su enlace está verificado.
-- Amazon ha dado un precio hace menos de 24 horas y el producto está disponible.
-
-Hoy es imposible, porque falta la API de Amazon. Además, la base de datos **no tiene ninguna función que permita publicar a la automatización**: habrá que añadirla en una migración propia cuando la revisión manual lleve un tiempo funcionando bien.
-
-Al analizar un mensaje, la web pregunta a los acortadores conocidos (`amzn.to`, `amzn.eu`, `a.co`, `amzlink.to`, `bit.ly`) y lee la dirección a la que redirigen, sin abrir Amazon (`src/lib/telegram/short-links.ts`). Si el producto está en el catálogo, el mensaje llega a la cola con él ya elegido. El mensaje guardado conserva sus enlaces originales y va igualmente a revisión. Si un enlace no se averigua o el producto es nuevo, quien revisa puede pulsar «Averiguar a qué producto llevan».
+Un producto de un canal pasa solo a Chollos únicamente mientras Amazon confirme una rebaja de al menos el 10 %: ver [GRUPO.md](GRUPO.md).
 
 ## Ediciones y eliminaciones
 

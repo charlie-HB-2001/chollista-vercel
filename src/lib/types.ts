@@ -110,6 +110,8 @@ export interface FavoritePublication {
   sortOrder: number;
   publishedAt: string; // ISO 8601
   status: PublicationStatus;
+  /** Quién lo ha propuesto, si no es de la selección propia: el grupo de Telegram o un canal. */
+  origin?: "users" | "channel";
 }
 
 /** Solo `published` se muestra. */

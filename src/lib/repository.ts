@@ -6,7 +6,7 @@
  */
 import { cacheLife } from "next/cache";
 import { groupOf } from "@/data/category-groups";
-import { getAmazonItems } from "./amazon-api";
+import { getAmazonItems, type AmazonItems } from "./amazon-api";
 import type { Category, DealPricing, DealPublication, FavoritePublication, PublicProduct } from "./types";
 import { associateTag } from "./amazon";
 import { getCatalog, type Catalog } from "./catalog/public";
@@ -47,7 +47,30 @@ export async function getFavorites(): Promise<FavoriteEntry[]> {
       const item = items[product.asin ?? ""];
       return { ...f, product: applyAmazonLink(product, item), category: categories.get(f.categoryId)!, pricing: currentPrice(item) };
     })
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+    .sort((a, b) => a.sortOrder - b.sortOrder || Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+}
+
+/** Rebaja mínima para que un producto de un canal pase solo a Chollos. */
+export const MIN_AUTO_DISCOUNT = 10;
+
+/**
+ * Productos de canales que Amazon tiene rebajados ahora mismo. No se guardan como chollo:
+ * al acabar la rebaja, o si Amazon no da el precio, salen solos de Chollos y siguen en Favoritos.
+ */
+export function automaticDeals(catalog: Pick<Catalog, "favorites" | "products" | "deals">, items: AmazonItems, now: number): DealPublication[] {
+  const already = new Set(catalog.deals.filter((d) => d.status === "published" && !isExpired(d, now)).map((d) => d.productId));
+  return catalog.favorites.flatMap((f) => {
+    const product = catalog.products.find((p) => p.id === f.productId);
+    if (f.origin !== "channel" || f.status !== "published" || !product || already.has(f.productId)) return [];
+    const base: DealPublication = {
+      id: `deal-auto-${f.id}`, productId: f.productId, categoryId: f.categoryId, headline: product.name, summary: product.description, highlights: [],
+      pricing: { currency: "EUR", price: null, previousPrice: null, discountPercent: null, source: "source_document", observedAt: f.publishedAt, verifiedAt: null },
+      rating: null, publishedAt: f.publishedAt, validUntil: null, status: "published",
+    };
+    const deal = applyAmazonPrice(base, items[product.asin ?? ""]);
+    const discounted = deal.status === "published" && (deal.pricing.discountPercent ?? 0) >= MIN_AUTO_DISCOUNT && priceStatus(deal.pricing, now) === "verified";
+    return discounted ? [deal] : [];
+  });
 }
 
 /** Chollos publicados, con el precio de Amazon si se ha podido consultar. */
@@ -55,7 +78,7 @@ export async function getDeals(): Promise<DealEntry[]> {
   const catalog = await getCatalog();
   const { products, categories } = byId(catalog);
   const [items, now] = await Promise.all([getAmazonItems(catalog.products), cachedNow()]);
-  return catalog.deals
+  return [...catalog.deals, ...automaticDeals(catalog, items, now)]
     .filter((d) => d.status === "published" && products.has(d.productId) && !isExpired(d, now))
     .map((d) => {
       const product = products.get(d.productId)!;

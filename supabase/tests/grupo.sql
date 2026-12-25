@@ -8,6 +8,7 @@ insert into categories (id, name) values ('otros', 'Otros');
 insert into products (slug, name, description, category_id, asin, status, link_status, verification_method, verified_on, verification_reference) values
   ('archivado', 'Archivado', 'a', 'otros', 'B000000001', 'archived', 'resolved', 'link_resolution', current_date, 'x'),
   ('oculto', 'Oculto', 'a', 'otros', 'B000000002', 'active', 'resolved', 'link_resolution', current_date, 'x');
+insert into creators (id, name) values ('20000000-0000-0000-0000-000000000001', 'Creador');
 create function pg_temp.ask(update_id int, asin text, name text default 'Botella térmica', chat bigint default -7) returns text language sql as $$
   select outcome || coalesce(':' || product_slug, '') from publish_group_product(update_id, chat, update_id, asin, name, 'botella-' || lower(asin), 'otros');
 $$;
@@ -54,7 +55,13 @@ end;
 $$;
 reset role;
 select pg_temp.equal('no se guarda el mensaje', (select count(*) from source_events where text <> '' or links <> '{}'), 0::bigint);
+select pg_temp.equal('van a Favoritos, señalados', (select string_agg(origin || ':' || status, ' ') from favorites), 'users:published users:published');
+select pg_temp.equal('y nunca a Chollos', (select count(*) from deals), 0::bigint);
 select pg_temp.equal('queda anotado', (select count(*) from audit_log where table_name = 'products' and action = 'insert' and actor is null and changes -> 'slug' ->> 1 like 'botella%'), 1::bigint);
+
+-- Quitarlo de Favoritos también impide que vuelva
+update favorites set status = 'archived' where product_id = (select id from products where asin = 'B000000002');
+select pg_temp.equal('no vuelve a Favoritos', pg_temp.ask(8, 'B000000002'), 'blocked');
 
 -- Archivarlo lo quita de la web y el grupo no puede volver a publicarlo
 update products set status = 'archived' where asin = 'B000000003';
@@ -71,3 +78,22 @@ select pg_temp.equal('número nuevo', group_is_active(-1007), true);
 select pg_temp.equal('número antiguo', group_is_active(-7), false);
 select pg_temp.equal('echar al bot lo revoca', record_bot_group(-1007, 'Grupo', false), 'revoked');
 select pg_temp.equal('volver a añadirlo no lo reactiva', record_bot_group(-1007, 'Grupo', true), 'revoked');
+
+-- Canales: se publica solo, salvo que el propietario pida revisión
+insert into sources (id, external_chat_id, creator_id, status, authorized_at) values ('30000000-0000-0000-0000-000000000001', -9, '20000000-0000-0000-0000-000000000001', 'active', now());
+insert into source_posts (id, source_id, message_id, text, status, last_event_at, last_update_id) select ('40000000-0000-0000-0000-00000000000' || n)::uuid, '30000000-0000-0000-0000-000000000001', n, 'x', 'processing', now(), n from generate_series(1, 4) n;
+update products set created_at = now() - interval '2 days';
+create function pg_temp.post(n int, asin text, name text default 'Cafetera de prueba', revision int default 1) returns text language sql as $$
+  select publish_channel_product(('40000000-0000-0000-0000-00000000000' || n)::uuid, revision, asin, name, 'cafetera-' || lower(asin), 'otros');
+$$;
+set role chollista_automation;
+select pg_temp.equal('mensaje editado', pg_temp.post(1, 'D000000001', revision => 2), 'outdated');
+select pg_temp.equal('publica', pg_temp.post(1, 'D000000001'), 'published');
+select pg_temp.equal('una sola vez', pg_temp.post(1, 'D000000001'), 'outdated');
+select pg_temp.equal('sin nombre', pg_temp.post(2, 'D000000002', null), 'needs_name');
+select pg_temp.equal('descarta', skip_source_post('40000000-0000-0000-0000-000000000003', 1, '{sin_enlace}'), true);
+reset role;
+select pg_temp.equal('estados', (select string_agg(status::text, ' ' order by message_id) from source_posts), 'processed processing ignored processing');
+select pg_temp.equal('señalado como de canal', (select origin from favorites f join products p on p.id = f.product_id where p.asin = 'D000000001'), 'channel');
+update sources set auto_publish = false where external_chat_id = -9;
+select pg_temp.equal('con revisión no publica', pg_temp.post(4, 'D000000004'), 'manual');

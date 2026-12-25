@@ -114,7 +114,7 @@ export async function addFavorite(_: Prev, form: FormData): Promise<ActionState>
     if (!f.valid) return invalid(f);
     const [product, last] = await Promise.all([
       db.from("products").select("category_id").eq("id", productId).maybeSingle(),
-      db.from("favorites").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle(),
+      db.from("favorites").select("sort_order").eq("origin", "editorial").order("sort_order", { ascending: false }).limit(1).maybeSingle(),
     ]);
     if (product.error ?? last.error) return explain((product.error ?? last.error)!);
     if (!product.data) return failed("El producto no existe.");

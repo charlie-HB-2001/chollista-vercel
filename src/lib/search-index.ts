@@ -1,13 +1,12 @@
 import { groupById, groupOf } from "@/data/category-groups";
 import { buildSearchText } from "./deal-filters";
-import { getCommunityListings } from "./product-detail";
 import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
 
 export interface SearchItem {
   id: string;
   productId: string;
   slug: string;
-  kind: "deal" | "favorite" | "community";
+  kind: "deal" | "favorite";
   title: string;
   brand: string | null;
   category: string;
@@ -31,8 +30,7 @@ export function favoriteSearchText(f: FavoriteEntry) {
 
 /** Índice ligero para el buscador global de la barra superior. */
 export async function getSearchIndex(): Promise<SearchItem[]> {
-  const [deals, favorites, community] = await Promise.all([getDeals(), getFavorites(), getCommunityListings()]);
-  const shown = new Set([...deals, ...favorites].map((e) => e.productId));
+  const [deals, favorites] = await Promise.all([getDeals(), getFavorites()]);
   return [
     ...deals.map((d) => ({
       id: d.id,
@@ -60,21 +58,6 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
       priceChecked: false,
       searchText: favoriteSearchText(f),
     })),
-    ...community
-      .filter((c) => !shown.has(c.product.id))
-      .map((c) => ({
-        id: c.id,
-        productId: c.product.id,
-        slug: c.product.slug,
-        kind: "community" as const,
-        title: c.title,
-        brand: c.product.brand,
-        category: c.categoryName,
-        categoryId: c.product.categoryId,
-        price: null,
-        priceChecked: false,
-        searchText: buildSearchText([c.title, c.product.brand, ...c.product.keywords, c.categoryName]),
-      })),
   ];
 }
 

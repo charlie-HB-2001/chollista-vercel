@@ -31,7 +31,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/admin/revi
   const { items, page, pages } = paginate(found, pagina);
   return (
     <>
-      <AdminHeader title="Cola de revisión" description="Mensajes recibidos de canales autorizados. Ninguno se publica sin que alguien lo apruebe." />
+      <AdminHeader title="Cola de revisión" description="Lo que no se ha podido publicar solo. No hace falta revisarlo: aquí queda por si quieres completarlo." />
       <Filters
         action="/admin/revision"
         query={q}

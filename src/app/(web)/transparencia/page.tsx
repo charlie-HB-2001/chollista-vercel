@@ -78,8 +78,9 @@ export default function TransparenciaPage() {
             productos ni presentamos la selección como una opinión propia.
           </p>
           <p>
-            Los <Link href="/pedidos">pedidos del grupo</Link> los añade un programa cuando alguien envía un enlace de Amazon en
-            nuestro grupo de Telegram. Pasan unos filtros automáticos, pero nadie los revisa antes: no son recomendaciones ni ofertas.
+            En Favoritos, los productos con la etiqueta «Propuesto por nuestros usuarios» los añade un programa cuando alguien
+            envía un enlace de Amazon en nuestro grupo de Telegram, y los de «Visto en Telegram» salen de canales con los que
+            colaboramos. Pasan unos filtros automáticos, pero nadie los revisa antes. Solo pasan a Chollos si Amazon confirma una rebaja.
           </p>
         </section>
 

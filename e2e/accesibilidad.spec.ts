@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const paths = ["/", "/chollos", "/chollos?q=zzzz", "/favoritos", "/guardados", "/pedidos", "/categoria/cocina", "/producto/tapo-c200", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad", "/no-existe", "/admin/entrar"];
+const paths = ["/", "/chollos", "/chollos?q=zzzz", "/favoritos", "/guardados", "/categoria/cocina", "/producto/tapo-c200", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad", "/no-existe", "/admin/entrar"];
 
 for (const path of paths)
   test(`${path} cumple las normas WCAG 2.2 AA que se pueden comprobar solas`, async ({ page }) => {

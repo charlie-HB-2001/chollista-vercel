@@ -4,11 +4,9 @@
  *
  * No se guarda quién escribe ni qué dice. Lo que no lleva un enlace de Amazon se descarta sin mirar.
  */
-import { slugify } from "../admin/forms";
-import { parseAmazonUrl } from "../catalog/validators";
 import { productPath, site } from "../site";
-import { checkName, guessCategory, nameInUrl } from "./group-rules";
-import { isShortLink, resolveShortUrl } from "./short-links";
+import { checkName, guessCategory, productName, productSlug } from "./group-rules";
+import { isShortLink, linkedProducts } from "./short-links";
 import type { GroupMessage } from "./update";
 
 export type GroupOutcome = "published" | "existing" | "needs_name" | "blocked" | "limit" | "duplicate" | "unauthorized";
@@ -52,30 +50,26 @@ export async function handleGroupMessage(m: GroupMessage, deps: GroupDeps): Prom
   if (!(await deps.active(m.chatId))) return;
 
   let asin: string;
-  let raw: string | null;
+  let name: string | null;
   if (askedFor) {
     asin = askedFor;
-    raw = m.text;
+    const check = checkName(m.text);
+    if (!check.ok && check.reason === "topic") return deps.reply(m, TEXT.topic);
+    name = check.ok ? check.name : null;
   } else {
-    const urls = await Promise.all(links.slice(0, 5).map((l) => (isShortLink(l) ? resolveShortUrl(l) : l)));
-    const found = urls.flatMap((u) => {
-      const parsed = u ? parseAmazonUrl(u) : null;
-      return parsed?.ok ? [parsed.value] : [];
-    });
+    const found = await linkedProducts(links);
     if (found.length === 0) {
       if (!links.every((l) => isShortLink(l) && isGenericShort(l))) await deps.reply(m, TEXT.unknown);
       return;
     }
     if (new Set(found.map((f) => f.asin)).size > 1) return deps.reply(m, TEXT.several);
     asin = found[0].asin;
-    raw = found.map((f) => nameInUrl(f.sourceUrl)).find((n) => n !== null) ?? null;
+    const named = productName(found.map((f) => f.sourceUrl), m.text);
+    if (!named.ok) return deps.reply(m, TEXT.topic);
+    name = named.name;
   }
 
-  const check = raw === null ? null : checkName(raw);
-  if (check && !check.ok && check.reason === "topic") return deps.reply(m, TEXT.topic);
-  const name = check?.ok ? check.name : null;
-  const slug = name && `${slugify(name).slice(0, 60).replace(/-+$/, "")}-${asin.toLowerCase()}`;
-  const result = await deps.publish(m, { asin, name, slug, categoryId: name ? guessCategory(name) : "otros" });
+  const result = await deps.publish(m, { asin, name, slug: productSlug(name, asin), categoryId: name ? guessCategory(name) : "otros" });
 
   switch (result.outcome) {
     case "published":

@@ -40,7 +40,7 @@ export default async function FavoritosPage() {
       />
       <PageHeader
         title="Favoritos"
-        description="Una selección estable de productos de Amazon España, organizada por categorías. No depende de que estén en oferta: para eso está Chollos."
+        description="Una selección estable de productos de Amazon España, organizada por categorías. No depende de que estén en oferta: para eso está Chollos. Lo que proponen nuestros usuarios va señalado."
       />
       <AffiliateNote />
       <Suspense fallback={<FavoritesExplorer items={items} />}>

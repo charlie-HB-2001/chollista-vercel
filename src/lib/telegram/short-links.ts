@@ -6,7 +6,7 @@
  * telegram-bot-amazon, de Luca Zorzi (MIT): ver docs/LICENCIAS.md.
  */
 import { amazonProductUrl } from "../amazon";
-import { parseAmazonUrl } from "../catalog/validators";
+import { parseAmazonUrl, type AmazonUrl } from "../catalog/validators";
 
 /** Únicos servidores a los que se pregunta. Los enlaces llegan de fuera: ampliar la lista con cuidado. */
 const HOSTS = new Set(["amzn.to", "amzn.eu", "a.co", "amzlink.to", "r.amzlink.to", "bit.ly"]);
@@ -56,6 +56,16 @@ export async function resolveShortUrl(raw: string, request: typeof fetch = fetch
 export async function resolveShortLink(raw: string, request: typeof fetch = fetch): Promise<string | null> {
   const url = await resolveShortUrl(raw, request);
   return url && asinOf(url);
+}
+
+/** Fichas de Amazon España a las que llevan los enlaces, largos o cortos. Lo demás se ignora. */
+export async function linkedProducts(links: string[], request: typeof fetch = fetch): Promise<AmazonUrl[]> {
+  const short = links.filter(isShortLink).slice(0, MAX_LINKS);
+  const urls = await Promise.all(links.map((l) => (isShortLink(l) ? (short.includes(l) ? resolveShortUrl(l, request) : null) : l)));
+  return urls.flatMap((u) => {
+    const parsed = u ? parseAmazonUrl(u) : null;
+    return parsed?.ok ? [parsed.value] : [];
+  });
 }
 
 /** Cambia cada enlace acortado por la ficha a la que lleva. Los que no se averiguan quedan igual. */

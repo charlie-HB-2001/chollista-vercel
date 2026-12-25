@@ -19,6 +19,8 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     products: vi.fn(async () => []),
     sendToReview: vi.fn(async () => {}),
     retry: vi.fn(async () => {}),
+    skip: vi.fn(async () => {}),
+    publishChannelProduct: vi.fn(async () => "published" as const),
     moveGroup: vi.fn(async () => {}),
     groupIsActive: vi.fn(async () => true),
     publishGroupProduct: vi.fn(async () => ({ outcome: "duplicate" as const, slug: null, name: null })),
@@ -124,11 +126,45 @@ describe("análisis de los mensajes", () => {
   afterEach(() => vi.unstubAllGlobals());
   const claimed = (extra: Partial<ClaimedPost> = {}): ClaimedPost => ({ id: "a", revision: 1, autoPublish: false, text: url, links: [url], forwarded: false, ...extra });
 
-  it("deja siempre el mensaje en revisión, aunque el canal tuviera publicación automática", async () => {
+  const named = "https://www.amazon.es/Botella-Termica-Acero/dp/B07XLML2YS";
+  const auto = async (post: Partial<ClaimedPost>, extra: Partial<Queue> = {}) => {
+    const queue = fakeQueue({ claim: async () => [claimed({ autoPublish: true, ...post })], ...extra });
+    return { queue, published: await processPending(queue) };
+  };
+
+  it("publica solo, igual con enlace largo que corto", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: `${named}?tag=otra-21` } })));
+    for (const link of [named, "https://amzn.to/abc", "https://amzn.eu/d/abc"]) {
+      const { queue, published } = await auto({ text: link, links: [link, "https://t.me/canal"] });
+      expect(published, link).toBe(true);
+      expect(queue.publishChannelProduct).toHaveBeenCalledWith(expect.anything(), { asin: "B07XLML2YS", name: "Botella Termica Acero", slug: "botella-termica-acero-b07xlml2ys", categoryId: "cocina" });
+      expect(queue.sendToReview).not.toHaveBeenCalled();
+    }
+  });
+
+  it("si la dirección no trae nombre usa el del mensaje, salvo que sea reenviado", async () => {
+    const text = `🔥 CHOLLAZO 🔥\nFreidora de aire Cecotec por solo 39,99 €\n${url}`;
+    expect((await auto({ text })).queue.publishChannelProduct).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: "Freidora de aire Cecotec" }));
+    expect((await auto({ text, forwarded: true })).queue.publishChannelProduct).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: null }));
+  });
+
+  it("descarta lo que no da nada que publicar y deja en la cola lo que se puede completar", async () => {
+    expect((await auto({ links: [], text: "Buenos días" })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["sin_enlace"]);
+    expect((await auto({ text: `AGOTADO ${url}` })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["oferta_terminada"]);
+    expect((await auto({ text: `Vaper desechable ${url}` })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["tema_excluido"]);
+    expect((await auto({}, { publishChannelProduct: async () => "blocked" })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["producto_no_activo"]);
+    const noName = await auto({}, { publishChannelProduct: async () => "needs_name" });
+    expect(noName.queue.sendToReview).toHaveBeenCalledWith(expect.anything(), "B07XLML2YS", ["producto_sin_nombre"]);
+    expect(noName.published).toBe(false);
+    expect((await auto({ links: [url, "https://www.amazon.es/dp/B0CPMDY8GL"] })).queue.sendToReview).toHaveBeenCalledWith(expect.anything(), null, ["varios_productos"]);
+  });
+
+  it("si el canal exige revisión, el mensaje espera en la cola", async () => {
     const products = async () => [{ id: "p", asin: "B07XLML2YS", status: "active" as const, linkStatus: "verified" as const }];
-    const queue = fakeQueue({ claim: async () => [claimed({ autoPublish: true })], products });
+    const queue = fakeQueue({ claim: async () => [claimed()], products });
     await processPending(queue);
-    expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "B07XLML2YS", ["sin_precio_de_amazon"]);
+    expect(queue.sendToReview).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "B07XLML2YS", ["canal_con_revision_manual", "sin_precio_de_amazon"]);
+    expect(queue.publishChannelProduct).not.toHaveBeenCalled();
   });
 
   it("averigua el producto de un enlace acortado y lo deja en revisión, sin cambiar el mensaje", async () => {

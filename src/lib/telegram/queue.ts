@@ -30,6 +30,9 @@ export interface Queue {
   products(asins: string[]): Promise<ReviewProduct[]>;
   sendToReview(post: ClaimedPost, asin: string | null, reasons: string[]): Promise<void>;
   retry(post: ClaimedPost, error: string): Promise<void>;
+  /** Descarta el mensaje: no da nada que publicar. */
+  skip(post: ClaimedPost, reasons: string[]): Promise<void>;
+  publishChannelProduct(post: ClaimedPost, p: GroupProduct): Promise<"published" | "existing" | "needs_name" | "blocked" | "limit" | "outdated" | "manual">;
   moveGroup(m: GroupMove): Promise<void>;
   groupIsActive(chatId: number): Promise<boolean>;
   publishGroupProduct(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
@@ -77,6 +80,14 @@ export function openQueue(databaseUrl: string): Queue {
     },
     async retry(post, error) {
       await sql`select public.retry_source_post(${post.id}::uuid, ${post.revision}::int, ${error})`;
+    },
+    async skip(post, reasons) {
+      await sql`select public.skip_source_post(${post.id}::uuid, ${post.revision}::int, ${reasons}::text[])`;
+    },
+    async publishChannelProduct(post, p) {
+      const [row] = await sql`
+        select public.publish_channel_product(${post.id}::uuid, ${post.revision}::int, ${p.asin}, ${p.name}::text, ${p.slug}::text, ${p.categoryId}) as outcome`;
+      return row.outcome;
     },
     async moveGroup(m) {
       await sql`select public.move_bot_group(${m.from}::bigint, ${m.to}::bigint)`;

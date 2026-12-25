@@ -10,6 +10,7 @@ import { FavoritePrice } from "@/components/favorite-extras";
 import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
 import { PriceDisplay, PriceStatusBadge } from "@/components/price-display";
+import { originLabel } from "@/components/product-card";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductMedia } from "@/components/product-media";
 import { SaveButton } from "@/components/save-button";
@@ -57,10 +58,10 @@ const iconProps = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const;
 export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
   const detail = await getProductDetail((await params).slug);
   if (!detail) notFound();
-  const { product, category, pricing, favorite, deal, communityAt, related } = detail;
+  const { product, category, pricing, favorite, deal, related } = detail;
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];
-  const trail = [{ name: "Inicio", href: "/" }, group ? { name: group.name, href: `/categoria/${group.id}` } : communityAt && !favorite ? { name: "Pedidos del grupo", href: "/pedidos" } : { name: "Favoritos", href: "/favoritos" }];
+  const trail = [{ name: "Inicio", href: "/" }, group ? { name: group.name, href: `/categoria/${group.id}` } : { name: "Favoritos", href: "/favoritos" }];
 
   return (
     <>
@@ -119,12 +120,10 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
                   En <Link href={`/favoritos?q=${encodeURIComponent(product.name)}`} className="font-medium text-accent-strong underline">Favoritos</Link> desde el {formatDate(favorite.publishedAt)}.
                 </Fact>
               )}
-              {communityAt && (
-                <Fact icon={<MessageCircle {...iconProps} />}>
-                  Añadido el {formatDate(communityAt)} porque lo pidieron en nuestro grupo de Telegram. No es una recomendación ni una oferta.
-                </Fact>
+              {favorite?.origin && (
+                <Fact icon={<MessageCircle {...iconProps} />}>{originLabel[favorite.origin]}. Se ha añadido automáticamente: no es una selección nuestra ni una oferta comprobada.</Fact>
               )}
-              {!deal && !favorite && !communityAt && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
+              {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />

@@ -1,38 +1,52 @@
-# Grupo de Telegram
+# Publicación automática desde Telegram
 
-Alguien envía en el grupo un enlace de Amazon y el bot contesta con la ficha de ese producto en Chollista, que lleva a Amazon con nuestra etiqueta de afiliado. **Se publica solo, sin que nadie lo revise.** Lo decidió Carlos el 2026-12-25. Los canales de creadores no cambian: siguen pasando por la cola de revisión.
+Lo que llega por Telegram se publica solo, con filtros en lugar de revisión. Lo decidió Carlos el 2026-12-25.
 
-## Filtros, en orden
+| De dónde viene | Dónde se publica | Etiqueta |
+|---|---|---|
+| Alguien del **grupo** envía un enlace de Amazon | Favoritos. El bot contesta con la ficha | Propuesto por nuestros usuarios |
+| Un mensaje de un **canal** autorizado | Favoritos. El bot no escribe en los canales | Visto en Telegram |
+| Producto de un canal que **Amazon tiene rebajado** al menos un 10 % | Además, en Chollos, mientras dure la rebaja | — |
 
-| Paso | Si no se cumple |
-|---|---|
-| El grupo está autorizado en `/admin/fuentes` | El bot calla y no se guarda nada |
-| El mensaje lleva un enlace de Amazon o acortado, o contesta a una pregunta del bot | El bot calla |
-| El enlace lleva a una ficha de amazon.es | Pide el enlace de Amazon España |
-| Es un solo producto | Pide enviarlos de uno en uno |
-| El producto no está retirado en el panel | Dice que no está disponible |
-| Hay un nombre válido | Pregunta el nombre |
-| No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que ese tipo de producto no se publica |
-| Menos de 40 productos nuevos en 24 horas | Pide probar mañana |
+Lo que propone el grupo no pasa nunca a Chollos.
 
-Las reglas de los nombres y los temas excluidos están en `src/lib/telegram/group-rules.ts`; el límite diario, en `supabase/migrations/0007_grupo.sql`.
+El paso a Chollos necesita la API de Amazon: hasta entonces nadie puede comprobar un descuento y todo se queda en Favoritos. No se guarda como chollo: la web lo decide cada vez que lee el precio (`automaticDeals` en `src/lib/repository.ts`), así que sale solo al terminar la rebaja. Los chollos creados a mano en el panel siguen igual.
+
+## Filtros
+
+Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qué ficha llevan.
+
+| Filtro | En el grupo, el bot | En un canal, el mensaje |
+|---|---|---|
+| Grupo o canal autorizado en `/admin/fuentes` | Calla | No se guarda |
+| Lleva un enlace | Calla | Se descarta |
+| Es una ficha de amazon.es | Pide el enlace correcto | Queda en la cola |
+| Es un solo producto | Pide enviarlos de uno en uno | Queda en la cola |
+| No dice que esté agotado | — | Se descarta |
+| No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que no se publica | Se descarta |
+| No lo ha retirado una persona | Dice que no está disponible | Se descarta |
+| Hay un nombre válido | Lo pregunta | Queda en la cola |
+| Menos de 40 productos nuevos en 24 horas, entre todos | Pide probar mañana | Queda en la cola |
+
+La cola de revisión es opcional: guarda lo que se podría completar a mano. Para exigir revisión en un canal, desmarcar «Publicar solo, sin revisión» en `/admin/fuentes`.
+
+Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario, en `supabase/migrations/0007_grupo.sql`.
 
 ## Qué se publica sin la API de Amazon
 
-- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`). Muchos enlaces acortados no lo llevan: entonces el bot lo pregunta y usa la respuesta. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos.
+- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De un mensaje reenviado no se usa el texto.
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
-- **Sin precio, foto ni características.** La ficha lo dice y pide confirmar el modelo en Amazon.
-- Sale en su ficha al momento, y en `/pedidos` y en el buscador (si alguien los visita justo durante el cambio, pueden tardar unos 15 minutos). No sale en Chollos ni en Favoritos: no es una oferta ni una recomendación.
+- **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 
-**Lo que no se puede comprobar:** que el nombre corresponda al producto. Alguien podría escribir otro. Se ve en `/pedidos` y se corrige o se archiva en Productos.
+**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos.
 
 ## Retirar un producto
 
-Archivarlo en `/admin/productos`. Desaparece de la web y el grupo no puede volver a publicarlo.
+Archivarlo en `/admin/productos`, o quitarlo de Favoritos. Telegram no puede volver a publicarlo.
 
 ## Privacidad
 
-No se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto.
+De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto.
 
 ## Normas de Amazon
 
@@ -45,6 +59,6 @@ No se guarda quién escribe ni el texto de los mensajes: solo el número del avi
 3. En `/admin/fuentes`, pulsar «Actualizar la conexión».
 4. Añadir el bot al grupo **como administrador**. Si no lo es, Telegram solo le entrega las órdenes y las respuestas a sus mensajes.
 5. En `/admin/fuentes`, abrir el grupo y ponerlo en «Autorizado».
-6. Enviar un enlace de prueba. No pulsar «Ver en Amazon» para comprar: las compras propias no valen.
+6. Enviar un enlace de prueba. No comprar con él: las compras propias no valen.
 
-Para pararlo: poner el grupo en pausa en esa misma pantalla.
+Para pararlo: poner el grupo o el canal en pausa en esa misma pantalla.

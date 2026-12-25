@@ -1,7 +1,8 @@
 /**
- * Filtros automáticos del grupo de Telegram: sustituyen a la revisión de una persona.
+ * Filtros automáticos de lo que llega por Telegram, de grupos y de canales: sustituyen a la revisión de una persona.
  * Son funciones puras, sin red ni base de datos. Las reglas se explican en docs/GRUPO.md.
  */
+import { slugify } from "../admin/forms";
 import { hasLink } from "../catalog/validators";
 import { normalize } from "../format";
 import type { CategoryId } from "../types";
@@ -21,6 +22,8 @@ const BLOCKED = [
   "put[ao]s?", "gilipollas", "cabron(?:es|a|as)?", "maric(?:on|ones|a|as)", "mierdas?", "nazis?", "hitler", "pollas?",
 ];
 const blocked = new RegExp(`(?<![a-z0-9])(?:${BLOCKED.join("|")})(?![a-z0-9])`);
+
+const mentionsBlocked = (text: string) => blocked.test(normalize(text.replace(/https?:\/\/\S+/g, " ")));
 
 /** Sin datos de Amazon no se puede afirmar nada sobre el precio. */
 const PRICE_CLAIM = /€|%|(?<![a-z0-9])(?:euros?|gratis|ofertas?|ofertones|descuentos?|chollos?|chollazos?|rebajad[oa]s?|rebajas?|barat[oa]s?|cupon(?:es)?)(?![a-z0-9])/;
@@ -52,6 +55,33 @@ export function nameInUrl(url: string): string | null {
     return null;
   }
 }
+
+/** Palabras de conversación o de anuncio: si aparecen, la frase no es el nombre de un producto. */
+const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buenas|gracias|mirad?|miren|esto|esta|este|estos|estas|eso|me|os|nos|te|se|yo|tu|he|ha|hay|es|son|tengo|tienes?|compro|comprar|compra|comprado|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|opinais|enlace|link|aqui|amazon|precio|minimo|historico|hoy|ahora|publicidad|disponible|envio)\b/;
+const PRICE = /(?:\b(?:antes|ahora|por|de|a|solo|desde)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*\d+\s*%)/gi;
+
+/** Primera línea de un mensaje que parece el nombre de un producto. Ante la duda, null. */
+export function nameInText(text: string): string | null {
+  for (const line of text.split(/\n+/)) {
+    const clean = line.replace(/(?:https?:\/\/|\b(?:www\.|amzn\.|amzlink\.|amazon\.))\S+/gi, " ").replace(PRICE, " ");
+    const check = checkName(clean);
+    if (check.ok && !CHATTY.test(normalize(check.name)) && check.name.split(" ").length >= 3) return check.name;
+  }
+  return null;
+}
+
+export type NamedProduct = { ok: true; name: string | null } | { ok: false };
+
+/** Nombre de un producto, de la dirección o del mensaje; null si ninguno vale. `ok: false` si es un tema excluido. */
+export function productName(urls: string[], text: string): NamedProduct {
+  const fromUrl = urls.map(nameInUrl).find((n) => n !== null);
+  const check = fromUrl ? checkName(fromUrl) : null;
+  if ((check && !check.ok && check.reason === "topic") || mentionsBlocked(text)) return { ok: false };
+  return { ok: true, name: check?.ok ? check.name : nameInText(text) };
+}
+
+/** Lleva el ASIN, así que nunca choca con la dirección de otro producto. */
+export const productSlug = (name: string | null, asin: string): string | null => name && `${slugify(name).slice(0, 60).replace(/-+$/, "")}-${asin.toLowerCase()}`;
 
 /** Palabras que deciden la categoría. Gana la que tenga más; con empate, la primera. */
 const CATEGORY_WORDS: [CategoryId, RegExp][] = [

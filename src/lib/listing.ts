@@ -26,6 +26,8 @@ export interface ProductListing {
   validUntil?: string | null;
   /** Solo en Favoritos. */
   offer: FavoriteOffer | null;
+  /** Solo en Favoritos: quién lo ha propuesto, si no es de la selección propia. */
+  origin?: "users" | "channel";
   /** Solo en Chollos: el producto está también en Favoritos. */
   inFavorites: boolean;
 }
@@ -37,7 +39,7 @@ export function dealListing(d: DealWithFavorite): ProductListing {
 }
 
 export function favoriteListing(f: FavoriteWithOffer): ProductListing {
-  return { id: f.id, kind: "favorite", title: f.product.name, text: f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, offer: f.offer ?? null, inFavorites: false };
+  return { id: f.id, kind: "favorite", title: f.product.name, text: f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, offer: f.offer ?? null, origin: f.origin, inFavorites: false };
 }
 
 /**

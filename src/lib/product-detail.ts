@@ -10,13 +10,6 @@ export async function productSlugs(): Promise<string[]> {
   return (await getCatalog()).products.map((p) => p.slug);
 }
 
-/** Productos pedidos en el grupo de Telegram, los últimos primero. */
-export async function getCommunityListings(): Promise<ProductListing[]> {
-  const [{ community }, listings] = await Promise.all([getCatalog(), getAllListings()]);
-  const byProduct = new Map(listings.map((l) => [l.product.id, l]));
-  return community.flatMap(({ productId }) => byProduct.get(productId) ?? []);
-}
-
 /** Todos los productos con ficha: como chollo si lo son ahora, si no como favorito, y si no como ficha suelta. */
 export async function getAllListings(): Promise<ProductListing[]> {
   const [{ products, categories }, deals, favorites] = await Promise.all([getCatalog(), getDeals(), getFavorites()]);
@@ -37,8 +30,6 @@ export interface ProductDetail {
   pricing: DealPricing | null;
   favorite: FavoriteEntry | null;
   deal: DealEntry | null;
-  /** Cuándo se pidió en el grupo de Telegram; null si no viene de ahí. */
-  communityAt: string | null;
   related: FavoriteEntry[];
 }
 
@@ -59,7 +50,7 @@ export function relatedFavorites(product: PublicProduct, favorites: FavoriteEntr
 }
 
 export async function getProductDetail(slug: string): Promise<ProductDetail | null> {
-  const { products, categories, community } = await getCatalog();
+  const { products, categories } = await getCatalog();
   const source = products.find((p) => p.slug === slug);
   if (!source) return null;
   const [items, favorites, deals] = await Promise.all([getAmazonItems(products), getFavorites(), getDeals()]);
@@ -72,7 +63,6 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
     pricing: deal?.pricing ?? currentPrice(item),
     favorite: favorites.find((f) => f.productId === source.id) ?? null,
     deal,
-    communityAt: community.find((c) => c.productId === source.id)?.publishedAt ?? null,
     related: relatedFavorites(product, favorites),
   };
 }

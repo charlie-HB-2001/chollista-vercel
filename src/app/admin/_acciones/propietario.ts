@@ -56,6 +56,7 @@ export async function updateSource(_: Prev, form: FormData): Promise<ActionState
     const id = f.id("id");
     const status = f.oneOf("status", ["pending", "active", "paused", "revoked"]);
     const creator_id = f.raw("creator_id") ? f.id("creator_id") : null;
+    const auto_publish = f.checked("auto_publish");
     if (!f.valid) return invalid(f);
     const source = await db.from("sources").select("status, authorized_at, creator_id, kind").eq("id", id).maybeSingle();
     if (source.error) return explain(source.error);
@@ -74,7 +75,7 @@ export async function updateSource(_: Prev, form: FormData): Promise<ActionState
       // Autorizar de nuevo, o a otro creador, es una autorización nueva.
       if (!authorized_at || source.data.status === "revoked" || source.data.creator_id !== creator_id) authorized_at = new Date().toISOString();
     }
-    return written(await db.from("sources").update({ status, creator_id, authorized_at }).eq("id", id).select("id"), "Canal guardado.");
+    return written(await db.from("sources").update({ status, creator_id, authorized_at, auto_publish }).eq("id", id).select("id"), "Canal guardado.");
   });
 }
 

@@ -21,7 +21,7 @@ export async function POST(request: Request): Promise<Response> {
     onPending: (q) =>
       after(async () => {
         try {
-          await processPending(q);
+          if (await processPending(q)) refreshCatalog();
         } catch (e) {
           // El mensaje ya está guardado: se analizará con el siguiente aviso.
           console.error(`[telegram] Análisis pendiente: ${e instanceof Error ? e.message : "error desconocido"}`);
