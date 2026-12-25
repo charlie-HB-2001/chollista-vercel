@@ -16,6 +16,7 @@ import { LimitedGrid } from "./limited-grid";
 import { SectionTitle } from "./page-header";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
+import { Suggestions } from "./suggestions";
 import { UnverifiedNote } from "./unverified-note";
 import { currentQuery, useUrlFilters } from "./use-url-filters";
 
@@ -48,15 +49,18 @@ export function CategoryExplorer({ group, deals, items, urlQuery = "" }: { group
       />
       {total > 0 && search.approximate && <ApproximateNote query={filters.query} />}
       {total === 0 && (
-        <EmptyState
-          title={`No hemos encontrado productos en ${group.name}`}
-          text="Prueba con otras palabras o borra la búsqueda para ver toda la categoría."
-          action={
-            <button type="button" onClick={clear} className={buttonClass()}>
-              Borrar búsqueda
-            </button>
-          }
-        />
+        <>
+          <EmptyState
+            title={`No hemos encontrado productos en ${group.name}`}
+            text="Prueba con otras palabras o borra la búsqueda para ver toda la categoría."
+            action={
+              <button type="button" onClick={clear} className={buttonClass()}>
+                Borrar búsqueda
+              </button>
+            }
+          />
+          {filters.query.trim() && <Suggestions query={filters.query} />}
+        </>
       )}
       {offers.length > 0 && (
         <section className="mt-6">

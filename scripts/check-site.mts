@@ -62,6 +62,7 @@ while (pending.length) {
 
   checkSearchData(path, html);
 
+  let toAmazon = false;
   for (const [anchor, raw] of html.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>/g)) {
     const url = new URL(unescape(raw), origin + path);
     if (url.origin === origin) {
@@ -71,11 +72,14 @@ while (pending.length) {
       }
     } else if (/(^|\.)amazon\./.test(url.hostname)) {
       amazonLinks.add(url.href);
+      toAmazon = true;
       if (url.hostname !== "www.amazon.es" || !isValidAsin(url.pathname.split("/")[2])) problems.push(`${path}: enlace de Amazon inesperado: ${url.href}`);
       if (url.searchParams.get("tag") !== tag) problems.push(`${path}: enlace sin la etiqueta propia: ${url.href}`);
       if (tag && !/rel="[^"]*sponsored/.test(anchor)) problems.push(`${path}: enlace sin marcar como patrocinado: ${url.href}`);
     }
   }
+  // La declaración del pie no basta: el aviso tiene que verse también junto a los productos.
+  if (tag && toAmazon && !html.includes("Publicidad: los enlaces a Amazon son de afiliado")) problems.push(`${path}: enlaza a Amazon sin el aviso de publicidad`);
 }
 
 const missing = await get("/esta-pagina-no-existe");
