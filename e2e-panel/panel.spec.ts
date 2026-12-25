@@ -460,6 +460,24 @@ test("las fichas incompletas llevan a corregirlas y los repetidos se archivan o 
   await page.waitForLoadState("networkidle");
 });
 
+test("el resumen enseña lo que ha entrado hoy y deja retirarlo o corregirlo", async () => {
+  await page.goto("/admin");
+  const fresh = page.getByRole("list", { name: "Productos nuevos" }).filter({ visible: true });
+  // La lámpara archivada y las dos alfombras son lo último que ha entrado.
+  const rug = fresh.getByRole("listitem").filter({ hasText: "Alfombra Parecida Pasillo" }).first();
+  await expect(rug).toContainText("Añadido en el panel");
+  await expect(rug).toContainText("Falta: descripción");
+  await expect(page.getByText(/^\d+ productos: .*del grupo/).filter({ visible: true })).toBeVisible();
+  await rug.getByRole("button", { name: /Desactivar/ }).click();
+  await expect(fresh.getByRole("listitem").filter({ hasText: "Alfombra Parecida Pasillo" }).filter({ hasText: "Desactivado" })).toHaveCount(1);
+
+  await link("Ayer").click();
+  await expect(page.getByText("Ayer no entró ningún producto.")).toBeVisible();
+  await link("Últimos 7 días").click();
+  await link("Corregirlos a la vez").click();
+  await expect(page.locator('select[name="alta"]').filter({ visible: true })).toHaveValue("semana");
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
@@ -513,7 +531,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "?dias=ayer", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();

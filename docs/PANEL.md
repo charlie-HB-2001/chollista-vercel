@@ -14,7 +14,7 @@ Qué se ve en la web:
 
 | Pantalla | Dirección | Para qué |
 |---|---|---|
-| Resumen | `/admin` | Pendientes, recuentos y últimos errores |
+| Resumen | `/admin` | Pendientes, recuentos, productos nuevos de hoy, de ayer o de la semana, y últimos errores |
 | Preparar enlaces | `/admin/preparar` | Pegar muchos enlaces de Amazon de una vez, copiarlos con la etiqueta propia y publicarlos en Favoritos |
 | Cola de revisión | `/admin/revision` | Ver mensaje, canal, fecha, versiones y motivos. Aprobar, aprobar en pausa, rechazar o retirar |
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
@@ -58,6 +58,10 @@ Los posibles duplicados salen de comparar nombres, no de mirar Amazon: dos ASIN 
 
 - **Archivar este:** deja de verse en la web y Telegram no puede volver a publicarlo. Se recupera cambiando su estado en la ficha.
 - **Son distintos:** se anota «Distinto de …» en las notas internas del primero y la pareja no vuelve a salir. Borrar esa línea lo deshace.
+
+### Lo que ha entrado hoy
+
+El resumen enseña los productos nuevos de hoy, de ayer o de los últimos 7 días (en hora de Madrid), de dónde ha venido cada uno y qué le falta. «Desactivar» lo quita de Favoritos sin salir de ahí, y Telegram no puede volver a publicarlo. «Corregirlos a la vez» los abre en «Editar varios». El mismo filtro, «Alta», está en «Productos».
 
 ### De un mensaje a un chollo
 

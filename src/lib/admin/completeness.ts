@@ -5,12 +5,12 @@ import { terms } from "../telegram/suggest";
 export type Gap = "enlace" | "descripcion" | "categoria" | "marca" | "palabras";
 
 /** De lo que más importa a quien visita la web a lo que menos. */
-export const gaps: { value: Gap; label: string; title: string; why: string }[] = [
-  { value: "enlace", label: "Falta comprobar el enlace", title: "Enlace sin comprobar", why: "Mientras falte, no se enseña su botón de Amazon." },
-  { value: "descripcion", label: "Falta una descripción propia", title: "Descripción automática", why: "Llevan la frase genérica que se pone sola al publicarlos." },
-  { value: "categoria", label: "Falta la categoría", title: "Sin categoría propia", why: "Están en «Otros» y no salen al filtrar por su tema." },
-  { value: "marca", label: "Falta la marca", title: "Sin marca", why: "Buscar por la marca no los encuentra si no está en el nombre. La API de Amazon también la usa para confirmarlos." },
-  { value: "palabras", label: "Faltan palabras clave", title: "Sin palabras clave", why: "Al buscar solo cuentan las palabras de su propia ficha." },
+export const gaps: { value: Gap; label: string; short: string; title: string; why: string }[] = [
+  { value: "enlace", label: "Falta comprobar el enlace", short: "comprobar el enlace", title: "Enlace sin comprobar", why: "Mientras falte, no se enseña su botón de Amazon." },
+  { value: "descripcion", label: "Falta una descripción propia", short: "descripción", title: "Descripción automática", why: "Llevan la frase genérica que se pone sola al publicarlos." },
+  { value: "categoria", label: "Falta la categoría", short: "categoría", title: "Sin categoría propia", why: "Están en «Otros» y no salen al filtrar por su tema." },
+  { value: "marca", label: "Falta la marca", short: "marca", title: "Sin marca", why: "Buscar por la marca no los encuentra si no está en el nombre. La API de Amazon también la usa para confirmarlos." },
+  { value: "palabras", label: "Faltan palabras clave", short: "palabras clave", title: "Sin palabras clave", why: "Al buscar solo cuentan las palabras de su propia ficha." },
 ];
 
 /** Final común de las descripciones que ponen Telegram (migración 0007) y «Preparar enlaces». */

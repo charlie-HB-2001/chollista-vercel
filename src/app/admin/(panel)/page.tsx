@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { NewProducts } from "@/components/admin/new-products";
 import { AdminHeader, Badge, Empty, Notice, RowItem, Rows } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/format";
 import { allRows } from "@/lib/all-rows";
 import { requirePanel } from "@/lib/admin/access";
 import { endingFilter, type EndingFilter } from "@/lib/admin/ending";
 import { logStatus, OPEN_POSTS } from "@/lib/admin/labels";
+import { isPeriod } from "@/lib/admin/period";
 import { readParams, rows } from "@/lib/admin/queries";
 import { databaseProblem } from "@/lib/telegram/bot";
 import { telegramConfig } from "@/lib/telegram/config";
@@ -40,7 +42,7 @@ async function BotAlert() {
 
 export default async function SummaryPage({ searchParams }: PageProps<"/admin">) {
   const { db, role } = await requirePanel();
-  const { aviso } = await readParams(searchParams, "aviso");
+  const { aviso, dias } = await readParams(searchParams, "aviso", "dias");
   const [posts, products, favorites, deals, sources, logs] = await Promise.all([
     allRows((from, to) => db.from("source_posts").select("id").in("status", OPEN_POSTS).order("id").range(from, to)),
     allRows((from, to) => db.from("products").select("status, link_status").order("id").range(from, to)),
@@ -98,6 +100,7 @@ export default async function SummaryPage({ searchParams }: PageProps<"/admin">)
         />
         <Stat href="/admin/chollos" value={published.length} label="Chollos publicados" detail={`${allDeals.length} en total`} />
       </div>
+      <NewProducts db={db} period={isPeriod(dias) ? dias : "hoy"} now={now} />
       <div className="mt-8 grid items-start gap-8 xl:grid-cols-2">
         <section>
           <h2 className="mb-3 text-heading font-semibold">Pendiente</h2>
