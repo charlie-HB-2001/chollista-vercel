@@ -2,7 +2,7 @@
  * Verificación automática.
  *
  * Los datos originales (src/data) no se modifican. Al leerlos, repository.ts les
- * aplica lo que responde Amazon en ese momento (ver amazon-api.ts).
+ * aplica lo que responde Amazon en ese momento (ver amazon-prices.ts).
  */
 import { normalize } from "./format";
 import type { DealPublication, DealPricing, Product } from "./types";

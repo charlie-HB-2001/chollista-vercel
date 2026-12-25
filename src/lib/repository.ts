@@ -6,7 +6,8 @@
  */
 import { cacheLife } from "next/cache";
 import { groupOf } from "@/data/category-groups";
-import { getAmazonItems, type AmazonItems } from "./amazon-api";
+import type { AmazonItems } from "./amazon-api";
+import { getAmazonItems } from "./amazon-prices";
 import type { Category, DealPricing, DealPublication, FavoritePublication, PublicProduct } from "./types";
 import { associateTag } from "./amazon";
 import { getCatalog, type Catalog } from "./catalog/public";
