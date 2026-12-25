@@ -41,7 +41,7 @@ export const categoryAdvice: Record<GroupId, CategoryAdvice> = {
       { title: "Limpieza", text: "Comprueba si va al lavavajillas. Algunos vasos térmicos, como el [Chilly's Switch](/producto/chillys-switch), solo se lavan a mano." },
       { title: "Tamaño", text: "Mide el hueco antes de elegir un aparato, también en altura si va debajo de un mueble." },
       { title: "Cuchillos", text: "Duran más si los lavas a mano y no los guardas sueltos. [Cómo cuidarlos](/guias/cuidar-cuchillos-cocina)." },
-      { title: "Cortar", text: "En una mandolina, el protector para los dedos importa más que el número de cuchillas." },
+      { title: "Cortar", text: "Si buscas una mandolina, que traiga protector para los dedos, y úsalo siempre." },
       { title: "Tablas para descongelar", text: "Aceleran algo, pero lo seguro sigue siendo la nevera. [Cómo hacerlo sin riesgo](/guias/descongelar-alimentos)." },
     ],
   },
@@ -51,7 +51,7 @@ export const categoryAdvice: Record<GroupId, CategoryAdvice> = {
     points: [
       { title: "La etiqueta", text: "Tiene que indicar la empresa responsable en la Unión Europea y la lista de ingredientes. [Cómo leerla](/guias/etiqueta-cosmeticos)." },
       { title: "La caducidad", text: "El dibujo del tarro abierto dice cuántos meses dura desde que lo abres. Un envase grande no compensa si no lo vas a terminar." },
-      { title: "Piel sensible", text: "Busca «parfum» en los ingredientes: es como se indica el perfume. Prueba lo nuevo en una zona pequeña antes de usarlo en toda la cara." },
+      { title: "Piel sensible", text: "Si te sientan mal los perfumes, lee los ingredientes antes de comprar: [los que más alergia dan se nombran uno a uno](/guias/etiqueta-cosmeticos)." },
     ],
   },
   "cuidado-personal": {
@@ -70,7 +70,7 @@ export const categoryAdvice: Record<GroupId, CategoryAdvice> = {
     title: "Qué mirar antes de comprar un juguete",
     points: [
       { title: "La edad", text: "Si pone que no es apto para menores de tres años, es por seguridad, no por dificultad. [Qué más mirar en la etiqueta](/guias/juguetes-seguros)." },
-      { title: "Las pilas", text: "Mira si vienen incluidas. Las de botón son peligrosas si se tragan: la tapa tiene que cerrar con tornillo." },
+      { title: "Las pilas", text: "Mira si vienen incluidas. Las de botón son muy peligrosas si un niño se las traga: comprueba que [haga falta una herramienta para abrir la tapa](/guias/juguetes-seguros)." },
       { title: "Hermanos pequeños", text: "Un juguete adecuado para el mayor puede tener piezas pequeñas para el bebé. Piensa también dónde se va a guardar." },
     ],
   },

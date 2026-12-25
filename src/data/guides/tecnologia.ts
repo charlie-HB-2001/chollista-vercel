@@ -125,7 +125,7 @@ export const technologyGuides: Guide[] = [
               ],
             },
           },
-          { p: "Si vas a cargar portátil y móvil a la vez, mira esa tabla en la ficha del cargador, no solo el número grande de la caja." },
+          { p: "Si vas a cargar portátil y móvil a la vez, mira esa tabla en la ficha del cargador, no solo el número grande de la caja. Si lo que quieres es cargar lejos de un enchufe, mira [qué batería externa puedes llevar en el avión](/guias/bateria-externa-avion)." },
         ],
       },
       {

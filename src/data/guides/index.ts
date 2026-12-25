@@ -19,8 +19,9 @@ export const guideBySlug = (slug: string) => guides.find((g) => g.slug === slug)
 export const guidesOfGroup = (group: GroupId) => guides.filter((g) => g.group === group);
 export const guidesOfProduct = (slug: string) => guides.filter((g) => g.products.some((p) => p.slug === slug));
 
-/** Para seguir leyendo: las de su categoría y, si faltan, las demás. */
+/** Para seguir leyendo: las de su categoría y, si faltan, las demás. Empieza por la siguiente del índice, para que se llegue a todas y no siempre a las primeras. */
 export function relatedGuides(guide: Guide, limit = 3): Guide[] {
-  const others = guides.filter((g) => g.slug !== guide.slug);
+  const at = guides.indexOf(guide);
+  const others = [...guides.slice(at + 1), ...guides.slice(0, at)];
   return [...others.filter((g) => g.group === guide.group), ...others.filter((g) => g.group !== guide.group)].slice(0, limit);
 }

@@ -49,6 +49,13 @@ export const peopleGuides: Guide[] = [
         ],
       },
       {
+        title: "Cuidado con las pilas de botón",
+        blocks: [
+          { p: "Si un niño se traga una, puede causarle quemaduras graves en el esófago en menos de dos horas. Revisa que la tapa esté bien cerrada, y guarda las de repuesto y las gastadas fuera de su alcance." },
+          { note: "Si crees que se ha tragado una, ve a urgencias cuanto antes aunque parezca estar bien. Hasta que lo vea un médico, no le des de comer ni de beber ni le provoques el vómito." },
+        ],
+      },
+      {
         title: "Antes de dárselo",
         blocks: [
           { p: "Retira bolsas, bridas y plásticos del embalaje, y guarda la etiqueta y las instrucciones. Si algo se rompe y deja piezas sueltas o bordes, retíralo." },
@@ -64,6 +71,8 @@ export const peopleGuides: Guide[] = [
     ],
     sources: [
       { publisher: "Comunidad de Madrid", title: "Normas de seguridad para los juguetes", url: "https://www.comunidad.madrid/servicios/consumo/normas-seguridad-juguetes" },
+      { publisher: "Asociación Española de Pediatría", title: "Peligro de la ingesta de pilas de botón", url: "https://enfamilia.aeped.es/prevencion/peligro-ingesta-pilas-boton" },
+      { publisher: "OCU", title: "Pilas de botón: peligro para los niños", url: "https://www.ocu.org/consumo-familia/bebes/noticias/pilas-boton" },
       { publisher: "Centro Europeo del Consumidor en España", title: "Derecho a devolver las compras realizadas a distancia", url: "https://portal-cec.consumo.gob.es/sites/default/files/documentos/FOLLETO_DERECHO_DESISTIMIENTO_JULIO_2026.pdf" },
     ],
     publishedAt: "2026-12-25",
@@ -185,6 +194,7 @@ export const peopleGuides: Guide[] = [
         title: "Qué te dice la lista de ingredientes",
         blocks: [
           { p: "Los ingredientes aparecen con el mismo nombre en todas las marcas, así que puedes compararlas. El ácido hialurónico suele figurar como Sodium Hyaluronate; la vitamina C, como Ascorbic Acid o uno de sus derivados; el colágeno, como Hydrolyzed Collagen o Soluble Collagen." },
+          { p: "Si te sientan mal los perfumes, busca sustancias como Limonene, Linalool o Geraniol. Desde agosto de 2026, la Unión Europea obliga a nombrar 81 alérgenos de fragancias cuando superan una cantidad mínima; antes eran 24. Lo que ya estaba a la venta puede seguir con la etiqueta anterior hasta el 31 de julio de 2028, así que durante un tiempo una lista más corta no significa que no los lleve." },
           { p: "Si eres alérgico a algo, esta lista es lo primero que debes leer, no el frontal del envase. Ante una reacción, deja de usarlo y consulta a un médico o a un farmacéutico." },
         ],
       },
@@ -208,6 +218,8 @@ export const peopleGuides: Guide[] = [
     ],
     sources: [
       { publisher: "AEMPS", title: "Garantías sanitarias de los productos cosméticos", url: "https://www.aemps.gob.es/cosmeticos/garantias-sanitarias-de-los-productos-cosmeticos/garantias-sanitarias/" },
+      { publisher: "AEMPS", title: "La Unión Europea amplía a 81 los alérgenos de fragancias que deben etiquetarse", url: "https://www.aemps.gob.es/informa/la-aemps-informa-de-que-la-ue-amplia-a-81-el-numero-de-alergenos-de-fragancias-que-deberan-etiquetarse-en-el-listado-de-ingredientes-de-cosmeticos" },
+      { publisher: "Consumer", title: "Por qué verás más ingredientes en las etiquetas de los cosméticos", url: "https://www.consumer.es/salud/por-que-ahora-veras-muchos-mas-ingredientes-etiquetas-cosmeticos" },
       { publisher: "Centro Europeo del Consumidor en España", title: "Derecho a devolver las compras realizadas a distancia", url: "https://portal-cec.consumo.gob.es/sites/default/files/documentos/FOLLETO_DERECHO_DESISTIMIENTO_JULIO_2026.pdf" },
     ],
     publishedAt: "2026-12-25",

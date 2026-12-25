@@ -61,6 +61,11 @@ describe("guías", () => {
     expect(related[0].group).toBe("hogar");
   });
 
+  it("a todas se llega desde otra guía", () => {
+    const reached = new Set(guides.flatMap((g) => relatedGuides(g)).map((g) => g.slug));
+    for (const g of guides) expect(reached, g.slug).toContain(g.slug);
+  });
+
   it("solo convierte en enlace las rutas de la propia web", () => {
     expect(renderToStaticMarkup(<GuideText>{"Mira [esto](/chollos) y [esto otro](https://example.com)"}</GuideText>)).toMatch(/^Mira <a [^>]*href="\/chollos"[^>]*>esto<\/a> y \[esto otro\]\(https:\/\/example\.com\)$/);
   });
