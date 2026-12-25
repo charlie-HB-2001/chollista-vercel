@@ -30,6 +30,8 @@ export interface GroupMessage {
   messageId: number;
   text: string;
   links: string[];
+  /** true si el mensaje se ha reenviado: el contenido puede ser de otra persona. */
+  forwarded: boolean;
   /** Si contesta a un mensaje de este mismo bot, el texto de ese mensaje. */
   replyToBot: string | null;
 }
@@ -104,7 +106,7 @@ function parseGroupMessage(message: Json, updateId: number, botId: number | null
   const text = (string(message.text) || string(message.caption)).slice(0, MAX_TEXT);
   const answered = object(message.reply_to_message);
   const isOwn = botId !== null && integer(object(answered?.from)?.id) === botId;
-  return { kind: "group", updateId, chatId, messageId, text: withoutNull(text), links: findLinks(message, text), replyToBot: isOwn ? string(answered?.text) : null };
+  return { kind: "group", updateId, chatId, messageId, text: withoutNull(text), links: findLinks(message, text), forwarded: object(message.forward_origin) !== null, replyToBot: isOwn ? string(answered?.text) : null };
 }
 
 /**

@@ -34,6 +34,14 @@ En un canal el bot solo escribe dos cosas: la ficha del producto o, si falta el 
 
 Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario, en `supabase/migrations/0007_grupo.sql`.
 
+## Productos vistos en canales de otras personas
+
+No se leen canales ajenos de forma automática, ni con un programa ni por `t.me/s/`. Las condiciones de Telegram lo prohíben: el acceso al contenido de los usuarios es solo para su [uso normal](https://telegram.org/tos/content-licensing), y las de los bots ponen como ejemplo prohibido [extraer el contenido de canales públicos](https://telegram.org/tos/bot-developers) (4.3).
+
+Lo que se puede hacer: una persona ve un producto y lo envía al grupo, mejor solo con el enlace. Si reenvía el mensaje entero, el bot toma únicamente el producto. No usa el texto, el precio ni la foto, y el enlace que se publica es el de Chollista. Si la dirección no trae el nombre, lo pregunta. Conviene elegir producto a producto y no volcar un canal entero: la ley protege las recopilaciones frente a la extracción repetida o sistemática (artículo 133 de la Ley de Propiedad Intelectual).
+
+Para conectar un canal ajeno de forma automática hace falta que su dueño añada el bot.
+
 ## Qué se publica sin la API de Amazon
 
 - **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De un mensaje reenviado no se usa el texto.

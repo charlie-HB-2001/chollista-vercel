@@ -8,7 +8,7 @@ import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 const ASIN = "B07XLML2YS";
 const page = `https://www.amazon.es/dp/${ASIN}`;
 const named = `https://www.amazon.es/Botella-T%C3%A9rmica-Acero-Inoxidable/dp/${ASIN}/ref=sr_1?tag=otra-21`;
-const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], replyToBot: null, ...extra });
+const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], forwarded: false, replyToBot: null, ...extra });
 const redirect = (to: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: to } })));
 
 /** Se comporta como la función de la base de datos con un producto nuevo. */
@@ -71,6 +71,21 @@ describe("grupo de Telegram", () => {
     expect(topic.text).toMatch(/no se publica/);
     expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "blocked", slug: null, name: null }) })).text).toMatch(/no está disponible/);
     expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "duplicate", slug: null, name: null }) })).reply).not.toHaveBeenCalled();
+  });
+
+  it("de un mensaje reenviado toma el producto, nunca el texto de otra persona", async () => {
+    const text = `Cafetera Philips LatteGo 2200\nDe 399€ a 249€ ${page}`;
+    const update = (extra: object) => parseTelegramUpdate({ update_id: 1, message: { message_id: 7, chat: { id: -5, type: "supergroup" }, from: { id: 9, is_bot: false }, text, entities: [{ type: "url", offset: text.indexOf("https"), length: page.length }], ...extra } }) as GroupMessage;
+    const forwarded = update({ forward_origin: { type: "channel" } });
+    expect(forwarded).toMatchObject({ kind: "group", links: [page], forwarded: true });
+    const r = await run(forwarded);
+    expect(r.publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ asin: ASIN, name: null }));
+    expect(r.text).toContain(`(ref. ${ASIN})`);
+    expect((await run(update({}))).text).toContain("Cafetera Philips LatteGo 2200");
+    // El nombre de la dirección lo pone Amazon: vale también al reenviar.
+    expect((await run(msg({ text, links: [named], forwarded: true }))).text).toContain("Botella Térmica Acero Inoxidable");
+    // El texto ajeno sí sirve para excluir un tema.
+    expect((await run(msg({ text: "Vaper de menta", links: [page], forwarded: true }))).text).toMatch(/no se publica/);
   });
 
   it("filtra los nombres", () => {

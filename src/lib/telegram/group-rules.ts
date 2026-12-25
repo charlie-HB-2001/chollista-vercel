@@ -72,12 +72,15 @@ export function nameInText(text: string): string | null {
 
 export type NamedProduct = { ok: true; name: string | null } | { ok: false };
 
-/** Nombre de un producto, de la dirección o del mensaje; null si ninguno vale. `ok: false` si es un tema excluido. */
-export function productName(urls: string[], text: string): NamedProduct {
+/**
+ * Nombre de un producto, de la dirección o del mensaje; null si ninguno vale. `ok: false` si es un tema excluido.
+ * El texto de un mensaje reenviado puede ser de otra persona: sirve para excluir temas, nunca para dar nombre.
+ */
+export function productName(urls: string[], text: string, forwarded: boolean): NamedProduct {
   const fromUrl = urls.map(nameInUrl).find((n) => n !== null);
   const check = fromUrl ? checkName(fromUrl) : null;
   if ((check && !check.ok && check.reason === "topic") || mentionsBlocked(text)) return { ok: false };
-  return { ok: true, name: check?.ok ? check.name : nameInText(text) };
+  return { ok: true, name: check?.ok ? check.name : forwarded ? null : nameInText(text) };
 }
 
 /** Dirección de una ficha con el nombre puesto igual que lo pone Amazon, para que siga el mismo camino que las demás. */
