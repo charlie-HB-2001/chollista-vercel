@@ -223,7 +223,13 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   await page.goto("/producto/manta-de-sofa-inventada-b0grupo002");
   await expect(page.getByRole("heading", { level: 1, name: "Mantita polar inventada" })).toBeVisible();
   await page.waitForLoadState("networkidle");
-  await order(3, 1, "/quitar", last());
+  const corrected = last();
+  await order(4, 1, "/categoria tecnología", corrected);
+  expect(last()).toBe("Mantita polar inventada está ahora en «Tecnología».");
+  await page.goto("/favoritos?categoria=tecnologia&q=mantita");
+  await expect(page.getByRole("link", { name: "Mantita polar inventada", exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await order(3, 1, "/quitar", corrected);
   expect(last()).toContain("Quitado de Chollista: Mantita polar inventada");
   await page.goto("/producto/manta-de-sofa-inventada-b0grupo002");
   await expect(page.getByRole("heading", { name: "Este producto no está en Chollista" })).toBeVisible();

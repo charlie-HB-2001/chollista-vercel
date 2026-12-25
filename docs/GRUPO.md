@@ -73,6 +73,7 @@ El filtro «Origen» de `/admin/favoritos` separa lo que llega del grupo y de lo
 También desde el grupo, quien lo administra puede contestar al mensaje del bot que lleva la ficha:
 
 - `/nombre Freidora de aire Cecotec` corrige el nombre y, si da pistas, la categoría. La dirección de la ficha no cambia.
+- `/categoria cocina` lo cambia de sección. Vale una parte del nombre: «hogar», «niños».
 - `/quitar` lo archiva. Para volver a ponerlo hay que ir al panel.
 - Si el mensaje lleva varios productos, se dice cuál: `/quitar 2`, `/nombre 2 Freidora de aire`.
 
@@ -80,7 +81,7 @@ Solo alcanza a lo que ha añadido el grupo, nunca a la selección propia. Necesi
 
 ## Privacidad
 
-De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto. Con `/nombre` y `/quitar` se pregunta a Telegram si quien escribe administra el grupo; la respuesta tampoco se guarda.
+De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto. Con las órdenes de administrador se pregunta a Telegram si quien escribe administra el grupo; la respuesta tampoco se guarda.
 
 ## Normas de Amazon
 

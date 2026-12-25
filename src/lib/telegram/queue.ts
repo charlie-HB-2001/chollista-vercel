@@ -116,7 +116,7 @@ export function openQueue(databaseUrl: string): Queue {
     },
     async correctGroupProduct(chatId, c) {
       const [row] = await sql`
-        select outcome, product_name from public.correct_group_product(${chatId}::bigint, ${c.slug}, ${c.name}::text, ${c.categoryId}::text, ${c.name === null})`;
+        select outcome, product_name from public.correct_group_product(${chatId}::bigint, ${c.slug}, ${c.name}::text, ${c.categoryId}::text, ${c.retire})`;
       return { outcome: row.outcome, name: row.product_name };
     },
     async publishGroupProduct(m, p) {
