@@ -27,6 +27,7 @@ import { buttonClass } from "./button";
 import { filterMenu, FilterPanel } from "./filter-panel";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
+import { Suggestions } from "./suggestions";
 import { UnverifiedNote } from "./unverified-note";
 import { useNow } from "./use-now";
 import { currentQuery, useUrlFilters } from "./use-url-filters";
@@ -96,15 +97,18 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
       <section className="mt-4">
         <h2 className="sr-only">Resultados</h2>
         {results.length === 0 ? (
-          <EmptyState
-            title="No hemos encontrado chollos"
-            text="Ninguna oferta coincide con la búsqueda y los filtros elegidos. Bórralos para ver todas o prueba con otras palabras."
-            action={
-              <button type="button" onClick={clear} className={buttonClass()}>
-                Borrar búsqueda y filtros
-              </button>
-            }
-          />
+          <>
+            <EmptyState
+              title="No hemos encontrado chollos"
+              text="Ninguna oferta coincide con la búsqueda y los filtros elegidos. Bórralos para ver todas o prueba con otras palabras."
+              action={
+                <button type="button" onClick={clear} className={buttonClass()}>
+                  Borrar búsqueda y filtros
+                </button>
+              }
+            />
+            {filters.query.trim() && <Suggestions query={filters.query} />}
+          </>
         ) : (
           <>
             {approximate && <ApproximateNote query={filters.query} />}

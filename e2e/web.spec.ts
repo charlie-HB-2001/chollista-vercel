@@ -127,6 +127,40 @@ test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ pag
   await expect(link).toHaveAttribute("rel", /sponsored/);
 });
 
+// check:site revisa el HTML de todas las páginas. Estas listas se pintan en el navegador y no están en él.
+for (const path of ["/guardados", "/lista#tapo-c200.soundcore-p31i-anker", "/favoritos?q=crema", "/chollos?q=tapo"])
+  test(`${path}: los enlaces a Amazon llevan la etiqueta propia, la marca de patrocinado y el aviso`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("chollista:guardados", JSON.stringify(["p-soundcore-p31i"])));
+    await page.goto(path);
+    // La lista entera se cambia por la filtrada cuando la página responde.
+    await page.waitForLoadState("networkidle");
+    const main = page.getByRole("main");
+    const links = main.locator('a[href*="amazon."]');
+    await expect(links).not.toHaveCount(0);
+    for (const { href, rel } of await links.evaluateAll((all) => all.map((a) => ({ href: a.getAttribute("href"), rel: a.getAttribute("rel") })))) {
+      expect(href).toMatch(new RegExp(`^https://www\\.amazon\\.es/dp/[A-Z0-9]{10}\\?tag=${associateTag()}$`));
+      expect(rel).toBe("nofollow sponsored noopener");
+    }
+    await expect(main.getByText("los enlaces a Amazon son de afiliado").first()).toBeVisible();
+  });
+
+test("una búsqueda sin resultados propone lo que se le parece en el resto de la web", async ({ page }) => {
+  await page.goto("/chollos?q=cuchillos");
+  await expect(page.getByText("No hemos encontrado chollos")).toBeVisible();
+  await page.getByRole("link", { name: /Cuchillos mondadores/ }).click();
+  await expect(page).toHaveURL("/producto/arcos-cuchillos-mondadores-6");
+});
+
+test("un producto retirado propone otros parecidos, y si no los hay, las categorías", async ({ page }) => {
+  await page.goto("/producto/cuchillos-que-ya-no-estan");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este producto no está en Chollista");
+  await expect(page.getByRole("main").getByRole("link", { name: /Cuchillos mondadores/ })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.goto("/producto/zzzzzz");
+  await expect(page.getByRole("heading", { name: "Mira por categorías" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Cocina" })).toBeVisible();
+});
+
 for (const path of ["/producto/tapo-c200", "/guias/irrigador-dental"])
   test(`${path} se puede compartir y tiene su imagen`, async ({ page, request }) => {
     await page.addInitScript(() => {

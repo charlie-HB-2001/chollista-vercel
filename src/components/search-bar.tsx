@@ -42,6 +42,13 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
     const guideSearch = createSearch(q, allGuides.map((i) => i.searchText));
     const guides = guideSearch.approximate ? [] : byRelevance(allGuides.filter((i) => guideSearch.matches(i.searchText)), guideSearch).slice(0, 3);
     const enc = encodeURIComponent(q);
+    // Sin nada parecido, buscar lo mismo en Chollos o en Favoritos tampoco da nada.
+    if (index?.length && hits.length + guides.length === 0) {
+      return { approximate: false, options: [
+        { key: "favorites", kind: "all", href: "/favoritos", label: "Ver todos los favoritos", sub: "" },
+        { key: "guides", kind: "all", href: "/guias", label: "Ver las guías de compra", sub: "" },
+      ] };
+    }
     return { approximate: search.approximate && hits.length > 0, options: [
       ...deals.map((d) => ({ key: d.id, kind: "deal" as const, href: productPath(d), label: d.title, sub: d.category, item: d })),
       ...favs.map((f) => ({ key: f.id, kind: "favorite" as const, href: productPath(f), label: f.title, sub: [f.brand, f.category].filter(Boolean).join(" · "), item: f })),
@@ -132,7 +139,7 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
       {open && (
         <div id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-50 max-h-[70vh] animate-pop-in overflow-y-auto rounded-b-field border border-t-0 border-line-field bg-panel pb-2 shadow-pop">
           {hasResults && approximate && <p className="px-4 pt-3 text-label text-muted">No hay coincidencias exactas. Quizá buscabas:</p>}
-          {!hasResults && <p className="px-5 py-4 text-label text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : "Sin coincidencias directas."}</p>}
+          {!hasResults && <p className="px-5 py-4 text-label text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : `No tenemos nada que coincida con «${query.trim()}».`}</p>}
           {group("deal", "Chollos")}
           {group("favorite", "Favoritos")}
           {group("guide", "Guías de compra")}

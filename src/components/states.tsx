@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CircleAlert, Search } from "lucide-react";
 import { buttonClass } from "./button";
+import { PathSuggestions } from "./suggestions";
 
 interface StateProps {
   title: string;
@@ -68,6 +69,7 @@ export function NotFoundState({ title = "Esta página no existe", text = "Puede 
           </div>
         }
       />
+      <PathSuggestions />
     </div>
   );
 }
