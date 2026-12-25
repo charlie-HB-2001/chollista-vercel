@@ -107,17 +107,21 @@ export class FormReader {
   }
 }
 
-/** Campos editables de una ficha de producto. */
-export function readProduct(f: FormReader, categoryIds: string[]) {
+export function readKeywords(f: FormReader): string[] {
   const keywords = [...new Set(f.raw("keywords").split(",").map((k) => k.trim()).filter(Boolean))];
   if (keywords.length > 30 || keywords.some((k) => k.length > 60 || hasLink(k))) f.fail("keywords", "Hasta 30 palabras de 60 caracteres, separadas por comas y sin enlaces");
+  return keywords;
+}
+
+/** Campos editables de una ficha de producto. */
+export function readProduct(f: FormReader, categoryIds: string[]) {
   return {
     name: f.text("name", { max: LIMITS.name, isPublic: true }),
     brand: f.optional("brand", { max: LIMITS.brand, isPublic: true }),
     description: f.text("description", { max: LIMITS.description, isPublic: true }),
     category_id: f.oneOf("category_id", categoryIds),
     subcategory: f.optional("subcategory", { max: LIMITS.subcategory, isPublic: true }),
-    keywords,
+    keywords: readKeywords(f),
     review_notes: f.optional("review_notes", { max: 1000 }),
   };
 }

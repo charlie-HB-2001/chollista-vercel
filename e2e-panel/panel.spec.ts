@@ -18,6 +18,7 @@ const ASIN = "B0PRUEBA01";
 
 test.describe.configure({ mode: "serial" });
 let page: Page;
+let totpSecret = "";
 const errors: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
@@ -63,9 +64,11 @@ test("se entra con contraseña y segundo factor", async () => {
   await button("Configurar el código").click();
   await page.getByText("No puedo escanearlo").click();
   const secret = (await page.locator("details .font-mono").innerText()).trim();
+  totpSecret = secret;
   await field("Código de 6 cifras").fill(totp(secret));
   await button("Continuar").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Resumen" })).toBeVisible();
+  // Vuelve a la página que se había pedido antes de entrar.
+  await expect(page.getByRole("heading", { level: 1, name: "Productos" })).toBeVisible();
 });
 
 test("un canal no puede enviar mensajes hasta que el propietario lo autoriza", async () => {
@@ -443,6 +446,313 @@ test("con muchos enlaces pegados se obtienen los propios y se publican los elegi
   await expect(page.getByRole("link", { name: "Tostadora Inventada Doble", exact: true })).toBeVisible();
 });
 
+test("se corrigen varios productos a la vez y solo se guarda lo que ha cambiado", async () => {
+  await page.goto("/admin/productos?q=inventad");
+  await link("Editar varios").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Editar varios productos" })).toBeVisible();
+  const row = (name: string) => page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: name, visible: true });
+  const toaster = row("Tostadora Inventada Doble");
+  const knife = row("Cuchillo inventado de cocina");
+  await expect(button("Guardar")).toBeDisabled();
+
+  // Si un campo no vale, no se guarda ninguno y se conserva lo escrito.
+  await toaster.getByLabel(/^Nombre/).fill("");
+  await knife.getByLabel(/^Marca de/).fill("Marca inventada");
+  await button("Guardar 2 productos").click();
+  await expect(toaster.getByText("Es obligatorio")).toBeVisible();
+  await expect(page.getByText("No se ha guardado nada: revisa el producto marcado.")).toBeVisible();
+  await expect(knife.getByLabel(/^Marca de/)).toHaveValue("Marca inventada");
+
+  await toaster.getByLabel(/^Nombre/).fill("Tostadora inventada corregida");
+  await button("Guardar 2 productos").click();
+  await expect(page.getByText("2 productos guardados.")).toBeVisible();
+  await expect(button("Guardar")).toBeDisabled();
+
+  // A los marcados se les pone la misma categoría, que cambia también en su Favorito.
+  const renamed = row("Tostadora inventada corregida");
+  await renamed.getByRole("checkbox").check();
+  await knife.getByRole("checkbox").check();
+  await field("Categoría para los marcados").selectOption({ label: "Belleza" });
+  await button("Aplicar a los marcados").click();
+  await button("Guardar 2 productos").click();
+  await expect(page.getByText("2 productos guardados.")).toBeVisible();
+  await page.goto("/favoritos?categoria=belleza");
+  await expect(page.getByRole("link", { name: "Tostadora inventada corregida", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cuchillo inventado de cocina", exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  // Si otra persona lo cambia mientras tanto, no se pisa su cambio; el resto sí se guarda.
+  await page.goto("/admin/productos/varios?q=inventad");
+  const other = await page.context().newPage();
+  await other.goto("/admin/productos/varios?q=cuchillo+inventado");
+  await other.getByLabel(/^Marca de/).fill("Otra marca");
+  await other.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(other.getByText("1 producto guardado.")).toBeVisible();
+  await other.close();
+  await knife.getByLabel(/^Marca de/).fill("Marca pisada");
+  await renamed.getByRole("checkbox").check();
+  await field("Categoría para los marcados").selectOption({ label: "La que sugiere el nombre" });
+  await button("Aplicar a los marcados").click();
+  await button("Guardar 2 productos").click();
+  await expect(page.getByText("1 producto guardado. 1 con problemas: están marcados.")).toBeVisible();
+  await expect(knife.getByText("Ha cambiado desde que abriste esta página")).toBeVisible();
+  await expect(renamed.getByLabel(/^Categoría/).locator("option:checked")).toHaveText("Cocina");
+  // Al descartar se ve lo que puso la otra persona, y ya se puede cambiar.
+  await knife.getByRole("button", { name: /^Descartar cambios/ }).click();
+  await expect(knife.getByLabel(/^Marca de/)).toHaveValue("Otra marca");
+  await knife.getByLabel(/^Marca de/).fill("Marca final");
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.", { exact: true })).toBeVisible();
+  await knife.getByLabel(/^Marca de/).fill("Sin guardar");
+
+  // Salir con cambios pendientes pregunta antes.
+  let asked = 0;
+  page.once("dialog", (dialog) => { asked++; void dialog.dismiss(); });
+  await link("Resumen").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Editar varios productos" })).toBeVisible();
+  expect(asked).toBe(1);
+  await knife.getByRole("button", { name: /Descartar cambios/ }).click();
+  await expect(knife.getByLabel(/^Marca de/)).toHaveValue("Marca final");
+
+  const size = page.viewportSize()!;
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/varios.png` });
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/varios-movil.png` });
+  await page.setViewportSize(size);
+});
+
+test("las fichas incompletas llevan a corregirlas y los repetidos se archivan o se dan por distintos", async () => {
+  // Dos parejas con el mismo nombre y distinto ASIN.
+  await page.goto("/admin/preparar");
+  await field("Enlaces de Amazon").fill(["Lampara-Repetida-Salon/dp/B0REPE0001", "Lampara-Repetida-Salon/dp/B0REPE0002", "Alfombra-Parecida-Pasillo/dp/B0REPE0003", "Alfombra-Parecida-Pasillo/dp/B0REPE0004"].map((p) => `https://www.amazon.es/${p}`).join("\n"));
+  await button("Preparar enlaces").click();
+  await button("Publicar en Favoritos").click();
+  await expect(page.getByText("4 productos publicados en Favoritos.")).toBeVisible();
+
+  await link("Completar fichas").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
+  const pair = (name: string) => page.getByRole("list", { name: "Posibles duplicados" }).getByRole("listitem").filter({ hasText: name, visible: true });
+  await expect(pair("Lampara Repetida Salon")).toHaveCount(1);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/completar.png`, fullPage: true });
+  await pair("Alfombra Parecida Pasillo").getByRole("button", { name: /Son distintos/ }).click();
+  await expect(pair("Alfombra Parecida Pasillo")).toHaveCount(0);
+  await pair("Lampara Repetida Salon").getByRole("button", { name: /B0REPE0002/ }).click();
+  await expect(pair("Lampara Repetida Salon")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
+  await expect(pair("Alfombra Parecida Pasillo")).toHaveCount(0);
+
+  // Los que siguen con la descripción automática se corrigen a la vez y salen de la lista.
+  await link("Descripción automática").click();
+  const row = page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: "Lampara Repetida Salon", visible: true });
+  await expect(row).toHaveCount(1);
+  await row.locator("summary").click();
+  await row.getByLabel(/^Descripción de/).fill("Una lámpara inventada para las pruebas.");
+  await button("Guardar").click();
+  await expect(row).toHaveCount(0);
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
+  await page.goto("/favoritos?q=lampara+repetida");
+  await expect(page.getByRole("link", { name: "Lampara Repetida Salon", exact: true })).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
+});
+
+test("el resumen enseña lo que ha entrado hoy y deja retirarlo o corregirlo", async () => {
+  await page.goto("/admin");
+  const fresh = page.getByRole("list", { name: "Productos nuevos" }).filter({ visible: true });
+  // La lámpara archivada y las dos alfombras son lo último que ha entrado.
+  const rug = fresh.getByRole("listitem").filter({ hasText: "Alfombra Parecida Pasillo" }).first();
+  await expect(rug).toContainText("Añadido en el panel");
+  await expect(rug).toContainText("Falta: descripción");
+  await expect(page.getByText(/^\d+ productos: .*del grupo/).filter({ visible: true })).toBeVisible();
+  await rug.getByRole("button", { name: /Desactivar/ }).click();
+  await expect(fresh.getByRole("listitem").filter({ hasText: "Alfombra Parecida Pasillo" }).filter({ hasText: "Desactivado" })).toHaveCount(1);
+
+  await link("Ayer").click();
+  await expect(page.getByText("Ayer no entró ningún producto.")).toBeVisible();
+  await link("Últimos 7 días").click();
+  await link("Corregirlos a la vez").click();
+  await expect(page.locator('select[name="alta"]').filter({ visible: true })).toHaveValue("semana");
+});
+
+test("el buscador de la barra encuentra productos y chollos, y un enlace pegado abre su producto", async () => {
+  const search = field("Buscar en el panel");
+  await page.goto("/admin/chollos");
+  await search.fill("bascula");
+  await search.press("Enter");
+  await expect(page.getByRole("list", { name: "Productos encontrados" }).getByRole("link", { name: "Báscula inventada" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Chollos encontrados" }).getByRole("link", { name: "Chollo de la báscula" })).toBeVisible();
+
+  await search.fill(`https://www.amazon.es/Bascula-Inventada/dp/${ASIN}/ref=sr_1_1?tag=otra-21`);
+  await search.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Báscula inventada" })).toBeVisible();
+
+  // Un producto nuevo pasa a «Preparar enlaces» sin volver a pegarlo.
+  await search.fill("https://www.amazon.es/Paraguas-Inventado-Plegable/dp/B0BUSCAR01");
+  await search.press("Enter");
+  await expect(page.getByText("El producto B0BUSCAR01 no está en el catálogo.")).toBeVisible();
+  await link("Prepararlo para publicar").click();
+  await expect(field("Enlaces de Amazon")).toHaveValue(/Paraguas-Inventado-Plegable\/dp\/B0BUSCAR01\n$/);
+
+  // En el móvil el buscador es un botón y los filtros se abren aparte.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 800 });
+  await link("Buscar en el panel").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Buscar" })).toBeVisible();
+  await page.goto("/admin/productos?estado=active");
+  const category = page.locator('select[name="categoria"]').last();
+  await expect(category).toBeHidden();
+  await button("Filtros (1)").click();
+  await category.selectOption({ label: "Belleza" });
+  await button("Filtrar").click();
+  await expect(page).toHaveURL(/estado=active.*categoria=belleza/);
+  await page.setViewportSize(size);
+});
+
+test("lo que se comparte desde el móvil llega preparado, también si hay que entrar antes", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const phone = await context.newPage();
+  await phone.route((url) => url.hostname !== "localhost", (route) => route.abort());
+  // Android manda el nombre y el enlace juntos, en el texto.
+  const shared = new URLSearchParams({ titulo: "Amazon", texto: "Mira este producto: Paraguas inventado plegable azul https://www.amazon.es/dp/B0COMPAR01?ref=cm_sw" });
+  await phone.goto(`/admin/preparar?${shared}`);
+  await expect(phone).toHaveURL(/\/admin\/entrar$/);
+  await expect(phone.locator('link[rel="manifest"]')).toHaveAttribute("href", "/panel.webmanifest");
+  expect((await phone.request.get("/panel.webmanifest")).headers()["content-type"]).toContain("json");
+  await phone.getByLabel("Correo").fill(process.env.PANEL_EMAIL!);
+  await phone.getByLabel("Contraseña").fill(process.env.PANEL_PASSWORD!);
+  await phone.getByRole("button", { name: "Entrar" }).click();
+  await phone.getByLabel("Código de 6 cifras").fill(totp(totpSecret));
+  await phone.getByRole("button", { name: "Continuar" }).click();
+
+  await expect(phone.getByRole("heading", { name: "1 producto" })).toBeVisible();
+  await expect(phone.getByRole("list", { name: "Productos" })).toContainText("/dp/B0COMPAR01?tag=");
+  await expect(phone.getByLabel("Nombre")).toHaveValue("Paraguas inventado plegable azul");
+  await expect(phone.getByRole("heading", { name: "1 producto" })).toBeInViewport();
+  await expect(phone).toHaveURL(/\/admin\/preparar$/);
+  if (process.env.CAPTURAS) await phone.screenshot({ path: `${process.env.CAPTURAS}/compartir.png`, fullPage: true });
+  // Un segundo producto se suma al primero, y al recargar no se repite nada.
+  await phone.goto("/admin/preparar?texto=https%3A%2F%2Fwww.amazon.es%2Fdp%2FB0COMPAR02");
+  await expect(phone.getByRole("heading", { name: "2 productos" })).toBeVisible();
+  const before = await phone.getByLabel("Enlaces de Amazon").inputValue();
+  await phone.reload();
+  await expect(phone.getByLabel("Enlaces de Amazon")).toHaveValue(before);
+  // La vuelta solo se hace una vez.
+  await phone.goto("/admin");
+  await expect(phone.getByRole("heading", { level: 1, name: "Resumen" })).toBeVisible();
+  await context.close();
+});
+
+test("el propietario deshace varios cambios a la vez, sin pisar lo que se ha cambiado después", async () => {
+  await page.goto("/admin/productos/varios?q=inventad");
+  const row = (name: string) => page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: name, visible: true });
+  const toaster = row("Tostadora inventada corregida");
+  const knife = row("Cuchillo inventado de cocina");
+  for (const product of [toaster, knife]) await product.getByRole("checkbox").check();
+  await field("Categoría para los marcados").selectOption({ label: "Tecnología" });
+  await button("Aplicar a los marcados").click();
+  await button("Guardar 2 productos").click();
+  await expect(page.getByText("2 productos guardados.")).toBeVisible();
+  // La marca se cambia dos veces: deshacer solo la primera pisaría la segunda.
+  for (const brand of ["Marca uno", "Marca dos"]) {
+    await toaster.getByLabel(/^Marca de/).fill(brand);
+    await button("Guardar").click();
+    await expect(page.getByText("1 producto guardado.")).toBeVisible();
+    await expect(button("Guardar")).toBeDisabled();
+  }
+
+  await page.goto("/admin/auditoria?tabla=products");
+  const entry = (text: string) => page.getByRole("listitem").filter({ hasText: text, visible: true });
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/auditoria.png` });
+  // De más reciente a más antiguo: marca dos, marca uno y la categoría de cada uno.
+  await entry("Tostadora inventada corregida").nth(1).getByRole("checkbox").check();
+  await button("Deshacer el cambio marcado").click();
+  await expect(page.getByText("1 no se ha tocado porque se ha vuelto a cambiar después.")).toBeVisible();
+  await entry("Tostadora inventada corregida").nth(1).getByRole("checkbox").uncheck();
+
+  await entry("Tostadora inventada corregida").nth(2).getByRole("checkbox").check();
+  await entry("Cuchillo inventado de cocina").first().getByRole("checkbox").check();
+  await button("Deshacer los 2 cambios marcados").click();
+  await expect(page.getByText("2 cambios deshechos.")).toBeVisible();
+
+  await page.goto("/admin/productos/varios?q=inventad");
+  await expect(toaster.getByLabel(/^Categoría/).locator("option:checked")).toHaveText("Cocina");
+  await expect(knife.getByLabel(/^Categoría/).locator("option:checked")).toHaveText("Belleza");
+  await expect(toaster.getByLabel(/^Marca de/)).toHaveValue("Marca dos");
+  // El Favorito vuelve con su producto.
+  await page.goto("/admin/favoritos?q=cuchillo+inventado");
+  await expect(page.getByRole("listitem").filter({ hasText: "Cuchillo inventado de cocina", visible: true })).toContainText("Belleza");
+});
+
+test("los Favoritos de una categoría se ordenan con botones y la web los enseña igual", async () => {
+  await page.goto("/admin/favoritos?categoria=cocina");
+  await link("Ordenar y portada").click();
+  const list = page.getByRole("list", { name: "Favoritos de la categoría" }).filter({ visible: true });
+  const toaster = list.getByRole("listitem").filter({ hasText: "Tostadora inventada corregida" });
+  await expect(list.getByRole("listitem").first()).not.toContainText("Tostadora");
+  await toaster.getByRole("button", { name: /Poner al principio/ }).click();
+  await expect(list.getByRole("listitem").first()).toContainText("Tostadora");
+  await toaster.getByRole("button", { name: /Bajar/ }).press("Enter");
+  await expect(page.getByText(/^Tostadora inventada corregida: posición 2 de/)).toBeAttached();
+  await toaster.getByRole("button", { name: /Subir/ }).click();
+  await toaster.getByRole("checkbox").check();
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/ordenar.png` });
+  await button("Guardar el orden").click();
+  await expect(page.getByText("Orden guardado.")).toBeVisible();
+  await expect(button("Guardar el orden")).toHaveCount(0);
+  // Una segunda vez sin recargar: las versiones son las nuevas.
+  await toaster.getByRole("checkbox").uncheck();
+  await button("Guardar el orden").click();
+  await expect(button("Guardar el orden")).toHaveCount(0);
+
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/ordenar-movil.png` });
+  await page.setViewportSize(size);
+  await page.goto("/categoria/cocina");
+  await expect(page.getByRole("article").first()).toContainText("Tostadora inventada corregida");
+  await page.waitForLoadState("networkidle");
+});
+
+test("el producto se elige escribiendo parte del nombre", async () => {
+  await page.goto("/admin/chollos/nuevo");
+  const search = page.getByLabel("Buscar en la lista: Producto");
+  await search.fill("anker");
+  await expect(page.getByText(/^\d+ coinciden\.$/)).toBeVisible();
+  await expect(field("Producto").locator("option", { hasText: "Báscula" })).toHaveCount(0);
+  // Sin tildes, y al quedar solo uno se elige solo. Intro no envía el formulario.
+  await search.fill("bascula inventada");
+  await expect(field("Producto").locator("option:checked")).toHaveText(`Báscula inventada (${ASIN})`);
+  await search.press("Enter");
+  await search.fill("no existe nada así");
+  await expect(page.getByText("Ninguno coincide.")).toBeVisible();
+  await expect(field("Producto").locator("option:checked")).toHaveText(`Báscula inventada (${ASIN})`);
+  await expect(page).toHaveURL(/chollos\/nuevo$/);
+});
+
+test("la marca y la categoría que dice el nombre se proponen y se guardan juntas", async () => {
+  await page.goto("/admin/preparar");
+  await button("Vaciar").click();
+  await field("Enlaces de Amazon").fill("https://www.amazon.es/Cecotec-Freidora-Propuesta/dp/B0MARCA001");
+  await button("Preparar enlaces").click();
+  await field("Categoría").selectOption({ label: "Otros" });
+  await button("Publicar en Favoritos").click();
+  await expect(page.getByText("1 producto publicado en Favoritos.")).toBeVisible();
+
+  await page.goto("/admin/productos/varios?q=propuesta");
+  const row = page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: "Cecotec Freidora Propuesta", visible: true });
+  await button("Poner la marca Cecotec").click();
+  await button("Pasar 1 de «Otros» a Cocina").click();
+  await expect(row.getByLabel(/^Marca de/)).toHaveValue("Cecotec");
+  await expect(page.getByText("Propuestas a partir del nombre", { exact: false })).toHaveCount(0);
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
+  await page.goto("/favoritos?q=cecotec+propuesta&categoria=cocina");
+  await expect(page.getByRole("link", { name: "Cecotec Freidora Propuesta", exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+});
+
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
   await page.goto("/admin/chollos/nuevo");
   await field("Producto").selectOption({ label: `Báscula inventada (${ASIN})` });
@@ -476,6 +786,64 @@ test("una palabra muy larga no ensancha la página en el móvil", async () => {
   await page.setViewportSize(size);
 });
 
+test("los chollos y Favoritos marcados cambian a la vez, y el que ha cambiado mientras tanto dice por qué no", async () => {
+  await page.goto("/admin/chollos?q=bascula");
+  const bar = page.getByRole("form", { name: "Cambiar los marcados" });
+  await expect(bar).toHaveCount(0);
+  await page.getByLabel("Marcar Chollo de la báscula").check();
+  await bar.getByLabel("Fecha de fin para los marcados").selectOption({ label: "Mañana a las 23:59" });
+  await bar.getByLabel("Estado para los marcados").selectOption({ label: "Pausar" });
+  await bar.getByRole("button", { name: "Aplicar a 1" }).click();
+  await expect(page.getByText("1 chollo cambiado.")).toBeVisible();
+  const row = page.getByRole("list", { name: "Chollos" }).getByRole("listitem").filter({ hasText: "Chollo de la báscula" });
+  await expect(row.getByText("En pausa")).toBeVisible();
+  await expect(row.getByText(/Termina el .*23:59/)).toBeVisible();
+  await expect(page.getByLabel("Marcar Chollo de la báscula")).not.toBeChecked();
+
+  // Se publica en otra pestaña: esta ya no tiene la última versión.
+  const other = await page.context().newPage();
+  await other.goto("/admin/chollos?q=bascula");
+  await other.getByLabel("Marcar Chollo de la báscula").check();
+  await other.getByLabel("Estado para los marcados").selectOption({ label: "Publicar" });
+  await other.getByRole("button", { name: "Aplicar a 1" }).click();
+  await expect(other.getByText("1 chollo cambiado.")).toBeVisible();
+  await other.close();
+  await page.getByLabel("Marcar Chollo de la báscula").check();
+  await bar.getByLabel("Estado para los marcados").selectOption({ label: "Retirar" });
+  await bar.getByRole("button", { name: "Aplicar a 1" }).click();
+  await expect(page.getByText("1 sin cambiar: el motivo está en su fila.")).toBeVisible();
+  await expect(row.getByText("Ha cambiado desde que abriste esta página", { exact: false })).toBeVisible();
+  await expect(row.getByText("Publicado", { exact: true })).toBeVisible();
+  // Ya se ve la versión actual y se puede repetir. Con el teclado, el foco acaba en la barra.
+  await bar.getByRole("button", { name: "Aplicar a 1" }).press("Enter");
+  await expect(page.getByText("1 chollo cambiado.")).toBeVisible();
+  await expect(bar).toBeFocused();
+
+  // Retirarlo por error se deshace en la auditoría y vuelve a la web.
+  await page.goto("/admin/auditoria?tabla=deals");
+  await page.locator('input[name="entry"]').first().check();
+  await button("Deshacer el cambio marcado").click();
+  await expect(page.getByText("1 cambio deshecho.")).toBeVisible();
+  await page.goto("/chollos?q=bascula");
+  await expect(page.getByText("Chollo de la báscula").first()).toBeVisible();
+
+  await page.goto("/admin/favoritos?q=propuesta");
+  await page.getByLabel("Marcar todos").check();
+  await bar.getByRole("link", { name: "Preparar mensaje" }).click();
+  await expect(field("Mensaje")).toHaveValue(/^Selección de Chollista\n\n• Cecotec Freidora Propuesta\nhttp\S+\/producto\/\S+\n\n[^]*#publicidad$/);
+  await expect(page.getByRole("link", { name: "Abrir en WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=Selecci%C3%B3n/);
+  await link("Hoy").click();
+  await expect(field("Mensaje")).toHaveValue(/^Lo nuevo de hoy en Chollista[^]*Cecotec Freidora Propuesta/);
+  await page.goto("/admin/favoritos?q=propuesta");
+  await page.getByLabel("Marcar todos").check();
+  await bar.getByLabel("Estado para los marcados").selectOption({ label: "Desactivar" });
+  await bar.getByRole("button", { name: "Aplicar a 1" }).click();
+  await expect(page.getByText("1 Favorito cambiado.")).toBeVisible();
+  await page.goto("/favoritos?q=cecotec+propuesta");
+  await expect(page.getByRole("link", { name: "Cecotec Freidora Propuesta", exact: true })).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+});
+
 test("al retirar el chollo desaparece de la web", async () => {
   await page.goto("/admin/chollos");
   await link("Chollo de la báscula").click();
@@ -496,7 +864,7 @@ test("las pantallas del panel cumplen las normas de accesibilidad que se pueden 
     await page.goto(`/admin/${list}`);
     details.push((await page.getByRole("main").getByRole("listitem").getByRole("link").first().getAttribute("href"))!);
   }
-  const others = ["", "/preparar", "/productos/nuevo", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
+  const others = ["", "?dias=ayer", "/buscar", "/buscar?q=inventad", "/preparar", "/productos/nuevo", "/productos/varios", "/completar", "/favoritos/ordenar", "/mensaje?alta=hoy", "/chollos/nuevo", "/categorias", "/fuentes", "/enlaces", "/automatizaciones", "/auditoria", "/accesos", "/configuracion"];
   for (const path of [...others.map((p) => `/admin${p}`), ...lists.map((l) => `/admin/${l}`), ...details]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();

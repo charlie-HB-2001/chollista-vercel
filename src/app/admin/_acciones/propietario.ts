@@ -1,10 +1,14 @@
 "use server";
 
 import { amazonProductUrl, associateTag } from "@/lib/amazon";
-import { explain, failed, invalid, run, written } from "@/lib/admin/action";
+import type { Db } from "@/lib/admin/access";
+import { explain, failed, invalid, moveCategory, run, written } from "@/lib/admin/action";
+import type { Row } from "@/lib/admin/database.types";
 import type { ActionState, FormReader } from "@/lib/admin/forms";
 import { botMemory, delivery } from "@/lib/telegram/alert-deps";
 import { TEST_TEXT, deliver, forgetAlertState } from "@/lib/telegram/alerts";
+import { whyNotPublishable } from "@/lib/admin/marked";
+import { canUndo, MAX_UNDO, undoPatch } from "@/lib/admin/undo";
 import { connectBot, disconnectBot } from "@/lib/telegram/bot";
 
 type Prev = ActionState | null;
@@ -152,5 +156,67 @@ export async function setRole(_: Prev, form: FormData): Promise<ActionState> {
     const table = db.from("admin_users");
     if (role === "none") return written(await table.delete().eq("auth_user_id", auth_user_id).select("id"), "Acceso retirado.");
     return written(await table.upsert({ auth_user_id, role }, { onConflict: "auth_user_id" }).select("id"), role === "owner" ? "Ahora es propietario." : "Ahora es editor.");
+  });
+}
+
+// ---------- Auditoría ----------
+
+/** Volver a publicar un chollo al deshacer exige lo mismo que publicarlo, y que su creador no haya retirado el mensaje. */
+async function whyNotRepublish(db: Db, id: string, patch: Record<string, unknown>): Promise<ActionState | null> {
+  const { data: deal, error } = await db.from("deals").select("valid_until, products(status, link_status), source_posts(status)").eq("id", id).single();
+  if (error) return explain(error);
+  if (deal.source_posts && deal.source_posts.status !== "processed") return failed("El mensaje de ese chollo se retiró o espera revisión. Decídelo en la cola de revisión.");
+  const problem = whyNotPublishable(deal.products, "valid_until" in patch ? (patch.valid_until as string | null) : deal.valid_until, Date.now());
+  return problem ? failed(`Un chollo no se ha vuelto a publicar. ${problem}`) : null;
+}
+
+/** Devuelve un registro a como estaba antes de un cambio. Avisa si no se puede, sin tocar nada. */
+async function undoOne(db: Db, entry: Row<"audit_log">): Promise<"undone" | "same" | "changed" | ActionState> {
+  if (!canUndo(entry)) return "changed";
+  // Las cuatro tablas tienen `id` y `updated_at`: para los tipos se trata como una de ellas.
+  const table = entry.table_name as "products";
+  const { data: current, error } = await db.from(table).select("*").eq("id", entry.record_id).maybeSingle();
+  if (error) return explain(error);
+  const patch = current && undoPatch(entry, current);
+  if (!current || !patch) return "changed";
+  if (Object.keys(patch).length === 0) return "same";
+  if (entry.table_name === "deals" && patch.status === "published") {
+    const problem = await whyNotRepublish(db, entry.record_id, patch);
+    if (problem) return problem;
+  }
+  const saved = written(await db.from(table).update(patch as Partial<Row<"products">>).eq("id", current.id).eq("updated_at", current.updated_at).select("id"), "");
+  if (!saved.ok) return saved;
+  if (typeof patch.category_id === "string" && entry.table_name !== "categories") {
+    const productId = entry.table_name === "products" ? current.id : (current as unknown as Row<"favorites">).product_id;
+    const moved = await moveCategory(db, productId, current.category_id, patch.category_id);
+    if (moved) return moved;
+  }
+  return "undone";
+}
+
+/** Deshace los cambios marcados, del más reciente al más antiguo. Lo que se haya vuelto a cambiar después se deja como está. */
+export async function undoChanges(_: Prev, form: FormData): Promise<ActionState> {
+  const ids = [...new Set(form.getAll("entry").map(Number))].filter((n) => Number.isSafeInteger(n) && n > 0);
+  return run("owner", form, async ({ db }) => {
+    if (ids.length === 0) return failed("Marca al menos un cambio.");
+    if (ids.length > MAX_UNDO) return failed(`Deshaz como mucho ${MAX_UNDO} cambios cada vez.`);
+    const { data, error } = await db.from("audit_log").select("*").in("id", ids).order("id", { ascending: false });
+    if (error) return explain(error);
+    const count = { undone: 0, same: 0, changed: 0 };
+    let problem = "";
+    // De uno en uno: un producto, su Favorito y sus chollos se cambian entre sí la categoría.
+    for (const entry of data) {
+      const result = await undoOne(db, entry);
+      if (typeof result === "string") count[result]++;
+      else problem ||= result.message;
+    }
+    const parts = [
+      count.undone > 0 && (count.undone === 1 ? "1 cambio deshecho." : `${count.undone} cambios deshechos.`),
+      count.same > 0 && (count.same === 1 ? "1 ya estaba como antes." : `${count.same} ya estaban como antes.`),
+      count.changed > 0 && (count.changed === 1 ? "1 no se ha tocado porque se ha vuelto a cambiar después." : `${count.changed} no se han tocado porque se han vuelto a cambiar después.`),
+      problem,
+    ];
+    // Con algo deshecho la web tiene que actualizarse aunque otro haya fallado.
+    return { ok: count.undone > 0 || (count.same > 0 && !count.changed && !problem), message: parts.filter(Boolean).join(" ") };
   });
 }

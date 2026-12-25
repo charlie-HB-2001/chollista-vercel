@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Search } from "lucide-react";
 import type { Tone } from "@/lib/admin/labels";
 import { buttonClass } from "../button";
+import { FilterSelects } from "./filter-selects";
 
 const tones: Record<Tone, string> = {
   positive: "bg-positive-soft text-positive",
@@ -61,21 +62,30 @@ export function Rows({ children, label }: { children: React.ReactNode; label: st
   );
 }
 
-export function RowItem({ title, href, detail, badges, actions }: { title: React.ReactNode; href?: string; detail?: React.ReactNode; badges?: React.ReactNode; actions?: React.ReactNode }) {
+export function RowItem({ mark, title, href, detail, badges, actions }: { /** Casilla para marcar la fila. */ mark?: React.ReactNode; title: React.ReactNode; href?: string; detail?: React.ReactNode; badges?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <li className="flex flex-col gap-3 px-4 py-3 md:flex-row md:items-center">
-      <div className="min-w-0 flex-1">
-        {href ? (
-          <Link href={href} className="inline-flex min-h-11 items-center font-medium text-ink hover:text-accent-strong hover:underline md:min-h-0">
-            {title}
-          </Link>
-        ) : (
-          <p className="font-medium">{title}</p>
-        )}
-        {detail && <div className="text-caption text-muted">{detail}</div>}
+      {/* Con casilla, texto y casilla van en la misma línea y toda su altura se puede pulsar. */}
+      <div className="flex min-w-0 flex-1 items-start gap-1">
+        {mark && <label className="-ml-3 flex size-11 shrink-0 items-center justify-center md:-my-2 md:self-center">{mark}</label>}
+        <div className="min-w-0 flex-1">
+          {href ? (
+            <Link href={href} className="inline-flex min-h-11 items-center font-medium text-ink hover:text-accent-strong hover:underline md:min-h-0">
+              {title}
+            </Link>
+          ) : (
+            <p className="font-medium">{title}</p>
+          )}
+          {detail && <div className="text-caption text-muted">{detail}</div>}
+        </div>
       </div>
-      {badges && <div className="flex flex-wrap gap-1.5 md:justify-end">{badges}</div>}
-      {actions && <div className="flex flex-wrap items-start gap-2">{actions}</div>}
+      {/* En el móvil, estado y acciones comparten línea. */}
+      {(badges || actions) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 md:contents">
+          {badges && <div className="flex flex-wrap gap-1.5 md:justify-end">{badges}</div>}
+          {actions && <div className="flex flex-wrap items-start gap-2">{actions}</div>}
+        </div>
+      )}
     </li>
   );
 }
@@ -97,27 +107,29 @@ const fieldClass = "h-11 rounded-control border border-line-field bg-panel px-3 
 
 /** Buscador y filtros de un listado. Es un formulario GET: el filtro queda en la dirección. */
 export function Filters({ action, query, placeholder, selects = [] }: { action: string; query?: string; placeholder?: string; selects?: { name: string; label: string; value: string; all?: string; options: { value: string; label: string }[] }[] }) {
+  const fields = selects.map((s) => (
+    <label key={s.name} className="min-w-0 max-w-full">
+      <span className="sr-only">{s.label}</span>
+      <select name={s.name} defaultValue={s.value} className={`w-full max-w-full ${fieldClass}`}>
+        <option value="">{s.all ?? `${s.label}: todo`}</option>
+        {s.options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  ));
   return (
     <form action={action} role="search" className="mb-4 flex flex-wrap items-end gap-2">
       {query !== undefined && (
-        <label className="min-w-52 flex-1">
+        <label className="min-w-0 flex-[1_1_100%] md:min-w-52 md:flex-1">
           <span className="sr-only">Buscar</span>
           <input type="search" name="q" defaultValue={query} placeholder={placeholder} className={`w-full ${fieldClass}`} />
         </label>
       )}
-      {selects.map((s) => (
-        <label key={s.name} className="max-w-full">
-          <span className="sr-only">{s.label}</span>
-          <select name={s.name} defaultValue={s.value} className={`max-w-full ${fieldClass}`}>
-            <option value="">{s.all ?? `${s.label}: todo`}</option>
-            {s.options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
+      {/* Con un solo desplegable no compensa esconderlo. */}
+      {selects.length > 1 ? <FilterSelects active={selects.filter((s) => s.value).length}>{fields}</FilterSelects> : fields}
       <button type="submit" className={buttonClass({ variant: "soft" })}>
         <Search size={16} strokeWidth={1.75} aria-hidden />
         Filtrar

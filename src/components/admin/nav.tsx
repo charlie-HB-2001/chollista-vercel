@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ClipboardPaste, Gauge, Inbox, Layers, Link2, Menu, Package, ScrollText, Settings, Star, Tag, Users, UserRoundCheck, Workflow, X } from "lucide-react";
+import { ClipboardPaste, Gauge, Inbox, Layers, Link2, ListChecks, Menu, MessageSquareText, Package, ScrollText, Settings, Star, Tag, Users, UserRoundCheck, Workflow, X } from "lucide-react";
 import { iconButtonClass } from "../button";
 import { Modal } from "../modal";
 
@@ -12,8 +12,10 @@ const items = [
   { href: "/admin/preparar", label: "Preparar enlaces", icon: ClipboardPaste },
   { href: "/admin/revision", label: "Cola de revisión", icon: Inbox },
   { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/completar", label: "Completar fichas", icon: ListChecks },
   { href: "/admin/favoritos", label: "Favoritos", icon: Star },
   { href: "/admin/chollos", label: "Chollos", icon: Tag },
+  { href: "/admin/mensaje", label: "Mensaje para grupos", icon: MessageSquareText },
   { href: "/admin/categorias", label: "Categorías", icon: Layers },
   { href: "/admin/fuentes", label: "Creadores y canales", icon: UserRoundCheck },
   { href: "/admin/enlaces", label: "Enlaces de afiliado", icon: Link2 },

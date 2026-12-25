@@ -59,3 +59,15 @@ export async function categoryIds(db: Db): Promise<string[]> {
   if (error) throw new Error("No se han podido leer las categorías", { cause: error });
   return data.map((c) => c.id);
 }
+
+/** Un producto, su Favorito y sus chollos cambian juntos de categoría. El que ya tuviera otra distinta la conserva. */
+export async function moveCategory(db: Db, productId: string, from: string, to: string): Promise<ActionState | null> {
+  if (from === to) return null;
+  const results = await Promise.all([
+    db.from("products").update({ category_id: to }).eq("id", productId).eq("category_id", from),
+    db.from("favorites").update({ category_id: to }).eq("product_id", productId).eq("category_id", from),
+    db.from("deals").update({ category_id: to }).eq("product_id", productId).eq("category_id", from),
+  ]);
+  const failure = results.find((r) => r.error)?.error;
+  return failure ? explain(failure) : null;
+}

@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { LOGIN, LOGOUT, SECOND_FACTOR, sessionCookie, supabaseConfig } from "@/lib/admin/config";
+import { LOGIN, LOGOUT, RETURN_COOKIE, returnPath, SECOND_FACTOR, sessionCookie, supabaseConfig } from "@/lib/admin/config";
 
 /**
  * Primera puerta del panel: renueva la sesión y manda a iniciarla, o a completarla, a quien le falta.
@@ -26,10 +26,21 @@ export async function proxy(request: NextRequest) {
     const claims = (await supabase.auth.getClaims()).data?.claims;
     if (claims) onlyPage = claims.aal === "aal2" ? null : SECOND_FACTOR;
   }
-  if (onlyPage && ![onlyPage, LOGOUT].includes(request.nextUrl.pathname)) {
-    const redirect = NextResponse.redirect(new URL(onlyPage, request.url));
+  const redirectTo = (path: string) => {
+    const redirect = NextResponse.redirect(new URL(path, request.url));
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     response = redirect;
+  };
+  const { pathname, search } = request.nextUrl;
+  if (onlyPage && ![onlyPage, LOGOUT].includes(pathname)) {
+    redirectTo(onlyPage);
+    // Solo las páginas que abre la persona, no lo que Next.js pide por su cuenta.
+    const wanted = request.headers.get("sec-fetch-mode") === "navigate" ? returnPath(pathname + search) : null;
+    if (wanted) response.cookies.set(RETURN_COOKIE, wanted, { ...sessionCookie, maxAge: 15 * 60 });
+  } else if (!onlyPage && pathname === "/admin" && request.cookies.has(RETURN_COOKIE)) {
+    const wanted = returnPath(request.cookies.get(RETURN_COOKIE)!.value);
+    if (wanted) redirectTo(wanted);
+    response.cookies.set(RETURN_COOKIE, "", { ...sessionCookie, maxAge: 0 });
   }
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   response.headers.set("Cache-Control", "private, no-store");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink, LogOut } from "lucide-react";
 import { AdminMenu, AdminSidebar } from "@/components/admin/nav";
+import { PanelSearch } from "@/components/admin/search";
 import { iconButtonClass } from "@/components/button";
 import { requirePanel } from "@/lib/admin/access";
 import { LOGOUT } from "@/lib/admin/config";
@@ -23,9 +24,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             Ver la web
             <ExternalLink size={15} strokeWidth={1.75} aria-hidden />
           </Link>
-          <p className="ml-auto min-w-0 truncate text-right text-caption text-muted">
+          <PanelSearch />
+          <p className="hidden min-w-0 truncate text-right text-caption text-muted md:block">
             <span className="font-medium text-ink">{roleLabel[role]}</span>
-            <span className="max-sm:hidden"> · {email}</span>
+            <span className="max-lg:hidden"> · {email}</span>
           </p>
           <form method="post" action={LOGOUT}>
             <button type="submit" className={iconButtonClass} aria-label="Cerrar sesión" title="Cerrar sesión">
