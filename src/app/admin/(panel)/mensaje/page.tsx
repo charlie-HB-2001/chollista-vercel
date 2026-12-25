@@ -6,14 +6,11 @@ import { buttonClass } from "@/components/button";
 import { requirePanel } from "@/lib/admin/access";
 import { groupMessage, MAX_MESSAGE_ITEMS, TELEGRAM_LIMIT, type MessageItem } from "@/lib/admin/group-message";
 import { isPeriod, periodRange, periods, type Period } from "@/lib/admin/period";
-import { readParams, rows } from "@/lib/admin/queries";
+import { readIds, readParams, rows } from "@/lib/admin/queries";
 
 export const metadata: Metadata = { title: "Mensaje con varios productos" };
 export const instant = false;
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-/** Lo marcado en un listado. Se lee aparte porque ocupa más que un filtro. */
-const readIds = (value: string | string[] | undefined) => (typeof value === "string" ? [...new Set(value.split(","))].filter((id) => UUID.test(id)).slice(0, 50) : []);
 const titles: Record<Period, string> = { hoy: "Lo nuevo de hoy en Chollista", ayer: "Lo nuevo de ayer en Chollista", semana: "Lo nuevo de esta semana en Chollista" };
 
 export default async function MessagePage({ searchParams }: PageProps<"/admin/mensaje">) {

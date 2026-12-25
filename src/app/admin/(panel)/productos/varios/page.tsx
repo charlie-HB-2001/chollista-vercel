@@ -13,7 +13,7 @@ export const instant = false;
 
 export default async function BulkEditPage({ searchParams }: PageProps<"/admin/productos/varios">) {
   const { db } = await requirePanel();
-  const { brands, categories, found, filters, pagina, selects } = await filteredProducts(db, searchParams);
+  const { brands, categories, found, filters, only, pagina, selects } = await filteredProducts(db, searchParams);
   const findBrand = brandFinder(brands);
   const { items, page, pages } = paginate(found, pagina);
 
@@ -21,10 +21,10 @@ export default async function BulkEditPage({ searchParams }: PageProps<"/admin/p
     <>
       <AdminHeader
         title="Editar varios productos"
-        back={{ href: withParams("/admin/productos", filters), label: "Productos" }}
+        back={only.length > 0 ? { href: "/admin/preparar", label: "Preparar enlaces" } : { href: withParams("/admin/productos", filters), label: "Productos" }}
         description={`${found.length} ${found.length === 1 ? "producto" : "productos"}. Cambia lo que quieras y guárdalo todo de una vez: se ve en la web al momento.`}
       />
-      <Filters action="/admin/productos/varios" query={filters.q} placeholder="Nombre, marca, ASIN o palabra clave" selects={selects} />
+      {only.length === 0 && <Filters action="/admin/productos/varios" query={filters.q} placeholder="Nombre, marca, ASIN o palabra clave" selects={selects} />}
       {items.length === 0 ? <Empty>Ningún producto coincide con la búsqueda.</Empty> : (
         <BulkEditor
           categories={categories}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { ClipboardPaste, Copy } from "lucide-react";
-import { prepareLinks, publishLinks, type LinkState, type PreparedLink, type PublishedState } from "@/app/admin/_acciones/enlaces";
+import { prepareLinks, publishLinks, type LinkState, type PreparedLink, type PublishedLink, type PublishedState } from "@/app/admin/_acciones/enlaces";
 import type { Tone } from "@/lib/admin/labels";
 import { buttonClass } from "../button";
 import { ActionForm, CheckField, FormMessage, keepOnFailure, SelectField, SubmitButton, TextField, type Option } from "./form";
@@ -143,7 +143,7 @@ export function LinkPreparer({ categories, initial = "", prepareNow = false }: {
 }
 
 function PreparedLinks({ items, categories }: { items: PreparedLink[]; categories: Option[] }) {
-  const [published, setPublished] = useState<Record<string, string>>({});
+  const [published, setPublished] = useState<Record<string, PublishedLink>>({});
   const [copied, setCopied] = useState("");
   const copy = async (text: string, message: string) => {
     try {
@@ -155,11 +155,13 @@ function PreparedLinks({ items, categories }: { items: PreparedLink[]; categorie
   };
   const publish = async (previous: PublishedState | null, form: FormData) => {
     const result = await publishLinks(previous, form);
-    if (result.published?.length) setPublished((all) => ({ ...all, ...Object.fromEntries(result.published!.map((p) => [p.asin, p.path])) }));
+    if (result.published?.length) setPublished((all) => ({ ...all, ...Object.fromEntries(result.published!.map((p) => [p.asin, p])) }));
     return result;
   };
   const canPublish = (item: PreparedLink) => !published[item.asin] && (item.state === "new" || item.state === "listed");
   const pendingItems = items.filter(canPublish);
+
+  const done = Object.values(published);
 
   const top = useRef<HTMLDivElement>(null);
   // En el móvil el resultado queda por debajo de lo que se ve.
@@ -194,14 +196,15 @@ function PreparedLinks({ items, categories }: { items: PreparedLink[]; categorie
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-label">
                     {published[asin] ? <Badge label="Publicado" tone="positive" /> : <Badge {...states[state]} />}
-                    {published[asin] && <Link href={published[asin]} className="font-medium text-accent-strong underline">Ver en la web<span className="sr-only"> {name || asin}</span></Link>}
+                    {published[asin] && <Link href={published[asin].path} className="font-medium text-accent-strong underline">Ver en la web<span className="sr-only"> {name || asin}</span></Link>}
                     {state !== "new" && productId && <Link href={`/admin/productos/${productId}`} className="font-medium text-accent-strong underline">{name}</Link>}
                   </div>
                   {canPublish(item) && (
                     <>
                       {state === "new" && (
-                        <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+                        <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
                           <TextField name={`name_${asin}`} label="Nombre" defaultValue={name} hint={name ? undefined : "El enlace no lo trae: escríbelo para publicarlo."} />
+                          <TextField name={`brand_${asin}`} label="Marca" defaultValue={item.brand} />
                           <SelectField name={`category_${asin}`} label="Categoría" options={categories} defaultValue={item.categoryId} />
                         </div>
                       )}
@@ -219,6 +222,15 @@ function PreparedLinks({ items, categories }: { items: PreparedLink[]; categorie
             </>
           )}
         </ActionForm>
+        {done.length > 0 && (
+          <div className="mt-5 rounded-card bg-subtle px-4 py-3">
+            <p className="mb-2 text-label text-ink-soft">{done.length === 1 ? "Para terminar con el que acabas de publicar:" : `Para terminar con los ${done.length} que acabas de publicar:`}</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/admin/productos/varios?productos=${done.map((p) => p.productId).join(",")}`} className={buttonClass({ variant: "soft" })}>{done.length === 1 ? "Completar su ficha" : "Completar sus fichas"}</Link>
+              <Link href={`/admin/mensaje?favoritos=${done.map((p) => p.favoriteId).join(",")}`} className={buttonClass({ variant: "outline" })}>Preparar un mensaje</Link>
+            </div>
+          </div>
+        )}
       </Section>
     </div>
   );

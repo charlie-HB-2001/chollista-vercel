@@ -736,6 +736,8 @@ test("la marca y la categoría que dice el nombre se proponen y se guardan junta
   await button("Vaciar").click();
   await field("Enlaces de Amazon").fill("https://www.amazon.es/Cecotec-Freidora-Propuesta/dp/B0MARCA001");
   await button("Preparar enlaces").click();
+  await expect(field("Marca")).toHaveValue("Cecotec");
+  await field("Marca").fill("");
   await field("Categoría").selectOption({ label: "Otros" });
   await button("Publicar en Favoritos").click();
   await expect(page.getByText("1 producto publicado en Favoritos.")).toBeVisible();
@@ -751,6 +753,44 @@ test("la marca y la categoría que dice el nombre se proponen y se guardan junta
   await page.goto("/favoritos?q=cecotec+propuesta&categoria=cocina");
   await expect(page.getByRole("link", { name: "Cecotec Freidora Propuesta", exact: true })).toBeVisible();
   await page.waitForLoadState("networkidle");
+});
+
+test("lo recién publicado se completa y se manda sin volver a buscarlo", async () => {
+  await page.goto("/admin/preparar");
+  await button("Vaciar").click();
+  await field("Enlaces de Amazon").fill("https://www.amazon.es/Tefal-Sarten-Tanda/dp/B0TANDA001\nhttps://www.amazon.es/Cazo-Tanda-Acero/dp/B0TANDA002");
+  await button("Preparar enlaces").click();
+  const item = (asin: string) => page.getByRole("list", { name: "Productos" }).getByRole("listitem").filter({ hasText: asin });
+  await expect(item("B0TANDA001").getByLabel("Marca")).toHaveValue("Tefal");
+  await expect(item("B0TANDA002").getByLabel("Marca")).toHaveValue("");
+  // Una marca que no vale no publica nada.
+  await item("B0TANDA002").getByLabel("Marca").fill("https://example.com");
+  await button("Publicar en Favoritos").click();
+  await expect(item("B0TANDA002").getByText("No puede llevar enlaces")).toBeVisible();
+  await item("B0TANDA002").getByLabel("Marca").fill("Inventada");
+  await button("Publicar en Favoritos").click();
+  await expect(page.getByText("2 productos publicados en Favoritos.")).toBeVisible();
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/tanda.png`, fullPage: true });
+
+  await link("Preparar un mensaje").click();
+  await expect(page.getByRole("heading", { name: "2 productos" })).toBeVisible();
+  await expect(field("Mensaje")).toHaveValue(/Tefal Sarten Tanda[\s\S]*Cazo Tanda Acero/);
+  await page.goBack();
+  await button("Preparar enlaces").click();
+  await expect(page.getByText("Ya está en Favoritos")).toHaveCount(2);
+
+  await button("Vaciar").click();
+  await field("Enlaces de Amazon").fill("https://www.amazon.es/Jarra-Tanda-Cristal/dp/B0TANDA003");
+  await button("Preparar enlaces").click();
+  await button("Publicar en Favoritos").click();
+  await link("Completar su ficha").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Editar varios productos" })).toBeVisible();
+  const rows = page.getByRole("main").getByRole("list", { name: "Productos" }).getByRole("listitem");
+  await expect(rows).toHaveCount(1);
+  await rows.getByLabel(/^Marca de/).fill("Inventada");
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/tanda-fichas.png`, fullPage: true });
 });
 
 test("si se corta la conexión al guardar, no se pierde lo escrito", async () => {
