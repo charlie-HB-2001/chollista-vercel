@@ -41,7 +41,7 @@ select pg_temp.denied('select source_reference from deals');
 select pg_temp.denied('select source_post_id from deals');
 select pg_temp.denied('insert into categories (id, name) values (''x'', ''x'')');
 select pg_temp.denied('update products set name = ''x''');
-select pg_temp.denied('select * from ' || t) from unnest(array['deal_prices', 'affiliate_links', 'admin_users', 'creators', 'sources', 'source_posts', 'source_events', 'automation_logs', 'audit_log']) t;
+select pg_temp.denied('select * from ' || t) from unnest(array['deal_prices', 'affiliate_links', 'admin_users', 'creators', 'sources', 'source_posts', 'source_events', 'automation_logs', 'audit_log', 'amazon_clicks']) t;
 select pg_temp.denied('select claim_source_posts(1)');
 select pg_temp.denied('select ingest_channel_post(1, 1, 1, ''post'', now(), '''', ''{}'', false)');
 reset role;

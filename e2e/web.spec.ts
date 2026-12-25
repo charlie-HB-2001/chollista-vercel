@@ -144,6 +144,18 @@ for (const path of ["/guardados", "/lista#tapo-c200.soundcore-p31i-anker", "/fav
     await expect(main.getByText("los enlaces a Amazon son de afiliado").first()).toBeVisible();
   });
 
+test("al pulsar «Ver en Amazon» solo se avisa del producto y de la página", async ({ page }) => {
+  await page.goto("/chollos?q=tapo");
+  await page.waitForLoadState("networkidle");
+  // El enlace no llega a abrirse: contaría como visita de afiliado.
+  await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault(), true));
+  const sent = page.waitForRequest("**/api/pulsaciones");
+  await page.getByRole("main").locator("a[data-producto]").filter({ visible: true }).first().click();
+  const request = await sent;
+  expect(request.postDataJSON()).toEqual({ slug: "tapo-c200", page: "/chollos" });
+  expect((await request.response())?.status()).toBe(204);
+});
+
 test("una búsqueda sin resultados propone lo que se le parece en el resto de la web", async ({ page }) => {
   await page.goto("/chollos?q=cuchillos");
   await expect(page.getByText("No hemos encontrado chollos")).toBeVisible();

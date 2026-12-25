@@ -67,6 +67,36 @@ export type Database = {
           },
         ];
       };
+      amazon_clicks: {
+        Row: {
+          clicks: number;
+          day: string;
+          page: string;
+          product_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          clicks?: number;
+          day: string;
+          page: string;
+          product_id: string;
+        };
+        Update: {
+          clicks?: number;
+          day?: string;
+          page?: string;
+          product_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "amazon_clicks_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;

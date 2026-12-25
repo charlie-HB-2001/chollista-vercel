@@ -77,7 +77,7 @@ Ningún borrado arrastra otros registros, salvo quitar una cuenta de `auth.users
 
 Editor y propietario solo lo son si han entrado con el segundo factor (`aal2`). Con la contraseña sola tienen los mismos permisos que una persona cualquiera con sesión.
 
-RLS está activo en las 13 tablas. La base de datos aplica estos permisos aunque alguien use la API sin pasar por la web.
+RLS está activo en todas las tablas. La base de datos aplica estos permisos aunque alguien use la API sin pasar por la web.
 
 | | Público | Con sesión, sin permiso | Editor | Propietario |
 |---|---|---|---|---|

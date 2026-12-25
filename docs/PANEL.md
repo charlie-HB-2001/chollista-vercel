@@ -20,6 +20,7 @@ Qué se ve en la web:
 | Productos | `/admin/productos` | Buscar, filtrar, crear, editar, verificar el enlace o marcarlo como no verificado |
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar. Filtra por origen (panel, grupo o canal) y por los más recientes |
 | Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
+| Pulsaciones | `/admin/pulsaciones` | Cuántas veces se ha pulsado «Ver en Amazon», por producto y por página |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
 | Enlaces de afiliado | `/admin/enlaces` | Ver la dirección de cada producto y registrarla |
@@ -27,6 +28,15 @@ Qué se ve en la web:
 | Auditoría | `/admin/auditoria` | Quién ha cambiado qué. También al pie de cada ficha. Solo propietario |
 | Accesos | `/admin/accesos` | Dar o quitar acceso y cambiar el papel. Solo propietario |
 | Configuración | `/admin/configuracion` | Qué está conectado, sin valores de claves. Solo propietario |
+
+### Pulsaciones en «Ver en Amazon»
+
+Cuando alguien pulsa un enlace a Amazon, el navegador avisa a `/api/pulsaciones` del producto y de la página, y la base de datos suma una al total de ese día. No se guarda nada más: ni quién, ni la hora, ni la IP, ni lo que buscaba. La página de privacidad lo explica; si cambia lo que se guarda, hay que cambiarla también.
+
+- **Ponerlo en marcha:** aplicar `supabase/migrations/0010_pulsaciones.sql` **antes** de publicar la web. Usa la conexión del bot (`AUTOMATION_DATABASE_URL`). Sin ella no cuenta nada, y los enlaces funcionan igual.
+- **No son ventas.** Las ventas solo se ven en la cuenta de Afiliados.
+- **Es orientativo.** Cuenta también las pulsaciones propias, y no las de quien abre el enlace con el botón derecho o bloquea estos avisos. Alguien podría inflarlo a propósito.
+- Las copias de prueba de Vercel no cuentan.
 
 ### De las ofertas del día a Favoritos
 
