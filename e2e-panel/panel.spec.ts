@@ -182,11 +182,11 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   await page.waitForLoadState("networkidle");
 
   // Dos productos en un mismo mensaje del grupo: se publican los dos.
-  const several = ["Manta-de-sofa-inventada/dp/B0GRUPO002", "Cojin-de-viaje-inventado/dp/B0GRUPO003"].map((p) => `https://www.amazon.es/${p}`);
+  const several = ["Manta-de-sofa-inventada/dp/B0GRUPO002", "Cafetera-de-viaje-inventada/dp/B0GRUPO003"].map((p) => `https://www.amazon.es/${p}`);
   const both = several.join("\n");
   const twice = { update_id: 530, message: { message_id: 30, chat: group, from: { id: 1, is_bot: false }, date: 1, text: both, entities: several.map((u) => ({ type: "url", offset: both.indexOf(u), length: u.length })) } };
   for (let i = 0; i < 2; i++) expect((await telegram(twice)).status()).toBe(200);
-  for (const [name, asin] of [["Manta de sofa inventada", "b0grupo002"], ["Cojin de viaje inventado", "b0grupo003"]]) {
+  for (const [name, asin] of [["Manta de sofa inventada", "b0grupo002"], ["Cafetera de viaje inventada", "b0grupo003"]]) {
     await page.goto(`/producto/${name.toLowerCase().replaceAll(" ", "-")}-${asin}`);
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
     await page.waitForLoadState("networkidle");
