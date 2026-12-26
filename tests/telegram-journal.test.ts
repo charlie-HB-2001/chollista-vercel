@@ -1,0 +1,48 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Memory } from "@/lib/telegram/alerts";
+import { describeReceived, describeSent, MAX_NOTES, takeNote } from "@/lib/telegram/journal";
+import { askName } from "@/lib/telegram/replies";
+import { parseTelegramUpdate, type GroupMessage, type PrivateMessage } from "@/lib/telegram/update";
+
+const read = (text: string, extra: object = {}, key = "message") => {
+  const command = /^\/\S+/.exec(text)?.[0];
+  const entities = [...[...text.matchAll(/https\S+/g)].map((m) => ({ type: "url", offset: m.index, length: m[0].length })), ...(command ? [{ type: "bot_command", offset: 0, length: command.length }] : [])];
+  return parseTelegramUpdate({ update_id: 1, [key]: { message_id: 7, chat: { id: -5, type: "supergroup" }, from: { id: 1234567, is_bot: false }, text, entities, ...extra } }, 99) as GroupMessage | PrivateMessage;
+};
+const priv = { chat: { id: 1234567, type: "private" } };
+
+describe("anotaciones de lo que hace el bot", () => {
+  it.each([
+    ["https://www.amazon.es/dp/B07XLML2YS", {}, "Ha llegado al grupo: un enlace"],
+    ["https://a.co/1 https://a.co/2", {}, "Ha llegado al grupo: 2 enlaces"],
+    ["/buscar regalo para Marta", {}, "Ha llegado al grupo: la orden /buscar"],
+    ["/marta te quiero", {}, "Ha llegado al grupo: otra orden"],
+    ["hola a todos", {}, null],
+    ["Tetera de cristal", { reply_to_message: { from: { id: 99 }, text: askName("B07XLML2YS") } }, "Ha llegado al grupo: una respuesta a la pregunta del bot"],
+    ["regalo para Marta", priv, "Ha llegado en privado: un texto"],
+  ])("dice qué ha llegado sin copiarlo: %s", (text, extra, expected) => {
+    expect(describeReceived(read(text, extra))).toBe(expected);
+  });
+
+  it("señala los mensajes editados", () => {
+    expect(describeReceived(read("https://a.co/1", {}, "edited_message"))).toBe("Ha llegado al grupo: un enlace (mensaje editado)");
+  });
+
+  it("de la respuesta guarda la primera línea, sin lo que alguien ha buscado", () => {
+    expect(describeSent(-5, "Ya está en Chollista: Tetera de cristal\nhttps://x")).toBe("Contestado en Telegram: Ya está en Chollista: Tetera de cristal");
+    expect(describeSent(5, "No tenemos nada con «regalo» para Marta». Si lo encuentras")).toBe("Contestado en privado: No tenemos nada con «…». Si lo encuentras");
+    expect(describeSent(5, "Lo tenemos en Chollista: Tetera de cristal\nhttps://x")).toBe("Contestado en privado: Lo tenemos en Chollista");
+    expect(describeSent(-5, "a".repeat(900)).length).toBeLessThan(200);
+  });
+
+  it("tiene un máximo diario, y un fallo al anotar no molesta", async () => {
+    const kept = new Map<string, unknown>();
+    const memory: Memory = { get: async (k) => kept.get(k) ?? null, set: async (k, v) => void kept.set(k, v), delete: async (k) => void kept.delete(k) };
+    const write = vi.fn(async () => Promise.reject(new Error("sin conexión")));
+    const now = new Date("2026-12-26T10:00:00Z");
+    for (let i = 0; i < MAX_NOTES + 5; i++) await takeNote("nota", memory, write, now);
+    expect(write).toHaveBeenCalledTimes(MAX_NOTES);
+    await takeNote("nota", memory, write, new Date("2026-12-27T10:00:00Z"));
+    expect(write).toHaveBeenCalledTimes(MAX_NOTES + 1);
+  });
+});

@@ -12,6 +12,8 @@ import { canUndo, MAX_UNDO, undoPatch } from "@/lib/admin/undo";
 import { connectBot, disconnectBot } from "@/lib/telegram/bot";
 import { botCatalog } from "@/lib/telegram/catalog";
 import { sampleDigest } from "@/lib/telegram/digest";
+import { telegramConfig } from "@/lib/telegram/config";
+import { openQueue } from "@/lib/telegram/queue";
 
 type Prev = ActionState | null;
 
@@ -90,12 +92,19 @@ export async function updateSource(_: Prev, form: FormData): Promise<ActionState
 
 // ---------- Bot de Telegram ----------
 
+/** Deja constancia en Automatizaciones. Si no se puede, la acción ha salido bien igualmente. */
+async function noteBot(message: string): Promise<void> {
+  const { databaseUrl } = telegramConfig();
+  if (databaseUrl) await openQueue(databaseUrl).logActivity(message).catch(() => {});
+}
+
 export async function setBotConnection(_: Prev, form: FormData): Promise<ActionState> {
   return run("owner", form, async (_panel, f) => {
     const connect = f.oneOf("intent", ["connect", "disconnect"]) === "connect";
     if (!f.valid) return invalid(f);
     const result = await (connect ? connectBot() : disconnectBot());
     if (!result.ok) return failed(`${result.description}.`);
+    await noteBot(connect ? "Conexión del bot actualizada desde el panel" : "Bot desconectado desde el panel");
     return { ok: true, message: connect ? "Bot conectado. Solo se aceptan mensajes de los canales y grupos autorizados." : "Bot desconectado. No llegará ningún mensaje." };
   });
 }
@@ -113,6 +122,7 @@ export async function setBotAlerts(_: Prev, form: FormData): Promise<ActionState
       if (groups.data.length === 0) return failed("No hay ningún grupo autorizado.");
       const received = await deliver(groups.data.map((g) => g.external_chat_id), TEST_TEXT, delivery);
       if (received === 0) return failed(UNREACHED);
+      await noteBot(`Aviso de prueba enviado en privado a ${received === 1 ? "una persona" : `${received} personas`}`);
       return { ok: true, message: received === 1 ? "Enviado a una persona." : `Enviado a ${received} personas.` };
     }
     const saved = written(await db.from("bot_alerts").upsert({ id: true, enabled: intent === "on" }).select("id"), intent === "on" ? "Avisos activados." : "Avisos desactivados.");
