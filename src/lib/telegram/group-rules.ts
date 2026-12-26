@@ -31,9 +31,15 @@ const CONTACT = /@|(?:\d[\s.-]?){9,}|\b[a-z0-9-]+\.(?:com|es|net|org|io|me|info|
 
 export type NameCheck = { ok: true; name: string } | { ok: false; reason: "invalid" | "topic" };
 
+/** «6"» son 6 pulgadas: las comillas se quitan de los nombres y sin esto la medida quedaría en «6». Las que rodean unas palabras no son medidas. */
+const inches = (text: string) =>
+  text
+    .replace(/(^|[\s(])["“”](?=\S)([^"“”]*)["“”](?=$|[\s,.;:)])/g, "$1$2")
+    .replace(/((?:\d+[/.,])?\d+)\s?(?:["“”″]|''|’’|´´)(?![\p{L}\p{N}])/gu, (_, n: string) => `${n} ${/^1(?:\/\d+)?$/.test(n) ? "pulgada" : "pulgadas"}`);
+
 /** Deja el nombre listo para publicar, o dice por qué no vale. */
 export function checkName(raw: string): NameCheck {
-  const name = raw
+  const name = inches(raw)
     .replace(/[\p{C}\p{Z}\s]+/gu, " ")
     .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{20E3}<>«»"*_`|]/gu, "")
     .replace(/ {2,}/g, " ")
@@ -57,9 +63,9 @@ export function nameInUrl(url: string): string | null {
 }
 
 /** Palabras de conversación o de anuncio: si aparecen, la frase no es el nombre de un producto. */
-const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buen[oa]s|gracias|saludos?|abrazos?|feliz|felices|mirad?|miren|vistazo|esto|esta|este|estos|estas|eso|que|me|os|nos|te|se|yo|tu|mi|mis|lo|nuestr[oa]s?|todos|he|ha|hay|es|son|era|tengo|tiene|teneis|tienes?|uso|usado|encanta|gusta|mola|ideal|genial|perfect[oa]|pasada|locura|compro|comprar|compra|comprado|regalado|regalar|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|recomendable|opinais|opiniones|estrellas|enlace|link|aqui|amazon|precio|calidad precio|minimo|historico|hoy|ayer|ahora|publicidad|publi|disponible|envio|vendido|codigo|tramitar|resenas?|valoracion(?:es)?|ultimas?|bajada|bajon|brutal|increible|ventas|canal|grupo|unete|suscribete|anade|anadir|anadid|producto|articulo|quedamos|quedais|quedar|llamad|llamame|llamadme|llamar|vemos|vienes?|venis)\b/;
+const CHATTY = /\b(?:quiero|quisiera|queria|busco|necesito|alguien|alguno|hola|buen[oa]s|gracias|saludos?|abrazos?|feliz|felices|mirad?|miren|vistazo|esto|esta|este|estos|estas|eso|que|me|os|nos|te|se|yo|tu|mi|mis|lo|nuestr[oa]s?|todos|he|ha|hay|es|son|era|tengo|tiene|teneis|tienes?|uso|usado|encanta|gusta|mola|ideal|genial|perfect[oa]|pasada|locura|compro|comprar|compra|comprado|regalado|regalar|corred?|corre|vuela|vuelan|aprovecha|recomienda|recomendais|recomiendo|recomendable|opinais|opiniones|estrellas|enlace|link|aqui|amazon|precio|calidad precio|minimo|historico|hoy|ayer|ahora|publicidad|publi|disponible|envio|vendido|codigo|tramitar|resenas?|valoracion(?:es)?|ultimas?|bajada|bajon|brutal|increible|ventas|canal|grupo|unete|suscribete|anade|anadir|anadid|producto|articulo|ni idea|perdon|oferton|ofertas?|ofertaza|quedamos|quedais|quedar|llamad|llamame|llamadme|llamar|vemos|vienes?|venis)\b/;
 /** Nombres de productos que contienen alguna de esas palabras. */
-const NOT_CHATTY = /\btp[ -]?link\b|\bamazon (?=basics|echo|fire|kindle|essentials|eero|smart)|\b(?:de|para) amazon$|\bcompra (?=plegable|con ruedas|reutilizable)|\bde la compra\b|\bpara (?:el )?te\b|\bde te\b|\bte (?=verde|negro|rojo|matcha|blanco)|\bmi (?=band|smart|box|tv)|\bmulti ?canal\b/g;
+const NOT_CHATTY = /\bultima generacion\b|\btp[ -]?link\b|\bamazon (?=basics|echo|fire|kindle|essentials|eero|smart)|\b(?:de|para) amazon$|\bcompra (?=plegable|con ruedas|reutilizable)|\bde la compra\b|\bpara (?:el )?te\b|\bde te\b|\bte (?=verde|negro|rojo|matcha|blanco)|\bmi (?=band|smart|box|tv)|\bmulti ?canal\b/g;
 /** «100 %» habla de la composición, no de un descuento. */
 const PRICE = /(?:(?<!\p{L})(?:antes|ahora|por|de|a|solo|desde|pvpr?:?)\s+)*(?:\d+(?:[.,]\d+)*\s*(?:€|euros?\b)|€\s*\d+(?:[.,]\d+)*|-?\s*(?!100\s*%)\b\d+\s*%(?:\s*(?:dto|dcto|descuento)\b\.?)?)/giu;
 
@@ -68,7 +74,9 @@ const LABEL = /^(?:producto|articulo|nombre|titulo|anade|anadir|anadid|enlace)\s
 const GREETING = /^(?:hola|buen[oa]s(?: (?:dias|tardes|noches))?)(?: a todos)?[\s,.!]+/;
 const LEAD = /^(?:(?:yo |me )?(?:quiero|quisiera|queria|busco|necesito|compro|gustaria|interesa|recomiendo)|(?:os|te) (?:paso|dejo|recomiendo|comparto)|mirad?|anade|anadid|anadir|he visto|he encontrado) (?:(?:este|esta|estos|estas|un|una|unos|unas|el|la|los|las) )?/;
 /** Ningún producto empieza así: es un trozo de frase. */
-const MID_SENTENCE = /^(?:para|con|de|por|en|muy|mas|tan|y|o|si|no|ya|al?|pero|porque|como|cuando)\b/;
+const MID_SENTENCE = /^(?:para|con|de|por|en|muy|mas|tan|y|o|si|no|ya|al?|pero|porque|como|cuando)\b(?! frost\b)/;
+/** Reclamo delante del nombre: «CHOLLO Aspirador escoba…». */
+const HYPE = /^(?:(?:super)?(?:chollo|chollazo|oferta|oferton|ofertaza)s?(?: del dia| flash| top)?[^a-z0-9]+)+/;
 const LINKING = new Set(["de", "del", "la", "el", "los", "las", "un", "una", "para", "por", "con", "sin", "en", "y", "o", "a", "al"]);
 
 const ENOUGH = 25;
@@ -95,6 +103,7 @@ function trimLine(line: string): { text: string; loose: boolean } {
     if (found) text = text.slice(found[0].length);
     return found !== null;
   };
+  cut(HYPE);
   cut(LABEL);
   loose = cut(GREETING) || loose;
   loose = cut(LEAD) || loose;
@@ -124,6 +133,14 @@ export function nameInText(text: string): string | null {
   return null;
 }
 
+/** Nombre con el que alguien contesta a la pregunta del bot. «No lo sé» no es un nombre; «Crema para mi bebé», sí. */
+export function checkAnswer(raw: string): NameCheck {
+  const check = checkName(raw);
+  if (!check.ok) return check;
+  const isTalk = MID_SENTENCE.test(normalize(check.name)) || (chatty(check.name) && guessCategory(check.name) === "otros");
+  return isTalk ? { ok: false, reason: "invalid" } : check;
+}
+
 export type NamedProduct = { ok: true; name: string | null } | { ok: false };
 
 /** Nombre de un producto, de la dirección o del mensaje; null si ninguno vale. `ok: false` si es un tema excluido. */
@@ -136,7 +153,7 @@ export function productName(urls: string[], text: string): NamedProduct {
 
 /** Dirección de una ficha con el nombre puesto igual que lo pone Amazon, para que siga el mismo camino que las demás. */
 export function namedPage(asin: string, rawName: string): string {
-  const check = checkName(rawName);
+  const check = checkAnswer(rawName);
   return `https://www.amazon.es/${check.ok ? `${encodeURIComponent(check.name.replace(/[\s/]+/g, "-"))}/` : ""}dp/${asin}`;
 }
 

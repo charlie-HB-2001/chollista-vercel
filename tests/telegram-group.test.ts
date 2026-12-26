@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { products } from "@/data/products";
 import { handleGroupMessage, type GroupDeps } from "@/lib/telegram/group";
-import { checkName, guessCategory, nameInText, nameInUrl } from "@/lib/telegram/group-rules";
+import { checkAnswer, checkName, guessCategory, nameInText, nameInUrl } from "@/lib/telegram/group-rules";
 import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 
 // Mensajes inventados. Nada sale a la red.
@@ -113,6 +113,32 @@ describe("grupo de Telegram", () => {
     expect(checkName("  pistola   de silicona 🔥 ")).toEqual({ ok: true, name: "Pistola de silicona" });
     for (const name of ["Botella", "a b", "¿Me lo compras?", "Botella a 5 euros", "Botella muy barata", "Mira www.x.es ya", "Entra en midominio.com ahora", "Llama al 612 345 678", "Sigue a @alguien ya", "x".repeat(130), "12345 67890", "العربية نص"]) expect(checkName(name), name).toEqual({ ok: false, reason: "invalid" });
     for (const name of ["Vaper desechable sabor menta", "Navaja automática negra", "Menuda PUTA mierda"]) expect(checkName(name), name).toEqual({ ok: false, reason: "topic" });
+  });
+
+  it("conserva las pulgadas y no confunde con ellas unas palabras entre comillas", () => {
+    for (const [raw, name] of [
+      ['Amazon Kindle (última generación), pantalla de 6", 16GB', "Amazon Kindle (última generación), pantalla de 6 pulgadas, 16GB"],
+      ["Monitor Samsung 27” curvo", "Monitor Samsung 27 pulgadas curvo"],
+      ["Portátil HP 15,6'' Full HD", "Portátil HP 15,6 pulgadas Full HD"],
+      ['Televisor LG 43 "', "Televisor LG 43 pulgadas"],
+      ['Llave de vaso 1/2" larga', "Llave de vaso 1/2 pulgada larga"],
+      ['Soporte para TV de 32" a 55"', "Soporte para TV de 32 pulgadas a 55 pulgadas"],
+      ['Taza "Los años 80" de cerámica', "Taza Los años 80 de cerámica"],
+      ['Puzzle “Venecia 1000” para adultos', "Puzzle Venecia 1000 para adultos"],
+    ]) expect(checkName(raw), raw).toEqual({ ok: true, name });
+    expect(nameInText('Amazon Kindle (última generación), pantalla de 6", 16GB\nCon luz integrada')).toBe("Amazon Kindle (última generación)");
+    expect(nameInText('Kindle con pantalla de 6", 16GB')).toBe("Kindle con pantalla de 6 pulgadas");
+  });
+
+  it("no toma por nombre una respuesta que no lo es", () => {
+    for (const text of ["no lo sé", "No sé, una cafetera", "ni idea", "yo que sé", "luego te digo", "Para la cocina", "ya está, gracias"]) expect(checkAnswer(text), text).toMatchObject({ ok: false });
+    for (const text of ["Crema para mi bebé", "Frigorífico No Frost", "No Frost Combi Bosch", "Tetera de cristal", "Té verde matcha", "Xiaomi Mi Band 9"]) expect(checkAnswer(text), text).toMatchObject({ ok: true });
+  });
+
+  it("quita el reclamo que va delante del nombre, y solo un reclamo no es un nombre", () => {
+    expect(nameInText("🔥 CHOLLO 🔥 Aspirador escoba sin cable por 59€")).toBe("Aspirador escoba sin cable");
+    expect(nameInText("OFERTA DEL DÍA: Freidora de aire Cosori")).toBe("Freidora de aire Cosori");
+    for (const text of ["Ofertón del día", "Oferta flash de hoy", "CHOLLO"]) expect(nameInText(text), text).toBeNull();
   });
 
   it("saca el nombre del mensaje solo si parece el de un producto", async () => {
