@@ -28,6 +28,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // Las calculadoras tenían una sola página; ahora cada una tiene la suya.
+  redirects: async () => [{ source: "/calculadoras", destination: "/herramientas", permanent: true }],
   cacheComponents: true,
   partialPrefetching: true,
   experimental: { globalNotFound: true },

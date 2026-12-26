@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { groupOf, type GroupId } from "@/data/category-groups";
 import type { Guide } from "@/data/guides";
+import type { Tool } from "@/data/tools";
 import type { PublicProduct } from "./types";
 
 /** Imagen que enseñan WhatsApp, Telegram o X al compartir un enlace. No admite clases de Tailwind. */
@@ -64,5 +65,7 @@ export const listImage = () => card({ group: null, label: "Lista compartida", ti
 const gift = `data:image/svg+xml;base64,${Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="230" height="230" viewBox="0 0 24 24" fill="none" stroke="${tones.acento.text}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>`,
 ).toString("base64")}`;
+
+export const toolImage = (tool: Tool) => card({ group: null, label: "Herramienta gratis", title: tool.title, ...(tool.slug === "amigo-invisible" && { picture: gift }) });
 
 export const giftImage = () => card({ group: null, label: "Selección de regalos", title: "Ideas para Reyes", text: "Para niños, familia, cocina, móvil y cuidado personal", picture: gift });

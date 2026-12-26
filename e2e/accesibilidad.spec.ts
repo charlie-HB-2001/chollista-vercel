@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const paths = ["/", "/chollos", "/chollos?q=zzzz", "/favoritos", "/guardados", "/lista#tapo-c200.anker-zolo-20000", "/categoria/cocina", "/categoria/tecnologia", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/guias/recortadora-cuchilla-o-cabezales", "/ideas-para-reyes", "/calculadoras", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad", "/no-existe", "/admin/entrar"];
+const paths = ["/", "/chollos", "/chollos?q=zzzz", "/favoritos", "/guardados", "/lista#tapo-c200.anker-zolo-20000", "/categoria/cocina", "/categoria/tecnologia", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/guias/recortadora-cuchilla-o-cabezales", "/ideas-para-reyes", "/herramientas", "/herramientas/consumo-electrico", "/herramientas/potencia-por-metro-cuadrado", "/herramientas/amigo-invisible", "/herramientas/amigo-invisible/papelito", "/herramientas/precio-por-unidad", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad", "/no-existe", "/admin/entrar"];
 
 for (const path of paths)
   test(`${path} cumple las normas WCAG 2.2 AA que se pueden comprobar solas`, async ({ page }) => {

@@ -316,31 +316,109 @@ test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
   await expect(page).toHaveURL(/\/producto\//);
 });
 
-for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes", "/calculadoras"])
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes", "/herramientas", "/herramientas/consumo-electrico", "/herramientas/potencia-por-metro-cuadrado", "/herramientas/amigo-invisible", "/herramientas/precio-por-unidad"])
   test(`${path} no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
-test("las calculadoras hacen la cuenta con coma decimal y no envían nada", async ({ page }) => {
-  await page.goto("/calculadoras");
-  await page.waitForLoadState("networkidle");
+/** Lo que se envía al servidor desde que se llama. */
+const watchSent = (page: Page) => {
   const sent: string[] = [];
   page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
-  const packs = page.getByRole("region", { name: "¿Qué envase sale mejor?" });
-  for (const [name, price, units] of [["Envase A", "20", "100"], ["Envase B", "9,00", "30"]]) {
-    await packs.getByRole("group", { name }).getByLabel("Precio").fill(price);
-    await packs.getByRole("group", { name }).getByLabel("Cantidad").fill(units);
+  return sent;
+};
+
+test("la dirección antigua de las calculadoras lleva a Herramientas, con un botón para cada una", async ({ page }) => {
+  await page.goto("/calculadoras");
+  await expect(page).toHaveURL("/herramientas");
+  for (const [name, title] of [["Consumo eléctrico", /consumo eléctrico/], ["Potencia por m²", /potencia por metro/], ["Amigo invisible", /amigo invisible/], ["Precio por unidad", /precio por unidad/]] as const) {
+    await page.goto("/herramientas");
+    await page.getByRole("main").getByRole("link", { name, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   }
-  await expect(packs.getByRole("status")).toContainText("Sale mejor el envase A.");
-  await expect(packs.getByRole("status")).toContainText("Envase B: 0,30 € por unidad, un 50 % más");
-  const power = page.getByRole("region", { name: "¿Cuánto gasta un aparato?" });
-  await power.getByLabel("Potencia").fill("1.500");
-  await power.getByLabel("Horas al día").fill("4");
-  await expect(power.getByRole("status")).toContainText("180 kWh al mes");
-  await power.getByLabel("Tu precio").fill("0,15");
-  await expect(power.getByRole("status")).toContainText("180 kWh al mes: 27,00 €");
+});
+
+test("la calculadora de consumo hace la cuenta con coma decimal y no envía nada", async ({ page }) => {
+  await page.goto("/herramientas/consumo-electrico");
+  await page.waitForLoadState("networkidle");
+  const sent = watchSent(page);
+  const tool = page.getByRole("region", { name: "Consumo eléctrico", exact: true });
+  const result = tool.getByRole("status");
+  await expect(result).toContainText("27,00 €");
+  await tool.getByLabel("Potencia").fill("2.000");
+  await tool.getByLabel("Precio de la luz").fill("0,20");
+  await expect(result).toContainText("48,00 €");
+  await expect(result).toContainText("240 kWh");
+  await tool.getByText("Lavadora", { exact: true }).first().click();
+  await tool.getByLabel("Consumo", { exact: false }).last().fill("50");
+  await expect(result).toContainText("Cada lavado: 0,10 €");
+  await tool.getByText("Calefactor", { exact: true }).first().click();
+  await expect(result).toContainText("48,00 €");
   expect(sent).toEqual([]);
+});
+
+test("la calculadora de potencia sirve para calor y para frío", async ({ page }) => {
+  await page.goto("/herramientas/potencia-por-metro-cuadrado");
+  await page.waitForLoadState("networkidle");
+  const tool = page.getByRole("region", { name: "Potencia por m²" });
+  await expect(tool.getByRole("status")).toContainText("1.500 W");
+  await tool.getByText("Enfriar").click();
+  await tool.getByLabel("Superficie").fill("20");
+  await expect(tool.getByRole("status")).toContainText("1.950");
+  await tool.getByText("Mucho, sur").click();
+  await expect(tool.getByRole("status")).toContainText("2.250");
+});
+
+test("la calculadora de envases dice cuál sale mejor", async ({ page }) => {
+  await page.goto("/herramientas/precio-por-unidad");
+  await page.waitForLoadState("networkidle");
+  const tool = page.getByRole("region", { name: "Precio por unidad" });
+  await expect(tool.getByRole("status")).toContainText("Sale mejor el envase A");
+  await expect(tool.getByRole("status")).toContainText("Envase B: 0,30 € por lavado, un 50 % más");
+  await tool.getByText("Peso", { exact: true }).click();
+  await tool.getByRole("group", { name: "Envase B" }).getByLabel("Gramos").fill("500");
+  await expect(tool.getByRole("status")).toContainText("18,00 € por kilo");
+});
+
+test("el amigo invisible reparte los nombres, no los envía y sobrevive a una recarga", async ({ page, context }) => {
+  await page.goto("/herramientas/amigo-invisible");
+  await page.waitForLoadState("networkidle");
+  const sent = watchSent(page);
+  await page.getByLabel(/Quién participa/).fill("Ana\nLuis");
+  await page.getByRole("button", { name: "Sortear" }).click();
+  await expect(page.getByText("Hacen falta al menos 3 nombres.")).toBeVisible();
+  await page.getByLabel(/Quién participa/).fill("Ana\nLuis\nMarta Núñez\nPablo");
+  await page.getByLabel(/Presupuesto/).fill("Hasta 20 €");
+  await page.getByLabel("Una persona").selectOption("Ana");
+  await page.getByLabel("La otra persona").selectOption("Luis");
+  await page.getByRole("button", { name: "Añadir" }).click();
+  await page.getByRole("button", { name: "Sortear" }).click();
+  await expect(page.getByText("Sorteo hecho")).toBeInViewport();
+  await page.reload();
+  const links = page.getByRole("link", { name: /por WhatsApp/ });
+  await expect(links).toHaveCount(4);
+
+  const receivers: string[] = [];
+  for (const href of await links.evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))) {
+    const url = new URL(href).searchParams.get("text")!.match(/https?:\S+$/)![0];
+    expect(url).not.toMatch(/Ana|Luis|Marta|Pablo/);
+    const slip = await context.newPage();
+    await slip.goto(new URL(url).pathname + new URL(url).hash);
+    const giver = (await slip.getByText(/^Hola, /).innerText()).replace("Hola, ", "");
+    await slip.getByRole("button", { name: "Ver a quién regalo" }).click();
+    await expect(slip.getByText("Presupuesto: Hasta 20 €")).toBeVisible();
+    const receiver = await slip.locator("p.text-title").innerText();
+    expect(receiver).not.toBe(giver);
+    expect([giver, receiver].sort().join()).not.toBe("Ana,Luis");
+    receivers.push(receiver);
+    await slip.close();
+  }
+  expect(receivers.sort()).toEqual(["Ana", "Luis", "Marta Núñez", "Pablo"]);
+  expect(sent).toEqual([]);
+  await page.getByRole("button", { name: "Hacer otro sorteo" }).click();
+  await page.getByRole("button", { name: "Sí, empezar otro" }).click();
+  await expect(page.getByRole("button", { name: "Sortear" })).toBeVisible();
 });
 
 test("sin sesión, el panel solo enseña la entrada y no se indexa", async ({ page }) => {

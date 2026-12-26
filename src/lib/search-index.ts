@@ -1,6 +1,7 @@
 import { groupById, groupOf } from "@/data/category-groups";
 import { guides, type Guide } from "@/data/guides";
 import { REYES_PATH, REYES_TITLE } from "@/data/reyes";
+import { toolPath, tools } from "@/data/tools";
 import { buildSearchText } from "./deal-filters";
 import { getDeals, getFavorites, type DealEntry, type FavoriteEntry } from "./repository";
 
@@ -38,8 +39,6 @@ const guideSearchText = (g: Guide) => buildSearchText([g.title, g.metaTitle, g.d
 
 /** Con qué palabras se buscan regalos. Sin nombres de categorías: quien escribe «cocina» no busca regalos. */
 const reyesSearchText = buildSearchText([REYES_TITLE, "regalo regalos regalar Reyes Magos Navidad Papá Noel amigo invisible", "niño niña niños niñas hijo hija familia madre padre abuelo abuela pareja amigo amiga"]);
-
-const calculatorsSearchText = buildSearchText(["Calculadoras calculadora calcular", "precio por unidad comparar envases packs lavados dosis", "consumo eléctrico electricidad luz kWh vatios cuánto gasta"]);
 
 /** Índice ligero para el buscador global de la barra superior. */
 export async function getSearchIndex(): Promise<SearchItem[]> {
@@ -98,20 +97,20 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
       searchText: reyesSearchText,
       path: REYES_PATH,
     },
-    {
-      id: "calculadoras",
+    ...tools.map((t) => ({
+      id: `herramienta-${t.slug}`,
       productId: "",
-      slug: "calculadoras",
+      slug: t.slug,
       kind: "guide" as const,
-      title: "Calculadoras: precio por unidad y consumo eléctrico",
+      title: t.title,
       brand: null,
-      category: "Para cualquier compra",
+      category: "Herramienta",
       categoryId: "otros",
       price: null,
       priceChecked: false,
-      searchText: calculatorsSearchText,
-      path: "/calculadoras",
-    },
+      searchText: buildSearchText([t.title, t.keywords]),
+      path: toolPath(t),
+    })),
   ];
 }
 

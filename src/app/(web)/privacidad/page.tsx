@@ -82,6 +82,12 @@ export default function PrivacidadPage() {
             Si eliges WhatsApp o Telegram para enviarla, esa aplicación recibe el enlace.
           </p>
           <p>
+            Lo que escribes en las <Link href="/herramientas">herramientas</Link> no sale de tu navegador. En el sorteo de amigo invisible, los
+            nombres y el resultado se quedan en esa pestaña hasta que la cierras o empiezas otro sorteo. El enlace de cada persona lleva su nombre,
+            el de quien le ha tocado, el presupuesto y la fecha en una parte que el navegador no nos envía. Los puede ver quien tenga el
+            enlace, y también WhatsApp o la aplicación con la que lo mandes.
+          </p>
+          <p>
             La zona de administración, reservada al equipo de Chollista, usa cookies técnicas para mantener la sesión iniciada.
             Solo se crean al entrar en ella y no se envían en el resto de la web.
           </p>
