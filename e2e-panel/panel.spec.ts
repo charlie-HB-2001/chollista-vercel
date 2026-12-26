@@ -839,7 +839,7 @@ test("las pulsaciones en «Ver en Amazon» se suman por producto y por página",
     await page.goto("/admin/pulsaciones");
     await expect(page.getByRole("list", { name: "Pulsaciones por producto" }).getByRole("listitem")).toHaveText(/Tapo C200.*2 pulsaciones/, { timeout: 1000 });
   }).toPass({ timeout: 15_000 });
-  await expect(page.getByRole("list", { name: "Pulsaciones por página" }).getByRole("listitem")).toHaveText(/Fichas de producto.*2 pulsaciones/);
+  await expect(page.getByRole("list", { name: "Pulsaciones por página" }).getByRole("listitem")).toHaveText(/Ficha del propio producto.*2 pulsaciones/);
 });
 
 test("una palabra muy larga no ensancha la página en el móvil", async () => {
