@@ -75,7 +75,9 @@ const needsStacking = (head: string[], rows: string[][]) => head.length > 2 && r
  */
 function GuideTable({ caption, head, rows }: { caption: string; head: string[]; rows: string[][] }) {
   const stack = needsStacking(head, rows);
-  const cellPadding = stack ? "px-3.5 py-2.5 max-sm:block max-sm:p-0" : "px-3 py-2.5 sm:px-3.5";
+  // Con cuatro columnas el sitio va justo a 360 px.
+  const narrow = `${head.length > 3 ? "px-2" : "px-3"} sm:px-3.5`;
+  const cellPadding = stack ? "px-3.5 py-2.5 max-sm:block max-sm:p-0" : `${narrow} py-2.5`;
   return (
     // Si aun así no cabe (con la letra muy grande), se desplaza dentro de su marco: tabIndex permite moverla con el teclado.
     <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-field border border-line">
@@ -86,7 +88,7 @@ function GuideTable({ caption, head, rows }: { caption: string; head: string[]; 
             {head.map((h, i) =>
               // La esquina de una comparativa no tiene título.
               h ? (
-                <th key={i} role="columnheader" scope="col" className={`py-2.5 font-semibold ${stack ? "px-3.5" : "px-3 sm:px-3.5"}`}>
+                <th key={i} role="columnheader" scope="col" className={`py-2.5 font-semibold ${stack ? "px-3.5" : narrow}`}>
                   <Units>{h}</Units>
                 </th>
               ) : (

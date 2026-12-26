@@ -305,6 +305,8 @@ test("las tablas de las guías caben en un móvil estrecho sin deslizarlas", asy
   // Una de cada clase: frases, cuatro columnas de datos cortos y dos columnas.
   for (const slug of ["irrigador-dental", "cuantos-vatios-cargador-usb-c", "camara-vigilancia-casa-normas"]) {
     await page.goto(`/guias/${slug}`);
+    // Safari da error si se cambia de página mientras termina de cargar.
+    await page.waitForLoadState("networkidle");
     const table = page.getByRole("main").getByRole("table").first();
     await expect(table).toBeVisible();
     expect(await table.evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth), slug).toBe(0);
