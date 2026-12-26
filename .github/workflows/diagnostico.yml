@@ -15,8 +15,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps firefox
       - run: npm run build
-      - run: DEBUG=pw:api npx playwright test --project=firefox -g "el amigo invisible reparte" --repeat-each=12 2>&1 | tee salida.txt | grep -vE "pw:api" ; exit ${PIPESTATUS[0]}
-      - if: always()
-        run: |
-          grep -n "pw:api" salida.txt | tail -400
-          find test-results -name error-context.md | head -3 | xargs -r cat
+      - run: npx playwright test e2e/diag.spec.ts --project=firefox --repeat-each=3
