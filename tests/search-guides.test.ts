@@ -35,3 +35,8 @@ it("«Ideas para Reyes» no se cuela en otras búsquedas", () => {
     expect(find(query), query).not.toContain("ideas-para-reyes");
   }
 });
+
+it("las calculadoras salen al buscarlas, y no al buscar un producto", () => {
+  for (const query of ["calculadora", "precio por unidad", "consumo eléctrico", "kwh"]) expect(find(query), query).toContain("calculadoras");
+  for (const query of ["calefactor", "detergente", "batería", "crema"]) expect(find(query), query).not.toContain("calculadoras");
+});

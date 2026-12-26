@@ -45,7 +45,7 @@ describe("guías", () => {
   });
 
   it("los enlaces entre guías llevan a páginas que existen", () => {
-    const known = new Set(["/chollos", "/favoritos", "/transparencia", ...categoryGroups.map((g) => `/categoria/${g.id}`), ...guides.map(guidePath)]);
+    const known = new Set(["/calculadoras#precio-por-unidad", "/calculadoras#consumo", "/chollos", "/favoritos", "/transparencia", ...categoryGroups.map((g) => `/categoria/${g.id}`), ...guides.map(guidePath)]);
     for (const g of guides) for (const [, href] of bodyOf(g).join("\n").matchAll(/\]\(([^)]+)\)/g)) expect(known, `${g.slug}: ${href}`).toContain(href);
   });
 
