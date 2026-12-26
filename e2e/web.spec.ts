@@ -381,7 +381,7 @@ test("la calculadora de envases dice cuál sale mejor", async ({ page }) => {
   await expect(tool.getByRole("status")).toContainText("18,00 € por kilo");
 });
 
-test("el amigo invisible reparte los nombres, no los envía y sobrevive a una recarga", async ({ page, context }) => {
+test("el amigo invisible reparte los nombres, no los envía y sobrevive a una recarga", async ({ page, browser }) => {
   await page.goto("/herramientas/amigo-invisible");
   await page.waitForLoadState("networkidle");
   const sent = watchSent(page);
@@ -403,7 +403,10 @@ test("el amigo invisible reparte los nombres, no los envía y sobrevive a una re
   for (const href of await links.evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))) {
     const url = new URL(href).searchParams.get("text")!.match(/https?:\S+$/)![0];
     expect(url).not.toMatch(/Ana|Luis|Marta|Pablo/);
-    const slip = await context.newPage();
+    // Cada persona lo abre en su móvil. Además, con varias pestañas en una misma sesión de Firefox,
+    // Playwright a veces se queda esperando una carga que ya ha terminado.
+    const device = await browser.newContext();
+    const slip = await device.newPage();
     await slip.goto(new URL(url).pathname + new URL(url).hash);
     const giver = (await slip.getByText(/^Hola, /).innerText()).replace("Hola, ", "");
     await slip.getByRole("button", { name: "Ver a quién regalo" }).click();
@@ -412,7 +415,7 @@ test("el amigo invisible reparte los nombres, no los envía y sobrevive a una re
     expect(receiver).not.toBe(giver);
     expect([giver, receiver].sort().join()).not.toBe("Ana,Luis");
     receivers.push(receiver);
-    await slip.close();
+    await device.close();
   }
   expect(receivers.sort()).toEqual(["Ana", "Luis", "Marta Núñez", "Pablo"]);
   expect(sent).toEqual([]);
