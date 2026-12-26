@@ -2,14 +2,14 @@ import Link from "next/link";
 import { associateTag } from "@/lib/amazon";
 import { FEED_PATH } from "@/lib/feed";
 import { TELEGRAM_GROUP } from "@/lib/site";
-import { calculatorsNav, guidesNav, infoNav } from "./nav-config";
+import { guidesNav, infoNav, toolsNav } from "./nav-config";
 
 export function SiteFooter() {
   return (
     <footer className="bg-panel px-4 pb-28 md:bg-transparent md:px-7 md:pb-8 xl:px-8">
       <div className="border-t border-line pt-5 md:border-0 text-caption text-muted">
         <nav aria-label="Información" className="flex flex-wrap gap-x-5 text-label font-medium text-ink-soft">
-          {[guidesNav, calculatorsNav, ...infoNav].map((n) => (
+          {[guidesNav, toolsNav, ...infoNav].map((n) => (
             <Link key={n.href} href={n.href} className="inline-flex min-h-11 items-center hover:text-accent-strong hover:underline md:min-h-9">
               {n.label}
             </Link>

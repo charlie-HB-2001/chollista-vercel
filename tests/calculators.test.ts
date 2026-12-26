@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparePacks, consumption, parseNumber } from "@/lib/calculators";
+import { comparePacks, consumption, coolingPower, heatingPower, parseNumber, usage } from "@/lib/calculators";
 
 describe("calculadoras", () => {
   it("lee los números como se escriben en España", () => {
@@ -21,5 +21,28 @@ describe("calculadoras", () => {
     expect(consumption("1.500", "4")?.month).toBe(180);
     expect(consumption("1500", "25")).toBeNull();
     expect(consumption("", "4")).toBeNull();
+  });
+
+  it("pasa de gramos a kilos", () => {
+    expect(comparePacks([{ name: "A", price: "3", units: "750" }], 1000)[0].perUnit).toBe(4);
+  });
+
+  it("usa la etiqueta energética de lavadoras y neveras", () => {
+    expect(usage({ kind: "cycles", per100: "70", perWeek: "7" })?.month).toBeCloseTo(21);
+    expect(usage({ kind: "year", perYear: "365" })).toEqual({ month: 30, year: 365 });
+    expect(usage({ kind: "cycles", per100: "", perWeek: "7" })).toBeNull();
+  });
+
+  it("da la potencia del ejemplo de la OCU y aplica sus correcciones", () => {
+    expect(coolingPower("40", "2,5", "normal", 2, false)?.watts).toBe(4500);
+    expect(coolingPower("40", "2,5", "sombra", 2, false)?.watts).toBe(4050);
+    // 4.500 W + 2 personas de más × 600 BTU + 4.000 BTU de la cocina
+    expect(coolingPower("40", "2,5", "normal", 4, true)?.watts).toBe(6000);
+    expect(coolingPower("", "2,5", "normal", 2, false)).toBeNull();
+  });
+
+  it("da la calefacción de los ejemplos de Repsol", () => {
+    expect(heatingPower("25", "2,5", "medio")).toEqual([2500, 2500]);
+    expect(heatingPower("15", "3", "bueno")).toEqual([1100, 1450]);
   });
 });

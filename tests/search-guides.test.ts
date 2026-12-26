@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { guides } from "@/data/guides";
+import { tools } from "@/data/tools";
 import { createSearch } from "@/lib/search";
 import { getSearchIndex } from "@/lib/search-index";
 import { readingPath } from "@/lib/site";
@@ -15,7 +16,7 @@ it("el índice del buscador trae todas las guías", () => {
 });
 
 it("una guía sale por lo que se pregunta, no por cualquier palabra", () => {
-  expect(find("calefactor")).toEqual(["cuanto-consume-un-calefactor"]);
+  expect(find("calefactor")).toEqual(["cuanto-consume-un-calefactor", "potencia-por-metro-cuadrado"]);
   expect(find("lavavajillas")).toContain("pastillas-lavavajillas-o-gel");
   expect(find("toallitas")).toEqual(["toallitas-inodoro"]);
   expect(find("mandolina")).toEqual([]);
@@ -36,7 +37,9 @@ it("«Ideas para Reyes» no se cuela en otras búsquedas", () => {
   }
 });
 
-it("las calculadoras salen al buscarlas, y no al buscar un producto", () => {
-  for (const query of ["calculadora", "precio por unidad", "consumo eléctrico", "kwh"]) expect(find(query), query).toContain("calculadoras");
-  for (const query of ["calefactor", "detergente", "batería", "crema"]) expect(find(query), query).not.toContain("calculadoras");
+it("cada herramienta sale por lo que hace, y no al buscar un producto", () => {
+  const expected = { "consumo eléctrico": "consumo-electrico", kwh: "consumo-electrico", "frigorías": "potencia-por-metro-cuadrado", "amigo invisible": "amigo-invisible", sorteo: "amigo-invisible", "precio por unidad": "precio-por-unidad" };
+  for (const [query, slug] of Object.entries(expected)) expect(find(query), query).toContain(slug);
+  expect(find("calculadora")).toEqual(["consumo-electrico", "potencia-por-metro-cuadrado", "precio-por-unidad"]);
+  for (const query of ["detergente", "batería", "crema"]) for (const { slug } of tools) expect(find(query), query).not.toContain(slug);
 });

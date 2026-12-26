@@ -10,10 +10,12 @@ import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionCard } from "@/components/section-card";
+import { ToolList } from "@/components/tool-list";
 import { UnverifiedNote } from "@/components/unverified-note";
 import { categoryGroups } from "@/data/category-groups";
 import { guides } from "@/data/guides";
 import { isReyesSeason, REYES_PATH, REYES_TITLE } from "@/data/reyes";
+import { tools, TOOLS_PATH } from "@/data/tools";
 import { associateTag } from "@/lib/amazon";
 import { countByGroup } from "@/lib/category-counts";
 import { dealListing, favoriteListing } from "@/lib/listing";
@@ -83,6 +85,11 @@ export default async function HomePage() {
           <ProductGrid items={homeFavorites.map(favoriteListing)} layout="home" />
         </section>
       )}
+
+      <section className="mb-9">
+        <SectionTitle title="Herramientas" href={TOOLS_PATH} linkLabel="Ver todas" />
+        <ToolList tools={tools} titleAs="h3" />
+      </section>
 
       <section className="mb-9">
         <SectionTitle title="Guías de compra" href="/guias" linkLabel={`Ver las ${guides.length} guías`} />

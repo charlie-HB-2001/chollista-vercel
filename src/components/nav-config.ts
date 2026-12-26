@@ -9,7 +9,7 @@ export const mainNav = [
 
 /** En el menú lateral y en el pie. La barra inferior del móvil no tiene sitio para más. */
 export const guidesNav = { href: "/guias", label: "Guías de compra" } as const;
-export const calculatorsNav = { href: "/calculadoras", label: "Calculadoras" } as const;
+export const toolsNav = { href: "/herramientas", label: "Herramientas" } as const;
 
 export const infoNav = [
   { href: "/sobre-nosotros", label: "Sobre nosotros" },

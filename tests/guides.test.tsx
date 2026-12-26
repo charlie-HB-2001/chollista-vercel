@@ -4,6 +4,7 @@ import { GuideBlocks, GuideText } from "@/components/guide-blocks";
 import { categoryGroups, groupOf } from "@/data/category-groups";
 import { guideBySlug, guidePath, guides, guideSections, guidesOfGroup, relatedGuides, type GuideBlock } from "@/data/guides";
 import { products } from "@/data/products";
+import { toolPath, tools } from "@/data/tools";
 
 const textOf = (b: GuideBlock): string[] => ("p" in b ? [b.p] : "note" in b ? [b.note] : "list" in b ? b.list : "steps" in b ? b.steps : [b.table.caption, ...b.table.head, ...b.table.rows.flat()]);
 const bodyOf = (g: (typeof guides)[number]) => [g.title, g.metaTitle, g.description, g.answer, ...g.sections.flatMap((s) => [s.title, ...s.blocks.flatMap(textOf)]), ...g.products.map((p) => p.why)];
@@ -45,7 +46,7 @@ describe("guías", () => {
   });
 
   it("los enlaces entre guías llevan a páginas que existen", () => {
-    const known = new Set(["/calculadoras#precio-por-unidad", "/calculadoras#consumo", "/chollos", "/favoritos", "/transparencia", ...categoryGroups.map((g) => `/categoria/${g.id}`), ...guides.map(guidePath)]);
+    const known = new Set([...tools.map(toolPath), "/chollos", "/favoritos", "/transparencia", ...categoryGroups.map((g) => `/categoria/${g.id}`), ...guides.map(guidePath)]);
     for (const g of guides) for (const [, href] of bodyOf(g).join("\n").matchAll(/\]\(([^)]+)\)/g)) expect(known, `${g.slug}: ${href}`).toContain(href);
   });
 

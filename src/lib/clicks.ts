@@ -1,8 +1,10 @@
 import { categoryGroups } from "@/data/category-groups";
 import { guideBySlug } from "@/data/guides";
 import { REYES_PATH, REYES_TITLE } from "@/data/reyes";
+import { toolBySlug } from "@/data/tools";
+import { SLIP_PATH } from "@/lib/secret-santa";
 
-const fixed: Record<string, string> = { "/": "Inicio", "/chollos": "Chollos", "/favoritos": "Favoritos", "/guardados": "Guardados", "/lista": "Listas compartidas", "/producto": "Ficha del propio producto", "/producto/otros": "Ficha de otro producto", [REYES_PATH]: REYES_TITLE };
+const fixed: Record<string, string> = { "/": "Inicio", "/chollos": "Chollos", "/favoritos": "Favoritos", "/guardados": "Guardados", "/lista": "Listas compartidas", "/producto": "Ficha del propio producto", "/producto/otros": "Ficha de otro producto", [REYES_PATH]: REYES_TITLE, [SLIP_PATH]: "Papelito del amigo invisible" };
 
 /** Página que se anota. Solo las de la web: nada de lo que alguien pueda haber escrito en la dirección. */
 export function clickPage(pathname: string, slug: string): string | null {
@@ -17,6 +19,7 @@ export function pageLabel(page: string): string | null {
   if (!id || rest.length) return null;
   if (section === "categoria") return categoryGroups.find((g) => g.id === id)?.name ?? null;
   if (section === "guias") return guideBySlug(id)?.title ?? null;
+  if (section === "herramientas") return toolBySlug(id)?.title ?? null;
   return null;
 }
 
