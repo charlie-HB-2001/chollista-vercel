@@ -131,7 +131,7 @@ describe("mensajes de un grupo", () => {
     const direct = await send({ update_id: 9, message: { ...order, chat: { id: 5, type: "private" }, text: "manta" } }, { queue: fakeQueue({ groupIsActive: async () => { throw new Error("sin conexión"); } }) });
     expect(direct.status).toBe(200);
     expect(direct.reply).toHaveBeenCalledOnce();
-    const fix = { ...order, text: "/quitar", reply_to_message: { from: { id: 99, is_bot: true }, text: "Ya está en Chollista: Botella\nhttps://ejemplo.test/producto/botella-b07xlml2ys" } };
+    const fix = { ...order, text: "/quitar", reply_to_message: { from: { id: 99, is_bot: true }, text: "Añadido a Chollista: Botella\nhttps://ejemplo.test/producto/botella-b07xlml2ys" } };
     const removed = await send({ update_id: 9, message: fix });
     expect(removed.queue.correctGroupProduct).toHaveBeenCalledWith(-500, { slug: "botella-b07xlml2ys", name: null, categoryId: null, retire: true });
     expect(removed.onPublished).toHaveBeenCalledOnce();
@@ -212,7 +212,7 @@ describe("análisis de los mensajes", () => {
       expect(names(queue)).toEqual([["B0CANAL001", "Freidora de aire Cecotec"], ["B0CANAL002", "Báscula de cocina digital"]]);
       expect(onPublished).toHaveBeenCalledBefore(reply);
       expect(reply).toHaveBeenCalledOnce();
-      expect(reply).toHaveBeenCalledWith({ chatId: -100123, messageId: 7 }, expect.stringMatching(/^Ya en Chollista:[^]*Freidora[^]*Báscula[^]*afiliado/), { noPreview: true });
+      expect(reply).toHaveBeenCalledWith({ chatId: -100123, messageId: 7 }, expect.stringMatching(/^Añadidos a Chollista:[^]*Freidora[^]*Báscula[^]*afiliado/), { noPreview: true });
       expect(queue.sendToReview).not.toHaveBeenCalled();
       expect(queue.publishChannelProduct).not.toHaveBeenCalled();
     });

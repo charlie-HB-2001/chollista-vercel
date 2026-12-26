@@ -193,7 +193,7 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   const post = `Tetera inventada de cristal\n${listed[0]}\nTostadora inventada de acero\n${listed[1]}`;
   expect((await telegram({ update_id: 540, channel_post: { message_id: 40, chat: channel, date: Math.floor(Date.now() / 1000), text: post, entities: listed.map((u) => ({ type: "url", offset: post.indexOf(u), length: u.length })) } })).status()).toBe(200);
   // Las fichas se abren cuando el bot las enseña, como haría quien lee el canal.
-  await expect.poll(() => sentTo(channel.id).at(-1)).toMatch(/^Ya en Chollista:\n• Tetera inventada de cristal\n[\s\S]*• Tostadora inventada de acero\n/);
+  await expect.poll(() => sentTo(channel.id).at(-1)).toMatch(/^Añadidos a Chollista:\n• Tetera inventada de cristal\n[\s\S]*• Tostadora inventada de acero\n/);
   for (const [name, slug] of [["Tetera inventada de cristal", "tetera-inventada-de-cristal-b0canal002"], ["Tostadora inventada de acero", "tostadora-inventada-de-acero-b0canal003"]]) {
     await page.goto(`/producto/${slug}`);
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -211,7 +211,7 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
     await page.waitForLoadState("networkidle");
   }
 
-  expect(sentTo(group.id).at(-1)).toMatch(/Ya en Chollista:\n• Manta de sofa inventada\n[\s\S]*• Cafetera de viaje inventada\n/);
+  expect(sentTo(group.id).at(-1)).toMatch(/Añadidos a Chollista:\n• Manta de sofa inventada\n[\s\S]*• Cafetera de viaje inventada\n/);
 
   // Las consultas leen lo mismo que la web, también lo que se acaba de añadir. En privado no hace falta autorizar nada.
   const say = async (id: number, chat: object, text: string) => expect((await telegram({ update_id: 540 + id, message: { message_id: 40 + id, chat, from: { id: 1, is_bot: false }, date: 1, text } })).status()).toBe(200);
@@ -232,7 +232,7 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   const last = () => sentTo(group.id).at(-1)!;
   const order = async (id: number, from: number, text: string, answered: string) =>
     expect((await telegram({ update_id: 560 + id, message: { message_id: 60 + id, chat: group, from: { id: from, is_bot: false }, date: 1, text, reply_to_message: { from: { id: 123456789, is_bot: true }, text: answered } } })).status()).toBe(200);
-  const list = sentTo(group.id).find((t) => t.startsWith("Ya en Chollista:"))!;
+  const list = sentTo(group.id).find((t) => t.startsWith("Añadidos a Chollista:"))!;
   await order(1, 2, "/quitar 1", list);
   expect(last()).toContain("Solo quien administra el grupo");
   await order(2, 1, "/nombre 1 Mantita polar inventada", list);

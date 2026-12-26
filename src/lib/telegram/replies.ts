@@ -21,13 +21,13 @@ export const askedProducts = (text: string): string[] => REF.exec(text)?.[1].spl
 export const answerLines = (text: string): string[] => text.split("\n").map((l) => l.replace(/^\s*(?:\d{1,2}[.)]|[-•])\s+/, "").trim()).filter(Boolean);
 
 export const askName = (asin: string) => `¿Qué producto es? Responde a este mensaje con su nombre, por ejemplo «Botella térmica de acero de 1 litro», y lo añado a Chollista. (ref. ${asin})`;
-export const badName = (asin: string) => `Ese nombre no me vale. Responde a este mensaje solo con el nombre del producto: al menos dos palabras, sin precios, enlaces ni preguntas. (ref. ${asin})`;
+export const badName = (asin: string) => `Ese nombre no me vale. Responde a este mensaje solo con el nombre del producto, sin precio ni enlaces, por ejemplo «Botella térmica de acero de 1 litro». (ref. ${asin})`;
 
-const AFFILIATE = "El botón de la ficha lleva a Amazon con nuestro enlace de afiliado: si compras, recibimos una comisión y tú pagas lo mismo.";
-export const AFFILIATE_SEVERAL = AFFILIATE.replace("de la ficha", "de cada ficha");
+const AFFILIATE = "El enlace a Amazon de esa página es de afiliado: si compras, recibimos una comisión y tú pagas lo mismo.";
+export const AFFILIATE_SEVERAL = AFFILIATE.replace("El enlace a Amazon de esa página es", "Los enlaces a Amazon de esas páginas son");
 const pageUrl = (slug: string) => `${site.url}${productPath({ slug })}`;
 
-export const productReply = (isNew: boolean, name: string, slug: string) => `${isNew ? "Ya está en Chollista" : "Lo tenemos en Chollista"}: ${name}\n${pageUrl(slug)}\n\n${AFFILIATE}`;
+export const productReply = (isNew: boolean, name: string, slug: string) => `${isNew ? "Añadido a Chollista" : "Ya estaba en Chollista"}: ${name}\n${pageUrl(slug)}\n\n${AFFILIATE}`;
 
 /** Direcciones de las fichas que lleva un mensaje del bot, en orden. Van solas en su línea, así que un nombre no puede imitarlas. */
 export const sentPages = (text: string): string[] => [...text.matchAll(/^https?:\/\/[^\s/]+\/producto\/([a-z0-9-]+)$/gm)].map((m) => m[1]);
@@ -54,9 +54,9 @@ export function summaryReply({ added, existing, unnamed, problems }: Summary): s
         ? `Me falta el nombre de este:\nhttps://www.amazon.es/dp/${unnamed[0]}\nResponde a este mensaje con su nombre y lo añado. (ref. ${unnamed[0]})`
         : `Me falta el nombre de estos ${unnamed.length}:\n${unnamed.map((a, i) => `${i + 1}. https://www.amazon.es/dp/${a}`).join("\n")}\nResponde a este mensaje con un nombre en cada línea, en ese orden, y los añado. (ref. ${unnamed.join(" ")})`;
   return [
-    list("Ya en Chollista", added),
-    list("Ya los teníamos", existing),
-    problems.length ? `Sin añadir:\n${problems.map((p) => `• ${p}`).join("\n")}` : null,
+    list(added.length === 1 ? "Añadido a Chollista" : "Añadidos a Chollista", added),
+    list(existing.length === 1 ? "Ya estaba en Chollista" : "Ya estaban en Chollista", existing),
+    problems.length ? `No he añadido:\n${problems.map((p) => `• ${p}`).join("\n")}` : null,
     added.length + existing.length > 0 ? AFFILIATE_SEVERAL : null,
     // Al final: la referencia se busca en el último renglón.
     ask,

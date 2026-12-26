@@ -103,7 +103,7 @@ export async function checkBot(deps: AlertDeps, prepare?: () => Promise<void>): 
   const found = [
     connection && { code: "conexion", text: connection },
     state.stuck > 0 && { code: "cola", text: `${state.stuck === 1 ? "Un mensaje de un canal no se ha podido" : `${state.stuck} mensajes de canales no se han podido`} procesar` },
-    state.unknownLinks >= MIN_UNKNOWN_LINKS && { code: "enlaces", text: `No ha reconocido ${state.unknownLinks} enlaces que parecían de Amazon. En Automatizaciones se ve de qué servidor eran` },
+    state.unknownLinks >= MIN_UNKNOWN_LINKS && { code: "enlaces", text: `No ha reconocido ${state.unknownLinks} enlaces que parecían de Amazon. En Automatizaciones se ve de qué web eran` },
   ].filter((p) => !!p);
   if (found.length === 0 || !(await deps.claim(found.map((p) => p.code).join(",")))) return;
   const received = await deliver(state.groupIds, list(found.map((p) => p.text)), deps);

@@ -49,7 +49,7 @@ describe("varios productos en un mensaje", () => {
   it("los añade todos y contesta una sola vez, con sus fichas y sin vista previa", async () => {
     const r = await run(message(`${dp(A, "Freidora-de-aire-pequeña")}\n${dp(B, "Bascula-de-cocina")}\n${dp(A)}?th=1`));
     expect(r.names).toEqual([[A, "Freidora de aire pequeña"], [B, "Bascula de cocina"]]);
-    expect(r.text).toContain("Ya en Chollista:\n• Freidora de aire pequeña\n");
+    expect(r.text).toContain("Añadidos a Chollista:\n• Freidora de aire pequeña\n");
     expect(r.text).toContain(`/producto/bascula-de-cocina-${B.toLowerCase()}`);
     expect(r.text.match(/afiliado/g)).toHaveLength(1);
     expect(r.reply).toHaveBeenCalledWith(expect.anything(), expect.anything(), { noPreview: true });
@@ -108,9 +108,9 @@ describe("varios productos en un mensaje", () => {
       p.asin === C ? { outcome: "blocked", slug: null, name: null } : { outcome: "existing", slug: p.slug, name: p.name },
     );
     expect(r.names.map(([asin]) => asin)).toEqual([A, C]);
-    expect(r.text).toContain("Ya los teníamos:\n• Freidora de aire");
-    expect(r.text).toContain("Manta de sofa: no está disponible");
-    expect(r.text).toContain("no es de Amazon España");
+    expect(r.text).toContain("Ya estaba en Chollista:\n• Freidora de aire");
+    expect(r.text).toContain("Manta de sofa: no lo puedo añadir");
+    expect(r.text).toContain("es de Amazon de otro país");
     expect(r.text).not.toMatch(/escopeta/i);
     expect(r.onPublished).not.toHaveBeenCalled();
   });
@@ -136,12 +136,12 @@ describe("varios productos en un mensaje", () => {
   it("al editar un mensaje añade lo nuevo, y calla si no hay nada nuevo que decir", async () => {
     const edit = (source: string) => ({ ...message(source), edited: true });
     const fixed = await run(edit(`${dp(A, "Freidora-de-aire")}\n${dp(B, "Manta-de-sofa")}`), async (_, p) => ({ outcome: p.asin === A ? "existing" : "published", slug: p.slug, name: p.name }));
-    expect(fixed.text).toMatch(/Ya en Chollista:\n• Manta de sofa[\s\S]*Ya los teníamos:\n• Freidora de aire/);
+    expect(fixed.text).toMatch(/Añadido a Chollista:\n• Manta de sofa[\s\S]*Ya estaba en Chollista:\n• Freidora de aire/);
     for (const outcome of ["existing", "blocked", "limit"] as const) expect((await run(edit(dp(A, "Freidora-de-aire")), async (_, p) => ({ outcome, slug: p.slug, name: p.name }))).text, outcome).toBe("");
     expect((await run(edit(dp(A)))).text).toBe("");
     expect((await run(edit("https://www.amazon.fr/dp/B0INVENTA1"))).text).toBe("");
     // Quien contestó con un nombre que no valía puede corregirlo ahí mismo.
-    expect((await run({ ...answer(`¿Qué producto es? (ref. ${A})`, "Freidora de aire"), edited: true })).text).toContain("Ya está en Chollista: Freidora de aire");
+    expect((await run({ ...answer(`¿Qué producto es? (ref. ${A})`, "Freidora de aire"), edited: true })).text).toContain("Añadido a Chollista: Freidora de aire");
     const raw = parseTelegramUpdate({ update_id: 1, edited_message: { message_id: 7, chat: { id: -5, type: "group" }, from: { id: 9 }, text: "x" } });
     expect(raw).toMatchObject({ kind: "group", edited: true });
     expect(parseTelegramUpdate({ update_id: 1, edited_message: { message_id: 7, chat: { id: 5, type: "private" }, from: { id: 9 }, text: "x" } })).toEqual({ kind: "ignored" });
@@ -158,13 +158,13 @@ describe("enlaces que no valen", () => {
 
   it("explica qué le pasa a cada uno", async () => {
     const why = async (link: string) => (await run(message(link))).text;
-    expect(await why("https://www.amazon.fr/dp/B0INVENTA1")).toMatch(/no es de Amazon España/);
-    expect(await why("https://www.amazon.es/s?k=freidora")).toMatch(/no es de un producto/);
-    expect(await why("https://www.amazon.es/hz/wishlist/ls/ABC")).toMatch(/no es de un producto/);
+    expect(await why("https://www.amazon.fr/dp/B0INVENTA1")).toMatch(/es de Amazon de otro país/);
+    expect(await why("https://www.amazon.es/s?k=freidora")).toMatch(/no lleva a un producto/);
+    expect(await why("https://www.amazon.es/hz/wishlist/ls/ABC")).toMatch(/no lleva a un producto/);
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("sin red"); }));
-    expect(await why("https://amzn.eu/d/abc")).toMatch(/no responde ahora mismo/);
+    expect(await why("https://amzn.eu/d/abc")).toMatch(/no funciona ahora mismo/);
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
-    expect(await why("https://amzn.eu/d/abc")).toMatch(/no responde ahora mismo/);
+    expect(await why("https://amzn.eu/d/abc")).toMatch(/no funciona ahora mismo/);
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
     expect(await why("https://amzn.eu/d/abc")).toMatch(/No reconozco ese enlace/);
     // bit.ly puede ser de cualquier cosa: no molesta.
