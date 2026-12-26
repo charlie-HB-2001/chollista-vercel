@@ -19,6 +19,8 @@
   /* Texto (todos superan 4,5:1 sobre panel, canvas y subtle) */
   --color-ink: #1c2739;
   --color-ink-soft: #3f4c61;
+  /* La palabra del logotipo, igual que la parte oscura de public/logo.svg */
+  --color-logo: #0e1829;
   --color-muted: #55637a;
 
   /* Acento */
