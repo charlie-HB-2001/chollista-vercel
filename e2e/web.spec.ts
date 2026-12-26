@@ -312,3 +312,18 @@ test("sin sesión, el panel solo enseña la entrada y no se indexa", async ({ pa
     await page.waitForLoadState("networkidle");
   }
 });
+
+test("las tablas de las guías caben en un móvil estrecho sin deslizarlas", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  // Una de cada clase: frases, cuatro columnas de datos cortos y dos columnas.
+  for (const slug of ["irrigador-dental", "cuantos-vatios-cargador-usb-c", "camara-vigilancia-casa-normas"]) {
+    await page.goto(`/guias/${slug}`);
+    // Safari da error si se cambia de página mientras termina de cargar.
+    await page.waitForLoadState("networkidle");
+    const table = page.getByRole("main").getByRole("table").first();
+    await expect(table).toBeVisible();
+    expect(await table.evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth), slug).toBe(0);
+  }
+  await page.goto("/guias/irrigador-dental");
+  await expect(page.getByRole("table").getByText("De sobremesa:").first()).toBeVisible();
+});

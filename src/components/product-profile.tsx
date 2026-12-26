@@ -1,6 +1,7 @@
 import type { ProductProfile as Profile } from "@/data/product-profiles";
 import { formatDate } from "@/lib/format";
 import { SourceList } from "./source-list";
+import { Units } from "./units";
 
 /** Datos del fabricante y nuestra lectura de ellos, debajo de la compra. */
 export function ProductProfile({ profile }: { profile: Profile }) {
@@ -13,7 +14,7 @@ export function ProductProfile({ profile }: { profile: Profile }) {
           {profile.facts.map((f) => (
             <div key={f.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3.5 py-2.5">
               <dt className="font-medium text-ink">{f.label}</dt>
-              <dd className="text-ink-soft">{f.value}</dd>
+              <dd className="text-ink-soft"><Units>{f.value}</Units></dd>
             </div>
           ))}
         </dl>
