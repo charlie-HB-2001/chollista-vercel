@@ -2,11 +2,12 @@ import { categoryGroups } from "@/data/category-groups";
 import { guideBySlug } from "@/data/guides";
 import { REYES_PATH, REYES_TITLE } from "@/data/reyes";
 
-const fixed: Record<string, string> = { "/": "Inicio", "/chollos": "Chollos", "/favoritos": "Favoritos", "/guardados": "Guardados", "/lista": "Listas compartidas", "/producto": "Fichas de producto", [REYES_PATH]: REYES_TITLE };
+const fixed: Record<string, string> = { "/": "Inicio", "/chollos": "Chollos", "/favoritos": "Favoritos", "/guardados": "Guardados", "/lista": "Listas compartidas", "/producto": "Ficha del propio producto", "/producto/otros": "Ficha de otro producto", [REYES_PATH]: REYES_TITLE };
 
 /** Página que se anota. Solo las de la web: nada de lo que alguien pueda haber escrito en la dirección. */
-export function clickPage(pathname: string): string | null {
-  if (pathname.startsWith("/producto/")) return "/producto"; // el producto ya se anota aparte
+export function clickPage(pathname: string, slug: string): string | null {
+  // En una ficha, el producto pulsado puede ser el suyo o uno de los parecidos de debajo. No se anota en cuál estaba.
+  if (pathname.startsWith("/producto/")) return pathname === `/producto/${slug}` ? "/producto" : "/producto/otros";
   return pageLabel(pathname) === null ? null : pathname;
 }
 

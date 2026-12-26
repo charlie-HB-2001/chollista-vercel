@@ -13,8 +13,9 @@ export async function POST(request: Request): Promise<Response> {
   if (!databaseUrl || process.env.VERCEL_ENV === "preview" || request.headers.get("sec-fetch-site") !== "same-origin") return done;
 
   const click = await request.json().catch(() => null);
-  const page = typeof click?.page === "string" ? clickPage(click.page) : null;
-  if (!page || typeof click.slug !== "string" || click.slug.length > 200) return done;
+  if (typeof click?.page !== "string" || typeof click.slug !== "string" || click.slug.length > 200) return done;
+  const page = clickPage(click.page, click.slug);
+  if (!page) return done;
 
   after(async () => {
     try {
