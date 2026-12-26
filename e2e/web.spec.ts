@@ -124,6 +124,19 @@ test("el buscador de toda la web también encuentra guías", async ({ page, isMo
   await expect(page).toHaveURL("/guias/bateria-externa-avion");
 });
 
+test("el buscador de toda la web lleva a «Ideas para Reyes»", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  if (isMobile) await page.getByRole("button", { name: "Buscar productos" }).click();
+  const search = page.getByRole("combobox", { name: "Buscar productos, marcas y ofertas" }).filter({ visible: true });
+  await search.fill("regalo");
+  await expect(page.getByRole("option", { name: /Ideas para Reyes/ })).toBeVisible();
+  await search.fill("reyes");
+  await expect(page.getByRole("option", { name: /Ideas para Reyes/ })).toHaveAttribute("aria-selected", "true");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/ideas-para-reyes");
+});
+
 test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ page }) => {
   await page.goto("/producto/tapo-c200");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tapo C200");
