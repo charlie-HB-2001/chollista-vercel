@@ -47,7 +47,7 @@ describe("grupo de Telegram", () => {
     expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`), { ask: true });
     expect(asked.onPublished).not.toHaveBeenCalled();
     const answered = await run(msg({ text: "botella térmica de 1 litro", replyToBot: asked.text }));
-    expect(answered.text).toContain("Ya está en Chollista: Botella térmica de 1 litro");
+    expect(answered.text).toContain("Añadido a Chollista: Botella térmica de 1 litro");
     // Un nombre que no pasa los filtros se vuelve a pedir.
     const bad = await run(msg({ text: "a 5 € botella térmica", replyToBot: asked.text }));
     expect(bad.publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: null }));
@@ -84,12 +84,12 @@ describe("grupo de Telegram", () => {
   });
 
   it("explica lo que no puede publicar", async () => {
-    expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/Amazon España/);
+    expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/amazon\.es/);
     expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toContain("Me falta el nombre de estos 2");
     const topic = await run(msg({ links: [`https://www.amazon.es/Escopeta-Airsoft-Muelle/dp/${ASIN}`] }));
     expect(topic.publish).not.toHaveBeenCalled();
-    expect(topic.text).toMatch(/no se publica/);
-    expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "blocked", slug: null, name: null }) })).text).toMatch(/no está disponible/);
+    expect(topic.text).toMatch(/no lo publicamos/);
+    expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "blocked", slug: null, name: null }) })).text).toMatch(/no lo puedo añadir/);
     expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "duplicate", slug: null, name: null }) })).reply).not.toHaveBeenCalled();
   });
 
@@ -105,7 +105,7 @@ describe("grupo de Telegram", () => {
     expect(r.text).not.toMatch(/ref\./);
     // El nombre de la dirección, que lo pone Amazon, manda sobre el texto.
     expect((await run(msg({ text, links: [named] }))).text).toContain("Botella Térmica Acero Inoxidable");
-    expect((await run(msg({ text: "Vaper de menta", links: [page] }))).text).toMatch(/no se publica/);
+    expect((await run(msg({ text: "Vaper de menta", links: [page] }))).text).toMatch(/no lo publicamos/);
   });
 
   it("filtra los nombres", () => {
@@ -147,7 +147,7 @@ describe("grupo de Telegram", () => {
     expect(nameInText("🔥 CHOLLAZO DEL DÍA 🔥\nColágeno Bebible – Primabiotic Collagen 10 000 mg | 30 Botellitas de 30 ml (900 ml)")).toBe("Colágeno Bebible – Primabiotic Collagen 10 000 mg");
     expect(nameInText("Altavoz " + "portátil ".repeat(20))!.length).toBeLessThanOrEqual(80);
     const r = await run(msg({ text: `Botella térmica Chilly's 500ml ${page}`, links: [page] }));
-    expect(r.text).toContain("Ya está en Chollista: Botella térmica Chilly's 500ml");
+    expect(r.text).toContain("Añadido a Chollista: Botella térmica Chilly's 500ml");
   });
 
   it("entiende frases corrientes sin preguntar el nombre", () => {
