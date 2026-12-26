@@ -10,11 +10,15 @@ import type { Memory } from "./alerts";
 import type { GroupMessage } from "./update";
 
 export const MAX_PER_PERSON = 15;
+/** Tiempo sin repetir a la misma persona que hoy no caben más productos. */
+const QUIET_SECONDS = 10 * 60;
 
 export interface Allowance {
   /** Productos nuevos que puede añadir todavía. `wanted` son los que trae el mensaje. */
   left(m: GroupMessage, wanted: number): Promise<number>;
   spend(m: GroupMessage, count: number): Promise<void>;
+  /** Si hay que explicarle que no caben más. No, si se le acaba de decir: quien envía veinte enlaces seguidos llenaría el grupo de avisos iguales. */
+  shouldExplain(m: GroupMessage): Promise<boolean>;
 }
 
 const madrid = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", dateStyle: "short", timeStyle: "medium" });
@@ -44,6 +48,14 @@ export function personalAllowance(memory: Memory, secret: string, isAdmin: (chat
       if (person === null || count === 0) return;
       const { key, seconds } = entry(person);
       await memory.set(key, (await used(key)) + count, seconds);
+    },
+    async shouldExplain({ person }) {
+      if (person === null) return true;
+      const { key, seconds } = entry(person);
+      const told = `${key}-avisada`;
+      if (await memory.get(told)) return false;
+      await memory.set(told, 1, Math.min(QUIET_SECONDS, seconds));
+      return true;
     },
   };
 }
