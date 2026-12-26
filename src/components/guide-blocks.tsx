@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Info } from "lucide-react";
 import type { GuideBlock } from "@/data/guides";
+import { Units } from "./units";
 
 /** Convierte [texto](/ruta) en un enlace interno. No admite direcciones externas: van en las fuentes. */
 export function GuideText({ children }: { children: string }) {
@@ -68,19 +69,6 @@ function Block({ block }: { block: GuideBlock }) {
 /** Con tres columnas o más y frases en las celdas, la tabla no cabe en un móvil sin deslizarla. */
 const needsStacking = (head: string[], rows: string[][]) => head.length > 2 && rows.some((row) => row.slice(1).some((cell) => cell.length > 20));
 
-/** Una cantidad y su unidad, o el nombre de un conector, no se separan al cambiar de línea. */
-function CellText({ children }: { children: string }) {
-  return children.split(/(\d[\d.,]* (?:mAh|kWh|Wh|W|dB|V|A|mm|€)(?!\p{L})|USB-[AC](?: \d)?)/u).map((part, i) =>
-    i % 2 ? (
-      <span key={i} className="whitespace-nowrap">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  );
-}
-
 /**
  * En móvil, cada fila de una tabla con mucho texto se lee como un bloque, con el nombre de la columna
  * delante de cada dato. Los `role` hacen falta porque el navegador deja de tratarla como tabla al cambiar su `display`.
@@ -99,7 +87,7 @@ function GuideTable({ caption, head, rows }: { caption: string; head: string[]; 
               // La esquina de una comparativa no tiene título.
               h ? (
                 <th key={i} role="columnheader" scope="col" className={`py-2.5 font-semibold ${stack ? "px-3.5" : "px-3 sm:px-3.5"}`}>
-                  <CellText>{h}</CellText>
+                  <Units>{h}</Units>
                 </th>
               ) : (
                 <td key={i} role="cell" />
@@ -113,7 +101,7 @@ function GuideTable({ caption, head, rows }: { caption: string; head: string[]; 
               {row.map((cell, i) =>
                 i === 0 ? (
                   <th key={i} role="rowheader" scope="row" className={`${cellPadding} text-ink ${stack ? "font-medium max-sm:font-semibold" : "font-medium"}`}>
-                    <CellText>{cell}</CellText>
+                    <Units>{cell}</Units>
                   </th>
                 ) : (
                   <td key={i} role="cell" className={cellPadding}>
@@ -123,7 +111,7 @@ function GuideTable({ caption, head, rows }: { caption: string; head: string[]; 
                         {/[?!]$/.test(head[i]) ? " " : ": "}
                       </span>
                     )}
-                    <CellText>{cell}</CellText>
+                    <Units>{cell}</Units>
                   </td>
                 ),
               )}
