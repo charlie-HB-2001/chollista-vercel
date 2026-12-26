@@ -31,7 +31,7 @@ async function run(m: GroupMessage, publish?: GroupDeps["publish"]) {
     publish: vi.fn<GroupDeps["publish"]>(publish ?? (async (_, p) => (p.name ? { outcome: "published", slug: p.slug, name: p.name } : { outcome: "needs_name", slug: null, name: null }))),
     reply: vi.fn<GroupDeps["reply"]>(async () => {}),
     onPublished: vi.fn(),
-    allowance: { left: async () => Infinity, spend: vi.fn(async () => {}) },
+    allowance: { left: async () => Infinity, spend: vi.fn(async () => {}), shouldExplain: async () => true },
     onUnknown: vi.fn<GroupDeps["onUnknown"]>(async () => {}),
   };
   await handleGroupMessage(m, deps);
@@ -118,7 +118,7 @@ describe("varios productos en un mensaje", () => {
   it(`mira ${MAX_PRODUCTS} como mucho, y lo dice`, async () => {
     const r = await run(message(Array.from({ length: 13 }, (_, i) => dp(asinOf(i), "Manta-de-sofa-de-microfibra-extrasuave-y-reversible-para-toda-la-familia-en-color-gris-antracita")).join("\n")));
     expect(r.publish).toHaveBeenCalledTimes(MAX_PRODUCTS);
-    expect(r.text).toContain("los 3 que faltan");
+    expect(r.text).toContain("Solo miro los 10 primeros productos de cada mensaje. Envía los demás en otro, sin repetir estos");
     expect(r.text.length).toBeLessThan(4096);
   });
 
