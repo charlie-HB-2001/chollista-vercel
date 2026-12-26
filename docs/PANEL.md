@@ -24,7 +24,7 @@ Qué se ve en la web:
 | Favoritos | `/admin/favoritos` | Añadir, activar, desactivar, ordenar y destacar. Filtra por origen (panel, grupo o canal) y por los más recientes |
 | Ordenar Favoritos | `/admin/favoritos/ordenar` | Subir y bajar los de cada categoría y elegir cuáles pueden salir en la portada, sin escribir números |
 | Chollos | `/admin/chollos` | Crear, editar, publicar, pausar, caducar, retirar y anotar precios. El filtro «Fecha de fin» busca los publicados sin fecha, los que terminan en 24 horas y los que ya han terminado |
-| Pulsaciones | `/admin/pulsaciones` | Cuántas veces se ha pulsado «Ver en Amazon», por producto y por página |
+| Pulsaciones | `/admin/pulsaciones` | Cuántas veces se ha pulsado «Ver en Amazon», por día, por producto y por página: hoy, 7 días o 30 días |
 | Mensaje para grupos | `/admin/mensaje` | Escribir un texto con varios productos para pegarlo en un grupo o en un canal |
 | Categorías | `/admin/categorias` | Nombre, texto, orden y visibilidad |
 | Creadores y canales | `/admin/fuentes` | Permiso escrito, autorizar, pausar y revocar |
