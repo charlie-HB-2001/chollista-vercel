@@ -49,12 +49,12 @@ Están en `src/components`.
 | `Suggestions`, `PathSuggestions` | `suggestions.tsx` | Por dónde seguir si una búsqueda no da nada o la página no existe: productos y guías parecidos o, si no hay, las categorías |
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
 | `Breadcrumbs`, `BreadcrumbData` | `breadcrumbs.tsx` | Ruta de la página, visible y en datos estructurados. `BreadcrumbData` solo añade los datos |
-| `PackCalculator`, `PowerCalculator` | `calculators.tsx` | Calculadoras de `/calculadoras`. Las cuentas, en `src/lib/calculators.ts` |
 | `GuideList` | `guide-list.tsx` | Tarjetas de guías. Con `compact`, sin resumen |
 | `GuideBlocks`, `GuideText` | `guide-blocks.tsx` | Texto de una guía: párrafos, listas, pasos, avisos y tablas |
 | `ProductProfile` | `product-profile.tsx` | En la ficha: datos del fabricante, para quién encaja y qué tener en cuenta |
 | `SourceList` | `source-list.tsx` | Fuentes de una guía o de una ficha |
 | `GuideProducts` | `guide-products.tsx` | Productos del catálogo relacionados con una guía |
+| `PackCalculator`, `PowerCalculator` | `calculators.tsx` | Calculadoras de `/calculadoras`. Las cuentas, en `src/lib/calculators.ts` |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
 | `buttonClass`, `iconButtonClass` | `button.ts` | Aspecto de los botones |
 

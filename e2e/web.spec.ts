@@ -287,6 +287,21 @@ test("una lista guardada se comparte y otra persona la abre y la guarda", async 
   await expect(names(other)).toHaveText([/P31i/]);
 });
 
+test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
+  await page.goto("/producto/anker-zolo-20000");
+  await page.getByRole("main").getByRole("link", { name: /cargador USB-C/ }).click();
+  await expect(page).toHaveURL("/guias/cuantos-vatios-cargador-usb-c");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("vatios");
+  await page.getByRole("main").getByRole("link", { name: "Cargador Anker Nano II 65 W", exact: true }).click();
+  await expect(page).toHaveURL(/\/producto\//);
+});
+
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes", "/calculadoras"])
+  test(`${path} no se desborda a lo ancho`, async ({ page }) => {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
 test("las calculadoras hacen la cuenta con coma decimal y no envían nada", async ({ page }) => {
   await page.goto("/calculadoras");
   await page.waitForLoadState("networkidle");
@@ -307,21 +322,6 @@ test("las calculadoras hacen la cuenta con coma decimal y no envían nada", asyn
   await expect(power.getByRole("status")).toContainText("180 kWh al mes: 27,00 €");
   expect(sent).toEqual([]);
 });
-
-test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
-  await page.goto("/producto/anker-zolo-20000");
-  await page.getByRole("main").getByRole("link", { name: /cargador USB-C/ }).click();
-  await expect(page).toHaveURL("/guias/cuantos-vatios-cargador-usb-c");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("vatios");
-  await page.getByRole("main").getByRole("link", { name: "Cargador Anker Nano II 65 W", exact: true }).click();
-  await expect(page).toHaveURL(/\/producto\//);
-});
-
-for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes", "/calculadoras"])
-  test(`${path} no se desborda a lo ancho`, async ({ page }) => {
-    await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  });
 
 test("sin sesión, el panel solo enseña la entrada y no se indexa", async ({ page }) => {
   for (const path of ["/admin", "/admin/productos", "/admin/revision", "/admin/accesos", "/admin/no-existe"]) {
