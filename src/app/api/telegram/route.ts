@@ -8,6 +8,7 @@ import { botUsername, isGroupAdmin, sendReply } from "@/lib/telegram/bot";
 import { botCatalog } from "@/lib/telegram/catalog";
 import { telegramConfig } from "@/lib/telegram/config";
 import { processPending } from "@/lib/telegram/process";
+import { describeSent, takeNote } from "@/lib/telegram/journal";
 import { openQueue, type Queue } from "@/lib/telegram/queue";
 import type { Reply } from "@/lib/telegram/replies";
 import { receiveUpdate } from "@/lib/telegram/webhook";
@@ -21,9 +22,11 @@ export async function POST(request: Request): Promise<Response> {
   const { botToken, webhookSecret, databaseUrl } = telegramConfig();
   if (!webhookSecret || !databaseUrl) return new Response(null, { status: 404 });
   const getQueue = () => (queue ??= openQueue(databaseUrl));
+  // Después de atender a Telegram: anotar no puede retrasar la respuesta.
+  const note = (message: string) => after(() => takeNote(message, botMemory(), (m) => getQueue().logActivity(m)));
   const reply: Reply = async (to, text, options) => {
     const problem = await sendReply(to, text, options);
-    if (!problem) return;
+    if (!problem) return note(describeSent(to.chatId, text));
     console.error(`[telegram] No se ha podido contestar: ${problem}`);
     // En privado suele ser que esa persona ha bloqueado al bot: no es un fallo que haya que mirar.
     if (to.chatId > 0) return;
@@ -42,6 +45,7 @@ export async function POST(request: Request): Promise<Response> {
           console.error(`[telegram] Análisis pendiente: ${e instanceof Error ? e.message : "error desconocido"}`);
         }
       }),
+    onReceived: note,
     onRetired: refreshCatalog,
     onPublished: refreshCatalog,
     botId: Number.parseInt(botToken ?? "", 10) || null,
