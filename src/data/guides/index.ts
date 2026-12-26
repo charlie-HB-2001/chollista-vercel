@@ -12,6 +12,11 @@ const written: Guide[] = [...technologyGuides, ...homeGuides, ...peopleGuides, .
 /** En el orden del índice: primero la que vale para cualquier compra y después, por categorías. */
 export const guides: Guide[] = [...written.filter((g) => !g.group), ...categoryGroups.flatMap((c) => written.filter((g) => g.group === c.id))];
 
+/** El índice por apartados: la dirección de cada uno es `/guias#id`. Una categoría sin guías no sale. */
+export const guideSections = [{ id: "cualquier-compra", name: "Para cualquier compra", group: null }, ...categoryGroups.map((c) => ({ id: c.id as string, name: c.name, group: c.id as GroupId | null }))]
+  .map((s) => ({ ...s, guides: guides.filter((g) => g.group === s.group) }))
+  .filter((s) => s.guides.length > 0);
+
 export const guidePath = (guide: Pick<Guide, "slug">) => `/guias/${guide.slug}`;
 /** Imagen para compartirla y para Google. */
 export const guideImagePath = (guide: Pick<Guide, "slug">) => `${guidePath(guide)}/imagen.png`;

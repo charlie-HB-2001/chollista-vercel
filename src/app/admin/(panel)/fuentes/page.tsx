@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { createCreator, createSource, setBotAlerts, setBotConnection, updateCreator, updateSource } from "@/app/admin/_acciones/propietario";
+import { createCreator, createSource, setBotAlerts, setBotConnection, setGroupDigest, updateCreator, updateSource } from "@/app/admin/_acciones/propietario";
 import { ActionButton, ActionForm, CheckField, SelectField, SubmitButton, TextField } from "@/components/admin/form";
 import { AdminHeader, Badge, Details, Empty, Notice, RowItem, Rows, Section } from "@/components/admin/ui";
 import type { Row } from "@/lib/admin/database.types";
@@ -56,6 +56,39 @@ function AlertsSection({ ready, alerts }: { /** false: falta la migración 0009.
   );
 }
 
+function DigestSection({ ready, groups, digests }: { /** false: falta la migración 0012. */ ready: boolean; groups: Row<"sources">[]; digests: Row<"group_digests">[] }) {
+  return (
+    <Section title="Resumen diario en el grupo" description="Un mensaje del bot por la mañana, sin sonido, con lo nuevo de la web y sin precios. Si hay menos de tres productos nuevos, espera a juntarlos." className="mb-8">
+      {!ready ? (
+        <p className="text-label text-ink-soft">Todavía no se puede activar: falta aplicar la migración 0012 en Supabase.</p>
+      ) : (
+        <ul className="space-y-5">
+          {groups.map((g) => {
+            const digest = digests.find((d) => d.source_id === g.id);
+            return (
+              <li key={g.id} aria-label={`Resumen de ${g.channel_name}`}>
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-medium">{g.channel_name}</span>
+                  <Badge {...(digest?.enabled ? { label: "Resumen activado", tone: "positive" as const } : { label: "Resumen desactivado", tone: "neutral" as const })} />
+                  {digest?.last_sent_at && <span className="text-caption text-muted">Último: {formatDateTime(digest.last_sent_at)}</span>}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {digest?.enabled ? (
+                    <ActionButton key="off" action={setGroupDigest} fields={{ id: g.id, intent: "off" }}>Desactivar resumen</ActionButton>
+                  ) : (
+                    <ActionButton key="on" action={setGroupDigest} fields={{ id: g.id, intent: "on" }} variant="primary">Activar resumen</ActionButton>
+                  )}
+                  <ActionButton action={setGroupDigest} fields={{ id: g.id, intent: "test" }}>Enviar un ejemplo por privado</ActionButton>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
 function BotSection({ bot }: { bot: BotStatus }) {
   const label = bot.connected && bot.database ? { label: "Conectado, pero no guarda mensajes", tone: "danger" as const } : bot.connected ? { label: "Conectado", tone: "positive" as const } : { label: bot.missing.length ? "Sin configurar" : "Sin conectar", tone: "warning" as const };
   return (
@@ -100,8 +133,9 @@ const isOldNumber = (s: Row<"sources">, all: Row<"sources">[]) => s.kind === "gr
 export default async function SourcesPage() {
   const { db, role } = await requirePanel();
   const owner = role === "owner";
-  const [sourceRows, creatorRows, bot, alerts] = await Promise.all([db.from("sources").select("*").order("channel_name"), owner ? db.from("creators").select("*").order("name") : null, owner ? botStatus() : null, owner ? db.from("bot_alerts").select("*").maybeSingle() : null]);
+  const [sourceRows, creatorRows, bot, alerts, digests] = await Promise.all([db.from("sources").select("*").order("channel_name"), owner ? db.from("creators").select("*").order("name") : null, owner ? botStatus() : null, owner ? db.from("bot_alerts").select("*").maybeSingle() : null, owner ? db.from("group_digests").select("*") : null]);
   const sources = rows(sourceRows);
+  const activeGroups = sources.filter((s) => s.kind === "group" && s.status === "active");
   const creators = creatorRows ? rows(creatorRows) : [];
 
   return (
@@ -110,6 +144,7 @@ export default async function SourcesPage() {
       {!owner && <Notice>Puedes consultar los canales. Autorizarlos, y ver los datos de los creadores, es cosa del propietario.</Notice>}
       {bot && <BotSection bot={bot} />}
       {alerts && bot?.missing.length === 0 && <AlertsSection ready={!alerts.error} alerts={alerts.data} />}
+      {digests && bot?.missing.length === 0 && activeGroups.length > 0 && <DigestSection ready={!digests.error} groups={activeGroups} digests={digests.data ?? []} />}
       <h2 className="mb-3 text-heading font-semibold">Canales y grupos</h2>
       {sources.length === 0 && <Empty>No hay ningún canal ni grupo registrado. Aparecen solos al añadir el bot, siempre sin autorizar.</Empty>}
       {!owner && sources.length > 0 && <Rows label="Canales">{sources.map((s) => <RowItem key={s.id} title={s.channel_name} detail={summary(s)} badges={<Badge {...sourceStatus[s.status]} />} />)}</Rows>}

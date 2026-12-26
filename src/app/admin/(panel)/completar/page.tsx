@@ -8,17 +8,22 @@ import { requirePanel } from "@/lib/admin/access";
 import { gaps, missing, possibleDuplicates } from "@/lib/admin/completeness";
 import { productStatus } from "@/lib/admin/labels";
 import { rows } from "@/lib/admin/queries";
+import { CLICK_DAYS, recentClicks } from "@/lib/admin/recent-clicks";
+import { buttonClass } from "@/components/button";
+import { totals } from "@/lib/clicks";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Completar fichas" };
 export const instant = false;
 
 const MAX_PAIRS = 20;
+const MAX_CLICKED = 10;
+const gapName = Object.fromEntries(gaps.map((g) => [g.value, g.short]));
 
 export default async function CompletePage() {
   const { db } = await requirePanel();
-  const products = rows(
-    await allRows((from, to) =>
+  const [found, { clicks }] = await Promise.all([
+    allRows((from, to) =>
       db
         .from("products")
         .select("id, name, brand, asin, description, status, link_status, category_id, keywords, review_notes, created_at, updated_at, favorites(status), deals(status)")
@@ -26,7 +31,18 @@ export default async function CompletePage() {
         .order("id")
         .range(from, to),
     ),
-  );
+    recentClicks(db),
+  ]);
+  const products = rows(found);
+  const byId = new Map(products.map((p) => [p.id, p]));
+  // Las incompletas que más se pulsan: por ahí conviene empezar.
+  const clicked = totals(clicks ?? [], (c) => c.product_id)
+    .flatMap(({ key, clicks }) => {
+      const product = byId.get(key);
+      const lacks = product ? missing(product) : [];
+      return product && lacks.length > 0 ? [{ id: key, name: product.name, lacks, clicks }] : [];
+    })
+    .slice(0, MAX_CLICKED);
   const incomplete = products.map(missing).filter((m) => m.length > 0);
   const counted = gaps.map((g) => ({ ...g, count: incomplete.filter((m) => m.includes(g.value)).length })).filter((g) => g.count > 0);
   const pairs = possibleDuplicates(products);
@@ -41,6 +57,25 @@ export default async function CompletePage() {
             <RowItem key={g.value} href={`/admin/productos${g.value === "enlace" ? "" : "/varios"}?falta=${g.value}`} title={g.title} detail={g.why} badges={<Badge label={g.count === 1 ? "1 producto" : `${g.count} productos`} tone={g.value === "enlace" ? "warning" : "neutral"} />} />
           ))}
         </Rows>
+      )}
+
+      {clicked.length > 0 && (
+        <section className="mt-8" aria-labelledby="mas-pulsadas">
+          <h2 id="mas-pulsadas" className="mb-1 text-heading font-semibold">Empieza por estas</h2>
+          <p className="mb-3 text-label text-muted">Las fichas incompletas que más se han pulsado en «Ver en Amazon» en los últimos {CLICK_DAYS} días.</p>
+          <Rows label="Incompletas más pulsadas">
+            {clicked.map((p) => (
+              <RowItem
+                key={p.id}
+                href={`/admin/productos/${p.id}`}
+                title={p.name}
+                detail={`Falta: ${p.lacks.map((g) => gapName[g]).join(", ")}`}
+                badges={<Badge label={p.clicks === 1 ? "1 pulsación" : `${p.clicks.toLocaleString("es-ES")} pulsaciones`} tone="neutral" />}
+              />
+            ))}
+          </Rows>
+          <Link href={`/admin/productos/varios?productos=${clicked.map((p) => p.id).join(",")}`} className={`mt-3 ${buttonClass({ variant: "soft" })}`}>{clicked.length === 1 ? "Corregirla" : "Corregirlas a la vez"}</Link>
+        </section>
       )}
 
       <h2 className="mb-1 mt-8 text-heading font-semibold">Posibles duplicados</h2>

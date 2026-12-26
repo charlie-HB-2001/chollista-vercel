@@ -15,7 +15,7 @@ unset PGHOSTADDR PGSERVICE DATABASE_URL
 
 db="chollista_test_$$"
 tmp="$(mktemp -d)"
-trap 'for n in permisos panel grupo corregir avisos pulsaciones catalogo carga copia; do dropdb --if-exists "${db}_$n" 2>/dev/null; done; rm -rf "$tmp"' EXIT
+trap 'for n in permisos panel grupo corregir avisos pulsaciones resumen catalogo carga copia; do dropdb --if-exists "${db}_$n" 2>/dev/null; done; rm -rf "$tmp"' EXIT
 sql() { local name="$1"; shift; psql --no-psqlrc --quiet --set ON_ERROR_STOP=1 --dbname "${db}_$name" "$@"; }
 run() { sql "$1" --single-transaction --output /dev/null --file "$2"; }
 create() {
@@ -37,6 +37,8 @@ create avisos
 run avisos tests/avisos.sql
 create pulsaciones
 run pulsaciones tests/pulsaciones.sql
+create resumen
+run resumen tests/resumen.sql
 create catalogo
 run catalogo tests/catalogo.sql
 echo "Migraciones, permisos y reglas correctos."
