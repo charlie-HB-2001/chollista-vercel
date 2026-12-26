@@ -71,6 +71,11 @@ export default function PrivacidadPage() {
             haga falta.
           </p>
           <p>
+            Los anuncios de la portada y de las guías son textos fijos que servimos nosotros: no siguen a nadie ni dependen de
+            quién los ve, y no contamos quién los mira ni quién los pulsa. Si pulsas uno de otra empresa, sales de Chollista y se
+            aplica la política de esa web.
+          </p>
+          <p>
             Si guardas productos en <Link href="/guardados">Guardados</Link>, la lista se queda en el almacenamiento de tu navegador para poder
             enseñártela otra vez. No la recibimos ni la usamos para nada más. Se borra al vaciarla o al borrar los datos de navegación.
             Si la compartes, los productos van en el propio enlace, en una parte que tu navegador no nos envía: los verá quien tenga ese enlace.

@@ -24,3 +24,7 @@ export function normalize(s: string): string {
 const monthDayFmt = new Intl.DateTimeFormat("en-CA", { month: "2-digit", day: "2-digit", timeZone: TZ });
 /** Mes y día en Madrid, como «01-06», para comparar temporadas que se repiten cada año. */
 export const formatMonthDay = (time: number) => monthDayFmt.format(time);
+
+const dayFmt = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: TZ });
+/** Día en Madrid, como «2027-01-06», para comparar fechas. */
+export const formatDay = (time: number) => dayFmt.format(time);

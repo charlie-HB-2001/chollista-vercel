@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BadgePercent, CircleDollarSign, Gift, HandCoins, ListChecks, Star } from "lucide-react";
+import { AdSlot } from "@/components/ad-slot";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { buttonClass } from "@/components/button";
 import { CategoryCard } from "@/components/category-card";
@@ -86,6 +87,7 @@ export default async function HomePage() {
       <section className="mb-9">
         <SectionTitle title="Guías de compra" href="/guias" linkLabel={`Ver las ${guides.length} guías`} />
         <GuideList guides={homeGuides} compact />
+        <AdSlot path="/" className="mt-5" />
       </section>
 
       <section className="rounded-card bg-canvas p-5 md:p-6">

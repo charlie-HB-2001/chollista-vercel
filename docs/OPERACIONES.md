@@ -9,6 +9,7 @@ Se definen en Vercel (Settings → Environment Variables), nunca en el repositor
 | `NEXT_PUBLIC_SITE_URL` | No | Necesaria al conectar un dominio propio |
 | `GOOGLE_SITE_VERIFICATION` | No | Opcional: para [Google Search Console](#google-search-console) |
 | `NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG` | No | Opcional: por defecto se usa la de Chollista |
+| `ADS_ENABLED` | No | Opcional: con `no`, quita el hueco de anuncios de toda la web ([PUBLICIDAD.md](PUBLICIDAD.md)) |
 | `LEGAL_OWNER_NAME`, `LEGAL_OWNER_NIF`, `LEGAL_OWNER_ADDRESS`, `LEGAL_CONTACT_EMAIL` | No, pero son datos personales | **Necesarias para el lanzamiento** |
 | `AMAZON_CREATORS_CREDENTIAL_ID` | Sí | Cuando Amazon dé acceso a la API |
 | `AMAZON_CREATORS_CREDENTIAL_SECRET` | Sí | Cuando Amazon dé acceso a la API |

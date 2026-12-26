@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
+import { AdSlot } from "@/components/ad-slot";
 import { BreadcrumbData } from "@/components/breadcrumbs";
 import { GuideList } from "@/components/guide-list";
 import { PageHeader } from "@/components/page-header";
@@ -27,6 +28,7 @@ export default function GuiasPage() {
         description="Qué mirar antes de elegir, qué dicen las normas y cómo hacer las cuentas. Cada guía enseña de dónde salen sus datos."
       />
       <GuideList guides={guides} level={2} />
+      <AdSlot path="/guias" className="mt-8" />
       <p className="mt-8 text-label text-muted">
         <Link href="/sobre-nosotros#guias" className="font-medium text-accent-strong underline">
           Cómo hacemos las guías
