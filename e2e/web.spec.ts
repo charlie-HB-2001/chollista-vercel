@@ -215,6 +215,16 @@ for (const path of ["/producto/tapo-c200", "/producto/lefant-m1"])
     expect(button!.y + button!.height).toBeLessThanOrEqual(bar!.y);
   });
 
+test.describe("sin JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("los botones de la lista de guías llevan a su categoría", async ({ page }) => {
+    await page.goto("/guias");
+    await page.getByRole("navigation", { name: "Categorías de las guías" }).getByRole("link", { name: /^Cocina/ }).click();
+    await expect(page).toHaveURL("/guias#cocina");
+    await expect(page.getByRole("heading", { level: 2, name: "Cocina" })).toBeInViewport();
+  });
+});
+
 test("la respuesta rápida de una guía baja a sus productos", async ({ page }) => {
   await page.goto("/guias/bateria-externa-avion");
   await page.getByRole("link", { name: "Ir a los 2 productos relacionados" }).click();
@@ -298,14 +308,4 @@ test("sin sesión, el panel solo enseña la entrada y no se indexa", async ({ pa
     // Safari anota como error de JavaScript una precarga cortada al cambiar de página.
     await page.waitForLoadState("networkidle");
   }
-});
-
-test.describe("sin JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-  test("los botones de la lista de guías llevan a su categoría", async ({ page }) => {
-    await page.goto("/guias");
-    await page.getByRole("navigation", { name: "Categorías de las guías" }).getByRole("link", { name: /^Cocina/ }).click();
-    await expect(page).toHaveURL("/guias#cocina");
-    await expect(page.getByRole("heading", { level: 2, name: "Cocina" })).toBeInViewport();
-  });
 });
