@@ -332,10 +332,14 @@ const watchSent = (page: Page) => {
 test("la dirección antigua de las calculadoras lleva a Herramientas, con un botón para cada una", async ({ page }) => {
   await page.goto("/calculadoras");
   await expect(page).toHaveURL("/herramientas");
+  // Safari anota como error de JavaScript una precarga cortada al cambiar de página.
+  await page.waitForLoadState("networkidle");
   for (const [name, title] of [["Consumo eléctrico", /consumo eléctrico/], ["Potencia por m²", /potencia por metro/], ["Amigo invisible", /amigo invisible/], ["Precio por unidad", /precio por unidad/]] as const) {
     await page.goto("/herramientas");
+    await page.waitForLoadState("networkidle");
     await page.getByRole("main").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await page.waitForLoadState("networkidle");
   }
 });
 
