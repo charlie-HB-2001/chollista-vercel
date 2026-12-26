@@ -5,6 +5,7 @@
  * Un aviso llega de fuera, así que se valida campo a campo y solo se conserva lo
  * necesario. No se guarda la firma del autor ni ningún otro dato de personas.
  */
+import { normalize } from "../format";
 import { namedPage } from "./group-rules";
 import { textByLink, type LinkSpan } from "./link-text";
 import { answerLines, askedProducts } from "./replies";
@@ -134,9 +135,10 @@ function isoDate(seconds: number): string | null {
 const isGroupChat = (chat: Json | null) => chat?.type === "group" || chat?.type === "supergroup";
 
 function parseCommand(message: Json, text: string): BotCommand | null {
+  // Con tilde también vale: Telegram no la admite en las órdenes, pero mucha gente escribe «/categoría».
   // Reenviar un mensaje que empieza por una orden no es pedirla.
-  const match = object(message.forward_origin) ? null : /^\/([a-z0-9_]{1,32})(?:@([a-z0-9_]{1,64}))?(?:\s+([\s\S]*))?$/i.exec(text.trim());
-  return match && { name: match[1].toLowerCase(), bot: match[2] ?? null, args: match[3] ?? "" };
+  const match = object(message.forward_origin) ? null : /^\/([\p{L}\p{N}_]{1,32})(?:@([a-z0-9_]{1,64}))?:?(?:\s+([\s\S]*))?$/iu.exec(text.trim());
+  return match && { name: normalize(match[1]), bot: match[2] ?? null, args: match[3] ?? "" };
 }
 
 function parsePrivateMessage(message: Json): PrivateMessage | null {

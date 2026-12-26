@@ -68,7 +68,7 @@ Para conectar un canal ajeno de forma automática hace falta que su dueño añad
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
 - **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 
-**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos.
+**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos. Las respuestas que no son un nombre, como «no lo sé», no se publican: el bot vuelve a preguntar. `6"` se escribe «6 pulgadas», porque las comillas se quitan de los nombres.
 
 ## Retirar un producto
 
