@@ -179,6 +179,17 @@ describe("grupo de Telegram", () => {
     expect(guessCategory("Cosa rarísima sin pistas")).toBe("otros");
   });
 
+  it("quita las palabras sueltas del final de un título cortado", () => {
+    const names: [string, string][] = [
+      ["Easyworkz Diego Cafetera Italiana de Acero Inoxidable para Cocina de", "Easyworkz Diego Cafetera Italiana de Acero Inoxidable para Cocina"],
+      ["Venen Engel 4 equipo masaje doméstico por presoterapia con botas para las", "Venen Engel 4 equipo masaje doméstico por presoterapia con botas"],
+      ["Botella de acero con tapa y,", "Botella de acero con tapa"],
+      ["Crema facial con vitamina A", "Crema facial con vitamina A"],
+      ["Cámara de seguridad EN", "Cámara de seguridad EN"],
+    ];
+    for (const [raw, name] of names) expect(checkName(raw)).toEqual({ ok: true, name });
+  });
+
   it("acierta la categoría o la deja en Otros, sin poner una equivocada", () => {
     const real = products.map((p) => ({ name: p.name, right: p.categoryId, guess: guessCategory(p.name) }));
     expect(real.filter((r) => r.guess !== r.right && r.guess !== "otros")).toEqual([]);
@@ -186,6 +197,13 @@ describe("grupo de Telegram", () => {
     // Nombres tal como los abrevia Amazon en la dirección. El primero es el de la primera prueba real.
     const names: [string, string][] = [
       ["Masajeador Eléctrico Cuero Cabelludo Impermeable", "cuidado-personal"],
+      // Publicados el 26 de diciembre.
+      ["BELLISSIMA Imetec Steam Elixir", "cuidado-personal"],
+      ["Moroccanoil Espuma Control De Rizos", "cuidado-personal"],
+      ["Venen Engel 4 equipo masaje doméstico por presoterapia con botas", "cuidado-personal"],
+      ["Regenail Fortalecedor de Uñas con Biotina", "belleza"],
+      ["Trampas para Cucarachas 30 Piezas", "basicos-casa"],
+      ["TRU NIAGEN Suplemento NAD Clínicamente Estudiado", "otros"],
       ["Cepillo Eléctrico de Limpieza Giratorio", "limpieza-hogar"],
       ["Mascarilla Capilar Reparadora", "cuidado-personal"],
       ["Mascarilla FFP2 Homologada", "otros"],
