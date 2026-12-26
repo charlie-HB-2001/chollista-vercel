@@ -5,6 +5,7 @@ import type { BotProduct } from "./catalog";
 import { handleGroupCommand, handlePrivateMessage, knownCommand } from "./commands";
 import { handleGroupMessage } from "./group";
 import { adminCommand, handleCorrection } from "./moderation";
+import { describeReceived } from "./journal";
 import type { Queue } from "./queue";
 import type { Reply } from "./replies";
 import { parseTelegramUpdate } from "./update";
@@ -36,6 +37,8 @@ export interface WebhookDeps {
   onPending: (queue: Queue) => void;
   /** Una edición ha retirado un chollo publicado: la web tiene que dejar de enseñarlo. */
   onRetired: () => void;
+  /** Ha llegado algo para el bot, de un grupo autorizado o en privado. */
+  onReceived: (what: string) => void;
   /** Número de este bot, para reconocer las respuestas a sus mensajes. */
   botId: number | null;
   /** Un grupo ha publicado un producto. */
@@ -77,6 +80,7 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
   try {
     // No necesita la base de datos de la automatización: solo lee lo que ya es público.
     if (update.kind === "private") {
+      deps.onReceived(describeReceived(update)!);
       await handlePrivateMessage(update, deps);
       return reply(200);
     }
@@ -86,6 +90,8 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
       return reply(200);
     }
     if (update.kind === "group") {
+      const received = describeReceived(update);
+      if (received && (await queue.groupIsActive(update.chatId))) deps.onReceived(received);
       // Una orden corregida no se repite: la primera ya tuvo respuesta.
       if (update.edited && update.command) return reply(200);
       const command = update.links.length === 0 ? await knownCommand(update.command, deps) : null;

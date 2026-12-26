@@ -314,6 +314,8 @@ test("el bot avisa en privado de sus averías solo cuando se le pide, y una vez"
   if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/avisos.png`, fullPage: true });
 
   await page.goto("/admin/automatizaciones");
+  // Lo que ha llegado y lo que se ha contestado queda anotado, sin copiar el mensaje.
+  for (const note of ["Aviso de prueba enviado en privado a una persona", "Ha llegado al grupo: un enlace", "Contestado en Telegram: No reconozco ese enlace.", "Contestado en privado: Lo tenemos en Chollista", "Ha llegado al grupo: la orden /quitar"]) await expect(page.getByText(note).first()).toBeVisible();
   await expect(page.getByText("Enlace no reconocido: www.amazon.raro.es").first()).toBeVisible();
   await page.goto("/admin/fuentes");
   await button("Desactivar avisos").click();

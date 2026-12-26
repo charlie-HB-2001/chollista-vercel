@@ -54,6 +54,8 @@ export interface Queue {
   publishChannelProducts(post: ClaimedPost, products: GroupProduct[]): Promise<SeveralResult>;
   /** Anota un fallo donde el propietario lo ve: Automatizaciones, en el panel. */
   logError(message: string): Promise<void>;
+  /** Anota algo que ha ido bien, en la misma pantalla. */
+  logActivity(message: string): Promise<void>;
   alertState(): Promise<AlertState>;
   /** Reserva un aviso de avería; false si no toca enviarlo. */
   claimAlert(problems: string): Promise<boolean>;
@@ -125,6 +127,9 @@ export function openQueue(databaseUrl: string): Queue {
     },
     async logError(message) {
       await sql`select public.log_automation('telegram', 'error', ${message})`;
+    },
+    async logActivity(message) {
+      await sql`select public.log_automation('conversacion', 'ok', ${message})`;
     },
     async alertState() {
       const [row] = await sql`select enabled, group_ids, stuck, unknown_links from public.bot_alert_state()`;

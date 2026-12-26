@@ -89,6 +89,12 @@ Solo alcanza a lo que ha añadido el grupo, nunca a la selección propia. Necesi
 
 De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el número del aviso, para no procesarlo dos veces, y el producto. Con las órdenes de administrador se pregunta a Telegram si quien escribe administra el grupo; la respuesta tampoco se guarda.
 
+## Saber si el bot funciona
+
+`/admin/automatizaciones` enseña qué ha llegado al bot y qué ha contestado, como «Ha llegado al grupo: un enlace» y «Contestado en Telegram: Ya está en Chollista: Tetera de cristal». Si llega algo y no aparece una respuesta, el bot ha callado o ha fallado; los fallos salen en la misma lista. También se anotan «Actualizar la conexión» y el aviso de prueba.
+
+No se copia el mensaje ni lo que se busca, ni se anota la conversación entre personas ni nada de grupos sin autorizar. Hay un máximo de 300 notas al día (`src/lib/telegram/journal.ts`), porque al chat privado puede escribir cualquiera.
+
 ## Avisos de averías
 
 El bot puede escribir en privado a quienes administran los grupos autorizados cuando algo falla. **Vienen desactivados**: los enciende el propietario en `/admin/fuentes`, donde también se puede enviar uno de prueba. Necesitan la migración `0009_avisos_del_bot.sql`; sin ella, el panel lo dice y lo demás funciona igual.
