@@ -37,15 +37,15 @@ GitHub ejecuta lo mismo en cada cambio que se sube, en cualquier rama (`.github/
 
 | Barrera | Qué frena | Estado |
 |---|---|---|
-| Vercel compila con `npm run verify` (`vercel.json`) | Errores de estilo, tipos, pruebas unitarias o compilación: el despliegue falla y la web se queda en la versión anterior | Actúa en cada rama que contenga `vercel.json` |
+| Vercel compila con `npm run verify` (`vercel.json`) | Errores de estilo, tipos, pruebas unitarias o compilación: el despliegue falla y la web se queda en la versión anterior | Actúa al publicar `main` y en las ramas `vista-*` |
 | Regla de `main` en GitHub (`.github/regla-main.json`) | Además, lo que Vercel no puede ejecutar: pruebas de navegador, permisos de la base de datos y revisión de enlaces. Exige `listo-para-publicar`, e impide borrar `main` o reescribir su historial | **La activa el propietario** |
 
 Para activar la regla en cada repositorio: Settings → Rules → Rulesets → New ruleset → Import a ruleset, elegir `.github/regla-main.json` y pulsar Create. Desde entonces, un cambio solo entra en `main` si ese mismo commit ya ha pasado las comprobaciones en su rama. Se puede desactivar en el mismo sitio.
 
 Fuera de estas comprobaciones queda `npm run check:supabase`: necesita el proyecto real y cuentas de prueba. Las reglas de permisos sí se prueban siempre, en un PostgreSQL vacío.
 
-1. Subir el cambio a una rama de `chollista-vercel`: Vercel crea una vista previa.
-2. Abrirla en móvil, tablet y escritorio, y probar buscador, filtros y un enlace a Amazon.
+1. Subir el cambio a una rama de `chollista-vercel`. Vercel solo crea una vista previa si el nombre de la rama empieza por `vista-` (`vercel.json`): el plan gratuito admite 100 despliegues al día, contando las vistas previas, y al agotarlos tampoco se puede publicar.
+2. Si cambia lo que se ve, abrir la vista previa en móvil, tablet y escritorio, y probar buscador, filtros y un enlace a Amazon.
 3. Revisar `/aviso-legal`, `/privacidad`, `/transparencia` y el pie de página.
 4. Pasar la rama a `main`.
 5. `npm run check:site -- https://chollista-vercel.vercel.app`
