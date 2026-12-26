@@ -55,7 +55,7 @@ function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as 
     headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onReceived, onRetired, onPublished, reply, allowance: { left: async () => Infinity, spend: async () => {} }, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot", isAdmin: async () => true }).then((r) => ({ status: r.status, onPending, onReceived, onRetired, onPublished, reply, queue }));
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onReceived, onRetired, onPublished, reply, allowance: { left: async () => Infinity, spend: async () => {}, shouldExplain: async () => true }, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot", isAdmin: async () => true }).then((r) => ({ status: r.status, onPending, onReceived, onRetired, onPublished, reply, queue }));
 }
 
 describe("entrada de avisos de Telegram", () => {

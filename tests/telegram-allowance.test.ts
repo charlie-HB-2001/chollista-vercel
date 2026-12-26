@@ -13,7 +13,7 @@ function message(from: number, count: number, extra: object = {}): GroupMessage 
   return parseTelegramUpdate({ update_id: from + 1, message: { message_id: 7, chat: { id: -5, type: "supergroup" }, from: { id: 1234567, is_bot: false }, text, entities: urls.map((u) => ({ type: "url", offset: text.indexOf(u), length: u.length })), ...extra } }, 99) as GroupMessage;
 }
 
-function setup({ admin = false as boolean | null, existing = [] as string[] } = {}) {
+function setup({ admin = false as boolean | null, existing = [] as string[], full = false } = {}) {
   const kept = new Map<string, { value: unknown; seconds: number }>();
   const memory: Memory = { get: async (k) => kept.get(k)?.value ?? null, set: async (k, value, seconds) => void kept.set(k, { value, seconds }), delete: async (k) => void kept.delete(k) };
   const clock = { now: new Date("2026-12-25T20:00:00Z") };
@@ -28,6 +28,7 @@ function setup({ admin = false as boolean | null, existing = [] as string[] } = 
       publish: async (_, p) => {
         if (existing.includes(p.asin)) return { outcome: "existing", slug: "ya-estaba", name: "Ya estaba" };
         if (!p.name) return { outcome: "needs_name", slug: null, name: null };
+        if (full) return { outcome: "limit", slug: null, name: null };
         created.push(p.asin);
         return { outcome: "published", slug: p.slug, name: p.name };
       },
@@ -52,6 +53,27 @@ describe("máximo de productos por persona", () => {
     expect(s.created).toHaveLength(MAX_PER_PERSON);
     await s.send(message(40, 1, { from: { id: 2, is_bot: false } }));
     expect(s.created).toHaveLength(MAX_PER_PERSON + 1);
+  });
+
+  it.each([
+    ["el máximo por persona", false],
+    ["el tope común", true],
+  ])("no repite el aviso a quien sigue enviando enlaces: %s", async (_, full) => {
+    const s = setup({ full });
+    if (!full) for (const from of [0, 10]) await s.send(message(from, 10));
+    expect(await s.send(message(30, 1))).toMatch(/^Hoy ya/);
+    const [told] = [...s.kept.values()].slice(-1);
+    expect(told.seconds).toBe(600);
+    expect(await s.send(message(31, 1))).toBe("");
+    // Quien responde a una pregunta del bot espera contestación, y otra persona no ha visto el aviso.
+    expect(await s.send({ ...message(32, 1), links: [], linkTexts: [], text: "Tetera de cristal", replyToBot: "¿Qué producto es? (ref. B0PERSON32)" })).toMatch(/^Hoy ya/);
+    if (full) expect(await s.send(message(33, 1, { from: { id: 2, is_bot: false } }))).toMatch(/^Hoy ya/);
+  });
+
+  it("editar un mensaje no gasta el aviso", async () => {
+    const s = setup({ full: true });
+    expect(await s.send({ ...message(30, 1), edited: true })).toBe("");
+    expect(await s.send(message(31, 1))).toMatch(/^Hoy ya/);
   });
 
   it("sigue enseñando los que ya estaban, que no gastan", async () => {

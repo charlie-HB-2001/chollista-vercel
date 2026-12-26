@@ -39,7 +39,7 @@ En un canal el bot solo escribe dos cosas: las fichas de los productos o, si fal
 
 Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario común, en `supabase/migrations/0007_grupo.sql`.
 
-El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común.
+El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común. Al llegar a cualquiera de los dos topes, el bot lo explica y no se lo repite a esa persona en diez minutos: Telegram deja enviar 20 mensajes por minuto en un grupo, y veinte avisos iguales taparían los demás. Si responde a una pregunta del bot, sí le contesta.
 
 ## Consultas
 
@@ -68,7 +68,7 @@ Para conectar un canal ajeno de forma automática hace falta que su dueño añad
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
 - **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 
-**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos.
+**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos. Las respuestas que no son un nombre, como «no lo sé», no se publican: el bot vuelve a preguntar. `6"` se escribe «6 pulgadas», porque las comillas se quitan de los nombres.
 
 ## Retirar un producto
 
