@@ -6,7 +6,7 @@
  */
 import { MAX_PER_PERSON, type Allowance } from "./allowance";
 import { readLink } from "./amazon-link";
-import { checkName, guessCategory, productName, productSlug } from "./group-rules";
+import { checkAnswer, guessCategory, productName, productSlug } from "./group-rules";
 import { answerLines, askedProducts, askName, badName, productReply, summaryReply, type Reply, type Summary } from "./replies";
 import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
 import type { GroupMessage } from "./update";
@@ -76,7 +76,7 @@ export function wantedProducts(found: { asin: string; sourceUrl: string; text: s
 }
 
 const nameOf = (raw: string): Omit<Wanted, "asin"> => {
-  const check = checkName(raw);
+  const check = checkAnswer(raw);
   return { name: check.ok ? check.name : null, topic: !check.ok && check.reason === "topic" };
 };
 
