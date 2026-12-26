@@ -126,11 +126,14 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
   // Pasado su máximo, se envía sin nombre: así la base de datos contesta si el producto ya está, pero no lo crea.
   let left = await deps.allowance.left(m, wanted.length);
   let refused = 0;
-  const tooMany = wanted.length - MAX_PRODUCTS;
   const summary: Summary = { added: [], existing: [], unnamed: [], problems: problems.map((p) => `Un enlace: ${SHORT[p]}`) };
   // Si el mensaje trae un solo producto, la respuesta es la de siempre. Un enlace de más que no vale no la cambia.
   const single = wanted.length === 1;
-  const fail = (w: Wanted, problem: Problem) => (single ? deps.reply(m, TEXT[problem]) : void summary.problems.push(`${w.name ?? `Producto ${w.asin}`}: ${SHORT[problem]}`));
+  // A quien responde a una pregunta del bot se le contesta siempre.
+  const explainLimit = async (text: string) => {
+    if (!m.edited && (asked.length > 0 || (await deps.allowance.shouldExplain(m)))) await deps.reply(m, text);
+  };
+  const fail = (w: Wanted, problem: Problem) => (single ? (problem === "limit" ? explainLimit(TEXT.limit) : deps.reply(m, TEXT[problem])) : void summary.problems.push(`${w.name ?? `Producto ${w.asin}`}: ${SHORT[problem]}`));
 
   let handled = 0;
   try {
@@ -169,12 +172,12 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
   if (single) {
     const [page] = [...summary.added, ...summary.existing];
     if (page) return deps.reply(m, productReply(summary.added.length > 0, page.name, page.slug));
-    if (refused) return deps.reply(m, TEXT.personal);
+    if (refused) return explainLimit(TEXT.personal);
     if (summary.unnamed.length) return deps.reply(m, asked.length ? badName(wanted[0].asin) : askName(wanted[0].asin), { ask: true });
     return;
   }
   if (refused > 0) summary.problems.push(`${refused === 1 ? "Un producto" : `${refused} productos`}: hoy ya has llegado a ${MAX_PER_PERSON} nuevos, el máximo por persona; prueba mañana`);
-  if (tooMany > 0) summary.problems.push(`Solo miro ${MAX_PRODUCTS} productos por mensaje. Envía en otro ${tooMany === 1 ? "el que falta" : `los ${tooMany} que faltan`}`);
+  if (wanted.length > MAX_PRODUCTS) summary.problems.push(`Solo miro los ${MAX_PRODUCTS} primeros productos de cada mensaje. Envía los demás en otro, sin repetir estos`);
   if (summary.added.length + summary.existing.length + summary.unnamed.length + summary.problems.length === 0) return;
   return deps.reply(m, summaryReply(summary), { noPreview: true, ...(summary.unnamed.length > 0 && { ask: true }) });
 }
