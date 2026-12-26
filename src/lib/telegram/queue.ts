@@ -1,12 +1,13 @@
 /**
  * Cola de mensajes en Supabase. Usa un usuario propio que no puede leer ni escribir
- * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 a 0009 y 0011.
+ * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 a 0009, 0011 y 0012.
  */
 import "server-only";
 import postgres from "postgres";
 import type { Product } from "../types";
 import type { GroupOutcome, GroupProduct } from "./group";
 import type { AlertState } from "./alerts";
+import type { DueDigest } from "./digest";
 import type { ReplyTarget } from "./replies";
 import type { Correction, CorrectionResult } from "./moderation";
 import type { BotMembership, ChannelPost, GroupMessage, GroupMove } from "./update";
@@ -59,6 +60,10 @@ export interface Queue {
   alertState(): Promise<AlertState>;
   /** Reserva un aviso de avería; false si no toca enviarlo. */
   claimAlert(problems: string): Promise<boolean>;
+  /** Grupos a los que hoy les toca el resumen. */
+  dueDigests(): Promise<DueDigest[]>;
+  /** Reserva el resumen de un grupo; false si ya no toca. */
+  claimDigest(chatId: number): Promise<boolean>;
   /** Anota el servidor de un enlace que el bot no ha entendido. */
   reportUnknownLink(chatId: number, host: string): Promise<void>;
   moveGroup(m: GroupMove): Promise<void>;
@@ -137,6 +142,14 @@ export function openQueue(databaseUrl: string): Queue {
     },
     async claimAlert(problems) {
       const [row] = await sql`select public.claim_bot_alert(${problems}) as claimed`;
+      return row.claimed;
+    },
+    async dueDigests() {
+      const rows = await sql`select chat_id, since from public.due_group_digests()`;
+      return rows.map((r) => ({ chatId: Number(r.chat_id), since: r.since }));
+    },
+    async claimDigest(chatId) {
+      const [row] = await sql`select public.claim_group_digest(${chatId}::bigint) as claimed`;
       return row.claimed;
     },
     async reportUnknownLink(chatId, host) {

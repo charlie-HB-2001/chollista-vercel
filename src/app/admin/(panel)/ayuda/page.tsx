@@ -53,6 +53,15 @@ const topics: Topic[] = [
     ],
   },
   {
+    id: "interes",
+    title: "Saber qué productos interesan más",
+    steps: [
+      <>Abre <To href="/admin/pulsaciones">Pulsaciones</To>: dice cuántas veces se ha pulsado «Ver en Amazon» cada día, en qué producto y desde qué página.</>,
+      <>En <To href="/admin/completar">Completar fichas</To>, «Empieza por estas» enseña las más pulsadas a las que les falta algo.</>,
+    ],
+    note: <>No son ventas: esas solo se ven en tu cuenta de Afiliados. También cuenta tus propias pulsaciones.</>,
+  },
+  {
     id: "quitar",
     title: "Quitar algo de la web",
     steps: [
@@ -110,6 +119,16 @@ const topics: Topic[] = [
       <>Pulsa «Enviar uno de prueba» y mira si te llega.</>,
     ],
     note: <>Vienen desactivados. El bot junta todo en un mensaje y no repite lo mismo en 24 horas.</>,
+  },
+  {
+    id: "resumen",
+    title: "Mandar cada día lo nuevo al grupo",
+    owner: true,
+    steps: [
+      <>En <To href="/admin/fuentes">Creadores y canales</To>, busca «Resumen diario en el grupo» y pulsa «Enviar un ejemplo por privado». Solo te llega si has pulsado «Iniciar» en el chat del bot.</>,
+      <>Si te gusta, pulsa «Activar resumen».</>,
+    ],
+    note: <>Sale por la mañana, sin sonido y sin precios. Los días con menos de tres productos nuevos no escribe: los junta para el siguiente. Para pararlo, «Desactivar resumen».</>,
   },
   {
     id: "movil",

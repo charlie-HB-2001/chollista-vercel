@@ -4,6 +4,7 @@ import { amazonProductUrl, isValidAsin } from "@/lib/amazon";
 import type { Db } from "@/lib/admin/access";
 import { allRows } from "@/lib/all-rows";
 import { brandFinder } from "@/lib/admin/brands";
+import { alikeTo } from "@/lib/admin/completeness";
 import { categoryIds, explain, failed, invalid, run } from "@/lib/admin/action";
 import type { ActionState } from "@/lib/admin/forms";
 import { LIMITS } from "@/lib/catalog/validators";
@@ -26,6 +27,8 @@ export interface PreparedLink {
   categoryId: string;
   state: LinkState;
   productId: string | null;
+  /** Otro producto que parece el mismo con distinto ASIN. Sin `productId`, está en esta misma lista. */
+  alike: { name: string; productId: string | null } | null;
 }
 export type PreparedState = ActionState & { items?: PreparedLink[]; unknown?: string[] };
 /** Lleva los identificadores para seguir con la ficha y con el mensaje del grupo. */
@@ -62,13 +65,15 @@ export async function prepareLinks(_: PreparedState | null, form: FormData): Pro
     if (links.length === 0) return failed("No hay ningún enlace de Amazon en el texto.");
     if (links.length > MAX_LINKS) return failed(`Hay ${links.length} enlaces. Pega como mucho ${MAX_LINKS} cada vez.`);
     const { products, unknown } = await pastedProducts(links);
-    const [known, brands] = await Promise.all([
+    const [known, catalog] = await Promise.all([
       knownProducts(db, products.map((p) => p.asin)),
-      allRows((from, to) => db.from("products").select("brand").order("id").range(from, to)),
+      allRows((from, to) => db.from("products").select("id, name, brand, asin, status, review_notes").order("id").range(from, to)),
     ]);
     if (known.error) return explain(known.error);
-    if (brands.error || !brands.data) return failed("No se ha podido leer el catálogo. Vuelve a intentarlo.");
-    const findBrand = brandFinder(brands.data.map((p) => p.brand));
+    if (catalog.error || !catalog.data) return failed("No se ha podido leer el catálogo. Vuelve a intentarlo.");
+    const findBrand = brandFinder(catalog.data.map((p) => p.brand));
+    const brandOf = (name: string | null) => (name && findBrand(name)) || "";
+    const alike = alikeTo(products.flatMap(({ asin, name }) => (name && !known.products.has(asin) ? [{ asin, name, brand: brandOf(name) }] : [])), catalog.data);
     result = {
       unknown,
       items: products.map(({ asin, name }) => {
@@ -77,10 +82,11 @@ export async function prepareLinks(_: PreparedState | null, form: FormData): Pro
           asin,
           url: amazonProductUrl(asin)!,
           name: current?.name ?? name ?? "",
-          brand: (name && findBrand(name)) || "",
+          brand: brandOf(name),
           categoryId: current?.category_id ?? (name ? guessCategory(name) : "otros"),
           state: current?.state ?? "new",
           productId: current?.id ?? null,
+          alike: alike.get(asin) ?? null,
         };
       }),
     };

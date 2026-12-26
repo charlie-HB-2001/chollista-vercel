@@ -81,3 +81,16 @@ export function possibleDuplicates<T extends Comparable>(products: T[]): [T, T][
   });
   return found.sort((x, y) => y.score - x.score).map((f) => f.pair);
 }
+
+/** Para cada producto que se va a dar de alta, por su ASIN, el más parecido del catálogo o de los otros nuevos. */
+export function alikeTo(fresh: { asin: string; name: string; brand: string | null }[], catalog: Comparable[]): Map<string, { name: string; productId: string | null }> {
+  const added = new Set(fresh.map((p) => p.asin));
+  const candidates = fresh.map((p) => ({ ...p, id: p.asin, status: "active" as const, review_notes: null }));
+  const found = new Map<string, { name: string; productId: string | null }>();
+  for (const [a, b] of possibleDuplicates<Comparable>([...candidates, ...catalog])) {
+    for (const [one, other] of [[a, b], [b, a]]) {
+      if (added.has(one.id) && !found.has(one.id)) found.set(one.id, { name: other.name, productId: added.has(other.id) ? null : other.id });
+    }
+  }
+  return found;
+}
