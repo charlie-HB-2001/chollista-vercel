@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { GuideText } from "@/components/guide-blocks";
+import { GuideBlocks, GuideText } from "@/components/guide-blocks";
 import { categoryGroups, groupOf } from "@/data/category-groups";
 import { guideBySlug, guidePath, guides, guidesOfGroup, relatedGuides, type GuideBlock } from "@/data/guides";
 import { products } from "@/data/products";
@@ -68,5 +68,24 @@ describe("guías", () => {
 
   it("solo convierte en enlace las rutas de la propia web", () => {
     expect(renderToStaticMarkup(<GuideText>{"Mira [esto](/chollos) y [esto otro](https://example.com)"}</GuideText>)).toMatch(/^Mira <a [^>]*href="\/chollos"[^>]*>esto<\/a> y \[esto otro\]\(https:\/\/example\.com\)$/);
+  });
+});
+
+describe("tablas de las guías en el móvil", () => {
+  const html = (head: string[], row: string[]) => renderToStaticMarkup(<GuideBlocks blocks={[{ table: { caption: "Prueba", head, rows: [row] } }]} />);
+
+  it("con frases y tres columnas, cada dato lleva delante el nombre de su columna", () => {
+    const out = html(["", "Portátil", "¿Importa?"], ["Depósito", "Pequeño: hay que rellenarlo", "Sí"]);
+    expect(out).toMatch(/sm:hidden">Portátil: <\/span>Pequeño/);
+    expect(out).toMatch(/sm:hidden">¿Importa\? <\/span>Sí/);
+  });
+
+  it("con datos cortos o dos columnas sigue siendo una tabla", () => {
+    expect(html(["Capacidad", "Wh", "¿Cabe?"], ["5.000 mAh", "18,5 Wh", "Sí"])).not.toContain("sm:hidden");
+    expect(html(["Tipo", "Qué comprobar"], ["Peluches", "Que ojos, nariz y costuras estén firmes"])).not.toContain("sm:hidden");
+  });
+
+  it("no separa una cantidad de su unidad", () => {
+    expect(html(["Capacidad", "Wh"], ["5.000 mAh", "18,5 Wh"])).toContain('nowrap">5.000 mAh</span>');
   });
 });

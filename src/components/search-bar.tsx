@@ -7,7 +7,7 @@ import { ArrowRight, BookOpen, CornerDownLeft, Search } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { byRelevance, createSearch } from "@/lib/search";
 import type { SearchItem } from "@/lib/search-index";
-import { productPath } from "@/lib/site";
+import { productPath, readingPath } from "@/lib/site";
 import type { CategoryId } from "@/lib/types";
 import { categoryTone } from "./category-icon";
 import { ProductIcon } from "./product-icon";
@@ -52,7 +52,7 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
     return { approximate: search.approximate && hits.length > 0, options: [
       ...deals.map((d) => ({ key: d.id, kind: "deal" as const, href: productPath(d), label: d.title, sub: d.category, item: d })),
       ...favs.map((f) => ({ key: f.id, kind: "favorite" as const, href: productPath(f), label: f.title, sub: [f.brand, f.category].filter(Boolean).join(" · "), item: f })),
-      ...guides.map((g) => ({ key: g.id, kind: "guide" as const, href: `/guias/${g.slug}`, label: g.title, sub: g.category, item: g })),
+      ...guides.map((g) => ({ key: g.id, kind: "guide" as const, href: readingPath(g), label: g.title, sub: g.category, item: g })),
       { key: "all-deals", kind: "all" as const, href: `/chollos?q=${enc}`, label: `Buscar «${q}» en Chollos`, sub: "" },
       { key: "all-favs", kind: "all" as const, href: `/favoritos?q=${enc}`, label: `Buscar «${q}» en Favoritos`, sub: "" },
     ] };

@@ -37,6 +37,7 @@ describe("órdenes del bot", () => {
     };
     expect(await parsed("/buscar cafetera")).toBe("buscar");
     expect(await parsed("/BUSCAR@chollista_bot cafetera")).toBe("buscar");
+    for (const [text, name] of [["/últimos", "ultimos"], ["/Últimos@Chollista_Bot", "ultimos"], ["/buscar: cafetera", "buscar"]]) expect(await parsed(text), text).toBe(name);
     for (const text of ["/buscar@OtroBot cafetera", "/ban", "/constructor", "buscar cafetera", "/ buscar", "mira /buscar"]) expect(await parsed(text), text).toBeNull();
     expect(await parsed("/ayuda", { forward_origin: { type: "user" } })).toBeNull();
     expect(COMMANDS.every(({ command, description }) => /^[a-z0-9_]{1,32}$/.test(command) && description.length <= 256)).toBe(true);

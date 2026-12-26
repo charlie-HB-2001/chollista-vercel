@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { BookOpen } from "lucide-react";
-import { productPath } from "@/lib/site";
+import { productPath, readingPath } from "@/lib/site";
 import { suggestionsFor, wordsInPath } from "@/lib/suggestions";
 import type { CategoryId } from "@/lib/types";
 import { categoryTone, GroupIcon, groupTone } from "./category-icon";
@@ -34,10 +34,10 @@ export function Suggestions({ query }: { query: string }) {
                     {item.kind === "guide" ? <BookOpen size={17} strokeWidth={1.75} aria-hidden /> : <ProductIcon productId={item.productId} categoryId={item.categoryId as CategoryId} size={17} />}
                   </span>
                   <span className="min-w-0">
-                    <Link href={item.kind === "guide" ? `/guias/${item.slug}` : productPath(item)} className="block text-label font-semibold leading-snug [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-field">
+                    <Link href={item.kind === "guide" ? readingPath(item) : productPath(item)} className="block text-label font-semibold leading-snug [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-field">
                       {item.title}
                     </Link>
-                    <span className="block text-caption text-muted">{item.kind === "guide" ? "Guía de compra" : item.category}</span>
+                    <span className="block text-caption text-muted">{item.kind === "guide" && !item.path ? "Guía de compra" : item.category}</span>
                   </span>
                 </li>
               );

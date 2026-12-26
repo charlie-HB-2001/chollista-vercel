@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Info } from "lucide-react";
 import type { GuideBlock } from "@/data/guides";
+import { Units } from "./units";
 
 /** Convierte [texto](/ruta) en un enlace interno. No admite direcciones externas: van en las fuentes. */
 export function GuideText({ children }: { children: string }) {
@@ -62,37 +63,57 @@ function Block({ block }: { block: GuideBlock }) {
         </span>
       </p>
     );
-  const { caption, head, rows } = block.table;
+  return <GuideTable {...block.table} />;
+}
+
+/** Con tres columnas o más y frases en las celdas, la tabla no cabe en un móvil sin deslizarla. */
+const needsStacking = (head: string[], rows: string[][]) => head.length > 2 && rows.some((row) => row.slice(1).some((cell) => cell.length > 20));
+
+/**
+ * En móvil, cada fila de una tabla con mucho texto se lee como un bloque, con el nombre de la columna
+ * delante de cada dato. Los `role` hacen falta porque el navegador deja de tratarla como tabla al cambiar su `display`.
+ */
+function GuideTable({ caption, head, rows }: { caption: string; head: string[]; rows: string[][] }) {
+  const stack = needsStacking(head, rows);
+  // Con cuatro columnas el sitio va justo a 360 px.
+  const narrow = `${head.length > 3 ? "px-2" : "px-3"} sm:px-3.5`;
+  const cellPadding = stack ? "px-3.5 py-2.5 max-sm:block max-sm:p-0" : `${narrow} py-2.5`;
   return (
-    // En móvil la tabla se desplaza dentro de su marco: tabIndex permite moverla también con el teclado.
+    // Si aun así no cabe (con la letra muy grande), se desplaza dentro de su marco: tabIndex permite moverla con el teclado.
     <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-field border border-line">
-      <table className="w-full min-w-md text-left text-label">
-        <caption className="border-b border-line px-3.5 py-2.5 text-left text-caption text-muted">{caption}</caption>
-        <thead className="bg-subtle text-ink">
-          <tr>
+      <table role="table" className={`w-full text-left text-label [overflow-wrap:break-word] ${stack ? "max-sm:block" : ""}`}>
+        <caption className={`border-b border-line px-3.5 py-2.5 text-left text-caption text-muted ${stack ? "max-sm:block" : ""}`}>{caption}</caption>
+        <thead role="rowgroup" className={`bg-subtle text-ink ${stack ? "max-sm:sr-only" : ""}`}>
+          <tr role="row">
             {head.map((h, i) =>
               // La esquina de una comparativa no tiene título.
               h ? (
-                <th key={i} scope="col" className="px-3.5 py-2.5 font-semibold">
-                  {h}
+                <th key={i} role="columnheader" scope="col" className={`py-2.5 font-semibold ${stack ? "px-3.5" : narrow}`}>
+                  <Units>{h}</Units>
                 </th>
               ) : (
-                <td key={i} />
+                <td key={i} role="cell" />
               ),
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody role="rowgroup" className={`divide-y divide-line ${stack ? "max-sm:block" : ""}`}>
           {rows.map((row) => (
-            <tr key={row[0]} className="align-top">
+            <tr key={row[0]} role="row" className={`align-top ${stack ? "max-sm:block max-sm:space-y-1.5 max-sm:px-3.5 max-sm:py-3" : ""}`}>
               {row.map((cell, i) =>
                 i === 0 ? (
-                  <th key={i} scope="row" className="px-3.5 py-2.5 font-medium text-ink">
-                    {cell}
+                  <th key={i} role="rowheader" scope="row" className={`${cellPadding} text-ink ${stack ? "font-medium max-sm:font-semibold" : "font-medium"}`}>
+                    <Units>{cell}</Units>
                   </th>
                 ) : (
-                  <td key={i} className="px-3.5 py-2.5">
-                    {cell}
+                  <td key={i} role="cell" className={cellPadding}>
+                    {stack && (
+                      <span aria-hidden className="font-medium text-ink sm:hidden">
+                        {head[i]}
+                        {/[?!]$/.test(head[i]) ? " " : ": "}
+                      </span>
+                    )}
+                    <Units>{cell}</Units>
                   </td>
                 ),
               )}
