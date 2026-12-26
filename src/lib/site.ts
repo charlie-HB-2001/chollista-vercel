@@ -19,6 +19,9 @@ export const site = {
   locale: "es_ES",
 };
 
+/** Invitación al grupo de Telegram. Si se anula en Telegram, hay que cambiarla aquí. */
+export const TELEGRAM_GROUP = "https://t.me/+a5WVlNIKE7djNjk0";
+
 export const nav = [
   { href: "/", label: "Inicio" },
   { href: "/favoritos", label: "Favoritos" },

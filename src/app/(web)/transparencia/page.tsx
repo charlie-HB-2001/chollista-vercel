@@ -54,7 +54,7 @@ export default function TransparenciaPage() {
           <h2>Anuncios</h2>
           <p>
             En la portada y en las guías hay un hueco para anuncios. Si es de otra empresa, pone «Publicidad de» y su nombre; si
-            es de una página nuestra, pone «De Chollista». Ningún anunciante decide qué productos salen ni qué dicen las guías.
+            es de una página nuestra o de nuestro grupo de Telegram, pone «De Chollista». Ningún anunciante decide qué productos salen ni qué dicen las guías.
           </p>
         </section>
 

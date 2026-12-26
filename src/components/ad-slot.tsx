@@ -22,8 +22,8 @@ export function AdBox({ ad, className = "" }: { ad: Ad; className?: string }) {
       <p className="text-caption font-semibold text-muted">{label}</p>
       <p className="mt-1 text-body font-semibold text-ink">{ad.title}</p>
       <p className="mt-0.5 text-label text-ink-soft">{ad.text}</p>
-      {paid ? (
-        <a href={ad.href} target="_blank" rel="sponsored nofollow noopener noreferrer" className={linkClass}>
+      {ad.href.startsWith("https:") ? (
+        <a href={ad.href} target="_blank" rel={paid ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"} className={linkClass}>
           {ad.cta}
           <span className="sr-only"> (se abre en una pestaña nueva)</span>
           <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />

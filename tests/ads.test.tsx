@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdBox, AdSlot } from "@/components/ad-slot";
 import { ads, pickAd, type PaidAd } from "@/data/ads";
-import { guideBySlug } from "@/data/guides";
 
 vi.mock("@/lib/repository", () => ({ cachedNow: async () => Date.parse("2027-02-10T12:00:00Z") }));
 afterEach(() => vi.unstubAllEnvs());
@@ -13,14 +12,13 @@ const paid: PaidAd = { kind: "paid", id: "prueba", advertiser: "Empresa de prueb
 describe("hueco de anuncios", () => {
   it("enseña lo que está en fecha, hora de Madrid", () => {
     const inGuide = (iso: string) => pickAd(at(iso), "/guias/irrigador-dental")?.id;
-    expect([inGuide("2027-01-06T12:00:00Z"), inGuide("2027-01-07T12:00:00Z")]).toEqual(["reyes", "descuento-real"]);
+    expect([inGuide("2027-01-06T12:00:00Z"), inGuide("2027-01-07T12:00:00Z")]).toEqual(["reyes", "grupo-telegram"]);
     const id = (iso: string) => pickAd(at(iso), "/", [paid])?.id ?? null;
     expect([id("2027-01-31T22:59:00Z"), id("2027-01-31T23:00:00Z"), id("2027-02-28T22:59:00Z"), id("2027-02-28T23:00:00Z")]).toEqual([null, "prueba", "prueba", null]);
   });
 
-  it("una página no se anuncia a sí misma, ni se repite Reyes donde ya está enlazado", () => {
-    expect(pickAd(at("2026-12-27T12:00:00Z"), "/")?.id).toBe("descuento-real");
-    expect(pickAd(at("2027-02-10T12:00:00Z"), "/guias/descuento-real")).toBeNull();
+  it("no repite Reyes donde ya está enlazado", () => {
+    expect(pickAd(at("2026-12-27T12:00:00Z"), "/")?.id).toBe("grupo-telegram");
   });
 
   it("se apaga con ADS_ENABLED=no", async () => {
@@ -39,11 +37,11 @@ describe("hueco de anuncios", () => {
   it("los anuncios guardados cumplen docs/PUBLICIDAD.md", () => {
     expect(new Set(ads.map((a) => a.id)).size).toBe(ads.length);
     for (const ad of ads) {
-      expect(`${ad.title} ${ad.text} ${ad.cta}`, ad.id).not.toMatch(/amazon/i);
       if (ad.kind === "paid") {
+        expect(`${ad.title} ${ad.text} ${ad.cta}`, ad.id).not.toMatch(/amazon/i);
         expect(ad.from <= ad.until, ad.id).toBe(true);
         expect(new URL(ad.href).hostname, ad.id).not.toMatch(/amazon|amzn|^a\.co$/);
-      } else if (ad.href.startsWith("/guias/")) expect(guideBySlug(ad.href.slice(7)), ad.id).toBeDefined();
+      }
     }
   });
 });

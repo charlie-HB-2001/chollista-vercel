@@ -4,7 +4,7 @@ Un hueco para un anuncio, con el aspecto de la web y siempre rotulado. Sale en l
 
 ## Poner un anuncio
 
-Añadirlo a `ads`, en `src/data/ads.ts`, delante de los propios, y publicar. Un anuncio de otra empresa lleva su nombre, un enlace `https://` y el primer y el último día: al acabar, vuelve a salir el propio. Los cambios de día tardan unos minutos en verse, porque la hora se guarda en caché.
+Añadirlo a `ads`, en `src/data/ads.ts`, delante de los propios, y publicar. Un anuncio de otra empresa lleva su nombre, un enlace `https://` y el primer y el último día: al acabar, vuelve a salir el propio. Los propios son Ideas para Reyes, hasta el 6 de enero, y después el grupo de Telegram, cuya invitación está en `TELEGRAM_GROUP` (`src/lib/site.ts`). Los cambios de día tardan unos minutos en verse, porque la hora se guarda en caché.
 
 ## Apagarlo
 
