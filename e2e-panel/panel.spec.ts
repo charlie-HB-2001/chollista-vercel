@@ -193,7 +193,7 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   const post = `Tetera inventada de cristal\n${listed[0]}\nTostadora inventada de acero\n${listed[1]}`;
   expect((await telegram({ update_id: 540, channel_post: { message_id: 40, chat: channel, date: Math.floor(Date.now() / 1000), text: post, entities: listed.map((u) => ({ type: "url", offset: post.indexOf(u), length: u.length })) } })).status()).toBe(200);
   // Las fichas se abren cuando el bot las enseña, como haría quien lee el canal.
-  await expect.poll(() => sentTo(channel.id).at(-1)).toMatch(/^Ya en Chollista:\n• Tetera inventada de cristal\n[\s\S]*• Tostadora inventada de acero\n/);
+  await expect.poll(() => sentTo(channel.id).at(-1)).toMatch(/^Añadidos a Chollista:\n• Tetera inventada de cristal\n[\s\S]*• Tostadora inventada de acero\n/);
   for (const [name, slug] of [["Tetera inventada de cristal", "tetera-inventada-de-cristal-b0canal002"], ["Tostadora inventada de acero", "tostadora-inventada-de-acero-b0canal003"]]) {
     await page.goto(`/producto/${slug}`);
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -211,7 +211,7 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
     await page.waitForLoadState("networkidle");
   }
 
-  expect(sentTo(group.id).at(-1)).toMatch(/Ya en Chollista:\n• Manta de sofa inventada\n[\s\S]*• Cafetera de viaje inventada\n/);
+  expect(sentTo(group.id).at(-1)).toMatch(/Añadidos a Chollista:\n• Manta de sofa inventada\n[\s\S]*• Cafetera de viaje inventada\n/);
 
   // Las consultas leen lo mismo que la web, también lo que se acaba de añadir. En privado no hace falta autorizar nada.
   const say = async (id: number, chat: object, text: string) => expect((await telegram({ update_id: 540 + id, message: { message_id: 40 + id, chat, from: { id: 1, is_bot: false }, date: 1, text } })).status()).toBe(200);
@@ -232,7 +232,7 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   const last = () => sentTo(group.id).at(-1)!;
   const order = async (id: number, from: number, text: string, answered: string) =>
     expect((await telegram({ update_id: 560 + id, message: { message_id: 60 + id, chat: group, from: { id: from, is_bot: false }, date: 1, text, reply_to_message: { from: { id: 123456789, is_bot: true }, text: answered } } })).status()).toBe(200);
-  const list = sentTo(group.id).find((t) => t.startsWith("Ya en Chollista:"))!;
+  const list = sentTo(group.id).find((t) => t.startsWith("Añadidos a Chollista:"))!;
   await order(1, 2, "/quitar 1", list);
   expect(last()).toContain("Solo quien administra el grupo");
   await order(2, 1, "/nombre 1 Mantita polar inventada", list);
@@ -322,6 +322,23 @@ test("el bot avisa en privado de sus averías solo cuando se le pide, y una vez"
   expect((await page.request.get("/api/telegram/revision")).status()).toBe(204);
   await page.waitForTimeout(1500);
   expect(alerts()).toHaveLength(1);
+});
+
+test("el resumen diario del grupo viene apagado, se enseña por privado y se enciende y apaga con un botón", async () => {
+  await page.goto("/admin/fuentes");
+  const row = page.getByRole("listitem", { name: "Resumen de Grupo de prueba" });
+  await expect(row.getByText("Resumen desactivado")).toBeVisible();
+  const inGroup = sentTo(-500600).length;
+  await row.getByRole("button", { name: "Enviar un ejemplo por privado" }).click();
+  await expect(page.getByText("Ejemplo enviado por privado.")).toBeVisible();
+  expect(sentTo(1).at(-1)).toMatch(/^Así quedaría el resumen diario en el grupo:\n\n#publicidad\n\nLo nuevo en Chollista:\n• /);
+  expect(sentTo(1).at(-1)).not.toContain("€");
+  await row.getByRole("button", { name: "Activar resumen" }).click();
+  await expect(row.getByText("Resumen activado")).toBeVisible();
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/resumen.png`, fullPage: true });
+  await row.getByRole("button", { name: "Desactivar resumen" }).click();
+  await expect(row.getByText("Resumen desactivado")).toBeVisible();
+  expect(sentTo(-500600)).toHaveLength(inGroup);
 });
 
 test("si la creadora marca el mensaje como agotado, el chollo deja de verse y la cola lo señala", async () => {
@@ -541,8 +558,17 @@ test("las fichas incompletas llevan a corregirlas y los repetidos se archivan o 
   await page.goto("/admin/preparar");
   await field("Enlaces de Amazon").fill(["Lampara-Repetida-Salon/dp/B0REPE0001", "Lampara-Repetida-Salon/dp/B0REPE0002", "Alfombra-Parecida-Pasillo/dp/B0REPE0003", "Alfombra-Parecida-Pasillo/dp/B0REPE0004"].map((p) => `https://www.amazon.es/${p}`).join("\n"));
   await button("Preparar enlaces").click();
+  await expect(page.getByText("de esta misma lista", { exact: false })).toHaveCount(4);
   await button("Publicar en Favoritos").click();
   await expect(page.getByText("4 productos publicados en Favoritos.")).toBeVisible();
+
+  // Lo que ya está en el catálogo con otro ASIN se avisa antes de publicarlo.
+  await button("Vaciar").click();
+  await field("Enlaces de Amazon").fill("https://www.amazon.es/Lampara-Repetida-Salon/dp/B0REPE0005");
+  await button("Preparar enlaces").click();
+  await expect(page.getByText("que ya está en el catálogo", { exact: false })).toBeVisible();
+  await expect(link(/^Lampara Repetida Salon/)).toHaveAttribute("href", /\/admin\/productos\//);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/parecido.png`, fullPage: true });
 
   await link("Completar fichas").click();
   await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
@@ -840,6 +866,27 @@ test("las pulsaciones en «Ver en Amazon» se suman por producto y por página",
     await expect(page.getByRole("list", { name: "Pulsaciones por producto" }).getByRole("listitem")).toHaveText(/Tapo C200.*2 pulsaciones/, { timeout: 1000 });
   }).toPass({ timeout: 15_000 });
   await expect(page.getByRole("list", { name: "Pulsaciones por página" }).getByRole("listitem")).toHaveText(/Fichas de producto.*2 pulsaciones/);
+  await expect(page.getByRole("list", { name: "Pulsaciones por día" }).getByRole("listitem")).toHaveText(/Hoy.*2 pulsaciones.*Tapo C200/);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/pulsaciones.png`, fullPage: true });
+  await page.getByRole("navigation", { name: "Periodo" }).getByRole("link", { name: "Hoy" }).click();
+  await expect(page.getByText("«Ver en Amazon» hoy.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Pulsaciones por producto" }).getByRole("listitem")).toHaveText(/Tapo C200.*2 pulsaciones/);
+
+  // Está completa: solo se propone cuando le falta algo.
+  await page.goto("/admin/completar");
+  await expect(page.getByRole("heading", { level: 1, name: "Completar fichas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Empieza por estas" })).toHaveCount(0);
+  await page.goto("/admin/productos/varios?q=tapo+c200");
+  await page.getByLabel(/^Marca de/).fill("");
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
+  await page.goto("/admin/completar");
+  await expect(page.getByRole("list", { name: "Incompletas más pulsadas" }).getByRole("listitem")).toHaveText(/Tapo C200.*Falta: marca.*2 pulsaciones/);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/mas-pulsadas.png`, fullPage: true });
+  await link("Corregirla").click();
+  await page.getByLabel(/^Marca de/).fill("TP-Link Tapo");
+  await button("Guardar").click();
+  await expect(page.getByText("1 producto guardado.")).toBeVisible();
 });
 
 test("una palabra muy larga no ensancha la página en el móvil", async () => {

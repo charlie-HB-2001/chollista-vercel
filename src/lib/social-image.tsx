@@ -43,7 +43,7 @@ async function card({ group, label, title, text, picture }: { group: GroupId | n
             <div style={{ fontSize: titleSize(title), lineHeight: 1.12, letterSpacing: -2 }}>{title}</div>
             {text && <div style={{ fontSize: 36, lineHeight: 1.35, color: MUTED }}>{text}</div>}
           </div>
-          <div style={{ fontSize: 34, letterSpacing: 2 }}>CHOLLISTA</div>
+          <div style={{ fontSize: 40, letterSpacing: -0.5 }}>Chollista</div>
         </div>
       </div>
     ),

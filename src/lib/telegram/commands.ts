@@ -48,13 +48,16 @@ export async function commandIn<T extends string>(aliases: Record<string, T>, co
 }
 export const knownCommand = (command: BotCommand | null, deps: Pick<CommandDeps, "username">) => commandIn(ALIASES, command, deps);
 
-const HELP_GROUP = `Envía aquí el enlace de un producto de Amazon España y lo añado a Chollista. Puedes poner hasta 10 en el mismo mensaje y 15 nuevos al día, con enlaces largos o cortos.
+const HELP_GROUP = `Envía aquí el enlace de un producto de amazon.es y lo añado a Chollista. Caben hasta 10 en un mensaje, y cada persona puede añadir 15 al día.
 
 /buscar cafetera: busca en lo que ya tenemos
 /chollos: los chollos activos
 /ultimos: lo último que se ha añadido
 
-Quien administra el grupo puede contestar a la ficha de un producto con «/nombre» y el nombre correcto, con «/categoria» y la suya, o con /quitar.
+Si administras el grupo, puedes corregir un producto respondiendo a mi mensaje:
+/nombre y el nombre correcto
+/categoria y la categoría
+/quitar para retirarlo
 
 La web: ${site.url}`;
 
@@ -67,16 +70,16 @@ Para añadir un producto, envía su enlace en nuestro grupo: en este chat solo p
 
 La web: ${site.url}`;
 
-const NO_CATALOG = "Ahora mismo no puedo consultar el catálogo. Prueba dentro de un rato.";
+const NO_CATALOG = "Ahora mismo no puedo mirar qué productos tenemos. Prueba dentro de un rato.";
 
 type Answer = { text: string; preview?: boolean };
 
 function searchAnswer(items: BotProduct[], raw: string, inGroup: boolean): Answer {
   const query = raw.replace(/\s+/g, " ").trim().slice(0, MAX_QUERY);
-  if (!/[\p{L}\p{N}]/u.test(query)) return { text: "Escribe qué buscas detrás de la orden, por ejemplo: /buscar cafetera" };
+  if (!/[\p{L}\p{N}]/u.test(query)) return { text: "Escribe qué buscas detrás, por ejemplo: /buscar cafetera" };
   const { found, approximate } = searchProducts(items, query);
   if (found.length === 0) return { text: `No tenemos nada con «${query}». ${inGroup ? "Si lo encuentras en Amazon España, envía aquí su enlace y lo añado." : "Si lo encuentras en Amazon España, envía su enlace en nuestro grupo y lo añado."}` };
-  const title = approximate ? `No hay nada con «${query}» tal cual. Lo más parecido` : `Para «${query}» tenemos`;
+  const title = approximate ? `No tenemos nada con «${query}». Lo más parecido` : `Para «${query}» tenemos`;
   const more = found.length > SHOWN ? `Hay ${found.length - SHOWN} más: ${site.url}/favoritos?q=${encodeURIComponent(query)}` : null;
   return { text: [listReply(title, found.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more, AFFILIATE_SEVERAL].filter(Boolean).join("\n\n") };
 }
@@ -98,7 +101,7 @@ async function linkAnswer(link: string, deps: CommandDeps): Promise<Answer> {
   const read = await readLink(link);
   const item = read.ok ? (await deps.catalog()).find((p) => p.asin === read.asin) : null;
   if (item) return { text: productReply(false, item.title, item.slug), preview: true };
-  return { text: read.ok ? "Ese producto todavía no está en Chollista. Envía el enlace en nuestro grupo y lo añado." : "Ese enlace no lleva a un producto de Amazon España. Prueba con el de su ficha en amazon.es, o escribe qué buscas." };
+  return { text: read.ok ? "Ese producto todavía no está en Chollista. Envía el enlace en nuestro grupo y lo añado." : "Ese enlace no lleva a un producto de Amazon España. Abre el producto en amazon.es y copia su enlace, o escribe qué buscas." };
 }
 
 /** Un fallo al consultar no se devuelve a Telegram: repetiría la pregunta durante horas. */

@@ -83,6 +83,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **`LoadingState`:** todavía no lo usa ninguna página, porque todas se sirven ya generadas. Un `loading.tsx` en `/chollos` o `/favoritos` escondería el contenido hasta que cargue JavaScript.
 - **Al compartir un enlace:** las fichas y las guías generan su imagen (`src/lib/social-image.tsx`) y el resto usa `src/app/opengraph-image.png`. Las páginas con `openGraph` propio tienen que crearlo con `openGraph()` de `src/lib/site.ts`, porque Next.js no lo combina con el general.
 - **Pantalla de inicio del móvil:** `src/app/manifest.ts`. Sus iconos están en `public/iconos`.
+- **Logotipo:** `public/logo.svg` es el original vectorial y lo usa la cabecera (`logo.tsx`). `public/logo-mark.png` es el mismo símbolo para las imágenes de compartir y los datos para buscadores. Si cambia, hay que rehacer también `icon.png`, `apple-icon.png` y `opengraph-image.png` de `src/app`, y `public/iconos`.
 - **Tamaños de pantalla:** menú lateral desde 1024 px, secciones en la cabecera entre 768 y 1023 px y barra inferior por debajo.
 - **Filtros de precio y descuento, y sus órdenes:** solo aparecen si algún chollo tiene ese dato comprobado en Amazon hace menos de 24 horas. Lo decide `filterAvailability` (`src/lib/deal-filters.ts`).
 - **Filtros de Chollos en la dirección:** `q`, `categoria`, `orden`, `precio`, `descuento` y `estado`. Los valores desconocidos o sin datos detrás se ignoran.

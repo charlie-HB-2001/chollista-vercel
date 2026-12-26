@@ -208,6 +208,13 @@ function PreparedLinks({ items, categories }: { items: PreparedLink[]; categorie
                           <SelectField name={`category_${asin}`} label="Categoría" options={categories} defaultValue={item.categoryId} />
                         </div>
                       )}
+                      {item.alike && (
+                        <p className="text-label text-warning">
+                          Se parece a{" "}
+                          {item.alike.productId ? <Link href={`/admin/productos/${item.alike.productId}`} target="_blank" className="font-medium underline">{item.alike.name}<span className="sr-only"> (se abre en otra pestaña)</span></Link> : <strong>{item.alike.name}</strong>}
+                          {item.alike.productId ? ", que ya está en el catálogo." : ", de esta misma lista."} Si es el mismo, quita la marca de «Publicar».
+                        </p>
+                      )}
                       <CheckField name={`publish_${asin}`} label={`Publicar ${name || asin}`} defaultChecked={name !== ""} />
                     </>
                   )}

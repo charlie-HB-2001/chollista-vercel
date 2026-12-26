@@ -39,13 +39,13 @@ export const adminCommand = (command: BotCommand | null, deps: Pick<CommandDeps,
 const TEXT = {
   notAdmin: "Solo quien administra el grupo puede corregir o quitar productos.",
   cannotCheck: "No he podido comprobar si administras el grupo. Prueba otra vez dentro de un rato.",
-  noProduct: "Contesta con esa orden a mi mensaje, el que lleva la ficha del producto.",
-  noName: "Escribe el nombre detrás de la orden, por ejemplo: /nombre Botella térmica de acero de 1 litro",
-  noCategory: `Escribe la categoría detrás de la orden, por ejemplo: /categoria cocina. Hay: ${categories.map((c) => c.name).join(", ")}.`,
-  badName: "Ese nombre no me vale: al menos dos palabras, sin precios, enlaces ni preguntas.",
-  topic: "Ese tipo de producto no se publica en Chollista.",
-  notOurs: "Ese producto ya no está, o no lo añadió el grupo. Solo se puede cambiar en el panel.",
-  notReady: "Esa orden todavía no está activada.",
+  noProduct: "Para eso tienes que responder a mi mensaje del producto: mantenlo pulsado, toca «Responder» y escríbelo ahí.",
+  noName: "Escribe el nombre detrás, por ejemplo: /nombre Botella térmica de acero de 1 litro",
+  noCategory: `Escribe la categoría detrás, por ejemplo: /categoria cocina. Hay: ${categories.map((c) => c.name).join(", ")}.`,
+  badName: "Ese nombre no me vale. Escribe solo el del producto, sin precio ni enlaces, por ejemplo: /nombre Botella térmica de acero de 1 litro",
+  topic: "Ese tipo de producto no lo publicamos en Chollista.",
+  notOurs: "Ese producto ya no está, o no se añadió desde el grupo. Solo se puede cambiar en el panel de la web.",
+  notReady: "Eso todavía no está activado.",
 };
 
 /** Admite el nombre entero o una parte que solo tenga una: «hogar», «niños». */
@@ -100,5 +100,5 @@ export async function handleCorrection(m: GroupMessage, command: AdminCommand, d
   if (result.outcome === "not_ours") return say(TEXT.notOurs);
   deps.onChanged();
   if (command === "categoria") return say(`${result.name} está ahora en «${categoryById[change.categoryId!].name}».`);
-  return say(result.outcome === "retired" ? `Quitado de Chollista: ${result.name}. Para volver a ponerlo, hay que hacerlo en el panel.` : correctedReply(result.name!, picked.slug));
+  return say(result.outcome === "retired" ? `Quitado de Chollista: ${result.name}. Para volver a ponerlo, usa el panel de la web.` : correctedReply(result.name!, picked.slug));
 }

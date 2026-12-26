@@ -85,7 +85,7 @@ export const homeGuides: Guide[] = [
     sources: [
       { publisher: "OCU", title: "La mejor opción para calentar tu casa", url: "https://www.ocu.org/vivienda-y-energia/calefaccion/consejos/mejor-opcion-para-calefaccion" },
       { publisher: "Consumer (Fundación Eroski)", title: "¿Tu calefactor eléctrico es peligroso?", url: "https://www.consumer.es/economia-domestica/sociedad-consumo/tu-calefactor-electrico-es-peligroso.html" },
-      { publisher: "Comunidad de Madrid", title: "Campaña #CalorSeguro", url: "https://www.comunidad.madrid/node/67509" },
+      { publisher: "Comunidad de Madrid", title: "Campaña Calor Seguro", url: "https://www.comunidad.madrid/seguridad-emergencias-asem-112/campana-calor-seguro" },
       { publisher: "Cecotec", title: "Manual del ReadyWarm 1500 Max Ceramic", url: "https://manualslib.mx/manual/895409/Cecotec-Readywarm-1500-Max-Ceramic-White.html?page=32" },
     ],
     publishedAt: "2026-12-25",

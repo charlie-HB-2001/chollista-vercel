@@ -62,6 +62,7 @@ Fuera de estas comprobaciones queda `npm run check:supabase`: necesita el proyec
 | Lectura del catálogo | Vercel → Logs, buscar `[catalogo]`: Supabase no responde | Semanal |
 | Precios de Amazon | Vercel → Logs, buscar `[amazon]` | Semanal, cuando haya API |
 | Páginas, enlaces internos, avisos y etiqueta | GitHub → Actions, «Revisión diaria de la web» (`.github/workflows/revision-diaria.yml`). Con otro dominio, cambiar ahí la dirección | Sola cada mañana; llega un correo si falla. A mano tras cada publicación: `npm run check:site -- https://…` |
+| Fuentes de las guías y de las fichas | GitHub → Actions, «Revisión semanal de las fuentes» (`.github/workflows/revision-fuentes.yml`). A mano: `npm run check:sources` | Sola cada lunes; llega un correo si una ha desaparecido, con la guía y la fuente. Las que rechazan a los programas salen como «sin poder comprobar» y no hacen fallar la revisión |
 | Enlaces de Amazon rotos | A mano o con la API. `check:site` no visita Amazon: sus normas no permiten rastrearlo | Mensual |
 | Productos sin verificar | `npm run catalog:report` | Tras cada importación |
 | Chollos caducados | Se ocultan solos si tienen fecha de fin. Los que no la tienen hay que retirarlos a mano | Semanal |

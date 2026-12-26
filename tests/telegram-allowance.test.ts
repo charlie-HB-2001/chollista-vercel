@@ -47,9 +47,9 @@ describe("máximo de productos por persona", () => {
     await s.send(message(0, 10));
     const text = await s.send(message(10, 10));
     expect(s.created).toHaveLength(MAX_PER_PERSON);
-    expect(text).toContain("5 productos: hoy ya has llegado a 15 nuevos, el máximo por persona; prueba mañana");
+    expect(text).toContain("5 productos: hoy ya has añadido 15, el máximo por persona; prueba mañana");
     expect(text).not.toContain("nombre");
-    expect(await s.send(message(30, 1))).toMatch(/^Hoy ya has añadido 15 productos nuevos, el máximo por persona/);
+    expect(await s.send(message(30, 1))).toMatch(/^Hoy ya has añadido 15 productos, el máximo por persona/);
     expect(s.created).toHaveLength(MAX_PER_PERSON);
     await s.send(message(40, 1, { from: { id: 2, is_bot: false } }));
     expect(s.created).toHaveLength(MAX_PER_PERSON + 1);
@@ -82,7 +82,7 @@ describe("máximo de productos por persona", () => {
     expect(s.kept.size).toBe(0);
     await s.send(message(0, 10));
     await s.send(message(10, 5));
-    expect(await s.send(message(50, 1))).toContain("Lo tenemos en Chollista: Ya estaba");
+    expect(await s.send(message(50, 1))).toContain("Ya estaba en Chollista: Ya estaba");
   });
 
   it("no limita a quien administra, y solo lo pregunta al llegar al máximo", async () => {

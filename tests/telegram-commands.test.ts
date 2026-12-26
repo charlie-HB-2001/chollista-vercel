@@ -71,7 +71,7 @@ describe("órdenes del bot", () => {
 
   it("si no puede leer el catálogo lo dice, sin fallar", async () => {
     const broken = deps({ catalog: async () => { throw new Error("sin conexión"); } });
-    expect(await group("ultimos", "", broken)).toMatch(/no puedo consultar/);
+    expect(await group("ultimos", "", broken)).toMatch(/no puedo mirar/);
     expect(await group("ayuda", "", deps({ catalog: broken.catalog }))).toMatch(/\/buscar/);
   });
 
@@ -85,7 +85,7 @@ describe("órdenes del bot", () => {
   it("en privado no añade productos, pero enseña los que ya están", async () => {
     const known = "https://www.amazon.es/dp/B0ORDEN002?tag=otra-21";
     const text = await direct(known, deps(), withLink(known));
-    expect(text).toContain("Lo tenemos en Chollista: Manta de viaje");
+    expect(text).toContain("Ya estaba en Chollista: Manta de viaje");
     expect(text).not.toMatch(/amazon\.es|otra-21/);
     const other = "https://www.amazon.es/dp/B0ORDEN999";
     expect(await direct(other, deps(), withLink(other))).toMatch(/todavía no está[\s\S]*nuestro grupo/);

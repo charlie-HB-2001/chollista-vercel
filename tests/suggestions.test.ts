@@ -28,6 +28,8 @@ describe("qué proponer cuando una búsqueda no da nada", () => {
 
   it("nada si nada se parece", () => {
     expect(titles("bicicleta")).toEqual([]);
+    // «esto» aparece dentro de «gestos», que no tiene nada que ver.
+    expect(titles("no existe esto")).toEqual([]);
     expect(titles("")).toEqual([]);
     expect(titles("   ")).toEqual([]);
   });
