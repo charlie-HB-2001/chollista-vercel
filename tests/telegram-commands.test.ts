@@ -37,6 +37,7 @@ describe("órdenes del bot", () => {
     };
     expect(await parsed("/buscar cafetera")).toBe("buscar");
     expect(await parsed("/BUSCAR@chollista_bot cafetera")).toBe("buscar");
+    for (const [text, name] of [["/últimos", "ultimos"], ["/Últimos@Chollista_Bot", "ultimos"], ["/buscar: cafetera", "buscar"]]) expect(await parsed(text), text).toBe(name);
     for (const text of ["/buscar@OtroBot cafetera", "/ban", "/constructor", "buscar cafetera", "/ buscar", "mira /buscar"]) expect(await parsed(text), text).toBeNull();
     expect(await parsed("/ayuda", { forward_origin: { type: "user" } })).toBeNull();
     expect(COMMANDS.every(({ command, description }) => /^[a-z0-9_]{1,32}$/.test(command) && description.length <= 256)).toBe(true);
@@ -70,7 +71,7 @@ describe("órdenes del bot", () => {
 
   it("si no puede leer el catálogo lo dice, sin fallar", async () => {
     const broken = deps({ catalog: async () => { throw new Error("sin conexión"); } });
-    expect(await group("ultimos", "", broken)).toMatch(/no puedo consultar/);
+    expect(await group("ultimos", "", broken)).toMatch(/no puedo mirar/);
     expect(await group("ayuda", "", deps({ catalog: broken.catalog }))).toMatch(/\/buscar/);
   });
 
@@ -84,7 +85,7 @@ describe("órdenes del bot", () => {
   it("en privado no añade productos, pero enseña los que ya están", async () => {
     const known = "https://www.amazon.es/dp/B0ORDEN002?tag=otra-21";
     const text = await direct(known, deps(), withLink(known));
-    expect(text).toContain("Lo tenemos en Chollista: Manta de viaje");
+    expect(text).toContain("Ya estaba en Chollista: Manta de viaje");
     expect(text).not.toMatch(/amazon\.es|otra-21/);
     const other = "https://www.amazon.es/dp/B0ORDEN999";
     expect(await direct(other, deps(), withLink(other))).toMatch(/todavía no está[\s\S]*nuestro grupo/);

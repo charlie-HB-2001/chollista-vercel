@@ -37,15 +37,15 @@ GitHub ejecuta lo mismo en cada cambio que se sube, en cualquier rama (`.github/
 
 | Barrera | Qué frena | Estado |
 |---|---|---|
-| Vercel compila con `npm run verify` (`vercel.json`) | Errores de estilo, tipos, pruebas unitarias o compilación: el despliegue falla y la web se queda en la versión anterior | Actúa en cada rama que contenga `vercel.json` |
+| Vercel compila con `npm run verify` (`vercel.json`) | Errores de estilo, tipos, pruebas unitarias o compilación: el despliegue falla y la web se queda en la versión anterior | Actúa al publicar `main` y en las ramas `vista-*` |
 | Regla de `main` en GitHub (`.github/regla-main.json`) | Además, lo que Vercel no puede ejecutar: pruebas de navegador, permisos de la base de datos y revisión de enlaces. Exige `listo-para-publicar`, e impide borrar `main` o reescribir su historial | **La activa el propietario** |
 
 Para activar la regla en cada repositorio: Settings → Rules → Rulesets → New ruleset → Import a ruleset, elegir `.github/regla-main.json` y pulsar Create. Desde entonces, un cambio solo entra en `main` si ese mismo commit ya ha pasado las comprobaciones en su rama. Se puede desactivar en el mismo sitio.
 
 Fuera de estas comprobaciones queda `npm run check:supabase`: necesita el proyecto real y cuentas de prueba. Las reglas de permisos sí se prueban siempre, en un PostgreSQL vacío.
 
-1. Subir el cambio a una rama de `chollista-vercel`: Vercel crea una vista previa.
-2. Abrirla en móvil, tablet y escritorio, y probar buscador, filtros y un enlace a Amazon.
+1. Subir el cambio a una rama de `chollista-vercel`. Vercel solo crea una vista previa si el nombre de la rama empieza por `vista-` (`vercel.json`): el plan gratuito admite 100 despliegues al día, contando las vistas previas, y al agotarlos tampoco se puede publicar.
+2. Si cambia lo que se ve, abrir la vista previa en móvil, tablet y escritorio, y probar buscador, filtros y un enlace a Amazon.
 3. Revisar `/aviso-legal`, `/privacidad`, `/transparencia` y el pie de página.
 4. Pasar la rama a `main`.
 5. `npm run check:site -- https://chollista-vercel.vercel.app`
@@ -61,6 +61,7 @@ Fuera de estas comprobaciones queda `npm run check:supabase`: necesita el proyec
 | Lectura del catálogo | Vercel → Logs, buscar `[catalogo]`: Supabase no responde | Semanal |
 | Precios de Amazon | Vercel → Logs, buscar `[amazon]` | Semanal, cuando haya API |
 | Páginas, enlaces internos, avisos y etiqueta | GitHub → Actions, «Revisión diaria de la web» (`.github/workflows/revision-diaria.yml`). Con otro dominio, cambiar ahí la dirección | Sola cada mañana; llega un correo si falla. A mano tras cada publicación: `npm run check:site -- https://…` |
+| Fuentes de las guías y de las fichas | GitHub → Actions, «Revisión semanal de las fuentes» (`.github/workflows/revision-fuentes.yml`). A mano: `npm run check:sources` | Sola cada lunes; llega un correo si una ha desaparecido, con la guía y la fuente. Las que rechazan a los programas salen como «sin poder comprobar» y no hacen fallar la revisión |
 | Enlaces de Amazon rotos | A mano o con la API. `check:site` no visita Amazon: sus normas no permiten rastrearlo | Mensual |
 | Productos sin verificar | `npm run catalog:report` | Tras cada importación |
 | Chollos caducados | Se ocultan solos si tienen fecha de fin. Los que no la tienen hay que retirarlos a mano | Semanal |

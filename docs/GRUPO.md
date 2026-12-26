@@ -39,7 +39,7 @@ En un canal el bot solo escribe dos cosas: las fichas de los productos o, si fal
 
 Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario común, en `supabase/migrations/0007_grupo.sql`.
 
-El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común.
+El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común. Al llegar a cualquiera de los dos topes, el bot lo explica y no se lo repite a esa persona en diez minutos: Telegram deja enviar 20 mensajes por minuto en un grupo, y veinte avisos iguales taparían los demás. Si responde a una pregunta del bot, sí le contesta.
 
 ## Consultas
 
@@ -68,7 +68,7 @@ Para conectar un canal ajeno de forma automática hace falta que su dueño añad
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
 - **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 
-**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos.
+**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos. Las respuestas que no son un nombre, como «no lo sé», no se publican: el bot vuelve a preguntar. `6"` se escribe «6 pulgadas», porque las comillas se quitan de los nombres.
 
 ## Retirar un producto
 
@@ -104,6 +104,17 @@ El bot puede escribir en privado a quienes administran los grupos autorizados cu
 - **Cuándo se comprueba:** al llegar mensajes, como mucho cada 10 minutos, y una vez al día (`/api/telegram/revision`, programada en `vercel.json`). Si no llega ningún mensaje, una avería puede tardar hasta un día en avisarse.
 - **A quién:** se pregunta a Telegram en cada envío quién administra el grupo. No se guarda. Telegram solo deja escribir a quien ha abierto antes el chat del bot y ha pulsado «Iniciar».
 - **Lo que no puede avisar:** si se cae Vercel entero o el token del bot deja de valer, no hay quien envíe el mensaje. De la web avisa por correo la revisión diaria de GitHub.
+
+## Resumen diario
+
+Por la mañana, el bot puede escribir en el grupo lo nuevo de la web. **Viene desactivado** en todos los grupos: lo enciende y lo apaga el propietario con un botón en `/admin/fuentes`, donde también puede recibir un ejemplo por privado. Necesita la migración `0012_resumen_diario.sql`; sin ella, el panel lo dice y lo demás funciona igual.
+
+- **Qué lleva:** hasta 6 fichas de Chollista, lo más nuevo primero, y cuántas más hay. Nada de precios, descuentos ni plazos: el mensaje se queda en el grupo y no se podrían demostrar.
+- **Cuándo:** lo manda la revisión diaria, entre las 9 y las 12 de Madrid, sin sonido. Un mensaje al día como mucho.
+- **Con menos de 3 productos nuevos** no escribe: cuentan para el siguiente, hasta una semana.
+- **Si Telegram falla** al enviarlo, ese día no se repite y el motivo queda en `/admin/automatizaciones`.
+
+Los [requisitos de participación de Amazon](https://afiliados.amazon.es/help/operating/policies) (apartado 4) permiten Enlaces Especiales en mensajes directos si quien los recibe los ha pedido. El resumen no lleva ninguno, solo enlaces a Chollista, pero sigue la misma idea: va a un grupo al que cada persona entra porque quiere. Conviene decir en la descripción del grupo que el bot manda este resumen, y no añadir a nadie sin preguntarle. El mensaje empieza por «#publicidad» y lleva la declaración de Afiliado del [acuerdo](https://afiliados.amazon.es/help/operating/agreement) (apartado 5), como pide Amazon para las [redes sociales](https://afiliados.amazon.es/help/node/topic/GHQNZAU6669EZS98).
 
 ## Normas de Amazon
 

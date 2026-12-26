@@ -76,10 +76,10 @@ describe("corregir desde el grupo", () => {
   });
 
   it("explica lo que falta", async () => {
-    expect((await run(message("/quitar", null))).text).toMatch(/Contesta con esa orden/);
+    expect((await run(message("/quitar", null))).text).toMatch(/responder a mi mensaje/);
     expect((await run(message("/nombre", one))).text).toMatch(/Escribe el nombre/);
     expect((await run(message("/nombre Botella a 5 €", one))).text).toMatch(/no me vale/);
-    expect((await run(message("/nombre Vaper de menta", one))).text).toMatch(/no se publica/);
+    expect((await run(message("/nombre Vaper de menta", one))).text).toMatch(/no lo publicamos/);
     const missing = await run(message("/quitar", one), { correct: async () => ({ outcome: "not_ours", name: null }) });
     expect(missing.text).toMatch(/Solo se puede cambiar en el panel/);
     expect(missing.onChanged).not.toHaveBeenCalled();
@@ -87,7 +87,7 @@ describe("corregir desde el grupo", () => {
 
   it("sin la migración dice que no está activada; con otro fallo, Telegram lo repite", async () => {
     const fail = (code: string) => run(message("/quitar", one), { correct: async () => { throw Object.assign(new Error("x"), { code }); } });
-    expect((await fail("42883")).text).toMatch(/todavía no está activada/);
+    expect((await fail("42883")).text).toMatch(/todavía no está activado/);
     await expect(fail("CONNECT_TIMEOUT")).rejects.toThrow();
   });
 

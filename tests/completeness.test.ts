@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { differentNote, missing, possibleDuplicates } from "@/lib/admin/completeness";
+import { alikeTo, differentNote, missing, possibleDuplicates } from "@/lib/admin/completeness";
 
 const sheet = { brand: "Marca", description: "Texto propio.", category_id: "cocina", keywords: ["té"], status: "active", link_status: "resolved" } as const;
 const complete = { ...sheet, keywords: [...sheet.keywords] };
@@ -43,6 +43,14 @@ describe("posibles duplicados", () => {
     expect(names([a, b])).toHaveLength(1);
     expect(names([a, { ...b, status: "archived" as never }])).toEqual([]);
     expect(names([a, { ...b, review_notes: `Una nota\n${differentNote(a.asin)}` as never }])).toEqual([]);
+  });
+
+  it("avisa de lo nuevo que se parece a algo del catálogo o de la misma lista, y no de lo que ya estaba repetido", () => {
+    const old = product("Freidora de aire Cosori 5,5 L");
+    const twins = [product("Botella térmica de acero"), product("Botella térmica acero")];
+    const fresh = (asin: string, name: string) => ({ asin, name, brand: null });
+    const found = alikeTo([fresh("N1", "Cosori freidora de aire 5.5 L"), fresh("N2", "Alfombra pasillo gris"), fresh("N3", "Alfombra gris pasillo"), fresh("N4", "Sartén honda")], [old, ...twins]);
+    expect(Object.fromEntries(found)).toEqual({ N1: { name: old.name, productId: old.id }, N2: { name: "Alfombra gris pasillo", productId: null }, N3: { name: "Alfombra pasillo gris", productId: null } });
   });
 
   it("tarda poco con miles de productos", () => {

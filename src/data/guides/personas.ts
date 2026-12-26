@@ -70,7 +70,7 @@ export const peopleGuides: Guide[] = [
       { slug: "cookeez-makery-pancake-treatz", why: "Juguete con sorpresa. Mira la edad recomendada antes de regalarlo." },
     ],
     sources: [
-      { publisher: "Comunidad de Madrid", title: "Normas de seguridad para los juguetes", url: "https://www.comunidad.madrid/servicios/consumo/normas-seguridad-juguetes" },
+      { publisher: "Comunidad de Madrid", title: "Normas de seguridad para los juguetes", url: "https://www.comunidad.madrid/consumo/normas-seguridad-juguetes" },
       { publisher: "Asociación Española de Pediatría", title: "Peligro de la ingesta de pilas de botón", url: "https://enfamilia.aeped.es/prevencion/peligro-ingesta-pilas-boton" },
       { publisher: "OCU", title: "Pilas de botón: peligro para los niños", url: "https://www.ocu.org/consumo-familia/bebes/noticias/pilas-boton" },
       { publisher: "Centro Europeo del Consumidor en España", title: "Derecho a devolver las compras realizadas a distancia", url: "https://portal-cec.consumo.gob.es/sites/default/files/documentos/FOLLETO_DERECHO_DESISTIMIENTO_JULIO_2026.pdf" },

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/pulsaciones/route";
-import { clickPage, pageLabel, totals } from "@/lib/clicks";
+import { clickPage, clicksByDay, pageLabel, totals } from "@/lib/clicks";
 
 const { query, connect } = vi.hoisted(() => {
   const query = vi.fn(async (...call: unknown[]) => call);
@@ -30,6 +30,17 @@ describe("recuento de pulsaciones", () => {
     const rows = [{ page: "/", clicks: 1, product_id: "a" }, { page: "/chollos", clicks: 3, product_id: "b" }, { page: "/", clicks: 1, product_id: "b" }];
     expect(totals(rows, (r) => r.product_id)).toEqual([{ key: "b", clicks: 4 }, { key: "a", clicks: 1 }]);
     expect(totals(rows, (r) => r.page)).toEqual([{ key: "/chollos", clicks: 3 }, { key: "/", clicks: 2 }]);
+  });
+
+  it("cuenta por días, con los vacíos de en medio y sin los de antes de empezar", () => {
+    const row = (day: string, product_id: string, clicks: number) => ({ day, product_id, clicks, page: "/" });
+    expect(clicksByDay([row("2026-12-30", "a", 1), row("2026-12-30", "b", 2), row("2027-01-01", "a", 4)], "2027-01-02")).toEqual([
+      { day: "2027-01-02", clicks: 0, top: null },
+      { day: "2027-01-01", clicks: 4, top: "a" },
+      { day: "2026-12-31", clicks: 0, top: null },
+      { day: "2026-12-30", clicks: 3, top: "b" },
+    ]);
+    expect(clicksByDay([], "2027-01-02")).toEqual([]);
   });
 
   it("solo guarda producto y página, y solo lo que llega de la propia web", async () => {

@@ -82,6 +82,14 @@ export async function groupAdmins(chatId: number): Promise<number[]> {
   return list?.ok && Array.isArray(list.result) ? list.result.flatMap(({ user }) => (user?.id && !user.is_bot ? [user.id] : [])) : [];
 }
 
+/** Escribe en un grupo sin contestar a nadie y sin sonido. Devuelve el motivo si no se puede. */
+export async function sendToGroup(chatId: number, text: string): Promise<string | null> {
+  const { botToken } = telegramConfig();
+  if (!botToken) return "Falta la clave del bot en Vercel";
+  const result = await call(botToken, "sendMessage", { chat_id: chatId, text, disable_notification: true, link_preview_options: { is_disabled: true } });
+  return result.ok ? null : result.description;
+}
+
 /** Escribe a una persona. Telegram solo lo permite si ha abierto antes el chat del bot. */
 export async function sendPrivate(userId: number, text: string): Promise<boolean> {
   const { botToken } = telegramConfig();

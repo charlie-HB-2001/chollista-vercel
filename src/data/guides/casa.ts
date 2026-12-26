@@ -13,7 +13,7 @@ export const homeGuides: Guide[] = [
       {
         title: "Calcula lo que gasta el tuyo",
         blocks: [
-          { p: "Divide los vatios entre 1.000 y multiplica por las horas. El resultado son los kWh, que es lo que aparece en la factura." },
+          { p: "Divide los vatios entre 1.000 y multiplica por las horas. El resultado son los kWh, que es lo que aparece en la factura. Si prefieres no hacer la cuenta, usa la [calculadora de consumo](/calculadoras#consumo)." },
           {
             table: {
               caption: "Consumo funcionando sin parar a esa potencia",
@@ -85,7 +85,7 @@ export const homeGuides: Guide[] = [
     sources: [
       { publisher: "OCU", title: "La mejor opción para calentar tu casa", url: "https://www.ocu.org/vivienda-y-energia/calefaccion/consejos/mejor-opcion-para-calefaccion" },
       { publisher: "Consumer (Fundación Eroski)", title: "¿Tu calefactor eléctrico es peligroso?", url: "https://www.consumer.es/economia-domestica/sociedad-consumo/tu-calefactor-electrico-es-peligroso.html" },
-      { publisher: "Comunidad de Madrid", title: "Campaña #CalorSeguro", url: "https://www.comunidad.madrid/node/67509" },
+      { publisher: "Comunidad de Madrid", title: "Campaña Calor Seguro", url: "https://www.comunidad.madrid/seguridad-emergencias-asem-112/campana-calor-seguro" },
       { publisher: "Cecotec", title: "Manual del ReadyWarm 1500 Max Ceramic", url: "https://manualslib.mx/manual/895409/Cecotec-Readywarm-1500-Max-Ceramic-White.html?page=32" },
     ],
     publishedAt: "2026-12-25",
@@ -119,7 +119,7 @@ export const homeGuides: Guide[] = [
       {
         title: "Compara por lavado, no por envase",
         blocks: [
-          { p: "Divide el precio entre el número de lavados. Un ejemplo con números inventados: un bidón de 20 € para 100 lavados sale a 0,20 € por lavado; una caja de 9 € con 30 cápsulas, a 0,30 €." },
+          { p: "Divide el precio entre el número de lavados, o deja que lo haga la [calculadora de envases](/calculadoras#precio-por-unidad). Un ejemplo con números inventados: un bidón de 20 € para 100 lavados sale a 0,20 € por lavado; una caja de 9 € con 30 cápsulas, a 0,30 €." },
           { p: "Fíjate también en para qué carga están calculadas las dosis. La OCU ha encontrado algún detergente que las cuenta para 2,5 kg de ropa, media lavadora. Con una carga normal, de 4 a 5 kg, salen menos lavados de los anunciados." },
         ],
       },

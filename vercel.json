@@ -2,5 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci",
   "buildCommand": "npm run verify",
+  "git": { "deploymentEnabled": { "**": false, "main": true, "vista-*": true } },
   "crons": [{ "path": "/api/telegram/revision", "schedule": "0 8 * * *" }]
 }

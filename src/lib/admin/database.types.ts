@@ -459,6 +459,32 @@ export type Database = {
           },
         ];
       };
+      group_digests: {
+        Row: {
+          enabled: boolean;
+          last_sent_at: string | null;
+          source_id: string;
+        };
+        Insert: {
+          enabled?: boolean;
+          last_sent_at?: string | null;
+          source_id: string;
+        };
+        Update: {
+          enabled?: boolean;
+          last_sent_at?: string | null;
+          source_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_digests_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: true;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       products: {
         Row: {
           app_id: string;

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { products } from "@/data/products";
 import { handleGroupMessage, type GroupDeps } from "@/lib/telegram/group";
-import { checkName, guessCategory, nameInText, nameInUrl } from "@/lib/telegram/group-rules";
+import { checkAnswer, checkName, guessCategory, nameInText, nameInUrl } from "@/lib/telegram/group-rules";
 import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 
 // Mensajes inventados. Nada sale a la red.
@@ -18,7 +18,7 @@ async function run(m: GroupMessage, extra: Partial<Pick<GroupDeps, "active" | "p
     publish: vi.fn<GroupDeps["publish"]>(async (_, p) => (p.name ? { outcome: "published", slug: p.slug, name: p.name } : { outcome: "needs_name", slug: null, name: null })),
     reply: vi.fn<GroupDeps["reply"]>(async () => {}),
     onPublished: vi.fn(),
-    allowance: { left: async () => Infinity, spend: vi.fn(async () => {}) },
+    allowance: { left: async () => Infinity, spend: vi.fn(async () => {}), shouldExplain: async () => true },
     onUnknown: vi.fn<GroupDeps["onUnknown"]>(async () => {}),
   };
   await handleGroupMessage(m, { ...deps, ...extra });
@@ -47,7 +47,7 @@ describe("grupo de Telegram", () => {
     expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`), { ask: true });
     expect(asked.onPublished).not.toHaveBeenCalled();
     const answered = await run(msg({ text: "botella térmica de 1 litro", replyToBot: asked.text }));
-    expect(answered.text).toContain("Ya está en Chollista: Botella térmica de 1 litro");
+    expect(answered.text).toContain("Añadido a Chollista: Botella térmica de 1 litro");
     // Un nombre que no pasa los filtros se vuelve a pedir.
     const bad = await run(msg({ text: "a 5 € botella térmica", replyToBot: asked.text }));
     expect(bad.publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: null }));
@@ -84,12 +84,12 @@ describe("grupo de Telegram", () => {
   });
 
   it("explica lo que no puede publicar", async () => {
-    expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/Amazon España/);
+    expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/amazon\.es/);
     expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toContain("Me falta el nombre de estos 2");
     const topic = await run(msg({ links: [`https://www.amazon.es/Escopeta-Airsoft-Muelle/dp/${ASIN}`] }));
     expect(topic.publish).not.toHaveBeenCalled();
-    expect(topic.text).toMatch(/no se publica/);
-    expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "blocked", slug: null, name: null }) })).text).toMatch(/no está disponible/);
+    expect(topic.text).toMatch(/no lo publicamos/);
+    expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "blocked", slug: null, name: null }) })).text).toMatch(/no lo puedo añadir/);
     expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "duplicate", slug: null, name: null }) })).reply).not.toHaveBeenCalled();
   });
 
@@ -105,7 +105,7 @@ describe("grupo de Telegram", () => {
     expect(r.text).not.toMatch(/ref\./);
     // El nombre de la dirección, que lo pone Amazon, manda sobre el texto.
     expect((await run(msg({ text, links: [named] }))).text).toContain("Botella Térmica Acero Inoxidable");
-    expect((await run(msg({ text: "Vaper de menta", links: [page] }))).text).toMatch(/no se publica/);
+    expect((await run(msg({ text: "Vaper de menta", links: [page] }))).text).toMatch(/no lo publicamos/);
   });
 
   it("filtra los nombres", () => {
@@ -115,13 +115,39 @@ describe("grupo de Telegram", () => {
     for (const name of ["Vaper desechable sabor menta", "Navaja automática negra", "Menuda PUTA mierda"]) expect(checkName(name), name).toEqual({ ok: false, reason: "topic" });
   });
 
+  it("conserva las pulgadas y no confunde con ellas unas palabras entre comillas", () => {
+    for (const [raw, name] of [
+      ['Amazon Kindle (última generación), pantalla de 6", 16GB', "Amazon Kindle (última generación), pantalla de 6 pulgadas, 16GB"],
+      ["Monitor Samsung 27” curvo", "Monitor Samsung 27 pulgadas curvo"],
+      ["Portátil HP 15,6'' Full HD", "Portátil HP 15,6 pulgadas Full HD"],
+      ['Televisor LG 43 "', "Televisor LG 43 pulgadas"],
+      ['Llave de vaso 1/2" larga', "Llave de vaso 1/2 pulgada larga"],
+      ['Soporte para TV de 32" a 55"', "Soporte para TV de 32 pulgadas a 55 pulgadas"],
+      ['Taza "Los años 80" de cerámica', "Taza Los años 80 de cerámica"],
+      ['Puzzle “Venecia 1000” para adultos', "Puzzle Venecia 1000 para adultos"],
+    ]) expect(checkName(raw), raw).toEqual({ ok: true, name });
+    expect(nameInText('Amazon Kindle (última generación), pantalla de 6", 16GB\nCon luz integrada')).toBe("Amazon Kindle (última generación)");
+    expect(nameInText('Kindle con pantalla de 6", 16GB')).toBe("Kindle con pantalla de 6 pulgadas");
+  });
+
+  it("no toma por nombre una respuesta que no lo es", () => {
+    for (const text of ["no lo sé", "No sé, una cafetera", "ni idea", "yo que sé", "luego te digo", "Para la cocina", "ya está, gracias"]) expect(checkAnswer(text), text).toMatchObject({ ok: false });
+    for (const text of ["Crema para mi bebé", "Frigorífico No Frost", "No Frost Combi Bosch", "Tetera de cristal", "Té verde matcha", "Xiaomi Mi Band 9"]) expect(checkAnswer(text), text).toMatchObject({ ok: true });
+  });
+
+  it("quita el reclamo que va delante del nombre, y solo un reclamo no es un nombre", () => {
+    expect(nameInText("🔥 CHOLLO 🔥 Aspirador escoba sin cable por 59€")).toBe("Aspirador escoba sin cable");
+    expect(nameInText("OFERTA DEL DÍA: Freidora de aire Cosori")).toBe("Freidora de aire Cosori");
+    for (const text of ["Ofertón del día", "Oferta flash de hoy", "CHOLLO"]) expect(nameInText(text), text).toBeNull();
+  });
+
   it("saca el nombre del mensaje solo si parece el de un producto", async () => {
     expect(nameInText("🔥 Cafetera Philips LatteGo 2200\nDe 399€ a 249€ (-38%)")).toBe("Cafetera Philips LatteGo 2200");
     for (const text of ["Quiero esta botella para mi casa", "¿Alguien la tiene?", "Corred que vuela", "Mínimo histórico de Amazon", "Solo 19,99 €", "Últimas unidades a la venta", "Bajada de precio brutal", "Únete a nuestro canal ya", ""]) expect(nameInText(text), text).toBeNull();
     expect(nameInText("🔥 CHOLLAZO DEL DÍA 🔥\nColágeno Bebible – Primabiotic Collagen 10 000 mg | 30 Botellitas de 30 ml (900 ml)")).toBe("Colágeno Bebible – Primabiotic Collagen 10 000 mg");
     expect(nameInText("Altavoz " + "portátil ".repeat(20))!.length).toBeLessThanOrEqual(80);
     const r = await run(msg({ text: `Botella térmica Chilly's 500ml ${page}`, links: [page] }));
-    expect(r.text).toContain("Ya está en Chollista: Botella térmica Chilly's 500ml");
+    expect(r.text).toContain("Añadido a Chollista: Botella térmica Chilly's 500ml");
   });
 
   it("entiende frases corrientes sin preguntar el nombre", () => {
