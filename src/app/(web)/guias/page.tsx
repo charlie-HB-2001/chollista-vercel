@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { BreadcrumbData } from "@/components/breadcrumbs";
+import { buttonClass } from "@/components/button";
 import { GuideList } from "@/components/guide-list";
 import { PageHeader } from "@/components/page-header";
-import { guides } from "@/data/guides";
+import { guideSections } from "@/data/guides";
 import { REYES_PATH, REYES_TITLE } from "@/data/reyes";
 import { openGraph } from "@/lib/site";
 
@@ -26,7 +27,19 @@ export default function GuiasPage() {
         title="Guías de compra"
         description="Qué mirar antes de elegir, qué dicen las normas y cómo hacer las cuentas. Cada guía enseña de dónde salen sus datos."
       />
-      <GuideList guides={guides} level={2} />
+      <nav aria-label="Categorías de las guías" className="flex flex-wrap gap-2">
+        {guideSections.map((s) => (
+          <a key={s.id} href={`#${s.id}`} className={buttonClass({ variant: "outline" })}>
+            {s.name} <span className="font-normal text-muted">{s.guides.length}</span>
+          </a>
+        ))}
+      </nav>
+      {guideSections.map((s) => (
+        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-8 scroll-mt-20">
+          <h2 id={`${s.id}-titulo`} className="mb-3 text-heading font-semibold">{s.name}</h2>
+          <GuideList guides={s.guides} />
+        </section>
+      ))}
       <p className="mt-8 text-label text-muted">
         <Link href="/sobre-nosotros#guias" className="font-medium text-accent-strong underline">
           Cómo hacemos las guías

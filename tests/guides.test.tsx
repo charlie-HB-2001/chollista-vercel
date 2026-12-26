@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GuideText } from "@/components/guide-blocks";
 import { categoryGroups, groupOf } from "@/data/category-groups";
-import { guideBySlug, guidePath, guides, guidesOfGroup, relatedGuides, type GuideBlock } from "@/data/guides";
+import { guideBySlug, guidePath, guides, guideSections, guidesOfGroup, relatedGuides, type GuideBlock } from "@/data/guides";
 import { products } from "@/data/products";
 
 const textOf = (b: GuideBlock): string[] => ("p" in b ? [b.p] : "note" in b ? [b.note] : "list" in b ? b.list : "steps" in b ? b.steps : [b.table.caption, ...b.table.head, ...b.table.rows.flat()]);
@@ -51,6 +51,12 @@ describe("guías", () => {
 
   it("todas las categorías tienen al menos una", () => {
     for (const c of categoryGroups) expect(guidesOfGroup(c.id).length, c.id).toBeGreaterThan(0);
+  });
+
+  it("el índice por apartados las tiene todas una vez y en el mismo orden", () => {
+    expect(guideSections.flatMap((s) => s.guides)).toEqual(guides);
+    expect(guideSections.every((s) => s.guides.length > 0)).toBe(true);
+    expect(new Set(guideSections.map((s) => s.id)).size).toBe(guideSections.length);
   });
 
   it("para seguir leyendo propone otras, primero las de su categoría", () => {
