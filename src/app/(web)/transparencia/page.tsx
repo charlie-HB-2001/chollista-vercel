@@ -51,6 +51,14 @@ export default function TransparenciaPage() {
         </section>
 
         <section>
+          <h2>Anuncios</h2>
+          <p>
+            En la portada y en las guías hay un hueco para anuncios. Si es de otra empresa, pone «Publicidad de» y su nombre; si
+            es de una página nuestra o de nuestro grupo de Telegram, pone «De Chollista». Ningún anunciante decide qué productos salen ni qué dicen las guías.
+          </p>
+        </section>
+
+        <section>
           <h2>Relación con Amazon y con las marcas</h2>
           <p>
             Chollista es un proyecto independiente. Ni Amazon ni las marcas de los productos que aparecen en la web lo

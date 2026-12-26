@@ -297,6 +297,16 @@ test("una lista guardada se comparte y otra persona la abre y la guarda", async 
   await expect(names(other)).toHaveText([/P31i/]);
 });
 
+test("el hueco de anuncios sale en la portada y en las guías, y no donde hay listados de productos", async ({ page }) => {
+  const ad = page.getByRole("complementary", { name: /^(De Chollista|Publicidad de )/ });
+  for (const [path, count] of [["/", 1], ["/guias", 1], ["/guias/irrigador-dental", 1], ["/chollos", 0], ["/favoritos", 0], ["/categoria/cocina", 0], ["/producto/tapo-c200", 0]] as const) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await expect(ad, path).toHaveCount(count);
+    await expect(ad.locator('a[href*="amazon."]')).toHaveCount(0);
+  }
+});
+
 test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
   await page.goto("/producto/anker-zolo-20000");
   await page.getByRole("main").getByRole("link", { name: /cargador USB-C/ }).click();

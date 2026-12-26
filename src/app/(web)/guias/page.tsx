@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
+import { AdSlot } from "@/components/ad-slot";
 import { BreadcrumbData } from "@/components/breadcrumbs";
 import { buttonClass } from "@/components/button";
 import { GuideList } from "@/components/guide-list";
@@ -40,6 +41,7 @@ export default function GuiasPage() {
           <GuideList guides={s.guides} />
         </section>
       ))}
+      <AdSlot path="/guias" className="mt-8" />
       <p className="mt-8 text-label text-muted">
         <Link href="/sobre-nosotros#guias" className="font-medium text-accent-strong underline">
           Cómo hacemos las guías

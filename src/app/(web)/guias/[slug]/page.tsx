@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { ArrowDown } from "lucide-react";
+import { AdSlot } from "@/components/ad-slot";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { GuideBlocks } from "@/components/guide-blocks";
@@ -44,6 +46,8 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
     return listing ? [{ listing, why }] : [];
   });
   const group = guide.group && groupById[guide.group];
+  // A mitad del texto y nunca tras el último apartado, para no acercarlo a los productos.
+  const adAfter = Math.ceil(guide.sections.length / 2) - 1;
 
   return (
     <>
@@ -79,11 +83,14 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
             </a>
           )}
         </section>
-        {guide.sections.map((s) => (
-          <section key={s.title} className="mt-8">
-            <h2 className="text-heading font-semibold">{s.title}</h2>
-            <GuideBlocks blocks={s.blocks} />
-          </section>
+        {guide.sections.map((s, i) => (
+          <Fragment key={s.title}>
+            <section className="mt-8">
+              <h2 className="text-heading font-semibold">{s.title}</h2>
+              <GuideBlocks blocks={s.blocks} />
+            </section>
+            {i === adAfter && i < guide.sections.length - 1 && <AdSlot path={guidePath(guide)} className="mt-8" />}
+          </Fragment>
         ))}
         <ShareButton title={guide.title} path={guidePath(guide)} className="mt-8" />
       </article>

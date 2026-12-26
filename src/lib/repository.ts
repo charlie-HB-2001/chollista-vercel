@@ -30,7 +30,7 @@ const byId = ({ products, categories }: Catalog) => ({
 });
 
 /** Hora actual para comprobar caducidades, con un retraso máximo de una hora. */
-async function cachedNow(): Promise<number> {
+export async function cachedNow(): Promise<number> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
   return Date.now();
