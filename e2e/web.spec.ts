@@ -287,6 +287,27 @@ test("una lista guardada se comparte y otra persona la abre y la guarda", async 
   await expect(names(other)).toHaveText([/P31i/]);
 });
 
+test("las calculadoras hacen la cuenta con coma decimal y no envían nada", async ({ page }) => {
+  await page.goto("/calculadoras");
+  await page.waitForLoadState("networkidle");
+  const sent: string[] = [];
+  page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
+  const packs = page.getByRole("region", { name: "¿Qué envase sale mejor?" });
+  for (const [name, price, units] of [["Envase A", "20", "100"], ["Envase B", "9,00", "30"]]) {
+    await packs.getByRole("group", { name }).getByLabel("Precio").fill(price);
+    await packs.getByRole("group", { name }).getByLabel("Cantidad").fill(units);
+  }
+  await expect(packs.getByRole("status")).toContainText("Sale mejor el envase A.");
+  await expect(packs.getByRole("status")).toContainText("Envase B: 0,30 € por unidad, un 50 % más");
+  const power = page.getByRole("region", { name: "¿Cuánto gasta un aparato?" });
+  await power.getByLabel("Potencia").fill("1.500");
+  await power.getByLabel("Horas al día").fill("4");
+  await expect(power.getByRole("status")).toContainText("180 kWh al mes");
+  await power.getByLabel("Tu precio").fill("0,15");
+  await expect(power.getByRole("status")).toContainText("180 kWh al mes: 27,00 €");
+  expect(sent).toEqual([]);
+});
+
 test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
   await page.goto("/producto/anker-zolo-20000");
   await page.getByRole("main").getByRole("link", { name: /cargador USB-C/ }).click();
@@ -296,7 +317,7 @@ test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
   await expect(page).toHaveURL(/\/producto\//);
 });
 
-for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes"])
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes", "/calculadoras"])
   test(`${path} no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

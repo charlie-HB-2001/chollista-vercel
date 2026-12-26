@@ -96,7 +96,7 @@ export const dailyGuides: Guide[] = [
             },
           },
           { p: "Son precios medios de aquel estudio y habrán cambiado. Lo que sirve es la proporción: las cápsulas salían casi un 50 % más caras que las pastillas." },
-          { p: "Para comparar dos envases, divide el precio entre el número de lavados. En un gel, desconfía del «hasta»: suele estar calculado para vajilla poco sucia." },
+          { p: "Para comparar dos envases, divide el precio entre el número de lavados, o usa la [calculadora de envases](/calculadoras#precio-por-unidad). En un gel, desconfía del «hasta»: suele estar calculado para vajilla poco sucia." },
         ],
       },
       {

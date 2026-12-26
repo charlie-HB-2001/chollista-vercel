@@ -13,7 +13,7 @@ export const homeGuides: Guide[] = [
       {
         title: "Calcula lo que gasta el tuyo",
         blocks: [
-          { p: "Divide los vatios entre 1.000 y multiplica por las horas. El resultado son los kWh, que es lo que aparece en la factura." },
+          { p: "Divide los vatios entre 1.000 y multiplica por las horas. El resultado son los kWh, que es lo que aparece en la factura. Si prefieres no hacer la cuenta, usa la [calculadora de consumo](/calculadoras#consumo)." },
           {
             table: {
               caption: "Consumo funcionando sin parar a esa potencia",
@@ -119,7 +119,7 @@ export const homeGuides: Guide[] = [
       {
         title: "Compara por lavado, no por envase",
         blocks: [
-          { p: "Divide el precio entre el número de lavados. Un ejemplo con números inventados: un bidón de 20 € para 100 lavados sale a 0,20 € por lavado; una caja de 9 € con 30 cápsulas, a 0,30 €." },
+          { p: "Divide el precio entre el número de lavados, o deja que lo haga la [calculadora de envases](/calculadoras#precio-por-unidad). Un ejemplo con números inventados: un bidón de 20 € para 100 lavados sale a 0,20 € por lavado; una caja de 9 € con 30 cápsulas, a 0,30 €." },
           { p: "Fíjate también en para qué carga están calculadas las dosis. La OCU ha encontrado algún detergente que las cuenta para 2,5 kg de ropa, media lavadora. Con una carga normal, de 4 a 5 kg, salen menos lavados de los anunciados." },
         ],
       },
