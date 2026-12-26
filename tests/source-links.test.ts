@@ -3,6 +3,8 @@ import { guides } from "@/data/guides";
 import { checkLink, citedSources } from "@/lib/source-links";
 
 const answer = (status: number, url = "") => (async () => Object.defineProperty(new Response(null, { status }), "url", { value: url })) as unknown as typeof fetch;
+/** La página responde `status` y la portada, `home`. */
+const missing = (status: number, home: number) => (async (address: string) => new Response(null, { status: new URL(address).pathname === "/" ? home : status })) as unknown as typeof fetch;
 const failure = (error: Error) => (async () => Promise.reject(error)) as unknown as typeof fetch;
 const page = "https://ejemplo.es/consejos/pilas";
 
@@ -20,8 +22,8 @@ describe("fuentes citadas", () => {
 
 describe("si una fuente sigue existiendo", () => {
   it("ha desaparecido si la web lo dice, si lleva a la portada o si no hay dominio", async () => {
-    expect(await checkLink(page, answer(404))).toEqual({ state: "gone", reason: "responde 404" });
-    expect((await checkLink(page, answer(410))).state).toBe("gone");
+    expect(await checkLink(page, missing(404, 200))).toEqual({ state: "gone", reason: "responde 404" });
+    expect((await checkLink(page, missing(410, 200))).state).toBe("gone");
     expect((await checkLink(page, answer(200, "https://ejemplo.es/es/"))).state).toBe("gone");
     expect((await checkLink(page, failure(new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } })))).state).toBe("gone");
   });
@@ -30,6 +32,11 @@ describe("si una fuente sigue existiendo", () => {
     for (const status of [403, 429, 500, 503]) expect((await checkLink(page, answer(status))).state).toBe("unknown");
     expect((await checkLink(page, failure(new TypeError("fetch failed", { cause: { code: "ECONNRESET" } })))).state).toBe("unknown");
     expect((await checkLink(page, failure(new DOMException("", "TimeoutError")))).state).toBe("unknown");
+  });
+
+  it("si la web contesta «no existe» también en su portada, no se sabe", async () => {
+    expect((await checkLink(page, missing(404, 404))).state).toBe("unknown");
+    expect((await checkLink(page, missing(404, 403))).state).toBe("unknown");
   });
 
   it("abre, también si la web la ha cambiado de sitio", async () => {

@@ -25,13 +25,20 @@ const isHome = (url: string) => /^\/([a-z]{2}([-_][a-z]{2})?\/?)?$/i.test(new UR
 
 /**
  * Si la página sigue existiendo. Muchas webs rechazan a los programas o fallan un rato: eso no
- * demuestra que falte, así que solo es «gone» lo que la propia web da por desaparecido.
+ * demuestra que falte, así que solo es «gone» lo que la propia web da por desaparecido mientras
+ * su portada sí se abre.
  */
 export async function checkLink(url: string, get: typeof fetch = fetch): Promise<LinkState> {
+  const open = (address: string) => get(address, { headers: { "user-agent": "Mozilla/5.0 (compatible; link-check)", accept: "text/html,application/pdf,*/*" }, signal: AbortSignal.timeout(20_000) });
   try {
-    const res = await get(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; link-check)", accept: "text/html,application/pdf,*/*" }, signal: AbortSignal.timeout(20_000) });
+    const res = await open(url);
     await res.body?.cancel();
-    if (res.status === 404 || res.status === 410) return { state: "gone", reason: `responde ${res.status}` };
+    if (res.status === 404 || res.status === 410) {
+      // Alguna web contesta «no existe» a todo lo que pide un programa, también a su portada.
+      const home = await open(new URL("/", url).href);
+      await home.body?.cancel();
+      return home.ok ? { state: "gone", reason: `responde ${res.status}` } : { state: "unknown", reason: `la web rechaza la revisión: responde ${res.status}, y ${home.status} en su portada` };
+    }
     if (!res.ok) return { state: "unknown", reason: `responde ${res.status}` };
     if (res.url && isHome(res.url) && !isHome(url)) return { state: "gone", reason: "lleva a la portada de la web" };
     return { state: "ok" };
