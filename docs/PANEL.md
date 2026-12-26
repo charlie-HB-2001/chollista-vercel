@@ -39,6 +39,7 @@ Qué se ve en la web:
 
 Cuando alguien pulsa un enlace a Amazon, el navegador avisa a `/api/pulsaciones` del producto y de la página, y la base de datos suma una al total de ese día. No se guarda nada más: ni quién, ni la hora, ni la IP, ni lo que buscaba. La página de privacidad lo explica; si cambia lo que se guarda, hay que cambiarla también.
 
+- **En las fichas** se distingue si se pulsa el producto de la ficha o uno de los parecidos de debajo, sin anotar en qué ficha estaba. Una página nueva con enlaces a Amazon hay que añadirla a `src/lib/clicks.ts`: si no, no cuenta.
 - **Ponerlo en marcha:** aplicar `supabase/migrations/0010_pulsaciones.sql` **antes** de publicar la web. Usa la conexión del bot (`AUTOMATION_DATABASE_URL`). Sin ella no cuenta nada, y los enlaces funcionan igual.
 - **No son ventas.** Las ventas solo se ven en la cuenta de Afiliados.
 - **Es orientativo.** Cuenta también las pulsaciones propias, y no las de quien abre el enlace con el botón derecho o bloquea estos avisos. Alguien podría inflarlo a propósito.
