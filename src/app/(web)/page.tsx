@@ -4,6 +4,7 @@ import { AdSlot } from "@/components/ad-slot";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { buttonClass } from "@/components/button";
 import { CategoryCard } from "@/components/category-card";
+import { FeedLink } from "@/components/feed-link";
 import { GuideList } from "@/components/guide-list";
 import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
@@ -40,6 +41,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <FeedLink />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
       <section className="mb-9">
