@@ -22,10 +22,16 @@ export function describeReceived(m: GroupMessage | PrivateMessage): string | nul
     if (m.links.length) return m.links.length === 1 ? "un enlace" : `${m.links.length} enlaces`;
     if (m.command) return KNOWN.includes(m.command.name) ? `la orden /${m.command.name}` : "otra orden";
     if (m.kind === "private") return "un texto";
-    return m.replyToBot && askedProducts(m.replyToBot).length ? "una respuesta a la pregunta del bot" : null;
+    return m.replyToBot && askedProducts(m.replyToBot).length ? "una respuesta al bot" : null;
   };
   const found = what();
   return found && `${where}: ${found}${edited}`;
+}
+
+/** Los productos que esperan un nombre se anotan siempre: de aquí los saca la búsqueda de docs/GRUPO.md. */
+export function pendingNames(text: string, shown = ""): string {
+  const asins = askedProducts(text);
+  return asins.length && (shown.length > MAX_LINE || !askedProducts(shown).length) ? ` (ref. ${asins.join(" ")})` : "";
 }
 
 /** Lo que va entre comillas puede ser lo que alguien ha buscado: se tapa. En privado, tampoco se anota por qué producto han preguntado. */
@@ -33,7 +39,7 @@ export function describeSent(chatId: number, text: string): string {
   const isPrivate = chatId > 0;
   const first = text.split("\n")[0].replace(/«.*»/, "«…»");
   const line = isPrivate ? first.split(":")[0] : first;
-  return `Contestado ${isPrivate ? "en privado" : "en Telegram"}: ${line.length > MAX_LINE ? `${line.slice(0, MAX_LINE)}…` : line}`;
+  return `Contestado ${isPrivate ? "en privado" : "en Telegram"}: ${line.length > MAX_LINE ? `${line.slice(0, MAX_LINE)}…` : line}${pendingNames(text, line)}`;
 }
 
 /** Anota de una vez todo lo de un aviso. Si falla no pasa nada: son solo notas. */

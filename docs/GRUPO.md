@@ -25,7 +25,7 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 | No dice que esté agotado | — | Se descarta |
 | No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que no se publica | Se descarta |
 | No lo ha retirado una persona | Dice que no está disponible | Se descarta |
-| Hay un nombre válido | Lo pregunta. Si faltan varios, en un solo mensaje: se contesta con un nombre por línea | Lo pregunta igual y, mientras, el mensaje queda en la cola |
+| Hay un nombre válido | No pregunta: lo apunta y lo dice. El nombre se busca después (ver «Productos sin nombre») | Lo apunta igual y, mientras, el mensaje queda en la cola |
 | Quien lo pide lleva menos de 15 productos nuevos hoy. Los administradores no tienen este máximo | Pide probar mañana. Si el producto ya estaba, enseña su ficha | — |
 | Menos de 40 productos nuevos en 24 horas, entre todos | Pide probar mañana | Queda en la cola |
 
@@ -35,11 +35,21 @@ Si alguien edita su mensaje para añadir un enlace o corregir un nombre, el bot 
 
 La cola de revisión es opcional: guarda lo que se podría completar a mano. Para exigir revisión en un canal, desmarcar «Publicar solo, sin revisión» en `/admin/fuentes`.
 
-En un canal el bot solo escribe dos cosas: las fichas de los productos o, si falta algún nombre, la pregunta. Necesita ser administrador **con permiso para publicar mensajes**, y lo leen todos los suscriptores. Para que solo lea, desmarcar «Contestar en el canal» en `/admin/fuentes`. Si no puede contestar, el motivo sale en `/admin/automatizaciones`.
+En un canal el bot solo escribe dos cosas: las fichas de los productos o, si falta algún nombre, que lo ha apuntado. Necesita ser administrador **con permiso para publicar mensajes**, y lo leen todos los suscriptores. Para que solo lea, desmarcar «Contestar en el canal» en `/admin/fuentes`. Si no puede contestar, el motivo sale en `/admin/automatizaciones`.
+
+### Productos sin nombre
+
+El bot no pregunta. Contesta que lo ha apuntado y cita el producto, «(ref. ASIN)», y esa referencia queda en `automation_logs`. Una tarea programada de Claude, fuera de este repositorio, mira varias veces al día cuáles siguen sin estar en `products`:
+
+1. Busca `amazon.es/dp/<ASIN>` en un buscador, sin abrir Amazon. Solo vale un resultado cuya dirección lleve ese mismo ASIN; el nombre sale de esa dirección o de su título. Si no aparece, no se inventa: queda apuntado.
+2. Lo publica con `public.publish_group_product`, que aplica el límite diario y respeta lo retirado.
+3. Abre `/api/telegram/revision`, que renueva el catálogo de la web.
+
+Quien sepa el nombre puede adelantarse respondiendo con él al mensaje del bot.
 
 Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario común, en `supabase/migrations/0007_grupo.sql`.
 
-El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común. Al llegar a cualquiera de los dos topes, el bot lo explica y no se lo repite a esa persona en diez minutos: Telegram deja enviar 20 mensajes por minuto en un grupo, y veinte avisos iguales taparían los demás. Si responde a una pregunta del bot, sí le contesta.
+El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común. Al llegar a cualquiera de los dos topes, el bot lo explica y no se lo repite a esa persona en diez minutos: Telegram deja enviar 20 mensajes por minuto en un grupo, y veinte avisos iguales taparían los demás. Si responde al bot con el nombre de un producto apuntado, sí le contesta.
 
 Con más de 20 enlaces seguidos, el bot llega a ese tope. Espera lo que pide Telegram, hasta 45 segundos, y sigue: los últimos tardan más, pero todos reciben respuesta. Si aun así no puede contestar, queda anotado en `/admin/automatizaciones`.
 
@@ -60,18 +70,18 @@ En privado no se añade nada: puede escribirle cualquiera y no hay un grupo que 
 
 No se leen canales ajenos de forma automática, ni con un programa ni por `t.me/s/`. Las condiciones de Telegram lo prohíben: el acceso al contenido de los usuarios es solo para su [uso normal](https://telegram.org/tos/content-licensing), y las de los bots ponen como ejemplo prohibido [extraer el contenido de canales públicos](https://telegram.org/tos/bot-developers) (4.3).
 
-Lo que se puede hacer: una persona ve un producto y lo envía al grupo, con el enlace largo o reenviando el mensaje: con un enlace corto suelto no hay de dónde sacar el nombre y el bot lo pregunta. Si reenvía el mensaje entero, el bot toma el producto y, si la dirección no trae el nombre, el nombre corto que aparezca en el mensaje. No usa el resto del texto, el precio ni la foto, y el enlace que se publica es el de Chollista. Conviene elegir producto a producto y no volcar un canal entero: la ley protege las recopilaciones frente a la extracción repetida o sistemática (artículo 133 de la Ley de Propiedad Intelectual).
+Lo que se puede hacer: una persona ve un producto y lo envía al grupo, con el enlace largo o reenviando el mensaje: con un enlace corto suelto no hay de dónde sacar el nombre y el bot lo apunta para buscarlo. Si reenvía el mensaje entero, el bot toma el producto y, si la dirección no trae el nombre, el nombre corto que aparezca en el mensaje. No usa el resto del texto, el precio ni la foto, y el enlace que se publica es el de Chollista. Conviene elegir producto a producto y no volcar un canal entero: la ley protege las recopilaciones frente a la extracción repetida o sistemática (artículo 133 de la Ley de Propiedad Intelectual).
 
 Para conectar un canal ajeno de forma automática hace falta que su dueño añada el bot.
 
 ## Qué se publica sin la API de Amazon
 
-- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De los títulos largos solo se toma el principio. También se entienden frases corrientes («Quiero esta freidora de aire Cecotec»); si lo que queda no es concreto, el bot pregunta.
+- **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De los títulos largos solo se toma el principio. También se entienden frases corrientes («Quiero esta freidora de aire Cecotec»); si lo que queda no es concreto, el bot lo apunta.
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
 - **Marca:** si el nombre lleva una conocida (`src/lib/admin/brands.ts`), la web la enseña sin guardarla. La que se ponga en el panel manda. Ante la duda, por ejemplo «funda para Samsung», no se pone ninguna.
 - **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 
-**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos. Las respuestas que no son un nombre, como «no lo sé», no se publican: el bot vuelve a preguntar. `6"` se escribe «6 pulgadas», porque las comillas se quitan de los nombres.
+**Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos. Las respuestas que no son un nombre, como «gracias», no se publican ni se contestan. `6"` se escribe «6 pulgadas», porque las comillas se quitan de los nombres.
 
 ## Retirar un producto
 

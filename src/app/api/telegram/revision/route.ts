@@ -24,6 +24,8 @@ export async function GET(): Promise<Response> {
   if (Date.now() - last > 10 * 60_000) {
     last = Date.now();
     const q = (queue ??= openQueue(databaseUrl));
+    // Los productos cuyo nombre se averigua después se publican desde la base de datos: sin esto, la web tardaría en enseñarlos.
+    revalidateTag(CATALOG_TAG, { expire: 0 });
     // Lo que se quedó a medias se intenta otra vez antes de dar por hecho que está atascado.
     const prepare = () => processPending(q, { reply: async () => {}, onPublished: () => revalidateTag(CATALOG_TAG, { expire: 0 }) }).then(() => {}, () => {});
     await checkBot(alertDeps(q), prepare).catch((e) => console.error(`[telegram] No se ha podido revisar el bot: ${e instanceof Error ? e.message : "error desconocido"}`));

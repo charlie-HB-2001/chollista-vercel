@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Memory } from "@/lib/telegram/alerts";
-import { describeReceived, describeSent, MAX_NOTES, takeNotes } from "@/lib/telegram/journal";
-import { askName } from "@/lib/telegram/replies";
+import { describeReceived, describeSent, MAX_NOTES, pendingNames, takeNotes } from "@/lib/telegram/journal";
+import { noted } from "@/lib/telegram/replies";
 import { parseTelegramUpdate, type GroupMessage, type PrivateMessage } from "@/lib/telegram/update";
 
 const read = (text: string, extra: object = {}, key = "message") => {
@@ -18,7 +18,7 @@ describe("anotaciones de lo que hace el bot", () => {
     ["/buscar regalo para Marta", {}, "Ha llegado al grupo: la orden /buscar"],
     ["/marta te quiero", {}, "Ha llegado al grupo: otra orden"],
     ["hola a todos", {}, null],
-    ["Tetera de cristal", { reply_to_message: { from: { id: 99 }, text: askName("B07XLML2YS") } }, "Ha llegado al grupo: una respuesta a la pregunta del bot"],
+    ["Tetera de cristal", { reply_to_message: { from: { id: 99 }, text: noted("B07XLML2YS") } }, "Ha llegado al grupo: una respuesta al bot"],
     ["regalo para Marta", priv, "Ha llegado en privado: un texto"],
   ])("dice qué ha llegado sin copiarlo: %s", (text, extra, expected) => {
     expect(describeReceived(read(text, extra))).toBe(expected);
@@ -33,6 +33,15 @@ describe("anotaciones de lo que hace el bot", () => {
     expect(describeSent(5, "No tenemos nada con «regalo» para Marta». Si lo encuentras")).toBe("Contestado en privado: No tenemos nada con «…». Si lo encuentras");
     expect(describeSent(5, "Lo tenemos en Chollista: Tetera de cristal\nhttps://x")).toBe("Contestado en privado: Lo tenemos en Chollista");
     expect(describeSent(-5, "a".repeat(900)).length).toBeLessThan(200);
+  });
+
+  it("anota siempre, y una sola vez, los productos que esperan un nombre", () => {
+    expect(describeSent(-5, noted("B07XLML2YS")).match(/B07XLML2YS/g)).toHaveLength(1);
+    expect(describeSent(-5, "Añadido a Chollista:\n• Tetera\n\nApuntados 2 productos. (ref. B07XLML2YS B0CPMDY8GL)")).toBe("Contestado en Telegram: Añadido a Chollista: (ref. B07XLML2YS B0CPMDY8GL)");
+    const many = Array.from({ length: 10 }, (_, i) => `B0VARIOS0${i}`).join(" ");
+    expect(describeSent(-5, `${"a".repeat(100)} (ref. ${many})`)).toContain(`(ref. ${many})`);
+    expect(pendingNames(noted("B07XLML2YS"))).toBe(" (ref. B07XLML2YS)");
+    expect(pendingNames("Añadido a Chollista: Tetera")).toBe("");
   });
 
   it("tiene un máximo diario, y un fallo al anotar no molesta", async () => {

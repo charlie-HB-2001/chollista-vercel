@@ -7,7 +7,7 @@
 import { MAX_PER_PERSON, type Allowance } from "./allowance";
 import { readLink } from "./amazon-link";
 import { checkAnswer, guessCategory, productName, productSlug } from "./group-rules";
-import { answerLines, askedProducts, askName, badName, productReply, summaryReply, type Reply, type Summary } from "./replies";
+import { answerLines, askedProducts, noted, productReply, summaryReply, type Reply, type Summary } from "./replies";
 import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
 import type { GroupMessage } from "./update";
 
@@ -80,7 +80,7 @@ const nameOf = (raw: string): Omit<Wanted, "asin"> => {
   return { name: check.ok ? check.name : null, topic: !check.ok && check.reason === "topic" };
 };
 
-/** Un nombre por línea, en el orden en que se preguntaron. Se admite que vayan numerados. */
+/** Un nombre por línea, en el orden de la referencia. Se admite que vayan numerados. */
 function answeredNames(asked: string[], text: string): Wanted[] {
   if (asked.length === 1) return [{ asin: asked[0], ...nameOf(text) }];
   const lines = answerLines(text);
@@ -92,7 +92,7 @@ const updateIdFor = (updateId: number, position: number) => (position === 0 ? up
 
 /**
  * Un mensaje editado pasa por el mismo camino, pero el bot solo habla si así añade algo nuevo:
- * lo que ya estaba, o lo que preguntó, ya lo dijo al llegar el mensaje.
+ * lo que ya estaba, o lo que apuntó, ya lo dijo al llegar el mensaje.
  */
 export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Promise<void> {
   let added = false;
@@ -113,8 +113,11 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
 
   let wanted: Wanted[];
   const problems: Problem[] = [];
-  if (asked.length) wanted = answeredNames(asked, m.text);
-  else {
+  if (asked.length) {
+    // El bot no pide el nombre: una respuesta sin uno es conversación, y se deja estar.
+    wanted = answeredNames(asked, m.text).filter((w) => w.name || w.topic);
+    if (wanted.length === 0) return;
+  } else {
     const read = await Promise.all(links.map(async ({ link, text }) => ({ link, text, ...(await readLink(link)) })));
     wanted = wantedProducts(read.filter((r) => r.ok), m.text);
     problems.push(...read.flatMap((r) => (r.ok || !r.problem ? [] : [r.problem])));
@@ -129,7 +132,7 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
   const summary: Summary = { added: [], existing: [], unnamed: [], problems: problems.map((p) => `Un enlace: ${SHORT[p]}`) };
   // Si el mensaje trae un solo producto, la respuesta es la de siempre. Un enlace de más que no vale no la cambia.
   const single = wanted.length === 1;
-  // A quien responde a una pregunta del bot se le contesta siempre.
+  // A quien da al bot un nombre se le contesta siempre.
   const explainLimit = async (text: string) => {
     if (!m.edited && (asked.length > 0 || (await deps.allowance.shouldExplain(m)))) await deps.reply(m, text);
   };
@@ -173,11 +176,11 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     const [page] = [...summary.added, ...summary.existing];
     if (page) return deps.reply(m, productReply(summary.added.length > 0, page.name, page.slug));
     if (refused) return explainLimit(TEXT.personal);
-    if (summary.unnamed.length) return deps.reply(m, asked.length ? badName(wanted[0].asin) : askName(wanted[0].asin), { ask: true });
+    if (summary.unnamed.length) return deps.reply(m, noted(wanted[0].asin));
     return;
   }
   if (refused > 0) summary.problems.push(`${refused === 1 ? "Un producto" : `${refused} productos`}: hoy ya has añadido ${MAX_PER_PERSON}, el máximo por persona; prueba mañana`);
   if (wanted.length > MAX_PRODUCTS) summary.problems.push(`Solo miro los ${MAX_PRODUCTS} primeros productos de cada mensaje. Envía los demás en otro, sin repetir estos`);
   if (summary.added.length + summary.existing.length + summary.unnamed.length + summary.problems.length === 0) return;
-  return deps.reply(m, summaryReply(summary), { noPreview: true, ...(summary.unnamed.length > 0 && { ask: true }) });
+  return deps.reply(m, summaryReply(summary), { noPreview: true });
 }
