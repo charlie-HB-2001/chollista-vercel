@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from "@playwright/test";
+import { amazonPages, amazonPageUrl } from "@/data/amazon-pages";
 import { associateTag } from "@/lib/amazon";
 
 /** Ninguna prueba sale a Amazon, y cualquier error de JavaScript en la página la hace fallar. */
@@ -146,6 +147,8 @@ test("la ficha lleva al producto en Amazon con la etiqueta propia", async ({ pag
   await expect(link).toHaveAttribute("rel", /sponsored/);
 });
 
+const fixed = amazonPages.map((p) => amazonPageUrl(p.path));
+
 // check:site revisa el HTML de todas las páginas. Estas listas se pintan en el navegador y no están en él.
 for (const path of ["/guardados", "/lista#tapo-c200.soundcore-p31i-anker", "/favoritos?q=crema", "/chollos?q=tapo"])
   test(`${path}: los enlaces a Amazon llevan la etiqueta propia, la marca de patrocinado y el aviso`, async ({ page }) => {
@@ -157,11 +160,19 @@ for (const path of ["/guardados", "/lista#tapo-c200.soundcore-p31i-anker", "/fav
     const links = main.locator('a[href*="amazon."]');
     await expect(links).not.toHaveCount(0);
     for (const { href, rel } of await links.evaluateAll((all) => all.map((a) => ({ href: a.getAttribute("href"), rel: a.getAttribute("rel") })))) {
-      expect(href).toMatch(new RegExp(`^https://www\\.amazon\\.es/dp/[A-Z0-9]{10}\\?tag=${associateTag()}$`));
+      if (!fixed.includes(href!)) expect(href).toMatch(new RegExp(`^https://www\\.amazon\\.es/dp/[A-Z0-9]{10}\\?tag=${associateTag()}$`));
       expect(rel).toBe("nofollow sponsored noopener");
     }
     await expect(main.getByText("los enlaces a Amazon son de afiliado").first()).toBeVisible();
   });
+
+test("Chollos ofrece siempre las ofertas de Amazon, aunque la búsqueda no encuentre nada", async ({ page }) => {
+  await page.goto("/chollos?q=cuchillos");
+  await expect(page.getByText("No hemos encontrado chollos")).toBeVisible();
+  const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "Ofertas que elige Amazon" }) }).last();
+  await expect(section.getByRole("link")).toHaveCount(amazonPages.length);
+  expect(await section.getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(fixed);
+});
 
 test("al pulsar «Ver en Amazon» solo se avisa del producto y de la página", async ({ page }) => {
   await page.goto("/chollos?q=tapo");

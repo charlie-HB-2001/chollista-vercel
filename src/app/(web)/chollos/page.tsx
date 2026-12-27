@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AffiliateNote } from "@/components/affiliate-note";
+import { AmazonPages } from "@/components/amazon-pages";
 import { DealsExplorer } from "@/components/deals-explorer";
 import { FeedLink } from "@/components/feed-link";
 import { JsonLd } from "@/components/json-ld";
@@ -48,6 +49,7 @@ export default async function ChollosPage() {
       <Suspense fallback={<DealsExplorer deals={deals} />}>
         <DealsFromUrl deals={deals} />
       </Suspense>
+      <AmazonPages className="mt-10" />
     </>
   );
 }
