@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { associateTag } from "@/lib/amazon";
-import { FEED_PATH } from "@/lib/feed";
 import { TELEGRAM_GROUP } from "@/lib/site";
 import { guidesNav, infoNav, toolsNav } from "./nav-config";
 
@@ -14,9 +13,6 @@ export function SiteFooter() {
               {n.label}
             </Link>
           ))}
-          <a href={FEED_PATH} className="inline-flex min-h-11 items-center hover:text-accent-strong hover:underline md:min-h-9">
-            RSS de chollos
-          </a>
           <a href={TELEGRAM_GROUP} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-accent-strong hover:underline md:min-h-9">
             Grupo de Telegram<span className="sr-only"> (se abre en una pestaña nueva)</span>
           </a>
