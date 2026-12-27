@@ -81,6 +81,13 @@ describe("entrada de avisos de Telegram", () => {
     expect(chat.queue.groupIsActive).not.toHaveBeenCalled();
   });
 
+  it("pregunta una sola vez por mensaje si el grupo está autorizado", async () => {
+    const message = { message_id: 7, chat: { id: -5, type: "supergroup" }, from: { id: 5, is_bot: false }, text: "https://www.amazon.es/dp/B0B1234567", entities: [{ type: "url", offset: 0, length: 35 }] };
+    const { queue } = await send({ update_id: 1, message });
+    expect(queue.publishGroupProduct).toHaveBeenCalled();
+    expect(queue.groupIsActive).toHaveBeenCalledExactlyOnceWith(-5);
+  });
+
   it("rechaza cuerpos enormes o que no son JSON", async () => {
     expect((await send("a".repeat(256 * 1024 + 1))).status).toBe(413);
     expect((await send("{")).status).toBe(400);
