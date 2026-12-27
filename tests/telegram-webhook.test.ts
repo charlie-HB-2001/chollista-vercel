@@ -385,7 +385,7 @@ describe("conexión del bot", () => {
     expect(await botStatus()).toMatchObject({ connected: true, outdated: false });
   });
 
-  it("si Telegram pide esperar un poco, repite la respuesta una vez; con otro fallo, no", async () => {
+  it("si Telegram pide esperar un poco, repite la respuesta una vez, también con muchos enlaces seguidos; con otro fallo, no", async () => {
     const { sendReply } = await import("@/lib/telegram/bot");
     const to = { chatId: -5, messageId: 7 };
     const fail = (status: number, extra: object = {}) => Response.json({ ok: false, description: "fallo", ...extra }, { status });
@@ -394,6 +394,7 @@ describe("conexión del bot", () => {
     try {
       for (const [replies, calls, problem] of [
         [[wait(2), Response.json({ ok: true, result: {} })], 2, null],
+        [[wait(39), Response.json({ ok: true, result: {} })], 2, null],
         [[wait(2), wait(2)], 2, "fallo"],
         [[wait(60)], 1, "fallo"],
         [[fail(500)], 1, "fallo"],
@@ -402,7 +403,7 @@ describe("conexión del bot", () => {
         const fetchMock = vi.fn(async () => queue.shift()!);
         vi.stubGlobal("fetch", fetchMock);
         const sent = sendReply(to, "Hola");
-        await vi.advanceTimersByTimeAsync(3000);
+        await vi.advanceTimersByTimeAsync(40_000);
         expect(await sent).toBe(problem);
         expect(fetchMock).toHaveBeenCalledTimes(calls);
       }

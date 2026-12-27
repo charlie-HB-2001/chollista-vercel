@@ -31,8 +31,12 @@ async function call<T>(token: string, method: string, body?: object): Promise<Ap
   }
 }
 
-/** Lo máximo que se espera para repetir una respuesta. */
-const MAX_WAIT_SECONDS = 5;
+/**
+ * Lo máximo que se espera para repetir una respuesta. En un grupo solo caben 20 mensajes por minuto: con muchos
+ * enlaces seguidos Telegram pide esperar unos 40 segundos. Los avisos llegan de uno en uno, así que los demás
+ * esperan su turno en Telegram y no se pierden. Tiene que caber en el `maxDuration` de la ruta que recibe los avisos.
+ */
+const MAX_WAIT_SECONDS = 45;
 
 /**
  * Contesta a un mensaje. Devuelve el motivo si no se puede. Solo se repite, una vez, si Telegram dice que
