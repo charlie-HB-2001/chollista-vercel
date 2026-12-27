@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Gift, Scale, Thermometer, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, Gift, Scale, ScanSearch, Thermometer, Zap, type LucideIcon } from "lucide-react";
 import { toolPath, type Tool } from "@/data/tools";
 
 const icons: Record<Tool["slug"], { Icon: LucideIcon; tone: string }> = {
+  "detector-dropshipping": { Icon: ScanSearch, tone: "bg-cuidado-soft text-cuidado" },
   "consumo-electrico": { Icon: Zap, tone: "bg-tecnologia-soft text-tecnologia" },
   "potencia-por-metro-cuadrado": { Icon: Thermometer, tone: "bg-cocina-soft text-cocina" },
   "amigo-invisible": { Icon: Gift, tone: "bg-belleza-soft text-belleza" },

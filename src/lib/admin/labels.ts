@@ -84,6 +84,7 @@ export const reviewReason: Record<string, string> = {
   limite_diario: "Se ha alcanzado el límite de productos nuevos al día",
   oferta_terminada: "Dice que la oferta ha terminado",
   tema_excluido: "Es un tema que no se publica",
+  producto_sin_marca: "Figura en Amazon sin marca, y esos no se publican",
   producto_nuevo: "El producto no está en el catálogo",
   producto_no_activo: "El producto no está activo",
   producto_sin_verificar: "El enlace del producto no está verificado",

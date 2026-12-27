@@ -4,6 +4,7 @@
  *
  * No se guarda quién escribe ni qué dice. Lo que no lleva un enlace de Amazon se descarta sin mirar.
  */
+import { isUnbranded } from "../dropshipping";
 import { MAX_PER_PERSON, type Allowance } from "./allowance";
 import { readLink } from "./amazon-link";
 import { checkAnswer, guessCategory, productName, productSlug } from "./group-rules";
@@ -37,6 +38,7 @@ export const MAX_PRODUCTS = 10;
 
 const TEXT = {
   topic: "Ese tipo de producto no lo publicamos en Chollista.",
+  unbranded: "Ese producto figura en Amazon sin marca, y esos no los publicamos: muchos son reventas de artículos más baratos en otras tiendas. Si encuentras uno parecido de una marca, envíalo.",
   blocked: "Ese producto no lo puedo añadir. Si crees que es un error, díselo a quien administra el grupo.",
   limit: "Hoy ya hemos añadido muchos productos entre todos y no caben más. Prueba mañana.",
   personal: `Hoy ya has añadido ${MAX_PER_PERSON} productos, el máximo por persona. Mañana puedes seguir.`,
@@ -49,6 +51,7 @@ const TEXT = {
 /** Las mismas explicaciones, en una línea de una lista. */
 const SHORT = {
   topic: "no publicamos ese tipo de producto",
+  unbranded: "figura sin marca, y esos no los publicamos",
   blocked: "no lo puedo añadir",
   limit: "hoy ya no caben más; prueba mañana",
   unknown: "no reconozco el enlace",
@@ -143,6 +146,10 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     for (const [i, w] of wanted.slice(0, MAX_PRODUCTS).entries()) {
       if (w.topic) {
         await fail({ ...w, name: null }, "topic");
+        continue;
+      }
+      if (w.name && isUnbranded(w.name)) {
+        await fail(w, "unbranded");
         continue;
       }
       const allowed = left > 0;

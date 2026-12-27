@@ -214,6 +214,7 @@ describe("análisis de los mensajes", () => {
     expect((await auto({ links: [], text: "Buenos días" })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["sin_enlace"]);
     expect((await auto({ text: `AGOTADO ${url}` })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["oferta_terminada"]);
     expect((await auto({ text: `Vaper desechable ${url}` })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["tema_excluido"]);
+    expect((await auto({ text: `Genérico Cepillo de limpieza eléctrico ${url}` })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["producto_sin_marca"]);
     expect((await auto({}, { publishChannelProduct: async () => channelResult("blocked") })).queue.skip).toHaveBeenCalledWith(expect.anything(), ["producto_no_activo"]);
     const noName = await auto({}, { publishChannelProduct: async () => channelResult("needs_name") });
     expect(noName.queue.sendToReview).toHaveBeenCalledWith(expect.anything(), "B07XLML2YS", ["producto_sin_nombre"]);

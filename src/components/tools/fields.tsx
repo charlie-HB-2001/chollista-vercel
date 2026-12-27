@@ -50,11 +50,16 @@ export interface Option<T extends string> {
 }
 
 /** Elegir una opción entre pocas, con todas a la vista. Son botones de opción de verdad: se mueven con las flechas. */
-export function Choice<T extends string>({ legend, options, value, onValue, tiles = false }: { legend: string; options: readonly Option<T>[]; value: T; onValue: (v: T) => void; /** Con el icono encima del nombre. */ tiles?: boolean }) {
+export function Choice<T extends string>({ legend, hint, options, value, onValue, tiles = false }: { legend: string; /** Dónde mirarlo. */ hint?: string; options: readonly Option<T>[]; /** Sin valor, ninguna marcada. */ value: T | undefined; onValue: (v: T) => void; /** Con el icono encima del nombre. */ tiles?: boolean }) {
   const name = useId();
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="min-w-0" aria-describedby={hint ? `${name}-hint` : undefined}>
       <legend className="mb-1.5 text-label font-medium">{legend}</legend>
+      {hint && (
+        <p id={`${name}-hint`} className="-mt-1 mb-2 text-caption text-muted">
+          {hint}
+        </p>
+      )}
       <div className={tiles ? "grid grid-cols-3 gap-2 sm:grid-cols-5" : "flex flex-wrap gap-2"}>
         {options.map((o) => (
           <label

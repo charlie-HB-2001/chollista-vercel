@@ -1,3 +1,4 @@
+import { isUnbranded } from "../dropshipping";
 import { readLink } from "./amazon-link";
 import { wantedProducts, type GroupProduct } from "./group";
 import { productSlug, guessCategory, productName } from "./group-rules";
@@ -40,8 +41,10 @@ async function analyseSeveral(queue: Queue, post: ClaimedPost, found: { link: st
   const wanted = wantedProducts(found.map((f, i) => ({ ...f, text: texts?.[i] ?? "" })), post.text);
   const allowed = wanted.filter((w) => !w.topic);
   if (allowed.length === 0) return queue.skip(post, ["tema_excluido"]);
+  const branded = allowed.filter((w) => !w.name || !isUnbranded(w.name));
+  if (branded.length === 0) return queue.skip(post, ["producto_sin_marca"]);
 
-  const { outcome, items, replyTo } = await queue.publishChannelProducts(post, allowed.map((w) => toPublish(w.asin, w.name)));
+  const { outcome, items, replyTo } = await queue.publishChannelProducts(post, branded.map((w) => toPublish(w.asin, w.name)));
   if (outcome === "outdated") return;
   if (outcome === "manual") return review(queue, post);
   const pages = (wantedOutcome: "published" | "existing") => items.filter((i) => i.outcome === wantedOutcome).map((i) => ({ name: i.name!, slug: i.slug! }));
@@ -77,6 +80,7 @@ async function analyse(queue: Queue, post: ClaimedPost, deps: ProcessDeps): Prom
   if (asins.length > 1) return analyseSeveral(queue, post, found, deps);
   const named = productName(found.map((f) => f.sourceUrl), post.text);
   if (!named.ok) return queue.skip(post, ["tema_excluido"]);
+  if (named.name && isUnbranded(named.name)) return queue.skip(post, ["producto_sin_marca"]);
 
   const [asin] = asins;
   const { outcome, slug, name, replyTo } = await queue.publishChannelProduct(post, toPublish(asin, named.name));

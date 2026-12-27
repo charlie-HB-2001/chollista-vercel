@@ -6,7 +6,7 @@ import type { GuideBlock, GuideSource } from "./guides";
  * está en src/components/tools y sus cuentas, en src/lib.
  */
 export interface Tool {
-  slug: "consumo-electrico" | "potencia-por-metro-cuadrado" | "amigo-invisible" | "precio-por-unidad";
+  slug: "detector-dropshipping" | "consumo-electrico" | "potencia-por-metro-cuadrado" | "amigo-invisible" | "precio-por-unidad";
   /** Nombre corto: botón, ruta de navegación y menús. */
   name: string;
   /** Lo que resuelve, para el botón. */
@@ -37,6 +37,110 @@ export const TOOLS_PATH = "/herramientas";
 const ocuCooking: GuideSource = { publisher: "OCU", title: "Freidora de aire, horno o placa: qué gasta menos", url: "https://www.ocu.org/electrodomesticos/freidoras/consejos/freidora-aire-horno-vitro" };
 
 export const tools: Tool[] = [
+  {
+    slug: "detector-dropshipping",
+    name: "Detector de dropshipping",
+    short: "Pega un enlace de Amazon y mira si tiene señales de reventa.",
+    title: "Detector de dropshipping: comprueba un producto de Amazon",
+    metaTitle: "Detector de dropshipping: comprueba un enlace de Amazon",
+    description: "Pega el enlace de un producto de Amazon, contesta lo que ves en su ficha y descubre cuántas señales de dropshipping tiene, de 0 a 100. Gratis y sin registro.",
+    intro: "Pega el enlace, contesta unas preguntas rápidas sobre lo que ves en la ficha y te decimos cuántas señales tiene.",
+    category: "ShoppingApplication",
+    sections: [
+      {
+        title: "Qué es el dropshipping",
+        blocks: [
+          { p: "Es vender algo que no se tiene. La tienda cobra, pide el producto a un fabricante o a un mayorista y este te lo envía a ti. No es un timo por sí mismo, pero explica muchos problemas: esperas largas, devoluciones caras y precios varias veces más altos que en la tienda de origen." },
+          { p: "La tienda responde ante ti igual que cualquier otra. La red de Centros Europeos del Consumidor recuerda que no puede mandarte a reclamar al fabricante." },
+        ],
+      },
+      {
+        title: "Cómo saber si un producto de Amazon es dropshipping",
+        blocks: [
+          {
+            steps: [
+              "Mira quién lo vende y quién lo envía. Está cerca del precio y del botón de comprar.",
+              "Si lo envía el vendedor, mira la fecha de entrega. Más de 10 días suele indicar que viene de lejos.",
+              "Pulsa el nombre del vendedor y busca su dirección. Tiene que identificarse.",
+              "Busca el mismo producto en otras tiendas, por el nombre o por la foto. En el móvil, Google Lens busca con la imagen.",
+              "Lee las opiniones. Desconfía si se juntan en unos pocos días, son vagas o no llevan la marca de compra verificada.",
+            ],
+          },
+          {
+            table: {
+              caption: "Qué significa cada combinación en la ficha de Amazon",
+              head: ["Vende", "Envía", "Qué quiere decir"],
+              rows: [
+                ["Amazon", "Amazon", "Compras a Amazon. No parece dropshipping"],
+                ["Otra tienda", "Amazon", "El producto ya está en un almacén de Amazon. No parece dropshipping, aunque puede ser reventa"],
+                ["Otra tienda", "Esa tienda", "Puede tenerlo o pedirlo a otro. Aquí es donde conviene mirar lo demás"],
+              ],
+            },
+          },
+        ],
+      },
+      {
+        title: "Qué mira el detector y cuánto pesa",
+        blocks: [
+          { p: "Cada señal suma puntos, hasta 100. Hasta 29 hay pocas señales; de 30 a 59, algunas; desde 60, muchas. El reparto lo hemos decidido nosotros según lo que mejor distingue un caso de otro." },
+          {
+            table: {
+              caption: "Puntos de cada señal",
+              head: ["Señal", "Puntos"],
+              rows: [
+                ["Tarda más de 10 días", "25"],
+                ["Tarda entre 5 y 10 días", "10"],
+                ["No aparece la dirección del vendedor", "20"],
+                ["El vendedor está fuera de la UE", "12"],
+                ["Cuesta el triple o más que en otra tienda", "20"],
+                ["Cuesta el doble o más", "12"],
+                ["Cuesta la mitad más", "6"],
+                ["Lo envía el vendedor", "15"],
+                ["Sin marca o con una desconocida", "8"],
+                ["Pocas opiniones o sospechosas", "5"],
+                ["Nombre sin marca, larguísimo o con relleno", "4"],
+                ["Menos de seis meses a la venta", "3"],
+              ],
+            },
+          },
+          { p: "Si lo vende la propia marca, el resultado no pasa de 20: puede enviar desde lejos sin que nadie lo revenda." },
+          { note: "El enlace solo lleva la referencia y, a veces, el nombre. No leemos la página de Amazon, por eso te preguntamos lo que ves. Lo que no contestes no suma." },
+        ],
+      },
+      {
+        title: "Tus derechos si ya lo has comprado",
+        blocks: [
+          {
+            list: [
+              "Entrega: tiene que llegar en 30 días como máximo, salvo que acordéis otro plazo.",
+              "Devolución: tienes 14 días naturales desde que lo recibes para arrepentirte, sin dar motivos. El envío de vuelta lo pagas tú, salvo que la tienda lo asuma o no te haya avisado.",
+              "Vendedor de fuera de la UE: las autoridades de consumo españolas no pueden actuar contra él, y devolver un paquete puede costar más que el producto.",
+            ],
+          },
+          { p: "Más sobre plazos y garantía en [cómo saber si un descuento es real](/guias/descuento-real)." },
+        ],
+      },
+    ],
+    faqs: [
+      { question: "¿El detector puede equivocarse?", answer: "Sí. Son indicios y dependen de lo que contestes. Una tienda pequeña y honrada puede sumar puntos, y alguien que hace dropshipping con un proveedor español puede sumar muy pocos." },
+      { question: "¿Amazon permite el dropshipping?", answer: "Sí, con condiciones, según la política de envío directo que da a sus vendedores. El vendedor tiene que figurar como tal en la factura y en el paquete, y encargarse de las devoluciones. No permite comprar en otra tienda para que te lo envíe a su nombre." },
+      { question: "Si pone «Enviado por Amazon», ¿puede ser dropshipping?", answer: "No parece probable: el producto ya está en un almacén de Amazon cuando lo compras. Sí puede ser algo barato comprado al por mayor y revendido más caro, así que compara el precio." },
+      { question: "¿Por qué hay que contestar preguntas?", answer: "Porque el enlace no dice quién vende, cuánto tarda ni cuánto cuesta, y no leemos la página de Amazon. Con la ficha delante se contestan en un minuto." },
+      { question: "¿Sirve para otras tiendas?", answer: "El enlace tiene que ser de Amazon. Las señales son las mismas en cualquier web: plazo largo, vendedor sin dirección y un precio muy por encima del de otras tiendas." },
+    ],
+    productsTitle: "",
+    products: [],
+    guides: ["descuento-real", "juguetes-seguros"],
+    sources: [
+      { publisher: "Centro Europeo del Consumidor en España", title: "La red ECC-Net y el dropshipping", url: "https://portal-cec.consumo.gob.es/sites/default/files/documentos/NI_Dropshipping_01_08_2024.pdf" },
+      { publisher: "Centro Europeo del Consumidor en España", title: "Derecho a devolver las compras realizadas a distancia", url: "https://portal-cec.consumo.gob.es/sites/default/files/documentos/FOLLETO_DERECHO_DESISTIMIENTO_JULIO_2026.pdf" },
+      { publisher: "Comunidad de Madrid", title: "Compras online, compras seguras", url: "https://www.comunidad.madrid/consumo/compras-online-compras-seguras" },
+      { publisher: "OCU", title: "Opiniones falsas: cómo reconocerlas", url: "https://www.ocu.org/consumo-familia/compras-online/consejos/controlar-opiniones-falsas" },
+      { publisher: "Xataka", title: "Cómo saber si compras a Amazon o a otra tienda", url: "https://www.xataka.com/basics/como-saber-cuando-le-estas-comprando-algo-a-amazon-directamente-marketplace" },
+    ],
+    keywords: "detector detectar dropshipping comprobar enlace Amazon vendedor fiable reventa AliExpress estafa timo saber si es",
+    reviewedAt: "2026-12-27",
+  },
   {
     slug: "consumo-electrico",
     name: "Consumo eléctrico",

@@ -11,6 +11,7 @@ import { ShareButton } from "@/components/share-button";
 import { SourceList } from "@/components/source-list";
 import { ToolIcon, ToolList, toolTone } from "@/components/tool-list";
 import { ConsumptionTool } from "@/components/tools/consumption";
+import { DropshippingTool } from "@/components/tools/dropshipping";
 import { PacksTool } from "@/components/tools/packs";
 import { PowerTool } from "@/components/tools/power";
 import { SecretSantaTool } from "@/components/tools/secret-santa";
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/herramientas/[slu
 }
 
 const widgets: Record<Tool["slug"], React.ComponentType> = {
+  "detector-dropshipping": DropshippingTool,
   "consumo-electrico": ConsumptionTool,
   "potencia-por-metro-cuadrado": PowerTool,
   "amigo-invisible": SecretSantaTool,

@@ -56,7 +56,7 @@ Están en `src/components`.
 | `SourceList` | `source-list.tsx` | Fuentes de una guía o de una ficha |
 | `GuideProducts` | `guide-products.tsx` | Productos del catálogo relacionados con una guía |
 | `ToolList`, `ToolIcon` | `tool-list.tsx` | Botones de `/herramientas` |
-| `ConsumptionTool`, `PowerTool`, `PacksTool`, `SecretSantaTool` | `tools/` | Las herramientas. Las cuentas, en `src/lib/calculators.ts`; el sorteo, en `src/lib/secret-santa.ts`; los textos y sus fuentes, en `src/data/tools.ts` (`HERRAMIENTAS.md`) |
+| `DropshippingTool`, `ConsumptionTool`, `PowerTool`, `PacksTool`, `SecretSantaTool` | `tools/` | Las herramientas. Las cuentas, en `src/lib/calculators.ts`; el sorteo, en `src/lib/secret-santa.ts`; los textos y sus fuentes, en `src/data/tools.ts` (`HERRAMIENTAS.md`) |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
 | `buttonClass`, `iconButtonClass` | `button.ts` | Aspecto de los botones |
 
