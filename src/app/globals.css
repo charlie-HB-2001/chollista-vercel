@@ -51,6 +51,8 @@
   --color-cuidado-soft: #ece9fb;
   --color-familia: #56641a;
   --color-familia-soft: #eff3d8;
+  --color-alimentacion: #7a5200;
+  --color-alimentacion-soft: #fbefcf;
 
   /* Tipografía */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;

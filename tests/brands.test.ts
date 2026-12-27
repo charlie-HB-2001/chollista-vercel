@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandFinder } from "@/lib/admin/brands";
+import { brandFinder, brandInName } from "@/lib/admin/brands";
 
 describe("marca que aparece en el nombre", () => {
   const find = brandFinder(["Chilly's", "TP-Link Tapo", "Pronto", null, "L'Oréal Paris"]);
@@ -22,5 +22,21 @@ describe("marca que aparece en el nombre", () => {
     expect(find("Plumero listo muy pronto")).toBeNull();
     expect(find("Pronto plumero con recambios")).toBe("Pronto");
     expect(find("Taza Ninjago")).toBeNull();
+  });
+
+  it("sin que la revise nadie solo da la que es segura", () => {
+    const names: [string, string | null][] = [
+      ["Mahou Clásica, Cerveza Lager Dorada", "Mahou"],
+      ["El Aguila Dorada Cerveza Lager Especial Pack Lata", "El Águila"],
+      ["HP LaserJet M110w 7MD66F", "HP"],
+      ["Lee Legendary Jeans Worn Hombre", "Lee"],
+      ["Freidora de aire Cosori", "Cosori"],
+      ["Niño que lee libros", null],
+      ["Puzzle de la Alhambra de Granada", null],
+      ["Funda de silicona para iPhone, Samsung y Xiaomi", null],
+      ["Cabezales de recambio Oral-B", null],
+      ["Zapatillas Invierno Pantuflas", null],
+    ];
+    expect(names.map(([n]) => [n, brandInName(n)])).toEqual(names);
   });
 });

@@ -17,6 +17,7 @@ export type CategoryId =
   | "cuidado-personal"
   | "basicos-casa"
   | "ninos-familia"
+  | "alimentacion"
   | "otros";
 
 export interface Category {

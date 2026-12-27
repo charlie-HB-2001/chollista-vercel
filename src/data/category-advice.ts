@@ -74,4 +74,13 @@ export const categoryAdvice: Record<GroupId, CategoryAdvice> = {
       { title: "Hermanos pequeños", text: "Un juguete adecuado para el mayor puede tener piezas pequeñas para el bebé. Piensa también dónde se va a guardar." },
     ],
   },
+  alimentacion: {
+    metaDescription: "Comida, bebida y complementos alimenticios en Amazon España, con lo que tiene que decir la etiqueta y lo que conviene mirar antes de pedir.",
+    title: "Qué mirar antes de comprar alimentación",
+    points: [
+      { title: "Complementos alimenticios", text: "No sustituyen a una dieta variada ni curan nada. La etiqueta tiene que decir la dosis diaria y sus advertencias: [así se lee](/guias/etiqueta-complementos-alimenticios)." },
+      { title: "Si tomas medicación", text: "Pregunta antes a tu médico o farmacéutico, también durante el embarazo y para los niños. [Algunos complementos interactúan con medicamentos](/guias/etiqueta-complementos-alimenticios)." },
+      { title: "Packs", text: "Divide el precio entre los litros, los kilos o las dosis y compáralo con el formato normal: el grande no siempre sale mejor." },
+    ],
+  },
 };
