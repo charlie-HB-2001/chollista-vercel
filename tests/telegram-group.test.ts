@@ -42,16 +42,19 @@ describe("grupo de Telegram", () => {
     expect((await run(msg({ links: ["https://amzn.eu/d/abc"] }))).publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ asin: ASIN, name: "Botella Térmica Acero Inoxidable" }));
   });
 
-  it("si no hay nombre lo pregunta, y publica con la respuesta", async () => {
+  it("si no hay nombre lo apunta sin preguntar, y si alguien lo dice lo publica", async () => {
     const asked = await run(msg({ text: `Quiero esto ${page}`, links: [page] }));
-    expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`), { ask: true });
+    expect(asked.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(`(ref. ${ASIN})`));
+    expect(asked.text).not.toMatch(/\?|[Rr]esponde/);
     expect(asked.onPublished).not.toHaveBeenCalled();
     const answered = await run(msg({ text: "botella térmica de 1 litro", replyToBot: asked.text }));
     expect(answered.text).toContain("Añadido a Chollista: Botella térmica de 1 litro");
-    // Un nombre que no pasa los filtros se vuelve a pedir.
-    const bad = await run(msg({ text: "a 5 € botella térmica", replyToBot: asked.text }));
-    expect(bad.publish).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ name: null }));
-    expect(bad.text).toContain(`(ref. ${ASIN})`);
+    // Lo que no es un nombre es conversación: ni se publica ni se contesta.
+    for (const text of ["a 5 € botella térmica", "gracias", "Muchas gracias", "vale perfecto", "ok, genial", "qué bien funciona", "Gracias bot"]) {
+      const chat = await run(msg({ text, replyToBot: asked.text }));
+      expect(chat.publish, text).not.toHaveBeenCalled();
+      expect(chat.reply, text).not.toHaveBeenCalled();
+    }
   });
 
   it("no contesta a la conversación normal ni en grupos sin autorizar", async () => {
@@ -85,7 +88,7 @@ describe("grupo de Telegram", () => {
 
   it("explica lo que no puede publicar", async () => {
     expect((await run(msg({ links: ["https://www.amazon.com/dp/B07XLML2YS"] }))).text).toMatch(/amazon\.es/);
-    expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toContain("Me falta el nombre de estos 2");
+    expect((await run(msg({ links: [page, "https://www.amazon.es/dp/B0CPMDY8GL"] }))).text).toContain("Apuntados 2 productos");
     const topic = await run(msg({ links: [`https://www.amazon.es/Escopeta-Airsoft-Muelle/dp/${ASIN}`] }));
     expect(topic.publish).not.toHaveBeenCalled();
     expect(topic.text).toMatch(/no lo publicamos/);

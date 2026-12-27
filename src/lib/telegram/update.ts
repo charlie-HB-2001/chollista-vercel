@@ -216,7 +216,7 @@ export function parseTelegramUpdate(input: unknown, botId: number | null = null)
   const text = (string(message.text) || string(message.caption)).slice(0, MAX_TEXT);
   // Con el texto original: las posiciones de los enlaces cuentan todos los caracteres.
   const links = findLinks(message, text).map((l) => l.url);
-  // En un canal solo escriben sus administradores: contestar a una pregunta del bot da nombre al producto.
+  // En un canal solo escriben sus administradores: contestar al bot cuando le falta un nombre se lo da al producto.
   const asked = links.length === 0 ? askedProducts(string(object(message.reply_to_message)?.text)).slice(0, MAX_LINKS) : [];
   const names = asked.length === 1 ? [text] : answerLines(text);
   links.push(...asked.map((asin, i) => namedPage(asin, names[i] ?? "")));
