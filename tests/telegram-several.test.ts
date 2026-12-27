@@ -81,11 +81,11 @@ describe("varios productos en un mensaje", () => {
     ]) expect((await run(message(text))).names, text).toEqual(expected);
   });
 
-  it("pregunta de una vez los nombres que faltan, y los toma en orden de la respuesta", async () => {
+  it("apunta de una vez los que no tienen nombre, y si alguien los dice los toma en orden", async () => {
     const r = await run(message(`${dp(A)}\n${dp(B, "Bascula-de-cocina")}\n${dp(C)}`));
     expect(r.text).toContain("• Bascula de cocina");
-    expect(r.text).toContain(`1. ${dp(A)}\n2. ${dp(C)}`);
-    expect(r.reply.mock.calls[0][2]).toEqual({ noPreview: true, ask: true });
+    expect(r.text).toContain("Apuntados 2 productos");
+    expect(r.reply.mock.calls[0][2]).toEqual({ noPreview: true });
     expect(askedProducts(r.text)).toEqual([A, C]);
 
     for (const text of ["Freidora de aire\nManta de sofá gris", "1. Freidora de aire\n\n2) Manta de sofá gris"]) {
@@ -93,11 +93,10 @@ describe("varios productos en un mensaje", () => {
       expect(named.names).toEqual([[A, "Freidora de aire"], [C, "Manta de sofá gris"]]);
     }
     const half = await run(answer(r.text, "Freidora de aire"));
-    expect(half.names).toEqual([[A, "Freidora de aire"], [C, null]]);
-    expect(askedProducts(half.text)).toEqual([C]);
+    expect(half.names).toEqual([[A, "Freidora de aire"]]);
   });
 
-  it("una pregunta por varios no se confunde con la de uno solo", () => {
+  it("la referencia de varios no se confunde con la de uno solo", () => {
     expect(askedProducts(`¿Qué es? (ref. ${A} ${B})`)).toEqual([A, B]);
     expect(askedProducts(`¿Qué es? (ref. ${A})`)).toEqual([A]);
     expect(askedProducts("hola")).toEqual([]);

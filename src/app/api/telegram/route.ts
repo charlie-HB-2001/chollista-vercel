@@ -7,7 +7,7 @@ import { botUsername, isGroupAdmin, sendReply } from "@/lib/telegram/bot";
 import { botCatalog } from "@/lib/telegram/catalog";
 import { telegramConfig } from "@/lib/telegram/config";
 import { processPending } from "@/lib/telegram/process";
-import { describeSent, takeNotes } from "@/lib/telegram/journal";
+import { describeSent, pendingNames, takeNotes } from "@/lib/telegram/journal";
 import { openQueue, type Queue } from "@/lib/telegram/queue";
 import type { Reply } from "@/lib/telegram/replies";
 import { receiveUpdate } from "@/lib/telegram/webhook";
@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
     // En privado suele ser que esa persona ha bloqueado al bot: no es un fallo que haya que mirar.
     if (to.chatId > 0) return;
     // Que no se pueda anotar tampoco debe hacer que Telegram repita el aviso.
-    await getQueue().logError(`El bot no ha podido contestar: ${problem}`).catch(() => {});
+    await getQueue().logError(`El bot no ha podido contestar: ${problem}${pendingNames(text)}`).catch(() => {});
   };
   const response = await receiveUpdate(request, {
     secret: webhookSecret,

@@ -2,7 +2,7 @@ import { readLink } from "./amazon-link";
 import { wantedProducts, type GroupProduct } from "./group";
 import { productSlug, guessCategory, productName } from "./group-rules";
 import { textByLink, visibleSpans } from "./link-text";
-import { askName, productReply, summaryReply, type Reply } from "./replies";
+import { noted, productReply, summaryReply, type Reply } from "./replies";
 import type { ClaimedPost, Queue } from "./queue";
 import { reviewPost } from "./review";
 import { expandShortLinks, isAmazonHost, isShortLink } from "./short-links";
@@ -56,7 +56,7 @@ async function analyseSeveral(queue: Queue, post: ClaimedPost, found: { link: st
   if (pending.length) await queue.sendToReview(post, pending.length === 1 ? pending[0] : null, reasons);
   else if (added.length + existing.length === 0) await queue.skip(post, ["producto_no_activo"]);
 
-  // En un canal lo leen todos: no se explica lo que no se ha añadido, solo se pregunta lo que falta.
+  // En un canal lo leen todos: no se explica lo que no se ha añadido, solo se dice qué falta por añadir.
   if (replyTo && added.length + existing.length + unnamed.length > 0) await deps.reply(replyTo, summaryReply({ added: added.slice(0, MAX_SHOWN), existing: existing.slice(0, Math.max(0, MAX_SHOWN - added.length)), unnamed, problems: [] }), { noPreview: true });
 }
 
@@ -87,7 +87,7 @@ async function analyse(queue: Queue, post: ClaimedPost, deps: ProcessDeps): Prom
   if (outcome === "published") deps.onPublished();
   if (!replyTo) return;
   if (outcome === "published" || outcome === "existing") await deps.reply(replyTo, productReply(outcome === "published", name!, slug!));
-  if (outcome === "needs_name") await deps.reply(replyTo, askName(asin));
+  if (outcome === "needs_name") await deps.reply(replyTo, noted(asin));
 }
 
 /** Analiza lo pendiente, incluido lo que se quedó a medias en un aviso anterior. */

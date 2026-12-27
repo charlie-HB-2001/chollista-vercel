@@ -42,7 +42,7 @@ const MAX_WAIT_SECONDS = 45;
  * Contesta a un mensaje. Devuelve el motivo si no se puede. Solo se repite, una vez, si Telegram dice que
  * no lo ha enviado por ir demasiado deprisa: con cualquier otro fallo podría salir dos veces.
  */
-export async function sendReply(to: ReplyTarget, text: string, { ask, noPreview }: ReplyOptions = {}): Promise<string | null> {
+export async function sendReply(to: ReplyTarget, text: string, { noPreview }: ReplyOptions = {}): Promise<string | null> {
   const { botToken } = telegramConfig();
   if (!botToken) return "Falta la clave del bot en Vercel";
   const send = () => call(botToken, "sendMessage", {
@@ -50,7 +50,6 @@ export async function sendReply(to: ReplyTarget, text: string, { ask, noPreview 
     text,
     reply_parameters: { message_id: to.messageId, allow_sending_without_reply: true },
     ...(noPreview && { link_preview_options: { is_disabled: true } }),
-    ...(ask && { reply_markup: { force_reply: true, selective: true, input_field_placeholder: "Nombre del producto" } }),
   });
   let result = await send();
   const wait = result.ok ? undefined : result.retryAfter;

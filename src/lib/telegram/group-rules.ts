@@ -137,7 +137,7 @@ export function nameInText(text: string): string | null {
   return null;
 }
 
-/** Nombre con el que alguien contesta a la pregunta del bot. «No lo sé» no es un nombre; «Crema para mi bebé», sí. */
+/** Nombre con el que alguien contesta al bot cuando le falta el de un producto. «No lo sé» no es un nombre; «Crema para mi bebé», sí. */
 export function checkAnswer(raw: string): NameCheck {
   const check = checkName(raw);
   if (!check.ok) return check;
