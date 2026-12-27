@@ -1,9 +1,8 @@
-import { after } from "next/server";
-import postgres from "postgres";
 import { clickPage } from "@/lib/clicks";
 import { telegramConfig } from "@/lib/telegram/config";
+import { openConnection } from "@/lib/telegram/connection";
 
-let sql: postgres.Sql | null = null;
+let db: ReturnType<typeof openConnection> | null = null;
 
 /** Suma una pulsación en un enlace a Amazon. No lee ni guarda nada de quien pulsa. Ver docs/PANEL.md. */
 export async function POST(request: Request): Promise<Response> {
@@ -17,15 +16,13 @@ export async function POST(request: Request): Promise<Response> {
   const page = clickPage(click.page, click.slug);
   if (!page) return done;
 
-  after(async () => {
-    try {
-      const local = ["localhost", "127.0.0.1"].includes(new URL(databaseUrl).hostname);
-      sql ??= postgres(databaseUrl, { max: 1, prepare: false, idle_timeout: 10, connect_timeout: 10, ssl: local ? false : "require", onnotice: () => {} });
-      await sql`select public.count_amazon_click(${click.slug}, ${page})`;
-    } catch (e) {
-      // Perder una pulsación no le importa a quien está en la web.
-      console.error(`[pulsaciones] No se ha podido sumar: ${(e as { code?: string }).code ?? "error desconocido"}`);
-    }
-  });
+  // Antes de responder: el navegador no espera esta respuesta, y después el servidor puede congelarse a medias.
+  try {
+    db ??= openConnection(databaseUrl);
+    await db.retry((sql) => sql`select public.count_amazon_click(${click.slug}, ${page})`);
+  } catch (e) {
+    // Perder una pulsación no le importa a quien está en la web.
+    console.error(`[pulsaciones] No se ha podido sumar: ${(e as { code?: string }).code ?? "error desconocido"}`);
+  }
   return done;
 }

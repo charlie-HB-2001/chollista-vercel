@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Memory } from "@/lib/telegram/alerts";
-import { describeReceived, describeSent, MAX_NOTES, takeNote } from "@/lib/telegram/journal";
+import { describeReceived, describeSent, MAX_NOTES, takeNotes } from "@/lib/telegram/journal";
 import { askName } from "@/lib/telegram/replies";
 import { parseTelegramUpdate, type GroupMessage, type PrivateMessage } from "@/lib/telegram/update";
 
@@ -40,9 +40,18 @@ describe("anotaciones de lo que hace el bot", () => {
     const memory: Memory = { get: async (k) => kept.get(k) ?? null, set: async (k, v) => void kept.set(k, v), delete: async (k) => void kept.delete(k) };
     const write = vi.fn(async () => Promise.reject(new Error("sin conexión")));
     const now = new Date("2026-12-26T10:00:00Z");
-    for (let i = 0; i < MAX_NOTES + 5; i++) await takeNote("nota", memory, write, now);
+    for (let i = 0; i < MAX_NOTES + 5; i++) await takeNotes(["nota"], memory, write, now);
     expect(write).toHaveBeenCalledTimes(MAX_NOTES);
-    await takeNote("nota", memory, write, new Date("2026-12-27T10:00:00Z"));
+    await takeNotes(["nota"], memory, write, new Date("2026-12-27T10:00:00Z"));
     expect(write).toHaveBeenCalledTimes(MAX_NOTES + 1);
+  });
+
+  it("anota juntas las notas de un aviso, hasta el máximo", async () => {
+    const memory: Memory = { get: async () => MAX_NOTES - 1, set: async () => {}, delete: async () => {} };
+    const write = vi.fn(async () => {});
+    await takeNotes(["llega", "contesta"], memory, write);
+    expect(write).toHaveBeenCalledExactlyOnceWith("llega");
+    await takeNotes([], memory, write);
+    expect(write).toHaveBeenCalledTimes(1);
   });
 });
