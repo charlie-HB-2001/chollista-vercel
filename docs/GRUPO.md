@@ -66,6 +66,7 @@ Para conectar un canal ajeno de forma automática hace falta que su dueño añad
 
 - **Nombre:** el que lleva la dirección de Amazon (`/Botella-de-acero/dp/…`) o, si no lo trae, la línea del mensaje que parezca el nombre de un producto, sin su precio. No se lee la web de Amazon, porque su licencia excluye las herramientas de extracción de datos. De los títulos largos solo se toma el principio. También se entienden frases corrientes («Quiero esta freidora de aire Cecotec»); si lo que queda no es concreto, el bot pregunta.
 - **Categoría:** se deduce de las palabras del nombre; si no hay pistas, «Otros».
+- **Marca:** si el nombre lleva una conocida (`src/lib/admin/brands.ts`), la web la enseña sin guardarla. La que se ponga en el panel manda. Ante la duda, por ejemplo «funda para Samsung», no se pone ninguna.
 - **Sin precio, foto ni características.** La ficha pide confirmar el modelo en Amazon.
 
 **Lo que no se puede comprobar:** que el nombre corresponda al producto. Se corrige en Productos. Las respuestas que no son un nombre, como «no lo sé», no se publican: el bot vuelve a preguntar. `6"` se escribe «6 pulgadas», porque las comillas se quitan de los nombres.

@@ -8,7 +8,8 @@ export const categories: Category[] = [
   { id: "cuidado-personal", name: "Cuidado personal", description: "Afeitado, depilación e higiene bucal.", sortOrder: 5 },
   { id: "basicos-casa", name: "Básicos de casa", description: "Lo que se gasta cada semana, en formatos que compensan.", sortOrder: 6 },
   { id: "ninos-familia", name: "Niños y familia", description: "Juegos y juguetes para disfrutar en casa.", sortOrder: 7 },
-  { id: "otros", name: "Otros", description: "Todo lo que no encaja en otra sección.", sortOrder: 8 },
+  { id: "alimentacion", name: "Alimentación", description: "Comida, bebida y complementos alimenticios.", sortOrder: 8 },
+  { id: "otros", name: "Otros", description: "Todo lo que no encaja en otra sección.", sortOrder: 9 },
 ];
 
 export const categoryById = Object.fromEntries(
@@ -23,5 +24,6 @@ export const dealFilterCategories: CategoryId[] = [
   "belleza",
   "cuidado-personal",
   "ninos-familia",
+  "alimentacion",
   "otros",
 ];

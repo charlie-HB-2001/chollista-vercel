@@ -17,6 +17,7 @@ export const tones: Record<GroupId | "acento", { text: string; soft: string }> =
   belleza: { text: "#a1385a", soft: "#fce8ef" },
   "cuidado-personal": { text: "#5a45aa", soft: "#ece9fb" },
   "ninos-familia": { text: "#56641a", soft: "#eff3d8" },
+  alimentacion: { text: "#7a5200", soft: "#fbefcf" },
   acento: { text: "#1f4c9c", soft: "#e5eefd" },
 };
 const INK = "#1c2739";

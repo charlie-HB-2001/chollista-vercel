@@ -64,6 +64,15 @@ describe("catálogo leído de Supabase", () => {
     expect(c.deals).toHaveLength(1);
   });
 
+  it("enseña la marca que dice el nombre solo en lo que llega de Telegram, y sin pisar la del panel", () => {
+    const brand = (origin: string, saved: string | null) =>
+      catalogFromRows({ ...rows, products: [product("a", { name: "Mahou Clásica, Cerveza Lager", brand: saved })], favorites: [{ ...favorite("a"), origin: origin as "users" }] }).products[0].brand;
+    expect(brand("users", null)).toBe("Mahou");
+    expect(brand("channel", null)).toBe("Mahou");
+    expect(brand("users", "Cervezas Mahou")).toBe("Cervezas Mahou");
+    expect(brand("editorial", null)).toBeNull();
+  });
+
   it("descarta una foto que la web no puede mostrar", () => {
     const image = (image_url: string) => catalogFromRows({ ...rows, products: [product("a", { image_url, image_alt: "Foto", image_source: "own" })] }).products[0].image;
     expect(image("https://example.com/a.jpg")).toBeNull();

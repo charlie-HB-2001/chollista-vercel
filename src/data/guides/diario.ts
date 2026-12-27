@@ -396,4 +396,98 @@ export const dailyGuides: Guide[] = [
     publishedAt: "2026-12-25",
     reviewedAt: "2026-12-25",
   },
+  {
+    slug: "etiqueta-complementos-alimenticios",
+    title: "Qué tiene que decir la etiqueta de un complemento alimenticio y cuándo preguntar antes de tomarlo",
+    metaTitle: "Complementos alimenticios: cómo leer la etiqueta",
+    description: "Qué datos y advertencias debe llevar un complemento alimenticio, qué promesas están prohibidas y cuándo hablar antes con tu médico o farmacéutico.",
+    group: "alimentacion",
+    answer:
+      "Tiene que poner «complemento alimenticio», la dosis diaria, cuánto lleva de cada nutriente en esa dosis y tres advertencias. Si promete curar o prevenir una enfermedad, incumple la ley. Y si tomas medicación, estás embarazada o es para un niño, pregunta antes a tu médico o farmacéutico.",
+    sections: [
+      {
+        title: "Qué es y qué no es",
+        blocks: [
+          { p: "Es un alimento concentrado que se toma en dosis: vitaminas, minerales, plantas, aminoácidos y otras sustancias, en cápsulas, polvo, gotas o gominolas. Sirve para completar la dieta, no para sustituirla." },
+          { p: "No es un medicamento. Se puede vender sin autorización previa: la empresa lo comunica a las autoridades y responde de que sea seguro." },
+        ],
+      },
+      {
+        title: "Lo que tiene que decir la etiqueta",
+        blocks: [
+          {
+            table: {
+              caption: "Datos obligatorios que más ayudan a elegir",
+              head: ["Dato", "Para qué te sirve"],
+              rows: [
+                ["Las palabras «complemento alimenticio»", "Sabes que es un alimento y no un medicamento"],
+                ["Dosis diaria recomendada", "Es el máximo que no hay que superar"],
+                ["Cantidad de cada nutriente por dosis diaria", "Permite comparar dos productos. En vitaminas y minerales va también el porcentaje del valor de referencia"],
+                ["Ingredientes, con los alérgenos", "Mira también de qué está hecha la cápsula"],
+                ["Fecha, conservación y empresa responsable", "Sabes hasta cuándo dura y a quién reclamar"],
+              ],
+            },
+          },
+          { p: "Además, tiene que llevar estas tres advertencias:" },
+          {
+            list: [
+              "No superar la dosis diaria recomendada.",
+              "No usarlo como sustituto de una dieta equilibrada.",
+              "Mantenerlo fuera del alcance de los niños más pequeños.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Promesas de las que desconfiar",
+        blocks: [
+          {
+            list: [
+              "Que cura, trata o previene una enfermedad: está prohibido decirlo.",
+              "Que con una dieta variada no basta: tampoco se puede afirmar en general.",
+              "Que adelgaza, aumenta el músculo o mejora la vida sexual sin esfuerzo.",
+              "Que «no tiene efectos secundarios» porque es natural. Que algo sea natural no lo hace seguro.",
+            ],
+          },
+          { p: "En la web de la AESAN, la agencia española de seguridad alimentaria, puedes mirar si un complemento está notificado, si sus declaraciones de salud están autorizadas y si ha tenido alguna alerta." },
+        ],
+      },
+      {
+        title: "Cuándo preguntar antes",
+        blocks: [
+          {
+            list: [
+              "Si tomas algún medicamento: algunos complementos interactúan con ellos.",
+              "Si tienes una enfermedad o te van a operar.",
+              "Si estás embarazada. El exceso de vitamina A, por ejemplo, puede ser perjudicial.",
+              "Si es para un niño.",
+              "Si ya tomas otro: es fácil sumar dos veces la misma vitamina.",
+            ],
+          },
+          { note: "No dejes ni cambies un medicamento recetado por un complemento. Si algo te sienta mal, deja de tomarlo y díselo a tu médico o farmacéutico." },
+        ],
+      },
+      {
+        title: "Al comprarlo por internet",
+        blocks: [
+          {
+            steps: [
+              "Comprueba que la etiqueta está en español y que se ven los ingredientes y la dosis.",
+              "Mira quién lo vende: en una plataforma, el responsable es el vendedor.",
+              "Al recibirlo, revisa la fecha y que el envase llega cerrado.",
+              "Compara el precio por dosis diaria, no por bote: uno puede traer más cápsulas y necesitar más al día.",
+            ],
+          },
+        ],
+      },
+    ],
+    products: [],
+    sources: [
+      { publisher: "AESAN", title: "¿Qué necesito saber sobre los complementos alimenticios?", url: "https://aesan.gob.es/dam/jcr:2178a5cd-77f9-4c54-abdb-6865aebf74c1/saber_complementos.pdf" },
+      { publisher: "Comunidad de Madrid", title: "Complementos alimenticios: siempre bajo control", url: "https://www.comunidad.madrid/servicios/salud/complementos-alimenticios-siempre-control" },
+      { publisher: "AESAN", title: "Compra segura de alimentos por internet", url: "https://www.aesan.gob.es/dam/AESAN/documentos/publicaciones/seguridad_alimentaria/COMPRA_SEGURA_DE_ALIMENTOS_POR_INTERNET.pdf" },
+    ],
+    publishedAt: "2026-12-27",
+    reviewedAt: "2026-12-27",
+  },
 ];

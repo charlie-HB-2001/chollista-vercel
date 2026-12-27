@@ -89,7 +89,7 @@ describe("contadores por categoría", () => {
     const counts = countByGroup(favs);
     for (const g of categoryGroups) {
       const list = filterFavorites(favs, { ...all, group: g.id });
-      expect(list).toHaveLength(counts[g.id]!);
+      expect(list).toHaveLength(counts[g.id] ?? 0);
       expect(list.every((f) => g.categories.includes(f.categoryId))).toBe(true);
     }
     expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(favs.length);
