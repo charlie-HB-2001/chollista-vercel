@@ -36,12 +36,14 @@ export function describeSent(chatId: number, text: string): string {
   return `Contestado ${isPrivate ? "en privado" : "en Telegram"}: ${line.length > MAX_LINE ? `${line.slice(0, MAX_LINE)}…` : line}`;
 }
 
-/** Si falla no pasa nada: es solo una nota. */
-export async function takeNote(message: string, memory: Memory, write: (message: string) => Promise<void>, now = new Date()): Promise<void> {
+/** Anota de una vez todo lo de un aviso. Si falla no pasa nada: son solo notas. */
+export async function takeNotes(messages: string[], memory: Memory, write: (...messages: string[]) => Promise<void>, now = new Date()): Promise<void> {
+  if (messages.length === 0) return;
   const { day, seconds } = today(now);
   const key = `notas-${day}`;
   const count = Number(await memory.get(key)) || 0;
-  if (count >= MAX_NOTES) return;
-  await memory.set(key, count + 1, seconds);
-  await write(message).catch(() => {});
+  const allowed = messages.slice(0, Math.max(0, MAX_NOTES - count));
+  if (allowed.length === 0) return;
+  await memory.set(key, count + allowed.length, seconds);
+  await write(...allowed).catch(() => {});
 }

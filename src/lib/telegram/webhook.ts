@@ -33,7 +33,7 @@ async function readBody(request: Request): Promise<string | null> {
 export interface WebhookDeps {
   secret: string;
   queue: () => Queue;
-  /** Hay mensajes por analizar. Se hace después de responder a Telegram. */
+  /** Hay mensajes guardados por analizar. */
   onPending: (queue: Queue) => void;
   /** Una edición ha retirado un chollo publicado: la web tiene que dejar de enseñarlo. */
   onRetired: () => void;
