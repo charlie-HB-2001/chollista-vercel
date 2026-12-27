@@ -462,3 +462,17 @@ test("las tablas de las guías caben en un móvil estrecho sin deslizarlas", asy
   await page.goto("/guias/irrigador-dental");
   await expect(page.getByRole("table").getByText("De sobremesa:").first()).toBeVisible();
 });
+
+test("el RSS no se ve en la web: lo leen los lectores de noticias y un navegador acaba en Chollos", async ({ page, request }) => {
+  const feed = await request.get("/chollos/rss.xml");
+  expect(feed.status()).toBe(200);
+  expect(feed.headers()["content-type"]).toContain("application/rss+xml");
+  expect(feed.headers()["x-robots-tag"]).toBe("noindex");
+  expect(await (await request.get("/robots.txt")).text()).toMatch(/Sitemap: \S+\/sitemap\.xml\nSitemap: \S+\/chollos\/rss\.xml/);
+
+  await page.goto("/chollos/rss.xml");
+  await expect(page).toHaveURL("/chollos");
+  await expect(page.locator('a[href*="rss.xml"]')).toHaveCount(0);
+  await expect(page.locator('link[type="application/rss+xml"]')).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
+});
