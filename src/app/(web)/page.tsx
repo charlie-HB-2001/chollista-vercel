@@ -69,7 +69,7 @@ export default async function HomePage() {
 
       <section className="mb-9">
         <SectionTitle title="Categorías" />
-        <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-7">
+        <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
           {categoryGroups.map((g) => (
             <li key={g.id}>
               <CategoryCard group={g} count={counts[g.id] ?? 0} />
