@@ -90,22 +90,25 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
       return reply(200);
     }
     if (update.kind === "group") {
+      // Se necesita en varios pasos, pero basta con preguntarlo una vez por mensaje.
+      let asked: Promise<boolean> | null = null;
+      const isActive = () => (asked ??= queue.groupIsActive(update.chatId));
       const received = describeReceived(update);
-      if (received && (await queue.groupIsActive(update.chatId))) deps.onReceived(received);
+      if (received && (await isActive())) deps.onReceived(received);
       // Una orden corregida no se repite: la primera ya tuvo respuesta.
       if (update.edited && update.command) return reply(200);
       const command = update.links.length === 0 ? await knownCommand(update.command, deps) : null;
       if (command) {
-        if (await queue.groupIsActive(update.chatId)) await handleGroupCommand(update, command, update.command!.args, deps);
+        if (await isActive()) await handleGroupCommand(update, command, update.command!.args, deps);
         return reply(200);
       }
       const correction = await adminCommand(update.command, deps);
       if (correction) {
-        if (await queue.groupIsActive(update.chatId)) await handleCorrection(update, correction, { isAdmin: deps.isAdmin, reply: deps.reply, onChanged: deps.onPublished, correct: (c) => queue.correctGroupProduct(update.chatId, c) });
+        if (await isActive()) await handleCorrection(update, correction, { isAdmin: deps.isAdmin, reply: deps.reply, onChanged: deps.onPublished, correct: (c) => queue.correctGroupProduct(update.chatId, c) });
         return reply(200);
       }
       await handleGroupMessage(update, {
-        active: (id) => queue.groupIsActive(id),
+        active: isActive,
         publish: (m, p) => queue.publishGroupProduct(m, p),
         allowance: deps.allowance,
         reply: deps.reply,

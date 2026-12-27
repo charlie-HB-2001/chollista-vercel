@@ -103,7 +103,7 @@ RLS está activo en todas las tablas. La base de datos aplica estos permisos aun
 | `is_admin`, `is_owner` | Personas con sesión | Las usan las políticas. Cada persona solo puede preguntar por sí misma |
 | `approve_source_post`, `dismiss_source_post` | Editor y propietario | Decidir en la cola. Usan los permisos de quien las llama |
 | `panel_users` | Propietario | Cuentas y su acceso, con el correo |
-| `private.product_is_listed` | Público | Decide si un producto está publicado. La API no expone el esquema `private` |
+| `private.listed_products` | Público | Productos publicados, que son los que puede ver. La API no expone el esquema `private` |
 | `record_bot_membership`, `ingest_channel_post`, `claim_source_posts`, `send_to_review`, `retry_source_post`, `log_automation`, `products_for_review` | Solo `chollista_automation` | Recibir y analizar mensajes. Ninguna publica |
 | `record_audit`, `set_updated_at`, `keep_one_owner` | Nadie: son disparadores | Auditoría, fecha de cambio y último propietario |
 

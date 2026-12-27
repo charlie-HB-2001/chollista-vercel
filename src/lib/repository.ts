@@ -29,11 +29,31 @@ const byId = ({ products, categories }: Catalog) => ({
   categories: new Map(categories.map((c) => [c.id, c])),
 });
 
-/** Hora actual para comprobar caducidades, con un retraso máximo de una hora. */
+const HOUR = 3600;
+
+/**
+ * Hora actual para lo que cambia con el calendario. Se renueva cada 15 minutos sin que nadie espere.
+ * `expire` es lo que aguanta una página sin visitas antes de que la siguiente persona tenga que
+ * esperar a que se prepare entera: con una hora, le tocaba a casi todo el mundo.
+ */
 export async function cachedNow(): Promise<number> {
   "use cache";
-  cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
+  cacheLife({ stale: 300, revalidate: 900, expire: 24 * HOUR });
   return Date.now();
+}
+
+/** Segundos que se puede guardar una página con chollos: hasta que termina el primero, entre una hora y un día. */
+export function dealsExpire(ends: (string | null)[], now: number): number {
+  const left = ends.flatMap((end) => (end && Date.parse(end) > now ? [Math.ceil((Date.parse(end) - now) / 1000)] : []));
+  return Math.min(24 * HOUR, Math.max(HOUR, Math.min(...left)));
+}
+
+/** Como `cachedNow`, para las páginas que enseñan chollos: ninguna guarda uno terminado más de una hora. */
+async function dealsNow(ends: (string | null)[]): Promise<number> {
+  "use cache";
+  const now = Date.now();
+  cacheLife({ stale: 300, revalidate: 900, expire: dealsExpire(ends, now) });
+  return now;
 }
 
 /** Catálogo de Favoritos. No depende de los chollos: retirar una oferta no lo cambia. */
@@ -78,7 +98,8 @@ export function automaticDeals(catalog: Pick<Catalog, "favorites" | "products" |
 export async function getDeals(): Promise<DealEntry[]> {
   const catalog = await getCatalog();
   const { products, categories } = byId(catalog);
-  const [items, now] = await Promise.all([getAmazonItems(catalog.products), cachedNow()]);
+  const ends = catalog.deals.filter((d) => d.status === "published").map((d) => d.validUntil);
+  const [items, now] = await Promise.all([getAmazonItems(catalog.products), dealsNow(ends)]);
   return [...catalog.deals, ...automaticDeals(catalog, items, now)]
     .filter((d) => d.status === "published" && products.has(d.productId) && !isExpired(d, now))
     .map((d) => {
