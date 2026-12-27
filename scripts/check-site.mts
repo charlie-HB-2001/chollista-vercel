@@ -5,6 +5,7 @@
  * avisos de afiliado, etiqueta de los enlaces a Amazon y lo que lee Google de
  * cada página (título, resumen, dirección y mapa del sitio). No visita Amazon.
  */
+import { amazonPages, amazonPageUrl } from "@/data/amazon-pages";
 import { associateTag, isValidAsin } from "@/lib/amazon";
 
 const base = process.argv[2];
@@ -23,6 +24,7 @@ const get = (path: string) => fetch(origin + path, { redirect: "manual", signal:
 const pending = [...PAGES];
 const seen = new Set(pending);
 const amazonLinks = new Set<string>();
+const fixedPages = new Set(amazonPages.map((p) => amazonPageUrl(p.path)));
 /** Páginas que Google puede enseñar. */
 const indexable = new Set<string>();
 const usedBy = { título: new Map<string, string>(), resumen: new Map<string, string>() };
@@ -73,7 +75,7 @@ while (pending.length) {
     } else if (/(^|\.)amazon\./.test(url.hostname)) {
       amazonLinks.add(url.href);
       toAmazon = true;
-      if (url.hostname !== "www.amazon.es" || !isValidAsin(url.pathname.split("/")[2])) problems.push(`${path}: enlace de Amazon inesperado: ${url.href}`);
+      if (url.hostname !== "www.amazon.es" || !(isValidAsin(url.pathname.split("/")[2]) || fixedPages.has(url.href))) problems.push(`${path}: enlace de Amazon inesperado: ${url.href}`);
       if (url.searchParams.get("tag") !== tag) problems.push(`${path}: enlace sin la etiqueta propia: ${url.href}`);
       if (tag && !/rel="[^"]*sponsored/.test(anchor)) problems.push(`${path}: enlace sin marcar como patrocinado: ${url.href}`);
     }
