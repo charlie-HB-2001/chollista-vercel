@@ -24,6 +24,7 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 | Cuántos productos lleva | Añade hasta 10 y contesta una vez, con todos | Se publican todos y contesta una vez, con 10 fichas como mucho. Necesita la migración `0011_varios_productos_en_un_canal.sql` |
 | No dice que esté agotado | — | Se descarta |
 | No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que no se publica | Se descarta |
+| No figura en Amazon sin marca: su nombre no empieza por «Genérico», «Generic» o «Sin marca» (`isUnbranded`) | Explica por qué no se publica | Se descarta |
 | No lo ha retirado una persona | Dice que no está disponible | Se descarta |
 | Hay un nombre válido | No pregunta: lo apunta y lo dice. El nombre se busca después (ver «Productos sin nombre») | Lo apunta igual y, mientras, el mensaje queda en la cola |
 | Quien lo pide lleva menos de 15 productos nuevos hoy. Los administradores no tienen este máximo | Pide probar mañana. Si el producto ya estaba, enseña su ficha | — |

@@ -82,7 +82,8 @@ export default function PrivacidadPage() {
             Si eliges WhatsApp o Telegram para enviarla, esa aplicación recibe el enlace.
           </p>
           <p>
-            Lo que escribes en las <Link href="/herramientas">herramientas</Link> no sale de tu navegador. En el sorteo de amigo invisible, los
+            Lo que escribes en las <Link href="/herramientas">herramientas</Link> no sale de tu navegador. En el detector de dropshipping,
+            si pulsas «Buscar en AliExpress» o «Buscar en Google», esa web recibe el nombre del producto. En el sorteo de amigo invisible, los
             nombres y el resultado se quedan en esa pestaña hasta que la cierras o empiezas otro sorteo. El enlace de cada persona lleva su nombre,
             el de quien le ha tocado, el presupuesto y la fecha en una parte que el navegador no nos envía. Los puede ver quien tenga el
             enlace, y también WhatsApp o la aplicación con la que lo mandes.

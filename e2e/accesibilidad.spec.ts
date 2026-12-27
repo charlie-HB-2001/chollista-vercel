@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const paths = ["/", "/chollos", "/chollos?q=zzzz", "/favoritos", "/guardados", "/lista#tapo-c200.anker-zolo-20000", "/categoria/cocina", "/categoria/tecnologia", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/guias/recortadora-cuchilla-o-cabezales", "/ideas-para-reyes", "/herramientas", "/herramientas/consumo-electrico", "/herramientas/potencia-por-metro-cuadrado", "/herramientas/amigo-invisible", "/herramientas/amigo-invisible/papelito", "/herramientas/precio-por-unidad", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad", "/no-existe", "/admin/entrar"];
+const paths = ["/", "/chollos", "/chollos?q=zzzz", "/favoritos", "/guardados", "/lista#tapo-c200.anker-zolo-20000", "/categoria/cocina", "/categoria/tecnologia", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/guias/recortadora-cuchilla-o-cabezales", "/ideas-para-reyes", "/herramientas", "/herramientas/detector-dropshipping", "/herramientas/consumo-electrico", "/herramientas/potencia-por-metro-cuadrado", "/herramientas/amigo-invisible", "/herramientas/amigo-invisible/papelito", "/herramientas/precio-por-unidad", "/sobre-nosotros", "/transparencia", "/aviso-legal", "/privacidad", "/no-existe", "/admin/entrar"];
 
 for (const path of paths)
   test(`${path} cumple las normas WCAG 2.2 AA que se pueden comprobar solas`, async ({ page }) => {
@@ -10,3 +10,13 @@ for (const path of paths)
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
   });
+
+test("el resultado del detector de dropshipping cumple las normas WCAG 2.2 AA", async ({ page }) => {
+  await page.goto("/herramientas/detector-dropshipping");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Ver un ejemplo" }).click();
+  await expect(page.getByRole("status")).toContainText("Muchas señales");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
+});

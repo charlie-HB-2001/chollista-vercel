@@ -92,6 +92,9 @@ describe("grupo de Telegram", () => {
     const topic = await run(msg({ links: [`https://www.amazon.es/Escopeta-Airsoft-Muelle/dp/${ASIN}`] }));
     expect(topic.publish).not.toHaveBeenCalled();
     expect(topic.text).toMatch(/no lo publicamos/);
+    const unbranded = await run(msg({ links: [`https://www.amazon.es/Generico-Cepillo-Limpieza-Electrico/dp/${ASIN}`] }));
+    expect(unbranded.publish).not.toHaveBeenCalled();
+    expect(unbranded.text).toMatch(/figura en Amazon sin marca/);
     expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "blocked", slug: null, name: null }) })).text).toMatch(/no lo puedo añadir/);
     expect((await run(msg({ links: [page] }), { publish: async () => ({ outcome: "duplicate", slug: null, name: null }) })).reply).not.toHaveBeenCalled();
   });
