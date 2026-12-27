@@ -327,7 +327,7 @@ test("de la ficha a su guía y de la guía a otra ficha", async ({ page }) => {
   await expect(page).toHaveURL(/\/producto\//);
 });
 
-for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes", "/herramientas", "/herramientas/consumo-electrico", "/herramientas/potencia-por-metro-cuadrado", "/herramientas/amigo-invisible", "/herramientas/precio-por-unidad"])
+for (const path of ["/", "/chollos", "/favoritos", "/guardados", "/producto/tapo-c200", "/producto/braun-recortadora-todo-en-uno-series-5", "/guias", "/guias/cuantos-vatios-cargador-usb-c", "/ideas-para-reyes", "/herramientas", "/herramientas/detector-dropshipping", "/herramientas/consumo-electrico", "/herramientas/potencia-por-metro-cuadrado", "/herramientas/amigo-invisible", "/herramientas/precio-por-unidad"])
   test(`${path} no se desborda a lo ancho`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -343,7 +343,7 @@ const watchSent = (page: Page) => {
 test("la dirección antigua de las calculadoras lleva a Herramientas, con un botón para cada una", async ({ page }) => {
   await page.goto("/calculadoras");
   await expect(page).toHaveURL("/herramientas");
-  for (const [name, title] of [["Consumo eléctrico", /consumo eléctrico/], ["Potencia por m²", /potencia por metro/], ["Amigo invisible", /amigo invisible/], ["Precio por unidad", /precio por unidad/]] as const) {
+  for (const [name, title] of [["Detector de dropshipping", /Detector de dropshipping/], ["Consumo eléctrico", /consumo eléctrico/], ["Potencia por m²", /potencia por metro/], ["Amigo invisible", /amigo invisible/], ["Precio por unidad", /precio por unidad/]] as const) {
     await page.getByRole("main").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     // Se vuelve sin recargar: Safari anota como error de JavaScript las precargas que corta una recarga.
@@ -368,6 +368,33 @@ test("la calculadora de consumo hace la cuenta con coma decimal y no envía nada
   await expect(result).toContainText("Cada lavado: 0,10 €");
   await tool.getByText("Calefactor", { exact: true }).first().click();
   await expect(result).toContainText("48,00 €");
+  expect(sent).toEqual([]);
+});
+
+test("el detector de dropshipping puntúa lo que se contesta y no envía nada", async ({ page }) => {
+  await page.goto("/herramientas/detector-dropshipping");
+  await page.waitForLoadState("networkidle");
+  const sent = watchSent(page);
+  const tool = page.getByRole("region", { name: "Detector de dropshipping" });
+  const link = tool.getByLabel("Pega el enlace del producto de Amazon");
+  await link.fill("https://amazon.es.ofertas.example/dp/B0ABCDEF12");
+  await expect(tool.getByText("Ese enlace no es de Amazon.")).toBeVisible();
+  await link.fill("https://www.amazon.es/Generico-Cepillo-Limpieza-Electrico/dp/B0ABCDEF12?tag=otra-21");
+  await expect(tool.getByLabel("Producto", { exact: true })).toHaveValue("Generico Cepillo Limpieza Electrico");
+  await expect(tool.getByRole("link", { name: /Abrir la ficha/ })).toHaveAttribute("href", /dp\/B0ABCDEF12\?tag=chollista0b-21$/);
+  await expect(tool.getByRole("status")).toContainText("Aún no hay resultado");
+  const pick = (group: string, option: string) => tool.getByRole("group", { name: group }).getByText(option, { exact: true }).click();
+  await pick("¿Quién lo vende?", "Otra tienda");
+  await pick("¿Quién lo envía?", "El vendedor");
+  await pick("¿Cuánto tarda en llegar?", "Más de 10 días");
+  await pick("¿Dónde está el vendedor?", "Fuera de la UE");
+  await tool.getByRole("textbox", { name: "En Amazon (€)" }).fill("30");
+  await tool.getByLabel("En la otra tienda").fill("7,50");
+  await expect(tool.getByText("En Amazon cuesta 4 veces lo que en la otra tienda.")).toBeVisible();
+  await expect(tool.getByRole("status")).toContainText("Muchas señales de dropshipping");
+  await expect(tool.getByRole("status")).toContainText("84 de 100");
+  await pick("¿Quién lo vende?", "Amazon");
+  await expect(tool.getByRole("status")).toContainText("No parece dropshipping");
   expect(sent).toEqual([]);
 });
 
