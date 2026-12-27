@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { AmazonPages } from "@/components/amazon-pages";
 import { DealsExplorer } from "@/components/deals-explorer";
-import { FeedLink } from "@/components/feed-link";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { DealsFromUrl } from "@/components/url-params";
@@ -26,7 +25,6 @@ export default async function ChollosPage() {
 
   return (
     <>
-      <FeedLink />
       <JsonLd
         data={{
           "@context": "https://schema.org",
