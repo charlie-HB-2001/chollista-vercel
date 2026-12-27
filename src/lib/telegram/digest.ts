@@ -3,7 +3,6 @@
  *
  * Sin precios, descuentos ni plazos: el mensaje se queda en el grupo y no se podrían demostrar después.
  */
-import { AFFILIATE_STATEMENT } from "../admin/announcement";
 import { site } from "../site";
 import { latestProducts, type BotProduct } from "./catalog";
 import { listReply } from "./replies";
@@ -34,7 +33,7 @@ const HOURS = [9, 10, 11];
 
 export function digestText(items: BotProduct[]): string {
   const more = items.length > SHOWN ? `Y ${items.length - SHOWN} más en ${site.url}/favoritos` : null;
-  return ["#publicidad", listReply("Lo nuevo en Chollista", items.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more, `Las fichas llevan enlaces de afiliado. ${AFFILIATE_STATEMENT}`].filter(Boolean).join("\n\n");
+  return ["#publicidad", listReply("Lo nuevo en Chollista", items.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more].filter(Boolean).join("\n\n");
 }
 
 /** Para enseñar cómo queda antes de activarlo. */

@@ -21,15 +21,13 @@ export const answerLines = (text: string): string[] => text.split("\n").map((l) 
 /** El nombre lo averigua después la búsqueda de docs/GRUPO.md. */
 export const noted = (asin: string) => `Apuntado. Lo añado a Chollista en cuanto encuentre su nombre; no tienes que hacer nada. (ref. ${asin})`;
 
-const AFFILIATE = "El enlace a Amazon de esa página es de afiliado: si compras, recibimos una comisión y tú pagas lo mismo.";
-export const AFFILIATE_SEVERAL = AFFILIATE.replace("El enlace a Amazon de esa página es", "Los enlaces a Amazon de esas páginas son");
 const pageUrl = (slug: string) => `${site.url}${productPath({ slug })}`;
 
-export const productReply = (isNew: boolean, name: string, slug: string) => `${isNew ? "Añadido a Chollista" : "Ya estaba en Chollista"}: ${name}\n${pageUrl(slug)}\n\n${AFFILIATE}`;
+export const productReply = (isNew: boolean, name: string, slug: string) => `${isNew ? "Añadido a Chollista" : "Ya estaba en Chollista"}: ${name}\n${pageUrl(slug)}`;
 
 /** Direcciones de las fichas que lleva un mensaje del bot, en orden. Van solas en su línea, así que un nombre no puede imitarlas. */
 export const sentPages = (text: string): string[] => [...text.matchAll(/^https?:\/\/[^\s/]+\/producto\/([a-z0-9-]+)$/gm)].map((m) => m[1]);
-export const correctedReply = (name: string, slug: string) => `Nombre corregido: ${name}\n${pageUrl(slug)}\n\n${AFFILIATE}`;
+export const correctedReply = (name: string, slug: string) => `Nombre corregido: ${name}\n${pageUrl(slug)}`;
 
 export const listReply = (title: string, items: { name: string; slug: string }[]) => `${title}:\n${items.map((p) => `• ${p.name}\n${pageUrl(p.slug)}`).join("\n")}`;
 
@@ -55,7 +53,6 @@ export function summaryReply({ added, existing, unnamed, problems }: Summary): s
     list(added.length === 1 ? "Añadido a Chollista" : "Añadidos a Chollista", added),
     list(existing.length === 1 ? "Ya estaba en Chollista" : "Ya estaban en Chollista", existing),
     problems.length ? `No he añadido:\n${problems.map((p) => `• ${p}`).join("\n")}` : null,
-    added.length + existing.length > 0 ? AFFILIATE_SEVERAL : null,
     // Al final: la referencia se busca en el último renglón.
     pending,
   ]

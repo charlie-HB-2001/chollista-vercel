@@ -232,7 +232,7 @@ describe("análisis de los mensajes", () => {
       expect(names(queue)).toEqual([["B0CANAL001", "Freidora de aire Cecotec"], ["B0CANAL002", "Báscula de cocina digital"]]);
       expect(onPublished).toHaveBeenCalledBefore(reply);
       expect(reply).toHaveBeenCalledOnce();
-      expect(reply).toHaveBeenCalledWith({ chatId: -100123, messageId: 7 }, expect.stringMatching(/^Añadidos a Chollista:[^]*Freidora[^]*Báscula[^]*afiliado/), { noPreview: true });
+      expect(reply).toHaveBeenCalledWith({ chatId: -100123, messageId: 7 }, expect.stringMatching(/^Añadidos a Chollista:[^]*Freidora[^]*Báscula(?![^]*afiliado)/), { noPreview: true });
       expect(queue.sendToReview).not.toHaveBeenCalled();
       expect(queue.publishChannelProduct).not.toHaveBeenCalled();
     });

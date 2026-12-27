@@ -1,13 +1,14 @@
-import Link from "next/link";
 import { associateTag } from "@/lib/amazon";
 
-/** Aviso visible junto a los listados cuando los enlaces son de afiliado. */
+/**
+ * Etiqueta junto a los enlaces a Amazon cuando son de afiliado. La explicación completa está en el pie y en /transparencia,
+ * pero Amazon pide una marca cerca de los enlaces: https://afiliados.amazon.es/help/node/topic/GHQNZAU6669EZS98
+ */
 export function AffiliateNote({ className = "mb-6" }: { className?: string }) {
   if (!associateTag()) return null;
   return (
-    <p className={`text-label text-ink-soft ${className}`}>
-      Publicidad: los enlaces a Amazon son de afiliado y podemos recibir una comisión si compras.{" "}
-      <Link href="/transparencia" className="font-medium text-accent underline">Más información</Link>
+    <p data-aviso-afiliado className={`text-label text-ink-soft ${className}`}>
+      Publicidad
     </p>
   );
 }

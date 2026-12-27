@@ -18,7 +18,7 @@ const fake = (extra: Partial<DigestDeps> = {}) => ({
 });
 
 describe("resumen diario del grupo", () => {
-  it("enseña lo más nuevo primero, dice cuánto queda y lleva la declaración de afiliado", async () => {
+  it("enseña lo más nuevo primero, dice cuánto queda y empieza por #publicidad", async () => {
     const d = fake();
     await sendDigests(d);
     expect(d.claim).toHaveBeenCalledBefore(vi.mocked(d.send));
@@ -27,7 +27,7 @@ describe("resumen diario del grupo", () => {
     expect(text).toMatch(/^#publicidad\n\nLo nuevo en Chollista:\n• Taza numero 10\n/);
     expect(text.match(/•/g)).toHaveLength(6);
     expect(text).toMatch(/Y 4 más en \S+\/favoritos/);
-    expect(text).toContain("En calidad de Afiliado de Amazon");
+    expect(text).not.toContain("afiliado");
   });
 
   it("no habla de precios, descuentos ni chollos, ni enlaza a Amazon", () => {
