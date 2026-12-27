@@ -12,6 +12,9 @@ import { openQueue, type Queue } from "@/lib/telegram/queue";
 import type { Reply } from "@/lib/telegram/replies";
 import { receiveUpdate } from "@/lib/telegram/webhook";
 
+/** Segundos. Deja sitio a la espera de sendReply. */
+export const maxDuration = 60;
+
 let queue: Queue | null = null;
 
 const refreshCatalog = () => revalidateTag(CATALOG_TAG, { expire: 0 });

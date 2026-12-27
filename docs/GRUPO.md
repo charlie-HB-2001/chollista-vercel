@@ -41,6 +41,8 @@ Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límit
 
 El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común. Al llegar a cualquiera de los dos topes, el bot lo explica y no se lo repite a esa persona en diez minutos: Telegram deja enviar 20 mensajes por minuto en un grupo, y veinte avisos iguales taparían los demás. Si responde a una pregunta del bot, sí le contesta.
 
+Con más de 20 enlaces seguidos, el bot llega a ese tope. Espera lo que pide Telegram, hasta 45 segundos, y sigue: los últimos tardan más, pero todos reciben respuesta. Si aun así no puede contestar, queda anotado en `/admin/automatizaciones`.
+
 ## Consultas
 
 | Dónde | Qué se escribe | Qué contesta el bot |
