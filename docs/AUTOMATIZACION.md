@@ -49,7 +49,8 @@ La ruta `/api/telegram` de la web recibe los avisos. Sin configurar, responde 40
 - Comprueba la cabecera `X-Telegram-Bot-Api-Secret-Token` en tiempo constante antes de leer el cuerpo. Si no coincide, responde 401.
 - Rechaza cuerpos de más de 256 KB.
 - Responde 200 a lo que guarda, ignora o ya había recibido. Responde 500 solo si no ha podido guardar, para que Telegram lo reintente.
-- Analiza el mensaje después de responder. Si falla, lo vuelve a intentar con el siguiente aviso que llegue, pasada la espera.
+- Guarda el mensaje, lo analiza, contesta y anota lo que ha hecho antes de responder a Telegram. Si el análisis falla, lo vuelve a intentar con el siguiente aviso que llegue, pasada la espera.
+- No deja consultas para después de responder: en Vercel el servidor se congela al terminar, y una consulta a medias estropea la conexión del mensaje siguiente. Si la primera consulta de un aviso falla por eso, se repite al momento con otra conexión (`src/lib/telegram/connection.ts`).
 - Las fotos no se guardan ni se descargan. Del pie de foto se leen el texto y los enlaces.
 - Telegram conserva los avisos sin entregar 24 horas como máximo: una caída más larga pierde mensajes.
 - Un bot solo admite un webhook: conectarlo a otra dirección lo desconecta de esta.

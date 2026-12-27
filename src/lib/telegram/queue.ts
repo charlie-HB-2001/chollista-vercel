@@ -3,8 +3,8 @@
  * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 a 0009, 0011 y 0012.
  */
 import "server-only";
-import postgres from "postgres";
 import type { Product } from "../types";
+import { openConnection } from "./connection";
 import type { GroupOutcome, GroupProduct } from "./group";
 import type { AlertState } from "./alerts";
 import type { DueDigest } from "./digest";
@@ -55,8 +55,8 @@ export interface Queue {
   publishChannelProducts(post: ClaimedPost, products: GroupProduct[]): Promise<SeveralResult>;
   /** Anota un fallo donde el propietario lo ve: Automatizaciones, en el panel. */
   logError(message: string): Promise<void>;
-  /** Anota algo que ha ido bien, en la misma pantalla. */
-  logActivity(message: string): Promise<void>;
+  /** Anota lo que ha ido bien, en la misma pantalla y con una sola consulta. */
+  logActivity(...messages: string[]): Promise<void>;
   alertState(): Promise<AlertState>;
   /** Reserva un aviso de avería; false si no toca enviarlo. */
   claimAlert(problems: string): Promise<boolean>;
@@ -72,54 +72,53 @@ export interface Queue {
   publishGroupProduct(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
 }
 
-const isLocal = (url: string) => /@(localhost|127\.0\.0\.1)[:/]/.test(url);
-
-/** Una sola conexión, que se cierra sola: Telegram envía los avisos de uno en uno. */
 export function openQueue(databaseUrl: string): Queue {
-  const sql = postgres(databaseUrl, { max: 1, prepare: false, idle_timeout: 10, connect_timeout: 10, ssl: isLocal(databaseUrl) ? false : "require", onnotice: () => {} });
+  const db = openConnection(databaseUrl);
   return {
     async check() {
-      const [row] = await sql`
+      const [row] = await db.retry((sql) => sql`
         select bool_and(has_function_privilege(f, 'execute')) as allowed
         from unnest(array[
           'public.ingest_channel_post(bigint, bigint, bigint, text, timestamptz, text, text[], boolean)',
           'public.claim_source_posts(integer)',
           'public.products_for_review(text[])',
           'public.publish_group_product(bigint, bigint, bigint, text, text, text, text)'
-        ]) as f`;
+        ]) as f`);
       if (!row.allowed) throw Object.assign(new Error("Faltan permisos"), { code: "42501" });
     },
     async membership(m) {
-      const [row] = m.isGroup
-        ? await sql`select public.record_bot_group(${m.chatId}::bigint, ${m.channelName}, ${m.isMember}) as result`
-        : await sql`select public.record_bot_membership(${m.chatId}::bigint, ${m.channelName}, ${m.isMember}) as result`;
+      const [row] = await db.retry((sql) =>
+        m.isGroup
+          ? sql`select public.record_bot_group(${m.chatId}::bigint, ${m.channelName}, ${m.isMember}) as result`
+          : sql`select public.record_bot_membership(${m.chatId}::bigint, ${m.channelName}, ${m.isMember}) as result`,
+      );
       return row.result;
     },
     async ingest(p) {
-      const [row] = await sql`
+      const [row] = await db.retry((sql) => sql`
         select public.ingest_channel_post(${p.updateId}::bigint, ${p.chatId}::bigint, ${p.messageId}::bigint, ${p.kind},
-          ${p.sentAt}::timestamptz, ${p.text}, ${p.links}::text[], ${p.forwarded}) as result`;
+          ${p.sentAt}::timestamptz, ${p.text}, ${p.links}::text[], ${p.forwarded}) as result`);
       return row.result;
     },
     async claim(limit) {
-      const rows = await sql`select id, revision, auto_publish, text, links, forwarded from public.claim_source_posts(${limit}::int)`;
+      const rows = await db.sql()`select id, revision, auto_publish, text, links, forwarded from public.claim_source_posts(${limit}::int)`;
       return rows.map((r) => ({ id: r.id, revision: r.revision, autoPublish: r.auto_publish, text: r.text, links: r.links, forwarded: r.forwarded }));
     },
     async products(asins) {
-      const rows = await sql`select id, asin, status, link_status from public.products_for_review(${asins}::text[])`;
+      const rows = await db.sql()`select id, asin, status, link_status from public.products_for_review(${asins}::text[])`;
       return rows.map((r) => ({ id: r.id, asin: r.asin, status: r.status, linkStatus: r.link_status }));
     },
     async sendToReview(post, asin, reasons) {
-      await sql`select public.send_to_review(${post.id}::uuid, ${post.revision}::int, ${asin}::text, ${reasons}::text[])`;
+      await db.sql()`select public.send_to_review(${post.id}::uuid, ${post.revision}::int, ${asin}::text, ${reasons}::text[])`;
     },
     async retry(post, error) {
-      await sql`select public.retry_source_post(${post.id}::uuid, ${post.revision}::int, ${error})`;
+      await db.sql()`select public.retry_source_post(${post.id}::uuid, ${post.revision}::int, ${error})`;
     },
     async skip(post, reasons) {
-      await sql`select public.skip_source_post(${post.id}::uuid, ${post.revision}::int, ${reasons}::text[])`;
+      await db.sql()`select public.skip_source_post(${post.id}::uuid, ${post.revision}::int, ${reasons}::text[])`;
     },
     async publishChannelProduct(post, p) {
-      const [row] = await sql`
+      const [row] = await db.sql()`
         select outcome, product_slug, product_name, chat_id, message_id
         from public.publish_channel_product(${post.id}::uuid, ${post.revision}::int, ${p.asin}, ${p.name}::text, ${p.slug}::text, ${p.categoryId})`;
       const replyTo = row.chat_id === null ? null : { chatId: Number(row.chat_id), messageId: Number(row.message_id) };
@@ -127,48 +126,48 @@ export function openQueue(databaseUrl: string): Queue {
     },
     async publishChannelProducts(post, products) {
       const wanted = products.map((p) => ({ asin: p.asin, name: p.name, slug: p.slug, category_id: p.categoryId }));
-      const [row] = await sql`select outcome, items, chat_id, message_id from public.publish_channel_products(${post.id}::uuid, ${post.revision}::int, ${sql.json(wanted)}::jsonb)`;
+      const [row] = await db.sql()`select outcome, items, chat_id, message_id from public.publish_channel_products(${post.id}::uuid, ${post.revision}::int, ${db.sql().json(wanted)}::jsonb)`;
       return { outcome: row.outcome, items: row.items, replyTo: row.chat_id === null ? null : { chatId: Number(row.chat_id), messageId: Number(row.message_id) } };
     },
     async logError(message) {
-      await sql`select public.log_automation('telegram', 'error', ${message})`;
+      await db.sql()`select public.log_automation('telegram', 'error', ${message})`;
     },
-    async logActivity(message) {
-      await sql`select public.log_automation('conversacion', 'ok', ${message})`;
+    async logActivity(...messages) {
+      await db.sql()`select public.log_automation('conversacion', 'ok', m) from unnest(${messages}::text[]) as m`;
     },
     async alertState() {
-      const [row] = await sql`select enabled, group_ids, stuck, unknown_links from public.bot_alert_state()`;
+      const [row] = await db.sql()`select enabled, group_ids, stuck, unknown_links from public.bot_alert_state()`;
       return { enabled: row.enabled, groupIds: row.group_ids.map(Number), stuck: row.stuck, unknownLinks: row.unknown_links };
     },
     async claimAlert(problems) {
-      const [row] = await sql`select public.claim_bot_alert(${problems}) as claimed`;
+      const [row] = await db.sql()`select public.claim_bot_alert(${problems}) as claimed`;
       return row.claimed;
     },
     async dueDigests() {
-      const rows = await sql`select chat_id, since from public.due_group_digests()`;
+      const rows = await db.sql()`select chat_id, since from public.due_group_digests()`;
       return rows.map((r) => ({ chatId: Number(r.chat_id), since: r.since }));
     },
     async claimDigest(chatId) {
-      const [row] = await sql`select public.claim_group_digest(${chatId}::bigint) as claimed`;
+      const [row] = await db.sql()`select public.claim_group_digest(${chatId}::bigint) as claimed`;
       return row.claimed;
     },
     async reportUnknownLink(chatId, host) {
-      await sql`select public.report_unknown_link(${chatId}::bigint, ${host})`;
+      await db.sql()`select public.report_unknown_link(${chatId}::bigint, ${host})`;
     },
     async moveGroup(m) {
-      await sql`select public.move_bot_group(${m.from}::bigint, ${m.to}::bigint)`;
+      await db.retry((sql) => sql`select public.move_bot_group(${m.from}::bigint, ${m.to}::bigint)`);
     },
     async groupIsActive(chatId) {
-      const [row] = await sql`select public.group_is_active(${chatId}::bigint) as active`;
+      const [row] = await db.retry((sql) => sql`select public.group_is_active(${chatId}::bigint) as active`);
       return row.active;
     },
     async correctGroupProduct(chatId, c) {
-      const [row] = await sql`
+      const [row] = await db.sql()`
         select outcome, product_name from public.correct_group_product(${chatId}::bigint, ${c.slug}, ${c.name}::text, ${c.categoryId}::text, ${c.retire})`;
       return { outcome: row.outcome, name: row.product_name };
     },
     async publishGroupProduct(m, p) {
-      const [row] = await sql`
+      const [row] = await db.sql()`
         select outcome, product_slug, product_name
         from public.publish_group_product(${m.updateId}::bigint, ${m.chatId}::bigint, ${m.messageId}::bigint, ${p.asin}, ${p.name}::text, ${p.slug}::text, ${p.categoryId})`;
       return { outcome: row.outcome, slug: row.product_slug, name: row.product_name };
