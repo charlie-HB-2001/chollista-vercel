@@ -35,8 +35,8 @@ const wasPublished: DealStatus[] = ["published", "expired", "unavailable"];
 
 /** Quita los campos internos para que no lleguen al navegador. */
 function toPublicProduct(p: Product): PublicProduct {
-  const { id, slug, name, brand, description, categoryId, subcategory, asin, linkStatus, image, status, keywords } = p;
-  return { id, slug, name, brand, description, categoryId, subcategory, asin, linkStatus, image, status, keywords };
+  const { id, slug, name, brand, description, categoryId, subcategory, asin, offer, linkStatus, image, status, keywords } = p;
+  return { id, slug, name, brand, description, categoryId, subcategory, asin, ...(offer && { offer }), linkStatus, image, status, keywords };
 }
 
 /**
@@ -61,7 +61,7 @@ export interface PublicRows {
   categories: Pick<Tables["categories"]["Row"], "id" | "name" | "description" | "sort_order">[];
   products: Pick<
     Tables["products"]["Row"],
-    "id" | "app_id" | "slug" | "name" | "brand" | "description" | "category_id" | "subcategory" | "asin" | "link_status" | "image_url" | "image_alt" | "image_source" | "keywords" | "status"
+    "id" | "app_id" | "slug" | "name" | "brand" | "description" | "category_id" | "subcategory" | "asin" | "store" | "affiliate_url" | "link_status" | "image_url" | "image_alt" | "image_source" | "keywords" | "status"
   >[];
   favorites: Pick<Tables["favorites"]["Row"], "app_id" | "product_id" | "category_id" | "editorial_note" | "featured" | "sort_order" | "status" | "published_at" | "origin">[];
   deals: Pick<Tables["deals"]["Row"], "app_id" | "product_id" | "category_id" | "headline" | "summary" | "highlights" | "status" | "published_at" | "valid_until">[];
@@ -93,6 +93,7 @@ export function catalogFromRows(rows: PublicRows): Catalog {
       categoryId: p.category_id as CategoryId,
       subcategory: p.subcategory,
       asin: p.asin,
+      ...(p.store && p.affiliate_url && { offer: { store: p.store, url: p.affiliate_url } }),
       linkStatus: p.link_status,
       image: imageOf(p),
       status: p.status,
@@ -137,7 +138,7 @@ async function readRows(url: string, key: string): Promise<PublicRows> {
     allRows((from, to) =>
       db
         .from("products")
-        .select("id, app_id, slug, name, brand, description, category_id, subcategory, asin, link_status, image_url, image_alt, image_source, keywords, status")
+        .select("id, app_id, slug, name, brand, description, category_id, subcategory, asin, store, affiliate_url, link_status, image_url, image_alt, image_source, keywords, status")
         .order("app_id")
         .range(from, to)
         .abortSignal(signal),

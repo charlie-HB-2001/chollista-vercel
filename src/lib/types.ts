@@ -83,6 +83,8 @@ export interface Product {
   subcategory: string | null;
   /** ASIN de Amazon España; null hasta que se verifique. */
   asin: string | null;
+  /** Si se vende en otra tienda, su nombre y nuestro enlace de afiliado. Sin esto es un producto de Amazon. */
+  offer?: { store: string; url: string };
   linkStatus: LinkStatus;
   /** Notas internas de revisión (no se muestran al público). */
   reviewNotes?: string;

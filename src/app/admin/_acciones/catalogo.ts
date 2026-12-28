@@ -186,7 +186,7 @@ export async function verifyLink(_: Prev, form: FormData): Promise<ActionState> 
         .update({ link_status: "verified", verification_method: "manual", verified_on: today(), verification_reference: reference, ...(activate && { status: "active" as const }) })
         .eq("id", id)
         .eq("updated_at", f.raw("updated_at"))
-        .not("asin", "is", null)
+        .or("asin.not.is.null,store_url.not.is.null")
         .select("id"),
       activate ? "Enlace verificado y producto activo." : "Enlace marcado como verificado.",
     );

@@ -51,6 +51,15 @@ export default function TransparenciaPage() {
         </section>
 
         <section>
+          <h2>Enlaces a otras tiendas</h2>
+          <p>
+            Algunos productos se venden en AliExpress o en tiendas del programa de afiliados Awin. Su botón dice el nombre de la
+            tienda y lleva un enlace de afiliado: si compras, podemos recibir una comisión, sin que cambie el precio que pagas.
+            De estos productos no enseñamos el precio.
+          </p>
+        </section>
+
+        <section>
           <h2>Anuncios</h2>
           <p>
             En la portada y en las guías hay un hueco para anuncios. Si es de otra empresa, pone «Publicidad de» y su nombre; si
@@ -87,7 +96,7 @@ export default function TransparenciaPage() {
           </p>
           <p>
             En Favoritos, los productos con la etiqueta «Propuesto por nuestros usuarios» los añade un programa cuando alguien
-            envía un enlace de Amazon en nuestro grupo de Telegram, y los de «Visto en Telegram» salen de canales con los que
+            envía un enlace en nuestro grupo de Telegram, y los de «Visto en Telegram» salen de canales con los que
             colaboramos. Pasan unos filtros automáticos, pero nadie los revisa antes. Solo pasan a Chollos si Amazon confirma una rebaja.
           </p>
         </section>

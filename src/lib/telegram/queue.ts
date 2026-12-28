@@ -1,11 +1,11 @@
 /**
  * Cola de mensajes en Supabase. Usa un usuario propio que no puede leer ni escribir
- * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 a 0009, 0011, 0012 y 0014.
+ * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 a 0009, 0011, 0012, 0014 y 0015.
  */
 import "server-only";
 import type { Product } from "../types";
 import { openConnection } from "./connection";
-import type { GroupOutcome, GroupProduct } from "./group";
+import type { GroupOffer, GroupOutcome, GroupProduct } from "./group";
 import type { AlertState } from "./alerts";
 import type { DueDigest } from "./digest";
 import type { LimitedMessage } from "./recover";
@@ -73,6 +73,8 @@ export interface Queue {
   /** Mensajes de un grupo que rechazó el antiguo límite diario. Cada uno se entrega una sola vez. */
   takeLimited(): Promise<LimitedMessage[]>;
   publishGroupProduct(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
+  /** Lo mismo con un producto de otra tienda. */
+  publishGroupOffer(m: GroupMessage, p: GroupOffer): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
 }
 
 export function openQueue(databaseUrl: string): Queue {
@@ -177,6 +179,12 @@ export function openQueue(databaseUrl: string): Queue {
       const [row] = await db.sql()`
         select outcome, product_slug, product_name
         from public.publish_group_product(${m.updateId}::bigint, ${m.chatId}::bigint, ${m.messageId}::bigint, ${p.asin}, ${p.name}::text, ${p.slug}::text, ${p.categoryId})`;
+      return { outcome: row.outcome, slug: row.product_slug, name: row.product_name };
+    },
+    async publishGroupOffer(m, p) {
+      const [row] = await db.sql()`
+        select outcome, product_slug, product_name
+        from public.publish_group_offer(${m.updateId}::bigint, ${m.chatId}::bigint, ${m.messageId}::bigint, ${p.store}, ${p.url}, ${p.affiliateUrl}, ${p.name}, ${p.slug}, ${p.categoryId})`;
       return { outcome: row.outcome, slug: row.product_slug, name: row.product_name };
     },
   };
