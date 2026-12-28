@@ -55,6 +55,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   const results = useMemo(() => filterFavorites(items, filters, search), [items, filters, search]);
   // Cada categoría indica cuántos productos quedarían con la búsqueda actual.
   const counts = useMemo(() => countByGroup(filterFavorites(items, { ...filters, group: "all" }, search)), [items, filters, search]);
+  const totals = useMemo(() => countByGroup(items), [items]);
 
   const set = <K extends keyof FavoriteFilterState>(key: K, value: FavoriteFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
   const showGroup = (id: GroupChoice) => {
@@ -95,7 +96,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
   return (
     <div ref={ref} tabIndex={-1} className="outline-none">
       <FilterPanel
-        groups={{ value: filters.group, onChange: (v) => set("group", v), counts }}
+        groups={{ value: filters.group, onChange: (v) => set("group", v), counts, totals }}
         view={view}
         onView={setView}
         resultText={`${results.length} ${results.length === 1 ? "producto" : "productos"}`}

@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { BadgePercent, CircleDollarSign, Gift, HandCoins, ListChecks, Star } from "lucide-react";
+import { BadgePercent, Gift, Star } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
 import { AffiliateNote } from "@/components/affiliate-note";
-import { buttonClass } from "@/components/button";
 import { CategoryCard } from "@/components/category-card";
 import { FeedLink } from "@/components/feed-link";
 import { GuideList } from "@/components/guide-list";
@@ -16,7 +14,6 @@ import { categoryGroups } from "@/data/category-groups";
 import { guides } from "@/data/guides";
 import { isReyesSeason, REYES_PATH, REYES_TITLE } from "@/data/reyes";
 import { tools, TOOLS_PATH } from "@/data/tools";
-import { associateTag } from "@/lib/amazon";
 import { countByGroup } from "@/lib/category-counts";
 import { dealListing, favoriteListing } from "@/lib/listing";
 import { getHomeSelection } from "@/lib/repository";
@@ -25,19 +22,11 @@ import { site } from "@/lib/site";
 export const metadata = { alternates: { canonical: "/" } };
 
 /** Una por categoría, para no enseñar tres seguidas de lo mismo. */
-const homeGuides = guides.filter((g, i) => guides.findIndex((o) => o.group === g.group) === i).slice(0, 6);
+const homeGuides = guides.filter((g, i) => guides.findIndex((o) => o.group === g.group) === i).slice(0, 3);
 
 export default async function HomePage() {
   const { favorites, deals, homeDeals, dealsVerified, homeFavorites, now } = await getHomeSelection();
   const counts = countByGroup([...favorites, ...deals]);
-
-  const transparency = [
-    { Icon: ListChecks, title: "De dónde sale la selección", text: "De listas y canales dedicados a Amazon. No hemos probado todos los productos." },
-    { Icon: CircleDollarSign, title: "Precios", text: "Solo mostramos los que obtenemos de Amazon. El precio válido es siempre el de su ficha." },
-    associateTag()
-      ? { Icon: HandCoins, title: "Enlaces de afiliado", text: "Como Afiliado de Amazon, obtenemos ingresos por las compras adscritas que cumplen los requisitos aplicables. Tú pagas lo mismo." }
-      : { Icon: HandCoins, title: "Enlaces a Amazon", text: "Los botones abren la ficha del producto en Amazon España, sin código de afiliado." },
-  ];
 
   return (
     <>
@@ -67,7 +56,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="mb-9">
+      {/* En pantallas grandes, el menú lateral ya las enseña con el mismo recuento. */}
+      <section className="mb-9 lg:hidden">
         <SectionTitle title="Categorías" />
         <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
           {categoryGroups.map((g) => (
@@ -91,28 +81,10 @@ export default async function HomePage() {
         <ToolList tools={tools} titleAs="h3" />
       </section>
 
-      <section className="mb-9">
+      <section>
         <SectionTitle title="Guías de compra" href="/guias" linkLabel={`Ver las ${guides.length} guías`} />
         <GuideList guides={homeGuides} compact />
         <AdSlot path="/" className="mt-5" />
-      </section>
-
-      <section className="rounded-card bg-canvas p-5 md:p-6">
-        <h2 className="text-heading font-semibold">Cómo funciona Chollista</h2>
-        <div className="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-3">
-          {transparency.map(({ Icon, title, text }) => (
-            <div key={title} className="flex gap-3">
-              <Icon size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" aria-hidden />
-              <div>
-                <h3 className="text-label font-semibold">{title}</h3>
-                <p className="mt-0.5 text-label text-muted">{text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <Link href="/transparencia" className={buttonClass({ variant: "outline", className: "mt-5" })}>
-          Más sobre la selección y los enlaces
-        </Link>
       </section>
     </>
   );

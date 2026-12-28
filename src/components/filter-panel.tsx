@@ -141,7 +141,7 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
   );
 }
 
-function GroupChips({ value, onChange, counts }: NonNullable<FilterPanelProps["groups"]>) {
+function GroupChips({ value, onChange, counts, totals }: NonNullable<FilterPanelProps["groups"]>) {
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
   const ungrouped = counts[UNGROUPED] ?? 0;
   const ref = useRef<HTMLDivElement>(null);
@@ -156,7 +156,7 @@ function GroupChips({ value, onChange, counts }: NonNullable<FilterPanelProps["g
       <FilterChip active={value === "all"} onClick={() => onChange("all")} count={total}>
         Todas
       </FilterChip>
-      {categoryGroups.map((g) => (
+      {categoryGroups.filter((g) => totals[g.id] || value === g.id).map((g) => (
         <FilterChip key={g.id} active={value === g.id} onClick={() => onChange(g.id)} count={counts[g.id] ?? 0} icon={<GroupIcon id={g.id} size={16} className={value === g.id ? "" : groupTone[g.id].text} />}>
           {g.name}
         </FilterChip>
@@ -172,7 +172,7 @@ function GroupChips({ value, onChange, counts }: NonNullable<FilterPanelProps["g
 
 interface FilterPanelProps {
   /** Filtro por categoría. No lo llevan las páginas de una sola categoría. */
-  groups?: { value: GroupChoice; onChange: (v: GroupChoice) => void; counts: GroupCounts };
+  groups?: { value: GroupChoice; onChange: (v: GroupChoice) => void; counts: GroupCounts; /** Sin ningún filtro: las categorías vacías no se ofrecen. */ totals: GroupCounts };
   view: ViewMode;
   onView: (v: ViewMode) => void;
   /** Texto del recuento, p. ej. «43 productos». */
@@ -185,11 +185,10 @@ interface FilterPanelProps {
 
 /** Categorías, recuento, menús y vista de un listado. El buscador está en la cabecera. */
 export function FilterPanel({ groups, view, onView, resultText, onClear, menus = [] }: FilterPanelProps) {
-  // Un menú con una sola opción no filtra nada: se muestra como texto.
+  // Un menú con una sola opción no filtra nada.
   const choices = menus.filter((m) => m.options.length > 1);
   // Con un único menú no hace falta abrir el panel de móvil.
-  const single = menus.length === 1;
-  const fixed = menus.filter((m) => m.options.length === 1);
+  const single = choices.length === 1;
   return (
     <section aria-label="Filtros" className="border-b border-line pb-4">
       {groups && <GroupChips {...groups} />}
@@ -203,12 +202,6 @@ export function FilterPanel({ groups, view, onView, resultText, onClear, menus =
             Limpiar filtros
           </button>
         )}
-        {fixed.map((m) => (
-          <p key={m.label} className="text-label text-muted max-md:hidden">
-            <span className="sr-only">{m.label}: </span>
-            {m.options[0].label}
-          </p>
-        ))}
         {choices.length > 0 && (
           <>
             <div className={`flex-wrap gap-2 md:flex ${single ? "flex" : "hidden"}`}>

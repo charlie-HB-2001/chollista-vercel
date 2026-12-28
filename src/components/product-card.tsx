@@ -68,7 +68,11 @@ function DealStatus({ item, className = "" }: { item: ProductListing; className?
   );
 }
 
-const DealNotice = ({ className = "" }: { className?: string }) => <p className={`text-caption text-muted ${className}`}>El precio y la disponibilidad pueden cambiar.</p>;
+/** Acompaña al precio. Sin precio que enseñar no hace falta: lo dice el pie de todas las páginas. */
+function DealNotice({ item, className = "" }: { item: ProductListing; className?: string }) {
+  if (!item.pricing || item.pricing.price === null) return null;
+  return <p className={`text-caption text-muted ${className}`}>El precio y la disponibilidad pueden cambiar.</p>;
+}
 
 /** El mismo producto está en el catálogo estable. */
 function FavoriteLink({ item, className = "" }: { item: ProductListing; className?: string }) {
@@ -94,7 +98,7 @@ function DealRow({ item }: { item: ProductListing }) {
       </div>
       <div className="col-span-2 md:col-span-1 md:col-start-2 md:self-start">
         <p className="line-clamp-2 text-label text-muted">{item.text}</p>
-        <DealNotice className="mt-0.5" />
+        <DealNotice item={item} className="mt-0.5" />
         <FavoriteLink item={item} className="md:mt-1" />
       </div>
       <DealStatus item={item} className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:col-span-1 md:col-start-2 md:mt-1 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:flex-col xl:items-start" />
@@ -123,7 +127,7 @@ function DealCard({ item, media }: { item: ProductListing; media: Media }) {
         <AmazonButton product={item.product} variant="primary" className="relative flex-1" />
         <SaveButton productId={item.product.id} name={item.title} className="relative -mr-2" />
       </div>
-      <DealNotice className="mt-2.5" />
+      <DealNotice item={item} className="mt-2.5" />
     </article>
   );
 }

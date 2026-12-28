@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgePercent, CalendarDays, CircleHelp, MessageCircle, Star } from "lucide-react";
+import { BadgePercent, CalendarDays, CircleHelp, MessageCircle } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { AmazonButton } from "@/components/amazon-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -10,7 +10,7 @@ import { DealEnding } from "@/components/deal-ending";
 import { FavoritePrice } from "@/components/favorite-extras";
 import { GuideList } from "@/components/guide-list";
 import { SectionTitle } from "@/components/page-header";
-import { PriceDisplay, PriceStatusBadge } from "@/components/price-display";
+import { PriceDisplay } from "@/components/price-display";
 import { originLabel } from "@/components/product-card";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductMedia } from "@/components/product-media";
@@ -67,6 +67,11 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   if (!detail) notFound();
   const { product, category, pricing, favorite, deal, related } = detail;
   const profile = profileOf(product);
+  const hasDealPrice = !!deal && deal.pricing.price !== null;
+  const warning =
+    deal && !hasDealPrice
+      ? "No hemos comprobado si la oferta sigue vigente. Confirma el precio y el modelo en Amazon."
+      : product.linkStatus !== "verified" && "No hemos comprobado esta ficha en Amazon. Confirma el modelo antes de comprar.";
   const productGuides = guidesOfProduct(product.slug);
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];
@@ -89,14 +94,14 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
 
           <section aria-label="Precio y compra" className="mt-5 rounded-card border border-line p-4 md:p-5">
             {deal ? (
-              deal.pricing.price === null ? <PriceStatusBadge pricing={deal.pricing} /> : <PriceDisplay pricing={deal.pricing} />
+              hasDealPrice && <PriceDisplay pricing={deal.pricing} />
             ) : (
               pricing && <FavoritePrice pricing={pricing} />
             )}
             {/* El aviso va antes del botón. Las fechas, después: en un móvil pequeño lo empujaban fuera de la pantalla. */}
-            {product.linkStatus !== "verified" && (
+            {warning && (
               <ul className="mt-3 text-label text-ink-soft first:mt-0">
-                <Fact icon={<CircleHelp {...iconProps} />}>No hemos comprobado esta ficha en Amazon. Confirma el modelo antes de comprar.</Fact>
+                <Fact icon={<CircleHelp {...iconProps} />}>{warning}</Fact>
               </ul>
             )}
             <div className="mt-4 flex flex-wrap gap-2 first:mt-0">
@@ -104,18 +109,13 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               <SaveButton productId={product.id} name={product.name} withText className="max-sm:flex-1" />
               <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
             </div>
-            <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>
-            <AffiliateNote className="mt-1" />
-            <ul className="mt-3 space-y-1.5 text-label text-ink-soft">
+            {hasDealPrice && <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>}
+            <AffiliateNote className="mt-3" />
+            <ul className="mt-3 space-y-1.5 text-label text-ink-soft empty:hidden">
               {deal && (
                 <Fact icon={<BadgePercent {...iconProps} />}>
                   Publicado en <Link href={`/chollos?q=${encodeURIComponent(deal.headline)}`} className="font-medium text-accent-strong underline">Chollos</Link> el {formatDate(deal.publishedAt)}
                   {deal.validUntil ? <>. <DealEnding validUntil={deal.validUntil} /></> : ". No sabemos hasta cuándo dura la oferta."}
-                </Fact>
-              )}
-              {favorite && !favorite.origin && (
-                <Fact icon={<Star {...iconProps} />}>
-                  En <Link href={`/favoritos?q=${encodeURIComponent(product.name)}`} className="font-medium text-accent-strong underline">Favoritos</Link> desde el {formatDate(favorite.publishedAt)}.
                 </Fact>
               )}
               {favorite?.origin && (
