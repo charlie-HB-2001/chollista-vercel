@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/states";
 import { CategoryFromUrl } from "@/components/url-params";
 import { categoryAdvice } from "@/data/category-advice";
 import { categoryGroups, groupById, type GroupId } from "@/data/category-groups";
-import { guidesOfGroup } from "@/data/guides";
+import { guidePath, guidesOfGroup } from "@/data/guides";
 import { withFavorites, withOffers } from "@/lib/listing";
 import { getDeals, getFavorites } from "@/lib/repository";
 import { withDealFilterFields, withFavoriteFilterFields } from "@/lib/search-index";
@@ -51,8 +51,9 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
   const deals = withFavorites(allDeals.filter(inGroup), allFavorites).map(withDealFilterFields);
   const items = withOffers(allFavorites.filter(inGroup), allDeals).map(withFavoriteFilterFields);
   const tone = groupTone[g.id];
-  const guides = guidesOfGroup(g.id);
   const advice = categoryAdvice[g.id];
+  // Las que ya enlazan los consejos no se repiten debajo.
+  const guides = guidesOfGroup(g.id).filter((guide) => !advice.points.some((p) => p.text.includes(`(${guidePath(guide)})`)));
 
   return (
     <>
@@ -67,7 +68,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
         </Suspense>
       )}
       <section className="mt-10">
-        <SectionTitle title={advice.title} />
+        <SectionTitle title={advice.title} href="/guias" linkLabel="Ver las guías" />
         <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">
           {advice.points.map((p) => (
             <div key={p.title}>
@@ -81,7 +82,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
       </section>
       {guides.length > 0 && (
         <section className="mt-10">
-          <SectionTitle title={`Guías de ${g.name.toLowerCase()}`} href="/guias" linkLabel="Ver todas" />
+          <SectionTitle title={`Más guías de ${g.name.toLowerCase()}`} />
           <GuideList guides={guides} compact />
         </section>
       )}

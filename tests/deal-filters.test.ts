@@ -109,9 +109,9 @@ describe("datos verificados", () => {
   it("los chollos actuales no activan precio, descuento ni sus órdenes, y siguen visibles", () => {
     const real = deals.map((d) => ({ ...d, ...verifiedFields(d.pricing, Date.now()) }));
     const can = filterAvailability(real);
-    expect(can).toEqual({ price: false, discount: false });
+    expect(can).toEqual({ price: false, discount: false, status: false });
     expect(availableSorts(can).map((o) => o.value)).toEqual(["recent"]);
-    const f = applicableFilters({ ...defaultFilters, price: "lt20", discount: "50", sort: "discount" }, can);
+    const f = applicableFilters({ ...defaultFilters, price: "lt20", discount: "50", sort: "discount", status: "verified" }, can);
     expect(filterDeals(real, f)).toHaveLength(deals.length);
     expect(filterDeals(real, { ...f, status: "unverified" })).toHaveLength(deals.length);
     expect(filterDeals(real, { ...f, status: "verified" })).toHaveLength(0);

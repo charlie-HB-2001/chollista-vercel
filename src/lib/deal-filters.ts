@@ -113,22 +113,25 @@ export function verifiedFields(pricing: DealPricing, now: number | null): Pick<F
 export interface FilterAvailability {
   price: boolean;
   discount: boolean;
+  /** Hay chollos en estados distintos: si todos están igual, elegir uno no filtra nada. */
+  status: boolean;
 }
 
 export function filterAvailability(items: FilterableDeal[]): FilterAvailability {
-  return { price: items.some((d) => d.price !== null), discount: items.some((d) => d.discountPercent !== null) };
+  return { price: items.some((d) => d.price !== null), discount: items.some((d) => d.discountPercent !== null), status: new Set(items.map((d) => d.priceState)).size > 1 };
 }
 
 export function availableSorts(can: FilterAvailability) {
   return sortOptions.filter((o) => o.value === "recent" || (o.value === "discount" ? can.discount : can.price));
 }
 
-/** Anula los filtros y el orden que ahora no tienen datos verificados detrás (p. ej. los de un enlace antiguo). */
+/** Anula los filtros y el orden que ahora no tienen datos detrás (p. ej. los de un enlace antiguo). */
 export function applicableFilters(f: DealFilterState, can: FilterAvailability): DealFilterState {
   return {
     ...f,
     price: can.price ? f.price : "all",
     discount: can.discount ? f.discount : "all",
+    status: can.status ? f.status : "all",
     sort: availableSorts(can).some((o) => o.value === f.sort) ? f.sort : "recent",
   };
 }

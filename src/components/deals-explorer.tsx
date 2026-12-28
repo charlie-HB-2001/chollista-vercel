@@ -54,6 +54,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   const approximate = useMemo(() => createSearch(filters.query, items.map((i) => i.searchText)).approximate, [items, filters.query]);
   // Cada categoría indica cuántos chollos quedarían con el resto de filtros.
   const counts = useMemo(() => countByGroup(filterDeals(items, { ...filters, group: "all" })), [items, filters]);
+  const totals = useMemo(() => countByGroup(items), [items]);
 
   const set = <K extends keyof DealFilterState>(key: K, value: DealFilterState[K]) => update({ ...filters, query: currentQuery(), [key]: value });
   const clear = () => update(defaultFilters);
@@ -79,17 +80,17 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   return (
     <div>
       <FilterPanel
-        groups={{ value: filters.group, onChange: (v) => set("group", v), counts }}
+        groups={{ value: filters.group, onChange: (v) => set("group", v), counts, totals }}
         view={view}
         onView={setView}
         resultText={`${results.length} ${results.length === 1 ? "chollo" : "chollos"}`}
         onClear={isFiltered ? clear : undefined}
-        // Precio, descuento y sus órdenes solo aparecen cuando hay datos verificados.
+        // Precio, descuento y sus órdenes solo aparecen cuando hay datos verificados, y el estado, cuando hay más de uno.
         menus={[
           filterMenu("Ordenar por", filters.sort, sorts, (v) => set("sort", v)),
           ...(can.price ? [filterMenu("Precio", filters.price, priceOptions, (v) => set("price", v))] : []),
           ...(can.discount ? [filterMenu("Descuento", filters.discount, discountOptions, (v) => set("discount", v))] : []),
-          filterMenu("Estado de la oferta", filters.status, statusOptions, (v) => set("status", v)),
+          ...(can.status ? [filterMenu("Estado de la oferta", filters.status, statusOptions, (v) => set("status", v))] : []),
         ]}
       />
 

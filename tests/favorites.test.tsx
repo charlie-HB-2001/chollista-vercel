@@ -168,6 +168,15 @@ describe("tarjeta de un favorito", () => {
   });
 });
 
+describe("favorito llegado de Telegram", () => {
+  const text = (description: string) => favoriteListing({ ...favs[0], origin: "users", product: { ...favs[0].product, description } }).text;
+
+  it("no repite en la tarjeta lo que ya dice su etiqueta, pero respeta una descripción escrita a mano", () => {
+    expect(text("Lo ha propuesto una persona de nuestro grupo de Telegram. Consulta en Amazon su precio, sus características y las opiniones.")).toBe("");
+    expect(text("Cafetera italiana de acero para seis tazas.")).toBe("Cafetera italiana de acero para seis tazas.");
+  });
+});
+
 describe("fila y tarjeta de un chollo", () => {
   const marked = withFavorites(deals, favs);
   const render = (d: Parameters<typeof dealListing>[0]) => [ProductRow, ProductCard].map((View) => renderToStaticMarkup(<View item={dealListing(d)} />));
@@ -177,9 +186,14 @@ describe("fila y tarjeta de un chollo", () => {
     for (const out of render({ ...d, pricing: { ...d.pricing, price: null, previousPrice: null, discountPercent: null, verifiedAt: null } })) {
       expect(out).toContain("Sin verificar");
       expect(out).toContain("Publicado el");
-      expect(out).toContain("El precio y la disponibilidad pueden cambiar.");
+      expect(out).not.toContain("El precio y la disponibilidad pueden cambiar.");
       expect(out).not.toMatch(/€|\d %/);
     }
+  });
+
+  it("con precio, avisa de que puede cambiar", () => {
+    const d = marked[0];
+    for (const out of render({ ...d, pricing: { ...d.pricing, price: 12 } })) expect(out).toContain("El precio y la disponibilidad pueden cambiar.");
   });
 
   it("enlaza a Favoritos solo si el producto está en el catálogo", () => {
