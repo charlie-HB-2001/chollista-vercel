@@ -33,7 +33,7 @@ describe("grupo de Telegram", () => {
     expect(r.publish).toHaveBeenCalledWith(expect.anything(), { asin: ASIN, name: "Botella Térmica Acero Inoxidable", slug: "botella-termica-acero-inoxidable-b07xlml2ys", categoryId: "cocina" });
     expect(r.onPublished).toHaveBeenCalledBefore(r.reply);
     expect(r.text).toContain("/producto/botella-termica-acero-inoxidable-b07xlml2ys");
-    expect(r.text).toContain("afiliado");
+    expect(r.text).not.toContain("afiliado");
     expect(r.text).not.toMatch(/amazon\.es|otra-21/);
   });
 

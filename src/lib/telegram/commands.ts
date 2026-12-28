@@ -4,7 +4,7 @@
  */
 import { readLink } from "./amazon-link";
 import { activeDeals, latestProducts, searchProducts, type BotProduct } from "./catalog";
-import { AFFILIATE_SEVERAL, listReply, productReply, type Reply, type ReplyTarget } from "./replies";
+import { listReply, productReply, type Reply, type ReplyTarget } from "./replies";
 import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
 import type { BotCommand, PrivateMessage } from "./update";
 import { normalize } from "../format";
@@ -81,11 +81,11 @@ function searchAnswer(items: BotProduct[], raw: string, inGroup: boolean): Answe
   if (found.length === 0) return { text: `No tenemos nada con «${query}». ${inGroup ? "Si lo encuentras en Amazon España, envía aquí su enlace y lo añado." : "Si lo encuentras en Amazon España, envía su enlace en nuestro grupo y lo añado."}` };
   const title = approximate ? `No tenemos nada con «${query}». Lo más parecido` : `Para «${query}» tenemos`;
   const more = found.length > SHOWN ? `Hay ${found.length - SHOWN} más: ${site.url}/favoritos?q=${encodeURIComponent(query)}` : null;
-  return { text: [listReply(title, found.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more, AFFILIATE_SEVERAL].filter(Boolean).join("\n\n") };
+  return { text: [listReply(title, found.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more].filter(Boolean).join("\n\n") };
 }
 
 const latestAnswer = (items: BotProduct[]): Answer => ({
-  text: [listReply("Lo último en Chollista", latestProducts(items).slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), AFFILIATE_SEVERAL].join("\n\n"),
+  text: listReply("Lo último en Chollista", latestProducts(items).slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))),
 });
 
 /** Sin precios: el mensaje se queda en el chat y el precio cambia. */
@@ -93,7 +93,7 @@ function dealsAnswer(items: BotProduct[]): Answer {
   const deals = activeDeals(items);
   if (deals.length === 0) return { text: "Ahora mismo no hay ningún chollo activo. Con /ultimos ves lo último que hemos añadido." };
   const more = deals.length > SHOWN ? `Hay ${deals.length - SHOWN} más: ${site.url}/chollos` : null;
-  return { text: [listReply("Chollos activos", deals.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more, "Los precios cambian: comprueba el de Amazon antes de comprar.", AFFILIATE_SEVERAL].filter(Boolean).join("\n\n") };
+  return { text: [listReply("Chollos activos", deals.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more, "Los precios cambian: comprueba el de Amazon antes de comprar."].filter(Boolean).join("\n\n") };
 }
 
 /** En privado no se añade nada, porque no hay un grupo que lo autorice. Si el producto ya está, se enseña. */

@@ -163,7 +163,7 @@ for (const path of ["/guardados", "/lista#tapo-c200.soundcore-p31i-anker", "/fav
       if (!fixed.includes(href!)) expect(href).toMatch(new RegExp(`^https://www\\.amazon\\.es/dp/[A-Z0-9]{10}\\?tag=${associateTag()}$`));
       expect(rel).toBe("nofollow sponsored noopener");
     }
-    await expect(main.getByText("los enlaces a Amazon son de afiliado").first()).toBeVisible();
+    await expect(main.locator("[data-aviso-afiliado]").first()).toBeVisible();
   });
 
 test("Chollos ofrece siempre las ofertas de Amazon, aunque la búsqueda no encuentre nada", async ({ page }) => {

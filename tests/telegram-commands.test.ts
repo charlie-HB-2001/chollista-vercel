@@ -53,10 +53,10 @@ describe("órdenes del bot", () => {
     expect(many).toMatch(/Hay 1 más: \S+\/favoritos\?q=taza/);
   });
 
-  it("enseña lo último añadido, lo más nuevo primero, y avisa de los enlaces de afiliado", async () => {
+  it("enseña lo último añadido, lo más nuevo primero, y no repite el aviso de afiliado", async () => {
     const text = await group("ultimos");
     expect(text.match(/• .+/g)).toEqual(["• Manta de viaje", "• Taza numero 9", "• Taza numero 8", "• Taza numero 7", "• Taza numero 6"]);
-    expect(text).toContain("afiliado");
+    expect(text).not.toContain("afiliado");
   });
 
   it("enseña los chollos activos, el más nuevo primero y sin precios", async () => {
@@ -64,7 +64,7 @@ describe("órdenes del bot", () => {
     const text = await group("chollos", "", deps({ catalog: async () => deals }));
     expect(text.match(/• .+/g)).toEqual(["• Taza numero 6", "• Taza numero 5", "• Taza numero 4", "• Molinillo para cafe", "• Manta de viaje"]);
     expect(text).toMatch(/Hay 1 más: \S+\/chollos\n/);
-    expect(text).toContain("afiliado");
+    expect(text).not.toContain("afiliado");
     expect(text).not.toContain("€");
     expect(await group("chollos")).toMatch(/no hay ningún chollo activo/);
   });

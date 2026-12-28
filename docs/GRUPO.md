@@ -134,11 +134,11 @@ Por la mañana, el bot puede escribir en el grupo lo nuevo de la web. **Viene de
 - **Con menos de 3 productos nuevos** no escribe: cuentan para el siguiente, hasta una semana.
 - **Si Telegram falla** al enviarlo, ese día no se repite y el motivo queda en `/admin/automatizaciones`.
 
-Los [requisitos de participación de Amazon](https://afiliados.amazon.es/help/operating/policies) (apartado 4) permiten Enlaces Especiales en mensajes directos si quien los recibe los ha pedido. El resumen no lleva ninguno, solo enlaces a Chollista, pero sigue la misma idea: va a un grupo al que cada persona entra porque quiere. Conviene decir en la descripción del grupo que el bot manda este resumen, y no añadir a nadie sin preguntarle. El mensaje empieza por «#publicidad» y lleva la declaración de Afiliado del [acuerdo](https://afiliados.amazon.es/help/operating/agreement) (apartado 5), como pide Amazon para las [redes sociales](https://afiliados.amazon.es/help/node/topic/GHQNZAU6669EZS98).
+Los [requisitos de participación de Amazon](https://afiliados.amazon.es/help/operating/policies) (apartado 4) permiten Enlaces Especiales en mensajes directos si quien los recibe los ha pedido. El resumen no lleva ninguno, solo enlaces a Chollista, pero sigue la misma idea: va a un grupo al que cada persona entra porque quiere. Conviene decir en la descripción del grupo que el bot manda este resumen, y no añadir a nadie sin preguntarle. El mensaje empieza por «#publicidad», como pide Amazon para las [redes sociales](https://afiliados.amazon.es/help/node/topic/GHQNZAU6669EZS98).
 
 ## Normas de Amazon
 
-[Requisitos de participación](https://afiliados.amazon.es/help/operating/policies): no comprar con los enlaces propios, ni pedir, incentivar o permitir que lo hagan amigos, familiares, empleados o socios (6u); no ofrecer nada a cambio de usarlos (6g). El bot no invita a comprar y avisa de que el enlace es de afiliado.
+[Requisitos de participación](https://afiliados.amazon.es/help/operating/policies): no comprar con los enlaces propios, ni pedir, incentivar o permitir que lo hagan amigos, familiares, empleados o socios (6u); no ofrecer nada a cambio de usarlos (6g). El bot no invita a comprar. Sus mensajes enlazan a Chollista, no a Amazon, y no repiten el aviso de afiliado: está en la web (decisión del 27 de diciembre de 2026).
 
 ## Ponerlo en marcha
 

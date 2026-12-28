@@ -80,8 +80,8 @@ while (pending.length) {
       if (tag && !/rel="[^"]*sponsored/.test(anchor)) problems.push(`${path}: enlace sin marcar como patrocinado: ${url.href}`);
     }
   }
-  // La declaración del pie no basta: el aviso tiene que verse también junto a los productos.
-  if (tag && toAmazon && !html.includes("Publicidad: los enlaces a Amazon son de afiliado")) problems.push(`${path}: enlaza a Amazon sin el aviso de publicidad`);
+  // La declaración del pie no basta: la etiqueta «Enlace de afiliado» tiene que verse también junto a los productos.
+  if (tag && toAmazon && !/<p data-aviso-afiliado[^>]*>Enlace de afiliado</.test(html)) problems.push(`${path}: enlaza a Amazon sin la etiqueta «Enlace de afiliado»`);
 }
 
 const missing = await get("/esta-pagina-no-existe");

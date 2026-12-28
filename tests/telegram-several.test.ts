@@ -51,7 +51,7 @@ describe("varios productos en un mensaje", () => {
     expect(r.names).toEqual([[A, "Freidora de aire pequeña"], [B, "Bascula de cocina"]]);
     expect(r.text).toContain("Añadidos a Chollista:\n• Freidora de aire pequeña\n");
     expect(r.text).toContain(`/producto/bascula-de-cocina-${B.toLowerCase()}`);
-    expect(r.text.match(/afiliado/g)).toHaveLength(1);
+    expect(r.text).not.toContain("afiliado");
     expect(r.reply).toHaveBeenCalledWith(expect.anything(), expect.anything(), { noPreview: true });
     expect(r.onPublished).toHaveBeenCalledOnce();
     expect(r.onPublished).toHaveBeenCalledBefore(r.reply);
