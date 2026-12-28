@@ -398,6 +398,15 @@ test("el detector de dropshipping puntúa lo que se contesta y no envía nada", 
   expect(sent).toEqual([]);
 });
 
+test("las explicaciones del detector están en la página, cerradas hasta que se pulsan", async ({ page }) => {
+  await page.goto("/herramientas/detector-dropshipping");
+  const text = page.getByText("Es vender algo que no se tiene.", { exact: false });
+  await expect(text).toBeAttached();
+  await expect(text).toBeHidden();
+  await page.getByText("Qué es el dropshipping", { exact: true }).click();
+  await expect(text).toBeVisible();
+});
+
 test("la calculadora de potencia sirve para calor y para frío", async ({ page }) => {
   await page.goto("/herramientas/potencia-por-metro-cuadrado");
   await page.waitForLoadState("networkidle");

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { GuideBlocks } from "@/components/guide-blocks";
@@ -91,12 +92,28 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
       )}
 
       <article className="max-w-3xl">
-        {tool.sections.map((s) => (
-          <section key={s.title} className="mt-9">
-            <h2 className="text-heading font-semibold">{s.title}</h2>
-            <GuideBlocks blocks={s.blocks} />
-          </section>
-        ))}
+        {tool.collapsed ? (
+          <div className="mt-9 space-y-2.5">
+            {tool.sections.map((s) => (
+              <details key={s.title} className="group rounded-card border border-line">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-4 py-3 transition-colors duration-150 hover:bg-subtle [&::-webkit-details-marker]:hidden">
+                  <h2 className="text-[1rem] font-semibold leading-snug">{s.title}</h2>
+                  <ChevronDown size={20} strokeWidth={1.75} className="shrink-0 text-accent-strong transition-transform duration-150 group-open:rotate-180" aria-hidden />
+                </summary>
+                <div className="px-4 pb-4">
+                  <GuideBlocks blocks={s.blocks} />
+                </div>
+              </details>
+            ))}
+          </div>
+        ) : (
+          tool.sections.map((s) => (
+            <section key={s.title} className="mt-9">
+              <h2 className="text-heading font-semibold">{s.title}</h2>
+              <GuideBlocks blocks={s.blocks} />
+            </section>
+          ))
+        )}
         <section className="mt-9">
           <h2 className="text-heading font-semibold">Preguntas frecuentes</h2>
           <div className="mt-3 divide-y divide-line border-y border-line">

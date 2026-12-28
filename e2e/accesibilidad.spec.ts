@@ -16,6 +16,7 @@ test("el resultado del detector de dropshipping cumple las normas WCAG 2.2 AA", 
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Ver un ejemplo" }).click();
   await expect(page.getByRole("status")).toContainText("Muchas señales");
+  for (const summary of await page.locator("main summary").all()) await summary.click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);

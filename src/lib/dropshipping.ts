@@ -81,7 +81,7 @@ export interface Answers {
   since?: "antiguo" | "reciente";
 }
 
-/** Puntos de cada señal: suman 100. Los hemos decidido nosotros; la página los enseña. */
+/** Puntos de cada señal: suman 100. El reparto es un criterio propio. */
 export const POINTS = {
   shipper: 15,
   delivery: { medio: 10, lento: 25 },

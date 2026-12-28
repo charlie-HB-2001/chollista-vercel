@@ -21,6 +21,8 @@ export interface Tool {
   /** Tipo de aplicación, para los datos estructurados. */
   category: "UtilitiesApplication" | "LifestyleApplication" | "ShoppingApplication";
   sections: { title: string; blocks: GuideBlock[] }[];
+  /** Las secciones salen cerradas y se abren al pulsarlas. El texto va igual en la página, así que Google lo lee. */
+  collapsed?: boolean;
   faqs: { question: string; answer: string }[];
   productsTitle: string;
   products: { slug: string; why: string }[];
@@ -46,6 +48,7 @@ export const tools: Tool[] = [
     description: "Pega el enlace de un producto de Amazon, contesta lo que ves en su ficha y descubre cuántas señales de dropshipping tiene, de 0 a 100. Gratis y sin registro.",
     intro: "Pega el enlace, contesta unas preguntas rápidas sobre lo que ves en la ficha y te decimos cuántas señales tiene.",
     category: "ShoppingApplication",
+    collapsed: true,
     sections: [
       {
         title: "Qué es el dropshipping",
@@ -77,34 +80,6 @@ export const tools: Tool[] = [
               ],
             },
           },
-        ],
-      },
-      {
-        title: "Qué mira el detector y cuánto pesa",
-        blocks: [
-          { p: "Cada señal suma puntos, hasta 100. Hasta 29 hay pocas señales; de 30 a 59, algunas; desde 60, muchas. El reparto lo hemos decidido nosotros según lo que mejor distingue un caso de otro." },
-          {
-            table: {
-              caption: "Puntos de cada señal",
-              head: ["Señal", "Puntos"],
-              rows: [
-                ["Tarda más de 10 días", "25"],
-                ["Tarda entre 5 y 10 días", "10"],
-                ["No aparece la dirección del vendedor", "20"],
-                ["El vendedor está fuera de la UE", "12"],
-                ["Cuesta el triple o más que en otra tienda", "20"],
-                ["Cuesta el doble o más", "12"],
-                ["Cuesta la mitad más", "6"],
-                ["Lo envía el vendedor", "15"],
-                ["Sin marca o con una desconocida", "8"],
-                ["Pocas opiniones o sospechosas", "5"],
-                ["Nombre sin marca, larguísimo o con relleno", "4"],
-                ["Menos de seis meses a la venta", "3"],
-              ],
-            },
-          },
-          { p: "Si lo vende la propia marca, el resultado no pasa de 20: puede enviar desde lejos sin que nadie lo revenda." },
-          { note: "El enlace solo lleva la referencia y, a veces, el nombre. No leemos la página de Amazon, por eso te preguntamos lo que ves. Lo que no contestes no suma." },
         ],
       },
       {

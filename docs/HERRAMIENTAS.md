@@ -29,7 +29,7 @@ Páginas de `/herramientas`: calculadoras, el detector de dropshipping y el sort
 Del enlace solo salen la referencia (ASIN) y, si es largo, el nombre. No se abre Amazon: su licencia excluye las herramientas de extracción de datos. Lo demás lo contesta quien tiene la ficha delante. Empieza vacío, con un botón que enseña un ejemplo.
 
 - **Son indicios.** La página no dice que un vendedor haga dropshipping, ni guarda ni publica resultados.
-- **Los puntos** están en `POINTS` y la tabla de la página los repite; una prueba comprueba que coinciden y que suman 100. El reparto es un criterio propio, sin medir todavía con casos reales.
+- **Los puntos** están en `POINTS`; una prueba comprueba que suman 100. La página no explica el reparto (lo quitó Carlos el 2026-12-28): solo se ven los puntos de cada señal en el resultado. El reparto es un criterio propio, sin medir todavía con casos reales.
 - **Lo que dice de la política de Amazon** sale de su [anuncio a los vendedores](https://sellercentral.amazon.es/seller-forums/discussions/t/d503a5ac394c06c37821c419990b9c90). No va en las fuentes de la página porque la revisión automática las abre, y a Amazon no se entra.
 - **Lo que envía Amazon** sale de su almacén: no se cuentan el plazo ni la dirección.
 

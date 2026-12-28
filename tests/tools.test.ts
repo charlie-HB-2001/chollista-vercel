@@ -3,7 +3,6 @@ import sitemap from "@/app/sitemap";
 import { guideBySlug, type GuideBlock } from "@/data/guides";
 import { products } from "@/data/products";
 import { toolPath, tools } from "@/data/tools";
-import { POINTS } from "@/lib/dropshipping";
 import { coolingPower, heatingPower } from "@/lib/calculators";
 
 const textOf = (b: GuideBlock): string[] => ("p" in b ? [b.p] : "note" in b ? [b.note] : "list" in b ? b.list : "steps" in b ? b.steps : [b.table.caption, ...b.table.head, ...b.table.rows.flat()]);
@@ -35,12 +34,6 @@ describe("herramientas", () => {
     const urls = (await sitemap()).map((e) => new URL(e.url).pathname);
     expect(urls).toEqual(expect.arrayContaining(["/herramientas", ...tools.map(toolPath)]));
     expect(urls.filter((u) => /papelito|calculadoras/.test(u))).toEqual([]);
-  });
-
-  it("la tabla de puntos del detector dice lo mismo que el código", () => {
-    const { delivery, address, price } = POINTS;
-    const points = table("detector-dropshipping", "Puntos").map((row) => Number(row[1]));
-    expect(points).toEqual([delivery.lento, delivery.medio, address["no-consta"], address.fuera, price["3"], price["2"], price["1.5"], POINTS.shipper, POINTS.brand, POINTS.reviews, POINTS.title, POINTS.since]);
   });
 
   it("las tablas de potencia dicen lo mismo que la calculadora", () => {
