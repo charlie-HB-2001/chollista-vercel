@@ -1,6 +1,6 @@
 /**
  * Cola de mensajes en Supabase. Usa un usuario propio que no puede leer ni escribir
- * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 a 0009, 0011 y 0012.
+ * tablas: solo ejecutar las funciones de supabase/migrations/0003, 0006 a 0009, 0011, 0012 y 0014.
  */
 import "server-only";
 import type { Product } from "../types";
@@ -8,6 +8,7 @@ import { openConnection } from "./connection";
 import type { GroupOutcome, GroupProduct } from "./group";
 import type { AlertState } from "./alerts";
 import type { DueDigest } from "./digest";
+import type { LimitedMessage } from "./recover";
 import type { ReplyTarget } from "./replies";
 import type { Correction, CorrectionResult } from "./moderation";
 import type { BotMembership, ChannelPost, GroupMessage, GroupMove } from "./update";
@@ -26,7 +27,7 @@ export interface ClaimedPost {
 export type ReviewProduct = Pick<Product, "id" | "asin" | "status" | "linkStatus">;
 
 export interface ChannelResult {
-  outcome: "published" | "existing" | "needs_name" | "blocked" | "limit" | "outdated" | "manual";
+  outcome: "published" | "existing" | "needs_name" | "blocked" | "outdated" | "manual";
   slug: string | null;
   name: string | null;
   /** Mensaje al que hay que contestar; null si el canal no quiere respuestas. */
@@ -35,7 +36,7 @@ export interface ChannelResult {
 
 export interface SeveralResult {
   outcome: "done" | "outdated" | "manual";
-  items: { asin: string; outcome: "published" | "existing" | "needs_name" | "blocked" | "limit"; slug: string | null; name: string | null }[];
+  items: { asin: string; outcome: "published" | "existing" | "needs_name" | "blocked"; slug: string | null; name: string | null }[];
   replyTo: ReplyTarget | null;
 }
 
@@ -51,7 +52,7 @@ export interface Queue {
   /** Descarta el mensaje: no da nada que publicar. */
   skip(post: ClaimedPost, reasons: string[]): Promise<void>;
   publishChannelProduct(post: ClaimedPost, p: GroupProduct): Promise<ChannelResult>;
-  /** Lo mismo con varios productos de un mismo mensaje. Si alguno queda sin publicar por nombre o por límite, el mensaje no sale de la cola. */
+  /** Lo mismo con varios productos de un mismo mensaje. Si alguno queda sin nombre, el mensaje no sale de la cola. */
   publishChannelProducts(post: ClaimedPost, products: GroupProduct[]): Promise<SeveralResult>;
   /** Anota un fallo donde el propietario lo ve: Automatizaciones, en el panel. */
   logError(message: string): Promise<void>;
@@ -69,6 +70,8 @@ export interface Queue {
   moveGroup(m: GroupMove): Promise<void>;
   groupIsActive(chatId: number): Promise<boolean>;
   correctGroupProduct(chatId: number, c: Correction): Promise<CorrectionResult>;
+  /** Mensajes de un grupo que rechazó el antiguo límite diario. Cada uno se entrega una sola vez. */
+  takeLimited(): Promise<LimitedMessage[]>;
   publishGroupProduct(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
 }
 
@@ -165,6 +168,10 @@ export function openQueue(databaseUrl: string): Queue {
       const [row] = await db.sql()`
         select outcome, product_name from public.correct_group_product(${chatId}::bigint, ${c.slug}, ${c.name}::text, ${c.categoryId}::text, ${c.retire})`;
       return { outcome: row.outcome, name: row.product_name };
+    },
+    async takeLimited() {
+      const rows = await db.sql()`select chat_id, message_id, update_id from public.take_limited_messages()`;
+      return rows.map((r) => ({ chatId: Number(r.chat_id), messageId: Number(r.message_id), updateId: Number(r.update_id) }));
     },
     async publishGroupProduct(m, p) {
       const [row] = await db.sql()`

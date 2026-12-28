@@ -44,22 +44,22 @@ describe("anotaciones de lo que hace el bot", () => {
     expect(pendingNames("Añadido a Chollista: Tetera")).toBe("");
   });
 
-  it("tiene un máximo diario, y un fallo al anotar no molesta", async () => {
+  it("el chat privado tiene un máximo diario, y un fallo al anotar no molesta", async () => {
     const kept = new Map<string, unknown>();
     const memory: Memory = { get: async (k) => kept.get(k) ?? null, set: async (k, v) => void kept.set(k, v), delete: async (k) => void kept.delete(k) };
     const write = vi.fn(async () => Promise.reject(new Error("sin conexión")));
     const now = new Date("2026-12-26T10:00:00Z");
-    for (let i = 0; i < MAX_NOTES + 5; i++) await takeNotes(["nota"], memory, write, now);
+    for (let i = 0; i < MAX_NOTES + 5; i++) await takeNotes(["Ha llegado en privado: un texto"], memory, write, now);
     expect(write).toHaveBeenCalledTimes(MAX_NOTES);
-    await takeNotes(["nota"], memory, write, new Date("2026-12-27T10:00:00Z"));
+    await takeNotes(["Ha llegado en privado: un texto"], memory, write, new Date("2026-12-27T10:00:00Z"));
     expect(write).toHaveBeenCalledTimes(MAX_NOTES + 1);
   });
 
-  it("anota juntas las notas de un aviso, hasta el máximo", async () => {
+  it("anota juntas las notas de un aviso, y de los grupos no deja ninguna fuera", async () => {
     const memory: Memory = { get: async () => MAX_NOTES - 1, set: async () => {}, delete: async () => {} };
     const write = vi.fn(async () => {});
-    await takeNotes(["llega", "contesta"], memory, write);
-    expect(write).toHaveBeenCalledExactlyOnceWith("llega");
+    await takeNotes(["Ha llegado en privado: un texto", "Contestado en privado: Hola", "Ha llegado al grupo: un enlace", "Contestado en Telegram: Apuntado. (ref. B07XLML2YS)"], memory, write);
+    expect(write).toHaveBeenCalledExactlyOnceWith("Ha llegado en privado: un texto", "Ha llegado al grupo: un enlace", "Contestado en Telegram: Apuntado. (ref. B07XLML2YS)");
     await takeNotes([], memory, write);
     expect(write).toHaveBeenCalledTimes(1);
   });

@@ -8,7 +8,7 @@ import { parseTelegramUpdate, type GroupMessage } from "@/lib/telegram/update";
 const ASIN = "B07XLML2YS";
 const page = `https://www.amazon.es/dp/${ASIN}`;
 const named = `https://www.amazon.es/Botella-T%C3%A9rmica-Acero-Inoxidable/dp/${ASIN}/ref=sr_1?tag=otra-21`;
-const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], linkTexts: [], replyToBot: null, command: null, sender: null, person: 5, edited: false, ...extra });
+const msg = (extra: Partial<GroupMessage> = {}): GroupMessage => ({ kind: "group", updateId: 1, chatId: -5, messageId: 7, text: "", links: [], linkTexts: [], replyToBot: null, command: null, sender: null, edited: false, ...extra });
 const redirect = (to: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: to } })));
 
 /** Se comporta como la función de la base de datos con un producto nuevo. */
@@ -18,7 +18,6 @@ async function run(m: GroupMessage, extra: Partial<Pick<GroupDeps, "active" | "p
     publish: vi.fn<GroupDeps["publish"]>(async (_, p) => (p.name ? { outcome: "published", slug: p.slug, name: p.name } : { outcome: "needs_name", slug: null, name: null })),
     reply: vi.fn<GroupDeps["reply"]>(async () => {}),
     onPublished: vi.fn(),
-    allowance: { left: async () => Infinity, spend: vi.fn(async () => {}), shouldExplain: async () => true },
     onUnknown: vi.fn<GroupDeps["onUnknown"]>(async () => {}),
   };
   await handleGroupMessage(m, { ...deps, ...extra });
@@ -185,6 +184,29 @@ describe("grupo de Telegram", () => {
     expect(guessCategory("Cosa rarísima sin pistas")).toBe("otros");
   });
 
+  it("arregla los nombres en mayúsculas, sin tocar siglas ni referencias", () => {
+    const names: [string, string][] = [
+      ["ZAPATILLAS BROOKS REVEL", "Zapatillas Brooks Revel"],
+      ["CINTURÓN TOMMY HILFIGER", "Cinturón Tommy Hilfiger"],
+      ["CAFETERA DE GOTEO HP LED M110W", "Cafetera de Goteo HP LED M110W"],
+      ["HP LaserJet M110w 7MD66F", "HP LaserJet M110w 7MD66F"],
+      ["BELLISSIMA Imetec Steam Elixir", "BELLISSIMA Imetec Steam Elixir"],
+    ];
+    for (const [raw, name] of names) expect(checkName(raw)).toEqual({ ok: true, name });
+    expect(nameInText("ZAPATILLAS MUNICH GRESCA\n49,95€")).toBe("Zapatillas Munich Gresca");
+  });
+
+  it("no toma «0,0 %» por un descuento ni sigue leyendo en la frase siguiente", () => {
+    expect(nameInText("Heineken Cerveza Lager, 0,0% Alcohol")).toBe("Heineken Cerveza Lager, 0,0% Alcohol");
+    expect(nameInText("Cafetera Philips 2200 -12,5%")).toBe("Cafetera Philips 2200");
+    expect(nameInText("IMPERIO Fibras Capilares y Densificador de Cabello Algodón natural. Llena los huecos")).toBe("IMPERIO Fibras Capilares y Densificador de Cabello Algodón natural");
+  });
+
+  it("no confunde con un tema excluido lo que solo se le parece", () => {
+    for (const name of ["Grinder de café manual", "Coffee grinder eléctrico", "Bolso de piel color tabaco", "Navaja de afeitar clásica"]) expect(checkName(name), name).toMatchObject({ ok: true });
+    for (const name of ["Grinder metálico 4 piezas", "Tabaco de liar", "Navaja suiza", "Pistola de aire comprimido 4,5 mm", "Succionador de clítoris", "Líquido con nicotina", "Papel de fumar slim"]) expect(checkName(name), name).toEqual({ ok: false, reason: "topic" });
+  });
+
   it("quita las palabras sueltas del final de un título cortado", () => {
     const names: [string, string][] = [
       ["Easyworkz Diego Cafetera Italiana de Acero Inoxidable para Cocina de", "Easyworkz Diego Cafetera Italiana de Acero Inoxidable para Cocina"],
@@ -234,6 +256,10 @@ describe("grupo de Telegram", () => {
       ["Vasco V4 Traductor 113 idiomas", "tecnologia"],
       ["NYX PROFESSIONAL MAKEUP Ultimate Utopia", "belleza"],
       ["Lee Legendary Jeans Worn Hombre", "otros"],
+      // Publicados el 28 de diciembre.
+      ["HexClad Comal Hybrid Antiadherente de 30 cm", "cocina"],
+      ["Skyn Elite Preservativos Ultrafinos Sin Látex", "cuidado-personal"],
+      ["TRX GO - Sistema de Entrenamiento en suspensión", "otros"],
       // Llevan una palabra de alimentación y son otra cosa.
       ["Cafetera para café en cápsulas", "cocina"],
       ["Jarra de cerveza de cristal", "cocina"],
