@@ -24,11 +24,9 @@ Los enlaces largos y los cortos siguen el mismo camino: primero se averigua a qu
 | Cuántos productos lleva | Añade hasta 10 y contesta una vez, con todos | Se publican todos y contesta una vez, con 10 fichas como mucho. Necesita la migración `0011_varios_productos_en_un_canal.sql` |
 | No dice que esté agotado | — | Se descarta |
 | No es un tema excluido (adultos, tabaco, drogas, armas, insultos) | Dice que no se publica | Se descarta |
-| No figura en Amazon sin marca: su nombre no empieza por «Genérico», «Generic» o «Sin marca» (`isUnbranded`) | Explica por qué no se publica | Se descarta |
+| No figura en Amazon sin marca: su nombre no empieza por «Genérico», «Sin marca», «No name», «OEM» o parecidos (`isUnbranded`) | Explica por qué no se publica | Se descarta |
 | No lo ha retirado una persona | Dice que no está disponible | Se descarta |
 | Hay un nombre válido | No pregunta: lo apunta y lo dice. El nombre se busca después (ver «Productos sin nombre») | Lo apunta igual y, mientras, el mensaje queda en la cola |
-| Quien lo pide lleva menos de 15 productos nuevos hoy. Los administradores no tienen este máximo | Pide probar mañana. Si el producto ya estaba, enseña su ficha | — |
-| Menos de 40 productos nuevos en 24 horas, entre todos | Pide probar mañana | Queda en la cola |
 
 Con varios productos en un mensaje, el nombre de cada uno sale de su dirección o del texto que lo acompaña: en su misma línea, encima o debajo (`src/lib/telegram/link-text.ts`). En un canal, si algún enlace va debajo de unas palabras o en un botón, no se sabe qué texto le toca: el nombre sale solo de las direcciones. Lo que no se puede añadir no detiene al resto; en el grupo, además, se explica en la misma respuesta.
 
@@ -43,16 +41,18 @@ En un canal el bot solo escribe dos cosas: las fichas de los productos o, si fal
 El bot no pregunta. Contesta que lo ha apuntado y cita el producto, «(ref. ASIN)», y esa referencia queda en `automation_logs`. Una tarea programada de Claude, fuera de este repositorio, mira varias veces al día cuáles siguen sin estar en `products`:
 
 1. Busca `amazon.es/dp/<ASIN>` en un buscador, sin abrir Amazon. Solo vale un resultado cuya dirección lleve ese mismo ASIN; el nombre sale de esa dirección o de su título. Si no aparece, no se inventa: queda apuntado.
-2. Lo publica con `public.publish_group_product`, que aplica el límite diario y respeta lo retirado.
+2. Lo publica con `public.publish_group_product`, que respeta lo retirado.
 3. Abre `/api/telegram/revision`, que renueva el catálogo de la web.
 
 Quien sepa el nombre puede adelantarse respondiendo con él al mensaje del bot.
 
-Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`; el límite diario común, en `supabase/migrations/0007_grupo.sql`.
+Las reglas de los nombres están en `src/lib/telegram/group-rules.ts`. Los que llegan enteros en mayúsculas se escriben normal: «ZAPATILLAS BROOKS REVEL» pasa a «Zapatillas Brooks Revel».
 
-El máximo por persona está en `src/lib/telegram/allowance.ts`. No se guarda quién pide: solo cuántos productos lleva un código calculado con la clave del servidor, que cambia cada día y caduca a medianoche en la caché de Vercel. Si la caché falla, queda el límite común. Al llegar a cualquiera de los dos topes, el bot lo explica y no se lo repite a esa persona en diez minutos: Telegram deja enviar 20 mensajes por minuto en un grupo, y veinte avisos iguales taparían los demás. Si responde al bot con el nombre de un producto apuntado, sí le contesta.
+No hay un máximo de productos al día, ni por persona ni entre todos (decisión de Carlos, 28 de diciembre de 2026; antes, 15 y 40). Un mensaje admite 10 productos; se pueden enviar los mensajes que se quiera. Si alguien abusa, se pone el grupo en pausa en `/admin/fuentes`.
 
-Con más de 20 enlaces seguidos, el bot llega a ese tope. Espera lo que pide Telegram, hasta 45 segundos, y sigue: los últimos tardan más, pero todos reciben respuesta. Si aun así no puede contestar, queda anotado en `/admin/automatizaciones`.
+Los mensajes que rechazó el límite antiguo se añaden al abrir `/api/telegram/revision` (`src/lib/telegram/recover.ts`). Telegram no deja pedir un mensaje antiguo: el bot lo reenvía sin sonido, lo lee y borra la copia. Al final contesta una vez con lo añadido.
+
+Telegram deja al bot enviar 20 mensajes por minuto en un grupo. Con más de 20 enlaces seguidos llega a ese tope. Espera lo que pide Telegram, hasta 45 segundos, y sigue: los últimos tardan más, pero todos reciben respuesta. Si aun así no puede contestar, queda anotado en `/admin/automatizaciones`.
 
 ## Consultas
 
@@ -107,7 +107,7 @@ De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el n
 
 `/admin/automatizaciones` enseña qué ha llegado al bot y qué ha contestado, como «Ha llegado al grupo: un enlace» y «Contestado en Telegram: Ya está en Chollista: Tetera de cristal». Si llega algo y no aparece una respuesta, el bot ha callado o ha fallado; los fallos salen en la misma lista. También se anotan «Actualizar la conexión» y el aviso de prueba.
 
-No se copia el mensaje ni lo que se busca, ni se anota la conversación entre personas ni nada de grupos sin autorizar. Hay un máximo de 300 notas al día (`src/lib/telegram/journal.ts`), porque al chat privado puede escribir cualquiera.
+No se copia el mensaje ni lo que se busca, ni se anota la conversación entre personas ni nada de grupos sin autorizar. Del chat privado hay un máximo de 300 notas al día (`src/lib/telegram/journal.ts`), porque puede escribir cualquiera. De los grupos se anota todo: de ahí salen los productos que esperan un nombre.
 
 ## Avisos de averías
 

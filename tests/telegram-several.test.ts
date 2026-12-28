@@ -31,7 +31,6 @@ async function run(m: GroupMessage, publish?: GroupDeps["publish"]) {
     publish: vi.fn<GroupDeps["publish"]>(publish ?? (async (_, p) => (p.name ? { outcome: "published", slug: p.slug, name: p.name } : { outcome: "needs_name", slug: null, name: null }))),
     reply: vi.fn<GroupDeps["reply"]>(async () => {}),
     onPublished: vi.fn(),
-    allowance: { left: async () => Infinity, spend: vi.fn(async () => {}), shouldExplain: async () => true },
     onUnknown: vi.fn<GroupDeps["onUnknown"]>(async () => {}),
   };
   await handleGroupMessage(m, deps);
@@ -136,7 +135,7 @@ describe("varios productos en un mensaje", () => {
     const edit = (source: string) => ({ ...message(source), edited: true });
     const fixed = await run(edit(`${dp(A, "Freidora-de-aire")}\n${dp(B, "Manta-de-sofa")}`), async (_, p) => ({ outcome: p.asin === A ? "existing" : "published", slug: p.slug, name: p.name }));
     expect(fixed.text).toMatch(/Añadido a Chollista:\n• Manta de sofa[\s\S]*Ya estaba en Chollista:\n• Freidora de aire/);
-    for (const outcome of ["existing", "blocked", "limit"] as const) expect((await run(edit(dp(A, "Freidora-de-aire")), async (_, p) => ({ outcome, slug: p.slug, name: p.name }))).text, outcome).toBe("");
+    for (const outcome of ["existing", "blocked"] as const) expect((await run(edit(dp(A, "Freidora-de-aire")), async (_, p) => ({ outcome, slug: p.slug, name: p.name }))).text, outcome).toBe("");
     expect((await run(edit(dp(A)))).text).toBe("");
     expect((await run(edit("https://www.amazon.fr/dp/B0INVENTA1"))).text).toBe("");
     // Quien contestó con un nombre que no valía puede corregirlo ahí mismo.

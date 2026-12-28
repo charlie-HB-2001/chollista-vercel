@@ -41,6 +41,7 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     moveGroup: vi.fn(async () => {}),
     groupIsActive: vi.fn(async () => true),
     correctGroupProduct: vi.fn(async () => ({ outcome: "retired" as const, name: "Botella" })),
+    takeLimited: async () => [],
     publishGroupProduct: vi.fn(async () => ({ outcome: "duplicate" as const, slug: null, name: null })),
     ...extra,
   };
@@ -57,7 +58,7 @@ function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as 
     headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onReceived, onRetired, onPublished, reply, allowance: { left: async () => Infinity, spend: async () => {}, shouldExplain: async () => true }, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot", isAdmin: async () => true }).then((r) => ({ status: r.status, onPending, onReceived, onRetired, onPublished, reply, queue }));
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onReceived, onRetired, onPublished, reply, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot", isAdmin: async () => true }).then((r) => ({ status: r.status, onPending, onReceived, onRetired, onPublished, reply, queue }));
 }
 
 describe("entrada de avisos de Telegram", () => {
@@ -253,12 +254,9 @@ describe("análisis de los mensajes", () => {
       expect(hidden.queue.publishChannelProducts).not.toHaveBeenCalled();
     });
 
-    it("deja en la cola lo que se queda fuera por el límite, y no contesta si no hay nada que enseñar", async () => {
-      const item = (asin: string, outcome: "limit" | "blocked") => ({ asin, outcome, slug: null, name: null });
+    it("no contesta si no hay nada que enseñar", async () => {
+      const item = (asin: string, outcome: "blocked") => ({ asin, outcome, slug: null, name: null });
       const result = (...items: SeveralResult["items"]) => ({ publishChannelProducts: async () => ({ outcome: "done" as const, items, replyTo: { chatId: -1, messageId: 7 } }) });
-      const limited = await auto({ text: "", links: [one, two] }, result(item("B0CANAL001", "limit"), item("B0CANAL002", "limit")));
-      expect(limited.queue.sendToReview).toHaveBeenCalledWith(expect.anything(), null, ["limite_diario"]);
-      expect(limited.reply).not.toHaveBeenCalled();
       const blocked = await auto({ text: "", links: [one, two] }, result(item("B0CANAL001", "blocked"), item("B0CANAL002", "blocked")));
       expect(blocked.queue.skip).toHaveBeenCalledWith(expect.anything(), ["producto_no_activo"]);
       expect(blocked.reply).not.toHaveBeenCalled();

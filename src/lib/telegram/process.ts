@@ -53,10 +53,7 @@ async function analyseSeveral(queue: Queue, post: ClaimedPost, found: { link: st
   if (added.length) deps.onPublished();
 
   const unnamed = items.filter((i) => i.outcome === "needs_name").map((i) => i.asin);
-  const limited = items.filter((i) => i.outcome === "limit").map((i) => i.asin);
-  const pending = [...unnamed, ...limited];
-  const reasons = [...(unnamed.length ? ["producto_sin_nombre"] : []), ...(limited.length ? ["limite_diario"] : [])];
-  if (pending.length) await queue.sendToReview(post, pending.length === 1 ? pending[0] : null, reasons);
+  if (unnamed.length) await queue.sendToReview(post, unnamed.length === 1 ? unnamed[0] : null, ["producto_sin_nombre"]);
   else if (added.length + existing.length === 0) await queue.skip(post, ["producto_no_activo"]);
 
   // En un canal lo leen todos: no se explica lo que no se ha añadido, solo se dice qué falta por añadir.
@@ -86,7 +83,6 @@ async function analyse(queue: Queue, post: ClaimedPost, deps: ProcessDeps): Prom
   const { outcome, slug, name, replyTo } = await queue.publishChannelProduct(post, toPublish(asin, named.name));
   if (outcome === "blocked") await queue.skip(post, ["producto_no_activo"]);
   if (outcome === "needs_name") await queue.sendToReview(post, asin, ["producto_sin_nombre"]);
-  if (outcome === "limit") await queue.sendToReview(post, asin, ["limite_diario"]);
   if (outcome === "manual") await review(queue, post);
   if (outcome === "published") deps.onPublished();
   if (!replyTo) return;

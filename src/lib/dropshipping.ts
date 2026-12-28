@@ -42,7 +42,7 @@ export function readProductLink(text: string): ReadLink {
 /* ---------- Lo que dice el nombre ---------- */
 
 /** Así figura en Amazon lo que se vende sin marca. Solo cuenta al principio: «Cartucho genérico para HP» describe, no es la marca. */
-const NO_BRAND = /^(?:generic[oa]?|sin marca|unbranded|no brand|no name)\b/;
+const NO_BRAND = /^(?:(?:marca|producto|articulo)\W+)?(?:generic[oa]?s?|sin marca|marca blanca|unbranded|no[ -]?brand|no[ -]?name|oem|desconocid[oa])\b/;
 /** Palabras que buscan salir en más búsquedas y no describen el producto. */
 const FILLER = [/\bregalos? (?:originales? )?(?:para|de) /, /\b(?:hombres?|mujer(?:es)?)(?: y| e|,)? (?:hombres?|mujer(?:es)?)\b/, /\bmultifuncion(?:al(?:es)?)?\b/, /\b(?:nuev[oa] 20\d\d|20\d\d nuev[oa]|version 20\d\d)\b/, /\b(?:gadgets?|viral|tiktok)\b/, /\b(?:alta calidad|premium|ultimo modelo)\b/];
 const LONG_TITLE = 150;

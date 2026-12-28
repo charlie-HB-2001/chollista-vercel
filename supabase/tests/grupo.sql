@@ -67,10 +67,20 @@ select pg_temp.equal('no vuelve a Favoritos', pg_temp.ask(8, 'B000000002'), 'blo
 update products set status = 'archived' where asin = 'B000000003';
 select pg_temp.equal('no vuelve', pg_temp.ask(7, 'B000000003'), 'blocked');
 
--- Límite diario
-select count(pg_temp.ask(100 + n, 'C' || lpad(n::text, 9, '0'))) from generate_series(1, 39) n \g /dev/null
-select pg_temp.equal('límite de 40 al día', pg_temp.ask(200, 'B000000004'), 'limit');
+-- Sin límite diario
+select count(pg_temp.ask(100 + n, 'C' || lpad(n::text, 9, '0'))) from generate_series(1, 90) n \g /dev/null
+select pg_temp.equal('no hay límite al día', pg_temp.ask(200, 'B000000004'), 'published:botella-b000000004');
 select pg_temp.equal('lo que ya está sigue contestándose', pg_temp.ask(201, 'C000000001'), 'existing:botella-c000000001');
+
+-- Lo que rechazó el límite antiguo se entrega una sola vez. El rechazo y el aviso llevan la misma hora.
+insert into automation_logs (workflow, status, source_id, message, created_at)
+  select 'telegram', 'warning', source_id, 'Límite diario de productos nuevos alcanzado', received_at from source_events where update_id = 5;
+-- Aquí todo ocurre en una transacción: se separan las horas de los demás avisos.
+update source_events set received_at = received_at - interval '1 minute' where update_id <> 5;
+set role chollista_automation;
+select pg_temp.equal('entrega el rechazado', (select string_agg(chat_id || ':' || message_id || ':' || update_id, ' ') from take_limited_messages()), '-7:5:5');
+select pg_temp.equal('una sola vez', (select count(*) from take_limited_messages()), 0::bigint);
+reset role;
 
 -- Al ampliarse, el grupo cambia de número y conserva la autorización
 select move_bot_group(-7, -1007);

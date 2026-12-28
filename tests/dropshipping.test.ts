@@ -29,7 +29,7 @@ describe("enlace pegado", () => {
 
 describe("nombre", () => {
   it("distingue lo que se vende sin marca de lo que solo lleva la palabra", () => {
-    for (const name of ["Genérico Cepillo eléctrico", "Generic LED Strip", "Sin marca, funda de sofá"]) expect(isUnbranded(name), name).toBe(true);
+    for (const name of ["Genérico Cepillo eléctrico", "Generic LED Strip", "Sin marca, funda de sofá", "Marca: Genérico Lámpara", "No-Name Cable USB", "OEM Cargador 20W"]) expect(isUnbranded(name), name).toBe(true);
     for (const name of ["Cartucho genérico para HP", "Cepillo eléctrico"]) expect(isUnbranded(name), name).toBe(false);
   });
   it("ningún producto del catálogo figura sin marca ni llama la atención", () => {

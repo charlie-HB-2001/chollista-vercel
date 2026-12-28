@@ -6,10 +6,9 @@
 import type { Memory } from "./alerts";
 import { COMMANDS, ADMIN_COMMANDS } from "./commands";
 import { askedProducts } from "./replies";
-import { today } from "./allowance";
 import type { GroupMessage, PrivateMessage } from "./update";
 
-/** A partir de aquí no se anota más ese día: al chat privado puede escribir cualquiera. */
+/** Notas del chat privado en un día: puede escribir cualquiera. Las de los grupos autorizados no tienen máximo. */
 export const MAX_NOTES = 300;
 const MAX_LINE = 160;
 const KNOWN: string[] = [...COMMANDS, ...ADMIN_COMMANDS].map((c) => c.command);
@@ -42,14 +41,27 @@ export function describeSent(chatId: number, text: string): string {
   return `Contestado ${isPrivate ? "en privado" : "en Telegram"}: ${line.length > MAX_LINE ? `${line.slice(0, MAX_LINE)}…` : line}${pendingNames(text, line)}`;
 }
 
+const madrid = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", dateStyle: "short", timeStyle: "medium" });
+
+/** El día de Madrid y los segundos que le quedan. */
+export function today(now: Date): { day: string; seconds: number } {
+  const [day, time] = madrid.format(now).split(" ");
+  const [h, m, s] = time.split(":").map(Number);
+  return { day, seconds: 24 * 3600 - (h * 3600 + m * 60 + s) };
+}
+
+const isPrivateNote = (note: string) => /^(?:Ha llegado|Contestado) en privado/.test(note);
+
 /** Anota de una vez todo lo de un aviso. Si falla no pasa nada: son solo notas. */
 export async function takeNotes(messages: string[], memory: Memory, write: (...messages: string[]) => Promise<void>, now = new Date()): Promise<void> {
   if (messages.length === 0) return;
   const { day, seconds } = today(now);
   const key = `notas-${day}`;
   const count = Number(await memory.get(key)) || 0;
-  const allowed = messages.slice(0, Math.max(0, MAX_NOTES - count));
+  let left = Math.max(0, MAX_NOTES - count);
+  const allowed = messages.filter((m) => !isPrivateNote(m) || left-- > 0);
   if (allowed.length === 0) return;
-  await memory.set(key, count + allowed.length, seconds);
+  const spent = allowed.filter(isPrivateNote).length;
+  if (spent) await memory.set(key, count + spent, seconds);
   await write(...allowed).catch(() => {});
 }

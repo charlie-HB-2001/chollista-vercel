@@ -93,6 +93,19 @@ export async function sendToGroup(chatId: number, text: string): Promise<string 
   return result.ok ? null : result.description;
 }
 
+/**
+ * Vuelve a leer un mensaje antiguo de un grupo; null si no se puede. Telegram no deja pedirlo sin más:
+ * hay que reenviarlo, y la copia se borra en cuanto se ha leído.
+ */
+export async function rereadMessage({ chatId, messageId }: ReplyTarget): Promise<object | null> {
+  const { botToken } = telegramConfig();
+  if (!botToken) return null;
+  const copy = await call<{ message_id: number }>(botToken, "forwardMessage", { chat_id: chatId, from_chat_id: chatId, message_id: messageId, disable_notification: true });
+  if (!copy.ok) return null;
+  await call(botToken, "deleteMessage", { chat_id: chatId, message_id: copy.result.message_id });
+  return copy.result;
+}
+
 /** Escribe a una persona. Telegram solo lo permite si ha abierto antes el chat del bot. */
 export async function sendPrivate(userId: number, text: string): Promise<boolean> {
   const { botToken } = telegramConfig();

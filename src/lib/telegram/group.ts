@@ -5,14 +5,13 @@
  * No se guarda quién escribe ni qué dice. Lo que no lleva un enlace de Amazon se descarta sin mirar.
  */
 import { isUnbranded } from "../dropshipping";
-import { MAX_PER_PERSON, type Allowance } from "./allowance";
 import { readLink } from "./amazon-link";
 import { checkAnswer, guessCategory, productName, productSlug } from "./group-rules";
 import { answerLines, askedProducts, noted, productReply, summaryReply, type Reply, type Summary } from "./replies";
 import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
 import type { GroupMessage } from "./update";
 
-export type GroupOutcome = "published" | "existing" | "needs_name" | "blocked" | "limit" | "duplicate" | "unauthorized";
+export type GroupOutcome = "published" | "existing" | "needs_name" | "blocked" | "duplicate" | "unauthorized";
 export interface GroupProduct {
   asin: string;
   /** null si no se conoce un nombre que se pueda publicar. */
@@ -24,8 +23,6 @@ export interface GroupProduct {
 export interface GroupDeps {
   active(chatId: number): Promise<boolean>;
   publish(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
-  /** Cuántos productos nuevos puede añadir hoy quien escribe. */
-  allowance: Allowance;
   reply: Reply;
   /** Enlaces que parecen de Amazon y el bot no ha entendido, para saber si hay que enseñarle un acortador nuevo. */
   onUnknown(links: string[]): Promise<void>;
@@ -40,8 +37,6 @@ const TEXT = {
   topic: "Ese tipo de producto no lo publicamos en Chollista.",
   unbranded: "Ese producto figura en Amazon sin marca, y esos no los publicamos: muchos son reventas de artículos más baratos en otras tiendas. Si encuentras uno parecido de una marca, envíalo.",
   blocked: "Ese producto no lo puedo añadir. Si crees que es un error, díselo a quien administra el grupo.",
-  limit: "Hoy ya hemos añadido muchos productos entre todos y no caben más. Prueba mañana.",
-  personal: `Hoy ya has añadido ${MAX_PER_PERSON} productos, el máximo por persona. Mañana puedes seguir.`,
   unknown: "No reconozco ese enlace. Abre el producto en amazon.es, copia su enlace y envíalo aquí.",
   country: "Ese enlace es de Amazon de otro país. Busca el producto en amazon.es y envía su enlace.",
   notProduct: "Ese enlace no lleva a un producto, sino a otra página de Amazon. Abre el producto que quieras y envía su enlace.",
@@ -53,7 +48,6 @@ const SHORT = {
   topic: "no publicamos ese tipo de producto",
   unbranded: "figura sin marca, y esos no los publicamos",
   blocked: "no lo puedo añadir",
-  limit: "hoy ya no caben más; prueba mañana",
   unknown: "no reconozco el enlace",
   country: "es de Amazon de otro país",
   notProduct: "no lleva a un producto",
@@ -129,17 +123,10 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     if (wanted.length === 0) return problems.length ? deps.reply(m, TEXT[problems[0]]) : undefined;
   }
 
-  // Pasado su máximo, se envía sin nombre: así la base de datos contesta si el producto ya está, pero no lo crea.
-  let left = await deps.allowance.left(m, wanted.length);
-  let refused = 0;
   const summary: Summary = { added: [], existing: [], unnamed: [], problems: problems.map((p) => `Un enlace: ${SHORT[p]}`) };
   // Si el mensaje trae un solo producto, la respuesta es la de siempre. Un enlace de más que no vale no la cambia.
   const single = wanted.length === 1;
-  // A quien da al bot un nombre se le contesta siempre.
-  const explainLimit = async (text: string) => {
-    if (!m.edited && (asked.length > 0 || (await deps.allowance.shouldExplain(m)))) await deps.reply(m, text);
-  };
-  const fail = (w: Wanted, problem: Problem) => (single ? (problem === "limit" ? explainLimit(TEXT.limit) : deps.reply(m, TEXT[problem])) : void summary.problems.push(`${w.name ?? `Producto ${w.asin}`}: ${SHORT[problem]}`));
+  const fail = (w: Wanted, problem: Problem) => (single ? deps.reply(m, TEXT[problem]) : void summary.problems.push(`${w.name ?? `Producto ${w.asin}`}: ${SHORT[problem]}`));
 
   let handled = 0;
   try {
@@ -152,21 +139,15 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
         await fail(w, "unbranded");
         continue;
       }
-      const allowed = left > 0;
-      const name = allowed ? w.name : null;
       const result = await deps.publish(
         { ...m, updateId: updateIdFor(m.updateId, i) },
-        { asin: w.asin, name, slug: productSlug(name, w.asin), categoryId: name ? guessCategory(name) : "otros" },
+        { asin: w.asin, name: w.name, slug: productSlug(w.name, w.asin), categoryId: w.name ? guessCategory(w.name) : "otros" },
       );
       handled++;
-      if (result.outcome === "published") {
-        left--;
-        summary.added.push({ name: result.name!, slug: result.slug! });
-      }
+      if (result.outcome === "published") summary.added.push({ name: result.name!, slug: result.slug! });
       if (result.outcome === "existing") summary.existing.push({ name: result.name!, slug: result.slug! });
-      if (result.outcome === "needs_name" && !allowed) refused++;
-      else if (result.outcome === "needs_name") summary.unnamed.push(w.asin);
-      if (result.outcome === "blocked" || result.outcome === "limit") await fail(w, result.outcome);
+      if (result.outcome === "needs_name") summary.unnamed.push(w.asin);
+      if (result.outcome === "blocked") await fail(w, "blocked");
     }
   } catch (e) {
     // Sin nada hecho, Telegram repite el aviso entero. Con algo ya publicado, repetirlo lo daría por visto: se cuenta lo que hay.
@@ -174,19 +155,14 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     console.error(`[telegram] Un mensaje con varios productos se ha quedado a medias: ${e instanceof Error ? e.message : "error desconocido"}`);
     summary.problems.push("Los demás: algo ha fallado. Vuelve a enviarlos");
   }
-  if (summary.added.length) {
-    deps.onPublished();
-    await deps.allowance.spend(m, summary.added.length);
-  }
+  if (summary.added.length) deps.onPublished();
 
   if (single) {
     const [page] = [...summary.added, ...summary.existing];
     if (page) return deps.reply(m, productReply(summary.added.length > 0, page.name, page.slug));
-    if (refused) return explainLimit(TEXT.personal);
     if (summary.unnamed.length) return deps.reply(m, noted(wanted[0].asin));
     return;
   }
-  if (refused > 0) summary.problems.push(`${refused === 1 ? "Un producto" : `${refused} productos`}: hoy ya has añadido ${MAX_PER_PERSON}, el máximo por persona; prueba mañana`);
   if (wanted.length > MAX_PRODUCTS) summary.problems.push(`Solo miro los ${MAX_PRODUCTS} primeros productos de cada mensaje. Envía los demás en otro, sin repetir estos`);
   if (summary.added.length + summary.existing.length + summary.unnamed.length + summary.problems.length === 0) return;
   return deps.reply(m, summaryReply(summary), { noPreview: true });
