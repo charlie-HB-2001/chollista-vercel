@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ChevronDown } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { Disclosure } from "@/components/disclosure";
 import { GuideBlocks } from "@/components/guide-blocks";
 import { GuideList } from "@/components/guide-list";
 import { GuideProducts } from "@/components/guide-products";
@@ -91,47 +91,30 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
         </section>
       )}
 
-      <article className="max-w-3xl">
-        {tool.collapsed ? (
-          <div className="mt-9 space-y-2.5">
-            {tool.sections.map((s) => (
-              <details key={s.title} className="group rounded-card border border-line">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-card px-4 py-3 transition-colors duration-150 hover:bg-subtle [&::-webkit-details-marker]:hidden">
-                  <h2 className="text-[1rem] font-semibold leading-snug">{s.title}</h2>
-                  <ChevronDown size={20} strokeWidth={1.75} className="shrink-0 text-accent-strong transition-transform duration-150 group-open:rotate-180" aria-hidden />
-                </summary>
-                <div className="px-4 pb-4">
-                  <GuideBlocks blocks={s.blocks} />
-                </div>
-              </details>
-            ))}
-          </div>
-        ) : (
-          tool.sections.map((s) => (
-            <section key={s.title} className="mt-9">
-              <h2 className="text-heading font-semibold">{s.title}</h2>
+      <article className="mt-9 max-w-3xl">
+        <div className="space-y-2.5">
+          {tool.sections.map((s) => (
+            <Disclosure key={s.title} title={s.title}>
               <GuideBlocks blocks={s.blocks} />
-            </section>
-          ))
-        )}
-        <section className="mt-9">
-          <h2 className="text-heading font-semibold">Preguntas frecuentes</h2>
-          <div className="mt-3 divide-y divide-line border-y border-line">
-            {tool.faqs.map((f) => (
-              <div key={f.question} className="py-4">
-                <h3 className="text-body font-semibold">{f.question}</h3>
-                <p className="mt-1 text-body text-ink-soft">{f.answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+            </Disclosure>
+          ))}
+          <Disclosure title="Preguntas frecuentes">
+            <div className="divide-y divide-line">
+              {tool.faqs.map((f) => (
+                <div key={f.question} className="py-3.5 first:pt-1 last:pb-0">
+                  <h3 className="text-body font-semibold">{f.question}</h3>
+                  <p className="mt-1 text-body text-ink-soft">{f.answer}</p>
+                </div>
+              ))}
+            </div>
+          </Disclosure>
+          {tool.sources.length > 0 && (
+            <Disclosure title="Fuentes">
+              <SourceList sources={tool.sources} />
+            </Disclosure>
+          )}
+        </div>
         <ShareButton title={tool.title} path={toolPath(tool)} label="Compartir esta herramienta" className="mt-6" />
-        {tool.sources.length > 0 && (
-          <section className="mt-9">
-            <h2 className="text-heading font-semibold">Fuentes</h2>
-            <SourceList sources={tool.sources} />
-          </section>
-        )}
       </article>
 
       <section className="mt-10">
