@@ -14,7 +14,7 @@ export const gaps: { value: Gap; label: string; short: string; title: string; wh
 ];
 
 /** Final común de las descripciones que ponen Telegram (migración 0007) y «Preparar enlaces». */
-const AUTOMATIC = /Consulta (?:en Amazon|allí) su precio, sus características y las opiniones\.$/;
+const AUTOMATIC = /Consulta (?:en .{1,60}|allí) su precio, sus características y las opiniones\.$/;
 
 interface Sheet {
   brand: string | null;

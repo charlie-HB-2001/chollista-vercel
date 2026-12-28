@@ -43,6 +43,7 @@ function fakeQueue(extra: Partial<Queue> = {}) {
     correctGroupProduct: vi.fn(async () => ({ outcome: "retired" as const, name: "Botella" })),
     takeLimited: async () => [],
     publishGroupProduct: vi.fn(async () => ({ outcome: "duplicate" as const, slug: null, name: null })),
+    publishGroupOffer: vi.fn(async () => ({ outcome: "duplicate" as const, slug: null, name: null })),
     ...extra,
   };
 }

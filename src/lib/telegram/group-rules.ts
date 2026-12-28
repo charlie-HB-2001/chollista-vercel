@@ -167,14 +167,21 @@ export function productName(urls: string[], text: string): NamedProduct {
   return { ok: true, name: check?.ok ? check.name : nameInText(text) };
 }
 
+/** Nombre de un producto de otra tienda: el que da ella o, si no vale, el del mensaje. Los títulos largos se cortan como los de Amazon. */
+export function offerName(title: string | null, text: string): NamedProduct {
+  const check = title ? checkName(shortTitle(title)) : null;
+  if ((title && mentionsBlocked(title)) || mentionsBlocked(text)) return { ok: false };
+  return { ok: true, name: check?.ok ? check.name : nameInText(text) };
+}
+
 /** Dirección de una ficha con el nombre puesto igual que lo pone Amazon, para que siga el mismo camino que las demás. */
 export function namedPage(asin: string, rawName: string): string {
   const check = checkAnswer(rawName);
   return `https://www.amazon.es/${check.ok ? `${encodeURIComponent(check.name.replace(/[\s/]+/g, "-"))}/` : ""}dp/${asin}`;
 }
 
-/** Lleva el ASIN, así que nunca choca con la dirección de otro producto. */
-export const productSlug = (name: string | null, asin: string): string | null => name && `${slugify(name).slice(0, 60).replace(/-+$/, "")}-${asin.toLowerCase()}`;
+/** Lleva el ASIN, o la referencia de otra tienda, así que nunca choca con la dirección de otro producto. */
+export const productSlug = (name: string | null, ref: string): string | null => name && `${slugify(name).slice(0, 60).replace(/-+$/, "")}-${ref.toLowerCase()}`;
 
 /** Ropa, calzado y complementos. No cuenta si es para lo que sirve otra cosa: «organizador de zapatos», «plancha para camisas», «muñeca con vestido». */
 const FASHION =

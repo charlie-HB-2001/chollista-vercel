@@ -54,6 +54,27 @@ Los mensajes que rechazó el límite antiguo se añaden al abrir `/api/telegram/
 
 Telegram deja al bot enviar 20 mensajes por minuto en un grupo. Con más de 20 enlaces seguidos llega a ese tope. Espera lo que pide Telegram, hasta 45 segundos, y sigue: los últimos tardan más, pero todos reciben respuesta. Si aun así no puede contestar, queda anotado en `/admin/automatizaciones`.
 
+## Otras tiendas: AliExpress y Awin
+
+En el **grupo**, el bot admite también productos de AliExpress y de las tiendas que nos hayan aceptado en Awin. Los canales siguen solo con Amazon.
+
+| | AliExpress | Awin |
+|---|---|---|
+| Enlaces que entiende | El del producto, `s.click.aliexpress.com` y `a.aliexpress.com` | El del producto en la tienda, `awin1.com` y `tidd.ly` |
+| Claves en Vercel | `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_APP_SECRET`, `ALIEXPRESS_TRACKING_ID` | `AWIN_API_TOKEN`, `AWIN_PUBLISHER_ID` |
+| De dónde sale nuestro enlace | Lo da su API (`src/lib/aliexpress-api.ts`) | Lo escribe la web con el número de la tienda y el nuestro (`src/lib/awin.ts`) |
+| Nombre | El título que da la API | El de la dirección o el del mensaje |
+
+- Si alguien envía su propio enlace de afiliado, solo sirve para saber qué producto es: se publica el nuestro.
+- Las tiendas de Awin se leen de su API y se guardan una hora. Al entrar en una nueva no hay que tocar nada.
+- Sin las claves de un programa, el bot calla con sus enlaces, como antes.
+- Van a Favoritos, sin precio ni foto, y no pasan a Chollos. El filtro de productos sin marca es solo para Amazon.
+- Si no se sabe el nombre, no se publica y el bot dice por qué: la búsqueda de nombres solo sirve para Amazon.
+- Un enlace a una tienda con la que no trabajamos no se contesta, salvo que venga de Awin o de AliExpress.
+- Si una tienda nos echa de su programa, sus productos ya publicados siguen en la web: hay que retirarlos a mano.
+
+Necesita `supabase/migrations/0015_otras_tiendas.sql`, aplicada **antes** de publicar la web.
+
 ## Consultas
 
 | Dónde | Qué se escribe | Qué contesta el bot |

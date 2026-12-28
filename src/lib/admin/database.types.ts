@@ -487,6 +487,7 @@ export type Database = {
       };
       products: {
         Row: {
+          affiliate_url: string | null;
           app_id: string;
           asin: string | null;
           brand: string | null;
@@ -506,6 +507,8 @@ export type Database = {
           source_type: string | null;
           source_url: string | null;
           status: Database["public"]["Enums"]["product_status"];
+          store: string | null;
+          store_url: string | null;
           subcategory: string | null;
           updated_at: string;
           verification_method: string | null;
@@ -514,6 +517,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          affiliate_url?: string | null;
           app_id?: string;
           asin?: string | null;
           brand?: string | null;
@@ -533,6 +537,8 @@ export type Database = {
           source_type?: string | null;
           source_url?: string | null;
           status?: Database["public"]["Enums"]["product_status"];
+          store?: string | null;
+          store_url?: string | null;
           subcategory?: string | null;
           updated_at?: string;
           verification_method?: string | null;
@@ -540,6 +546,7 @@ export type Database = {
           verified_on?: string | null;
         };
         Update: {
+          affiliate_url?: string | null;
           app_id?: string;
           asin?: string | null;
           brand?: string | null;
@@ -559,6 +566,8 @@ export type Database = {
           source_type?: string | null;
           source_url?: string | null;
           status?: Database["public"]["Enums"]["product_status"];
+          store?: string | null;
+          store_url?: string | null;
           subcategory?: string | null;
           updated_at?: string;
           verification_method?: string | null;

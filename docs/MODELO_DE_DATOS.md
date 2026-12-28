@@ -44,6 +44,10 @@ Cada precio visto es un registro nuevo en `prices.json`; no se corrigen los ante
 - Los precios de la API de Amazon no entran en el historial. Las [normas de Amazon Afiliados](https://afiliados.amazon.es/help/operating/policies) limitan su conservación a 24 horas y prohíben ofrecer seguimiento de precios. Por eso el historial es interno y la web no lo muestra.
 - Mientras los enlaces lleven el ID de afiliado, la web solo enseña precios obtenidos de la API.
 
+## Productos de otras tiendas
+
+Un producto de AliExpress o de Awin no tiene ASIN. Lleva `store` (nombre de la tienda), `store_url` (su dirección, que lo identifica) y `affiliate_url` (nuestro enlace). Van las tres o ninguna, y la base de datos solo admite enlaces de esos dos programas. En la web es `Product.offer`.
+
 ## Estados de un chollo
 
 | Estado | Valor de `status` |

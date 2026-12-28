@@ -22,7 +22,7 @@ export function SiteFooter() {
           {associateTag() && "En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. "}
           Chollista es un proyecto independiente: Amazon no lo patrocina ni lo respalda.
         </p>
-        <p className="mt-1">Los precios y la disponibilidad pueden cambiar. Consulta siempre el precio final en Amazon.</p>
+        <p className="mt-1">Los precios y la disponibilidad pueden cambiar. Consulta siempre el precio final en la tienda.</p>
       </div>
     </footer>
   );

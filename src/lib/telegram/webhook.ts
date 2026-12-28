@@ -7,6 +7,7 @@ import { adminCommand, handleCorrection } from "./moderation";
 import { describeReceived } from "./journal";
 import type { Queue } from "./queue";
 import type { Reply } from "./replies";
+import { readOffer } from "./store-link";
 import { parseTelegramUpdate } from "./update";
 
 const MAX_BODY = 256 * 1024;
@@ -107,6 +108,7 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
       await handleGroupMessage(update, {
         active: isActive,
         publish: (m, p) => queue.publishGroupProduct(m, p),
+        offers: { read: readOffer, publish: (m, p) => queue.publishGroupOffer(m, p) },
         reply: deps.reply,
         onPublished: deps.onPublished,
         // Es solo una nota: si falla (o falta la migración 0009), el mensaje se atiende igual.

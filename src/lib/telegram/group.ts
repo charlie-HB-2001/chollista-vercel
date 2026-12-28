@@ -1,14 +1,15 @@
 /**
- * Mensajes de un grupo: si alguien envía enlaces de Amazon, los productos se publican y
- * el bot contesta con sus fichas en Chollista. No pasa por revisión: ver docs/GRUPO.md.
+ * Mensajes de un grupo: si alguien envía enlaces de Amazon, o de otra tienda con la que trabajamos, los
+ * productos se publican y el bot contesta con sus fichas en Chollista. No pasa por revisión: ver docs/GRUPO.md.
  *
- * No se guarda quién escribe ni qué dice. Lo que no lleva un enlace de Amazon se descarta sin mirar.
+ * No se guarda quién escribe ni qué dice. Lo que no lleva un enlace de esas tiendas se descarta.
  */
 import { isUnbranded } from "../dropshipping";
 import { readLink } from "./amazon-link";
-import { checkAnswer, guessCategory, productName, productSlug } from "./group-rules";
+import { checkAnswer, guessCategory, offerName, productName, productSlug } from "./group-rules";
 import { answerLines, askedProducts, noted, productReply, summaryReply, type Reply, type Summary } from "./replies";
 import { isAmazonHost, isShortLink, looksLikeAmazon } from "./short-links";
+import type { Offer, OfferProblem, OfferResult } from "./store-link";
 import type { GroupMessage } from "./update";
 
 export type GroupOutcome = "published" | "existing" | "needs_name" | "blocked" | "duplicate" | "unauthorized";
@@ -20,9 +21,27 @@ export interface GroupProduct {
   categoryId: string;
 }
 
+/** Producto de una tienda que no es Amazon. Sin nombre no se llega a publicar. */
+export interface GroupOffer extends Pick<Offer, "store" | "url" | "affiliateUrl"> {
+  name: string;
+  slug: string;
+  categoryId: string;
+}
+interface Published {
+  outcome: GroupOutcome;
+  slug: string | null;
+  name: string | null;
+}
+
 export interface GroupDeps {
   active(chatId: number): Promise<boolean>;
-  publish(m: GroupMessage, p: GroupProduct): Promise<{ outcome: GroupOutcome; slug: string | null; name: string | null }>;
+  publish(m: GroupMessage, p: GroupProduct): Promise<Published>;
+  /** Otras tiendas. Si falta, solo se atiende a Amazon. */
+  offers?: {
+    /** null si el enlace no es de una tienda con la que trabajamos. */
+    read(link: string): Promise<OfferResult | null>;
+    publish(m: GroupMessage, p: GroupOffer): Promise<Published>;
+  };
   reply: Reply;
   /** Enlaces que parecen de Amazon y el bot no ha entendido, para saber si hay que enseñarle un acortador nuevo. */
   onUnknown(links: string[]): Promise<void>;
@@ -41,6 +60,11 @@ const TEXT = {
   country: "Ese enlace es de Amazon de otro país. Busca el producto en amazon.es y envía su enlace.",
   notProduct: "Ese enlace no lleva a un producto, sino a otra página de Amazon. Abre el producto que quieras y envía su enlace.",
   noAnswer: "Ese enlace corto no funciona ahora mismo. Prueba más tarde o envía el enlace largo, el que sale al abrir el producto en amazon.es.",
+  storeUnknown: "No trabajamos con la tienda de ese enlace, así que no puedo añadir el producto.",
+  storeNotProduct: "Ese enlace no lleva a un producto. Abre el producto que quieras y envía su enlace.",
+  storeNoAffiliate: "AliExpress no deja enlazar ese producto con su programa de afiliados, así que no lo puedo añadir.",
+  storeNoAnswer: "La tienda de ese enlace no responde ahora mismo. Prueba más tarde.",
+  storeNoName: "Ese enlace no dice qué producto es, así que no lo he añadido. Si lo envías con su nombre al lado, lo añado.",
 };
 
 /** Las mismas explicaciones, en una línea de una lista. */
@@ -52,7 +76,12 @@ const SHORT = {
   country: "es de Amazon de otro país",
   notProduct: "no lleva a un producto",
   noAnswer: "el enlace corto no funciona ahora; prueba más tarde",
-};
+  storeUnknown: "no trabajamos con esa tienda",
+  storeNotProduct: "no lleva a un producto",
+  storeNoAffiliate: "AliExpress no deja enlazarlo con su programa de afiliados",
+  storeNoAnswer: "la tienda no responde ahora; prueba más tarde",
+  storeNoName: "no dice qué producto es",
+} satisfies Record<keyof typeof TEXT, string> & Record<OfferProblem, string>;
 type Problem = keyof typeof SHORT;
 
 export interface Wanted {
@@ -69,6 +98,23 @@ export function wantedProducts(found: { asin: string; sourceUrl: string; text: s
     // Con un solo producto, todo el mensaje habla de él.
     const named = productName(own.map((f) => f.sourceUrl), asins.length === 1 ? whole : own.map((f) => f.text).join("\n"));
     return { asin, name: named.ok ? named.name : null, topic: !named.ok };
+  });
+}
+
+interface WantedOffer {
+  offer: Offer;
+  name: string | null;
+  topic: boolean;
+}
+
+/** Los productos de otras tiendas, sin repetir. `whole` es el mensaje entero, si solo habla de uno. */
+function wantedOffers(found: { offer: Offer; text: string }[], whole: string | null): WantedOffer[] {
+  const urls = [...new Set(found.map((f) => f.offer.url))];
+  return urls.map((url) => {
+    const own = found.filter((f) => f.offer.url === url);
+    const { offer } = own[0];
+    const named = offerName(offer.title, urls.length === 1 && whole !== null ? whole : own.map((f) => f.text).join("\n"));
+    return { offer, name: named.ok ? named.name : null, topic: !named.ok };
   });
 }
 
@@ -98,55 +144,74 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     given.onPublished();
   };
   const deps: GroupDeps = { ...given, onPublished, reply: async (...args) => (m.edited && !added ? undefined : given.reply(...args)) };
-  const links = m.links.map((link, i) => ({ link, text: m.linkTexts[i] ?? "" })).filter(({ link }) => isAmazonHost(link) || isShortLink(link));
+  const all = m.links.map((link, i) => ({ link, text: m.linkTexts[i] ?? "" }));
+  const isAmazon = (link: string) => isAmazonHost(link) || isShortLink(link);
+  const links = all.filter(({ link }) => isAmazon(link));
+  const elsewhere = deps.offers ? all.filter(({ link }) => !isAmazon(link) && !looksLikeAmazon(link)).slice(0, MAX_PRODUCTS) : [];
   const asked = links.length === 0 && m.replyToBot ? askedProducts(m.replyToBot).slice(0, MAX_PRODUCTS) : [];
   const lookalike = links.length === 0 && asked.length === 0 && m.links.some(looksLikeAmazon);
-  if (links.length === 0 && asked.length === 0 && !lookalike) return;
+  if (links.length === 0 && asked.length === 0 && !lookalike && elsewhere.length === 0) return;
   if (!(await deps.active(m.chatId))) return;
-  if (lookalike) {
+  const read = await Promise.all(elsewhere.map(async ({ link, text }) => ({ text, result: await deps.offers!.read(link) })));
+  const fromStores = read.flatMap(({ text, result }) => (result ? [{ text, result }] : []));
+  if (lookalike && fromStores.length === 0) {
     if (!m.edited) await deps.onUnknown(m.links.filter(looksLikeAmazon));
     return deps.reply(m, TEXT.unknown);
   }
 
   let wanted: Wanted[];
   const problems: Problem[] = [];
-  if (asked.length) {
+  let offers: WantedOffer[] = [];
+  if (asked.length && fromStores.length === 0) {
     // El bot no pide el nombre: una respuesta sin uno es conversación, y se deja estar.
     wanted = answeredNames(asked, m.text).filter((w) => w.name || w.topic);
     if (wanted.length === 0) return;
   } else {
-    const read = await Promise.all(links.map(async ({ link, text }) => ({ link, text, ...(await readLink(link)) })));
-    wanted = wantedProducts(read.filter((r) => r.ok), m.text);
-    problems.push(...read.flatMap((r) => (r.ok || !r.problem ? [] : [r.problem])));
-    const unknown = read.flatMap((r) => (!r.ok && (r.problem === "unknown" || r.problem === "noAnswer") ? [r.link] : []));
+    const pages = await Promise.all(links.map(async ({ link, text }) => ({ link, text, ...(await readLink(link)) })));
+    const found = pages.filter((r) => r.ok);
+    // Con productos de varias tiendas, el mensaje entero no habla de ninguno en concreto.
+    wanted = wantedProducts(found, fromStores.length ? found.map((f) => f.text).join("\n") : m.text);
+    offers = wantedOffers(fromStores.flatMap(({ text, result }) => (result.ok ? [{ text, offer: result.offer }] : [])), found.length ? null : m.text);
+    problems.push(...pages.flatMap((r) => (r.ok || !r.problem ? [] : [r.problem])), ...fromStores.flatMap(({ result }) => (result.ok ? [] : [result.problem])));
+    const unknown = pages.flatMap((r) => (!r.ok && (r.problem === "unknown" || r.problem === "noAnswer") ? [r.link] : []));
     if (unknown.length && !m.edited) await deps.onUnknown(unknown);
-    if (wanted.length === 0) return problems.length ? deps.reply(m, TEXT[problems[0]]) : undefined;
+    if (wanted.length + offers.length === 0) return problems.length ? deps.reply(m, TEXT[problems[0]]) : undefined;
   }
 
   const summary: Summary = { added: [], existing: [], unnamed: [], problems: problems.map((p) => `Un enlace: ${SHORT[p]}`) };
   // Si el mensaje trae un solo producto, la respuesta es la de siempre. Un enlace de más que no vale no la cambia.
-  const single = wanted.length === 1;
-  const fail = (w: Wanted, problem: Problem) => (single ? deps.reply(m, TEXT[problem]) : void summary.problems.push(`${w.name ?? `Producto ${w.asin}`}: ${SHORT[problem]}`));
+  const items: (Wanted | WantedOffer)[] = [...wanted, ...offers];
+  const single = items.length === 1;
+  const label = (w: Wanted | WantedOffer) => w.name ?? ("offer" in w ? `Un producto de ${w.offer.store}` : `Producto ${w.asin}`);
+  const fail = (w: Wanted | WantedOffer, problem: Problem) => (single ? deps.reply(m, TEXT[problem]) : void summary.problems.push(`${label(w)}: ${SHORT[problem]}`));
 
   let handled = 0;
   try {
-    for (const [i, w] of wanted.slice(0, MAX_PRODUCTS).entries()) {
+    for (const [i, w] of items.slice(0, MAX_PRODUCTS).entries()) {
       if (w.topic) {
         await fail({ ...w, name: null }, "topic");
         continue;
       }
-      if (w.name && isUnbranded(w.name)) {
-        await fail(w, "unbranded");
-        continue;
+      const message = { ...m, updateId: updateIdFor(m.updateId, i) };
+      let result: Published;
+      if ("offer" in w) {
+        if (!w.name) {
+          await fail(w, "storeNoName");
+          continue;
+        }
+        const { store, url, affiliateUrl, ref } = w.offer;
+        result = await deps.offers!.publish(message, { store, url, affiliateUrl, name: w.name, slug: productSlug(w.name, ref)!, categoryId: guessCategory(w.name) });
+      } else {
+        if (w.name && isUnbranded(w.name)) {
+          await fail(w, "unbranded");
+          continue;
+        }
+        result = await deps.publish(message, { asin: w.asin, name: w.name, slug: productSlug(w.name, w.asin), categoryId: w.name ? guessCategory(w.name) : "otros" });
       }
-      const result = await deps.publish(
-        { ...m, updateId: updateIdFor(m.updateId, i) },
-        { asin: w.asin, name: w.name, slug: productSlug(w.name, w.asin), categoryId: w.name ? guessCategory(w.name) : "otros" },
-      );
       handled++;
       if (result.outcome === "published") summary.added.push({ name: result.name!, slug: result.slug! });
       if (result.outcome === "existing") summary.existing.push({ name: result.name!, slug: result.slug! });
-      if (result.outcome === "needs_name") summary.unnamed.push(w.asin);
+      if (result.outcome === "needs_name" && !("offer" in w)) summary.unnamed.push(w.asin);
       if (result.outcome === "blocked") await fail(w, "blocked");
     }
   } catch (e) {
@@ -163,7 +228,7 @@ export async function handleGroupMessage(m: GroupMessage, given: GroupDeps): Pro
     if (summary.unnamed.length) return deps.reply(m, noted(wanted[0].asin));
     return;
   }
-  if (wanted.length > MAX_PRODUCTS) summary.problems.push(`Solo miro los ${MAX_PRODUCTS} primeros productos de cada mensaje. Envía los demás en otro, sin repetir estos`);
+  if (items.length > MAX_PRODUCTS) summary.problems.push(`Solo miro los ${MAX_PRODUCTS} primeros productos de cada mensaje. Envía los demás en otro, sin repetir estos`);
   if (summary.added.length + summary.existing.length + summary.unnamed.length + summary.problems.length === 0) return;
   return deps.reply(m, summaryReply(summary), { noPreview: true });
 }

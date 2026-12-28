@@ -1,23 +1,24 @@
 import { ArrowUpRight, Clock } from "lucide-react";
-import { amazonLinkRel, publicProductUrl } from "@/lib/amazon";
+import { amazonLinkRel, publicProductUrl, storeOfProduct } from "@/lib/amazon";
 import type { PublicProduct } from "@/lib/types";
 import { buttonClass } from "./button";
 
+/** Botón que lleva a la tienda del producto: Amazon, salvo que sea de otra. */
 export function AmazonButton({
   product,
-  label = "Ver en Amazon",
-  shortLabel,
+  short = false,
   variant = "soft",
   className = "",
 }: {
   product: PublicProduct;
-  label?: string;
-  /** Texto visible en móvil, donde el botón comparte línea con el nombre. */
-  shortLabel?: string;
+  /** En móvil solo dice el nombre de la tienda: el botón comparte línea con el del producto. */
+  short?: boolean;
   variant?: "primary" | "soft" | "soft-md-ghost";
   className?: string;
 }) {
   const href = publicProductUrl(product);
+  const store = storeOfProduct(product);
+  const label = `Ver en ${store}`;
 
   if (!href) {
     return (
@@ -26,7 +27,7 @@ export function AmazonButton({
         title="Estamos verificando el enlace original de este producto."
       >
         <Clock size={15} strokeWidth={1.75} aria-hidden />
-        {shortLabel ? "En revisión" : "Enlace en revisión"}
+        {short ? "En revisión" : "Enlace en revisión"}
       </span>
     );
   }
@@ -35,14 +36,15 @@ export function AmazonButton({
     <a
       href={href}
       target="_blank"
-      rel={amazonLinkRel()}
+      // Los enlaces de otras tiendas son siempre de afiliado.
+      rel={product.offer ? "nofollow sponsored noopener" : amazonLinkRel()}
       // Lo lee AmazonClicks para sumar la pulsación.
       data-producto={product.slug}
       className={buttonClass({ variant, className })}
       aria-label={`${label}: ${product.name} (se abre en una pestaña nueva)`}
     >
-      {shortLabel && <span className="md:hidden">{shortLabel}</span>}
-      <span className={shortLabel ? "max-md:hidden" : undefined}>{label}</span>
+      {short && <span className="max-w-24 truncate md:hidden">{store}</span>}
+      <span className={short ? "max-md:hidden" : undefined}>{label}</span>
       <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />
     </a>
   );

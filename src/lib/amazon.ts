@@ -31,10 +31,14 @@ export function amazonProductUrl(
   return url.toString();
 }
 
-/** URL para mostrar al público: null si el enlace está marcado como erróneo o sin identificar. */
-export function publicProductUrl(product: Pick<Product, "asin" | "linkStatus">, tag: string | null = associateTag()): string | null {
-  return product.linkStatus === "pending_review" ? null : amazonProductUrl(product.asin, tag);
+/** URL para mostrar al público, en Amazon o en su tienda: null si el enlace está marcado como erróneo o sin identificar. */
+export function publicProductUrl(product: Pick<Product, "asin" | "offer" | "linkStatus">, tag: string | null = associateTag()): string | null {
+  if (product.linkStatus === "pending_review") return null;
+  return product.offer ? product.offer.url : amazonProductUrl(product.asin, tag);
 }
+
+/** Tienda donde se compra. */
+export const storeOfProduct = (product: Pick<Product, "offer">): string => product.offer?.store ?? "Amazon";
 
 /**
  * Atributos rel para enlaces a Amazon: patrocinados solo si llevan etiqueta propia.

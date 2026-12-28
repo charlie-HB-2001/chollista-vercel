@@ -37,13 +37,13 @@ export default function PrivacidadPage() {
           </p>
           )}
           <p>
-            <strong>Si pulsas un enlace a Amazon.</strong> Sumamos una pulsación al total del día de ese producto y de la
+            <strong>Si pulsas un enlace a una tienda.</strong> Sumamos una pulsación al total del día de ese producto y de la
             página en la que está, para saber qué resulta útil. Guardamos solo ese total: ni quién pulsa, ni la hora, ni la
             dirección IP, ni el navegador, así que no podemos saber qué ha hecho una persona. No usa cookies.
           </p>
           <p>
             <strong>Si escribes en nuestro grupo de Telegram.</strong> Un programa lee los mensajes para encontrar enlaces de
-            Amazon y contesta con la ficha del producto. Guardamos el producto, su nombre y qué contestó el programa, para saber si funciona, pero no quién lo pide ni el texto
+            productos y contesta con la ficha del producto. Guardamos el producto, su nombre y qué contestó el programa, para saber si funciona, pero no quién lo pide ni el texto
             del mensaje. Para que nadie agote los productos del día, contamos cuántos añade cada persona con un código
             que sustituye a su nombre y su número, y que caduca esa medianoche. Quien está en el grupo ve tu perfil de Telegram y lo que publiques, y Telegram lo trata según su propia política. La base legal es el interés
             legítimo en atender lo que se pide.
@@ -62,12 +62,16 @@ export default function PrivacidadPage() {
             <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">aviso de privacidad</a>.
           </p>
           <p>Cuando pulsas un enlace a Amazon sales de Chollista, y Amazon trata tus datos según su propia política.</p>
+          <p>
+            Los enlaces a otras tiendas pasan por AliExpress o por <a href="https://privacy.awin.com/" target="_blank" rel="noopener noreferrer">Awin</a>, que
+            anotan la visita, también con cookies, para saber que vienes de Chollista. Después, la tienda trata tus datos según su propia política.
+          </p>
         </section>
         <section>
           <h2>Cookies</h2>
           <p>
-            Chollista no instala cookies propias ni de terceros para contar pulsaciones, medir visitas o mostrar publicidad. Amazon puede usar
-            las suyas cuando entras en su web. Si esto cambia, lo indicaremos aquí y pediremos tu consentimiento cuando
+            Chollista no instala cookies propias ni de terceros para contar pulsaciones, medir visitas o mostrar publicidad. Amazon, AliExpress, Awin y las demás tiendas pueden usar
+            las suyas cuando pulsas uno de sus enlaces. Si esto cambia, lo indicaremos aquí y pediremos tu consentimiento cuando
             haga falta.
           </p>
           <p>

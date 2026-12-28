@@ -17,6 +17,7 @@ import { ProductMedia } from "@/components/product-media";
 import { ProductProfile } from "@/components/product-profile";
 import { SaveButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
+import { storeOfProduct } from "@/lib/amazon";
 import { groupById, groupOf } from "@/data/category-groups";
 import { guidesOfProduct } from "@/data/guides";
 import { profileOf } from "@/data/product-profiles";
@@ -71,7 +72,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const warning =
     deal && !hasDealPrice
       ? "No hemos comprobado si la oferta sigue vigente. Confirma el precio y el modelo en Amazon."
-      : product.linkStatus !== "verified" && "No hemos comprobado esta ficha en Amazon. Confirma el modelo antes de comprar.";
+      : product.linkStatus !== "verified" && `No hemos comprobado esta ficha en ${storeOfProduct(product)}. Confirma el modelo antes de comprar.`;
   const productGuides = guidesOfProduct(product.slug);
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];

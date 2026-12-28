@@ -64,7 +64,7 @@ export function SidebarFooter() {
           </Link>
         ))}
       </div>
-      <p>Proyecto independiente. Contiene enlaces de afiliado de Amazon.</p>
+      <p>Proyecto independiente. Contiene enlaces de afiliado.</p>
     </div>
   );
 }

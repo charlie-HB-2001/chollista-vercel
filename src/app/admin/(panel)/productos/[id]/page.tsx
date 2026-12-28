@@ -47,40 +47,45 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           </ActionForm>
         </Section>
         <div className="space-y-5">
-          <Section title="Enlace de Amazon">
+          <Section title={p.store ? `Enlace de ${p.store}` : "Enlace de Amazon"}>
             <Details
               items={[
-                ["ASIN", p.asin],
+                ...(p.store ? [] : [["ASIN", p.asin] as [string, string | null]]),
                 ["Comprobado", p.verified_on && `${formatDate(p.verified_on)}, ${p.verification_method === "manual" ? "a mano" : "siguiendo el enlace"}`],
                 ["Referencia", p.verification_reference],
               ]}
             />
+            {p.store_url && (
+              <a href={p.store_url} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: "outline", size: "sm", className: "mt-4" })}>
+                Abrir el producto sin enlace de afiliado
+              </a>
+            )}
             {p.asin && (
               // Sin etiqueta de afiliado: las visitas propias no deben contar como recomendación.
               <a href={amazonProductUrl(p.asin, null)!} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: "outline", size: "sm", className: "mt-4" })}>
                 Abrir la ficha sin etiqueta de afiliado
               </a>
             )}
-            {p.asin && p.link_status !== "verified" && (
+            {(p.asin || p.store_url) && p.link_status !== "verified" && (
               <ActionForm action={verifyLink} hidden={version} className="mt-5 flex flex-col gap-3 border-t border-line pt-4">
                 <TextField name="reference" label="Qué has comprobado" hint="Por ejemplo: título y foto coinciden." />
-                <CheckField name="confirmed" label="He abierto la ficha en Amazon y es este producto" />
+                <CheckField name="confirmed" label={`He abierto la ficha en ${p.store ?? "Amazon"} y es este producto`} />
                 {p.status === "pending_review" && <CheckField name="activate" label="Activar también el producto" />}
                 <SubmitButton size="sm">Marcar como verificado</SubmitButton>
               </ActionForm>
             )}
             {p.link_status !== "pending_review" && (
               <div className="mt-5 border-t border-line pt-4">
-                <ActionButton action={unverifyLink} fields={version} confirm="Su botón de Amazon dejará de mostrarse hasta que se compruebe.">Marcar como no verificado</ActionButton>
+                <ActionButton action={unverifyLink} fields={version} confirm="Su botón dejará de mostrarse hasta que se compruebe.">Marcar como no verificado</ActionButton>
               </div>
             )}
-            <details className="mt-4 border-t border-line pt-3">
+            {!p.store && <details className="mt-4 border-t border-line pt-3">
               <summary className="min-h-11 cursor-pointer py-2.5 text-label font-medium text-accent-strong md:min-h-0">Cambiar el ASIN</summary>
               <ActionForm action={changeAsin} hidden={version} className="mt-2 flex flex-col gap-3">
                 <TextField name="asin" label="ASIN o dirección de la ficha" hint="El enlace quedará sin verificar hasta que lo compruebes." />
                 <SubmitButton size="sm" variant="outline">Cambiar el ASIN</SubmitButton>
               </ActionForm>
-            </details>
+            </details>}
           </Section>
           <Section title="Dónde aparece">
             <Rows label="Dónde aparece">

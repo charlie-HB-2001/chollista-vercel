@@ -164,7 +164,7 @@ function FavoriteItem({ item, view, media, showCategory, saveOnMobile = false }:
       )}
       {/* En móvil el botón va junto al nombre y su texto visible es más corto. */}
       <div className={`flex items-center max-md:col-start-3 max-md:row-start-1 ${card ? "justify-between md:col-span-full md:border-t md:border-line md:pt-2" : "md:col-start-3 md:row-span-2 md:row-start-1"}`}>
-        <AmazonButton product={item.product} shortLabel="Amazon" variant={card ? "soft-md-ghost" : "soft"} className={`relative ${card ? "max-md:px-3 md:-ml-3 md:px-3" : "max-md:px-3"}`} />
+        <AmazonButton product={item.product} short variant={card ? "soft-md-ghost" : "soft"} className={`relative ${card ? "max-md:px-3 md:-ml-3 md:px-3" : "max-md:px-3"}`} />
         <SaveButton productId={item.product.id} name={item.title} className={`relative -mr-2 md:h-10 md:w-10 ${saveOnMobile ? "" : "max-md:hidden"}`} />
       </div>
     </article>

@@ -3,7 +3,7 @@ import { catalogFromRows, type PublicRows } from "@/lib/catalog/public";
 
 const product = (id: string, extra: Partial<PublicRows["products"][number]> = {}): PublicRows["products"][number] => ({
   id: `uuid-${id}`, app_id: `p-${id}`, slug: id, name: `Producto ${id}`, brand: null, description: "Descripción", category_id: "cocina", subcategory: null,
-  asin: "B07XLML2YS", link_status: "resolved", image_url: null, image_alt: null, image_source: null, keywords: [], status: "active", ...extra,
+  asin: "B07XLML2YS", store: null, affiliate_url: null, link_status: "resolved", image_url: null, image_alt: null, image_source: null, keywords: [], status: "active", ...extra,
 });
 const favorite = (id: string, category_id = "cocina"): PublicRows["favorites"][number] => ({
   app_id: `fav-${id}`, product_id: `uuid-${id}`, category_id, editorial_note: null, featured: false, sort_order: 1, status: "published", published_at: "2026-12-20T08:00:00+00:00", origin: "editorial",
@@ -127,4 +127,11 @@ describe("si Supabase falla y no hay lectura guardada", () => {
     vi.stubEnv("NEXT_PHASE", "phase-production-build");
     await expect(repo.getFavorites()).rejects.toThrow("caído");
   });
+});
+
+it("un producto de otra tienda lleva su nombre y su enlace, y los de Amazon no cambian", () => {
+  const url = "https://s.click.aliexpress.com/e/_abc";
+  const { products } = catalogFromRows({ ...rows, products: [product("a"), product("b", { asin: null, store: "AliExpress", affiliate_url: url })] });
+  expect(products[0]).not.toHaveProperty("offer");
+  expect(products[1]).toMatchObject({ asin: null, offer: { store: "AliExpress", url } });
 });
