@@ -15,15 +15,3 @@ export const categories: Category[] = [
 export const categoryById = Object.fromEntries(
   categories.map((c) => [c.id, c]),
 ) as Record<CategoryId, Category>;
-
-/** Categorías disponibles en el filtro de Chollos, en el orden pedido. */
-export const dealFilterCategories: CategoryId[] = [
-  "tecnologia",
-  "limpieza-hogar",
-  "cocina",
-  "belleza",
-  "cuidado-personal",
-  "ninos-familia",
-  "alimentacion",
-  "otros",
-];

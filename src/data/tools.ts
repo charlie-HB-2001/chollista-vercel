@@ -471,4 +471,3 @@ export const tools: Tool[] = [
 export const toolPath = (tool: Pick<Tool, "slug">) => `${TOOLS_PATH}/${tool.slug}`;
 export const toolImagePath = (tool: Pick<Tool, "slug">) => `${toolPath(tool)}/imagen.png`;
 export const toolBySlug = (slug: string) => tools.find((t) => t.slug === slug);
-export const toolsOfGuide = (guide: string) => tools.filter((t) => t.guides.includes(guide));

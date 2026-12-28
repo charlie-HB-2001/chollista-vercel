@@ -45,7 +45,7 @@ Están en `src/components`.
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
 | `ShareButton` | `share-button.tsx` | Abre el menú de compartir del móvil o, si no lo hay, ofrece WhatsApp, Telegram y copiar. Nunca comparte el enlace de afiliado |
 | `SharedList` | `shared-list.tsx` | Lista de `/lista` que alguien ha compartido desde Guardados |
-| `EmptyState`, `LoadingState`, `ErrorState` | `states.tsx` | Sin resultados, cargando y error |
+| `EmptyState`, `ErrorState` | `states.tsx` | Sin resultados y error |
 | `Suggestions`, `PathSuggestions` | `suggestions.tsx` | Por dónde seguir si una búsqueda no da nada o la página no existe: productos y guías parecidos o, si no hay, las categorías |
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
 | `Breadcrumbs`, `BreadcrumbData` | `breadcrumbs.tsx` | Ruta de la página, visible y en datos estructurados. `BreadcrumbData` solo añade los datos |
@@ -81,7 +81,6 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Precio anterior y descuento:** solo aparecen si se comprobaron en Amazon hace menos de 24 horas. Lo decide `PriceDisplay`.
 - **Fotos:** en cuanto un producto del listado tiene `image`, las tarjetas de ese listado pasan al marco de foto 4:3. La foto se ve completa, sin recortar ni deformar.
 - **Iconos de producto:** son orientativos. Los productos nuevos usan el de su categoría hasta que se añadan a `product-icon.tsx`.
-- **`LoadingState`:** todavía no lo usa ninguna página, porque todas se sirven ya generadas. Un `loading.tsx` en `/chollos` o `/favoritos` escondería el contenido hasta que cargue JavaScript.
 - **Al compartir un enlace:** las fichas y las guías generan su imagen (`src/lib/social-image.tsx`) y el resto usa `src/app/opengraph-image.png`. Las páginas con `openGraph` propio tienen que crearlo con `openGraph()` de `src/lib/site.ts`, porque Next.js no lo combina con el general.
 - **Pantalla de inicio del móvil:** `src/app/manifest.ts`. Sus iconos están en `public/iconos`.
 - **Logotipo:** `public/logo.svg` es el original vectorial y lo usa la cabecera (`logo.tsx`). `public/logo-mark.png` es el mismo símbolo para las imágenes de compartir y los datos para buscadores. Si cambia, hay que rehacer también `icon.png`, `apple-icon.png` y `opengraph-image.png` de `src/app`, y `public/iconos`.

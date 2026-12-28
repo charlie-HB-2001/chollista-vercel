@@ -22,13 +22,6 @@ export const site = {
 /** Invitación al grupo de Telegram. Si se anula en Telegram, hay que cambiarla aquí. */
 export const TELEGRAM_GROUP = "https://t.me/+a5WVlNIKE7djNjk0";
 
-export const nav = [
-  { href: "/", label: "Inicio" },
-  { href: "/favoritos", label: "Favoritos" },
-  { href: "/chollos", label: "Chollos" },
-  { href: "/sobre-nosotros", label: "Sobre nosotros" },
-] as const;
-
 /**
  * Datos para compartir una página. Next.js no combina `openGraph` con el de la página
  * superior, sino que lo sustituye: por eso se repiten aquí el nombre, el idioma y la imagen.
