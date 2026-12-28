@@ -176,8 +176,14 @@ export function namedPage(asin: string, rawName: string): string {
 /** Lleva el ASIN, así que nunca choca con la dirección de otro producto. */
 export const productSlug = (name: string | null, asin: string): string | null => name && `${slugify(name).slice(0, 60).replace(/-+$/, "")}-${asin.toLowerCase()}`;
 
+/** Ropa, calzado y complementos. No cuenta si es para lo que sirve otra cosa: «organizador de zapatos», «plancha para camisas», «muñeca con vestido». */
+const FASHION =
+  /(?<!\b(?:para|con|porta|guarda|(?:perchas?|organizador(?:es)?|fundas?|bolsas?|cepillos?|cajas?|cajon|colgador(?:es)?|quitapelusas) de) )\b(?:zapatillas?(?! de freno)|zapatos?|sneakers?|shoes|deportivas|botas(?! de (?:compresion|vino))|botines|sandalias?|chanclas?|pantuflas?|mocasines|alpargatas|camisetas?|camisas?|shirt|t shirt|blusas?|polo (?:de )?(?:hombre|mujer|manga)|sudaderas?|hoodie|jersey(?:s|es)?|chaquetas?|cazadoras?|chaleco(?! (?:reflectante|salvavidas|antibalas))|abrigos?|parkas?|anorak|plumiferos?|forro polar|vaqueros?|jeans|pantalon(?:es)?|leggings?|mallas|faldas?|vestidos?|pijamas?|calcetin(?:es)?|calzoncillos?|boxers|bragas?|sujetador(?:es)?|medias|banador(?:es)?|bikinis?|cinturon(?:es)?(?! (?:de (?:seguridad|lastre|herramientas)|portaherramientas|lumbar))|gorras?|gorros?(?! de (?:ducha|bano|natacion))|bufandas?|bolsos?|bandolera|billeteras?|gafas de sol)\b/g;
+
 /** Palabras que deciden la categoría. Gana la que tenga más; con empate, la primera. */
 const CATEGORY_WORDS: [CategoryId, RegExp][] = [
+  // La primera, para que la ropa infantil no acabe entre los juguetes.
+  ["moda", FASHION],
   ["ninos-familia", /\b(?:bebes?|ninos?|ninas?|infantil(?:es)?|juguetes?|lego|playmobil|puzzles?|munecas?|peluches?|panales|biberon(?:es)?|chupetes?|carrito de bebe|juego de mesa|play doh|plastilinas?|hot wheels|barbie|juegos? de construccion|juegos? de cartas|triciclos?|disfraz(?:es)?|monopoly|parchis|escolar(?:es)?|patinete infantil|trona|cunas?|cochecito|silla de (?:coche|paseo)|teledirigid[oa]s?|rotuladores lavables|ceras lavables|crayola|nenuco|pinypon|nerf|funko|sonajeros?|mordedor(?:es)?|vigilabebes|orinal|andador|bebe toallitas|toallitas (?:de |para )?bebe|cuentos?|play mat|correpasillos|peppa|patrulla canina|disney|pokemon|marioneta|bloques magneticos|sin pedales|cartas mattel|tren de madera|brio)\b/g],
   ["cocina", /\b(?:cocina|sarten(?:es)?|ollas?|cafeteras?|cafe|batidoras?|freidoras?|horno|cuchillos?|vajillas?|platos|vasos?|tazas?|botellas?|termos?|tuppers?|fiambreras?|microondas|tostadoras?|hervidor|molde|bascula de cocina|mandolinas?|embutidos|picadoras?|ralladores?|sandwicheras?|cubiertos|tabla de (?:cortar|descongelacion)|especias|delantal(?:es)?|bateria de cocina|bascula (?:digital )?de alimentos|robot de cocina|aceiteras?|wok|exprimidor(?:es)?|escurridor(?:es)?|escurreplatos|cuberteria|licuadoras?|panificadora|bandejas?|fuente de cristal|pyrex|nespresso|dolce gusto|paellas?|paellera|abrelatas|abridor(?:es)?|sacacorchos|envasadora|copas?|plancha de asar|grill|barbacoa|afilador(?:es)?|cazos?|cacerolas?|cazuelas?|sartenes|arroceras?|espatulas?|cucharones|cucharas?|tenedores|jarras?|cantimploras?|tetera|yogurtera|heladera|gofrera|amasadora|vitroceramica|induccion|portavelas de cocina|especieros?|rallador|pelador(?:es)?|moldes|tazones?|cuencos?|ensaladera|manteles?|cafetera italiana|molinillo|hervidores|tarros?|hermetic[oa]s?|maquina de (?:hacer )?pasta|bol(?:es)?|colador(?:es)?|dispensador de agua|machacador|prensa ?ajos|comal(?:es)?|antiadherentes?)\b/g],
   ["alimentacion", /\b(?:cervezas?|lager|weissbier|cerveza (?:de )?trigo|sin alcohol|vinos? (?:tinto|blanco|rosado|espumoso)|cava|ginebra|whisk(?:y|ey)|vermut|licor(?:es)?|refrescos?|zumos?|infusion(?:es)?|cafe (?:en grano|molido|soluble)|arabica|tueste|chocolates?|bombones|turron(?:es)?|galletas?|snacks?|frutos secos|almendras|nueces|pistachos|cereales|muesli|granola|miel|aceite de oliva|virgen extra|jamon|conservas?|legumbres|arroz|especias molidas|suplementos?|complementos? alimenticios?|multivitaminicos?|vitaminas? (?:d3?|b12|k2)|silicio|lactasa|probioticos?|omega 3|creatina|whey|proteina (?:de suero|en polvo|aislada|vegana)|barritas?|geles energeticos|gel energetico|energy gel|electrolitos|melatonina|colageno (?:hidrolizado|bebible|marino|en polvo|con magnesio)|citrato de magnesio|magnesium|magnesio|comprimidos|colageno total|arkoflex|nad)\b/g],
@@ -189,13 +195,15 @@ const CATEGORY_WORDS: [CategoryId, RegExp][] = [
 ];
 
 /** Mascotas, deporte, coche, jardín… no tienen sección: una palabra suelta («cama», «mochila») los llevaría a otra. */
-const NO_CATEGORY = /\b(?:perros?|gatos?|mascotas?|acuario|jardin|cesped|senderismo|camping|yoga|gimnasio|mancuernas?|bicicletas?|ciclismo|moto|futbol|padel|running|saco de dormir|neumaticos?|(?:para|del?) (?:el )?coche(?! grupo))\b/;
+const PETS = /\b(?:perros?|gatos?|mascotas?|acuario)\b/;
+const NO_CATEGORY = /\b(?:jardin|cesped|senderismo|camping|yoga|gimnasio|mancuernas?|bicicletas?|ciclismo|moto|futbol|padel|running|saco de dormir|neumaticos?|(?:para|del?) (?:el )?coche(?! grupo))\b/;
 /** Lo que es del coche o de deporte, pero también de una sección. */
 const STILL_CATEGORY = /\b(?:silla de coche|sin pedales|soporte|cargador|dashcam|camaras?|auricular(?:es)?|movil|aspirador(?:a|es)?|bluetooth)\b/;
 
 export function guessCategory(name: string): CategoryId {
   const plain = normalize(name);
-  if (NO_CATEGORY.test(plain) && !STILL_CATEGORY.test(plain)) return "otros";
+  // «Zapatillas de running» y «botas de fútbol» son moda; «abrigo para perro», no.
+  if ((PETS.test(plain) || (NO_CATEGORY.test(plain) && plain.search(FASHION) < 0)) && !STILL_CATEGORY.test(plain)) return "otros";
   let best: { id: CategoryId; hits: number } = { id: "otros", hits: 0 };
   for (const [id, words] of CATEGORY_WORDS) {
     const hits = plain.match(words)?.length ?? 0;
