@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
-import { CircleHelp, LayoutGrid, Menu, Search, X } from "lucide-react";
+import { CircleHelp, Menu, Search, X } from "lucide-react";
 import { categoryGroups } from "@/data/category-groups";
 import { iconButtonClass } from "./button";
 import { sectionIcons } from "./category-icon";
 import { Logo } from "./logo";
 import { Modal } from "./modal";
-import { isActive, mainNav } from "./nav-config";
+import { guidesNav, isActive, mainNav, toolsNav } from "./nav-config";
 import { SearchBar } from "./search-bar";
 import { SectionSearch, SectionSearchFallback } from "./section-search";
 import { SidebarFooter, SidebarNav } from "./sidebar";
@@ -36,7 +36,8 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
   const panel = state.at === pathname ? state.panel : null;
   const show = (p: Panel) => setState({ panel: p, at: pathname });
   const close = () => show(null);
-  const inCategory = pathname.startsWith("/categoria");
+  // En móvil, a estas páginas se llega desde el botón «Menú».
+  const inMenu = pathname.startsWith("/categoria") || isActive(pathname, guidesNav.href) || isActive(pathname, toolsNav.href);
 
   const section = searchSections[pathname];
   // Quitar «En Chollos» pasa al buscador de toda la web hasta cambiar de página.
@@ -137,11 +138,11 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
             </Link>
           );
         })}
-        <button type="button" onClick={() => show("menu")} aria-haspopup="dialog" className={`${tabClass} ${inCategory ? "text-accent-strong" : "text-ink-soft"}`}>
-          <span className={`rounded-full px-4 py-0.5 ${inCategory ? "bg-active" : ""}`}>
-            <LayoutGrid size={20} strokeWidth={1.75} aria-hidden />
+        <button type="button" onClick={() => show("menu")} aria-haspopup="dialog" className={`${tabClass} ${inMenu ? "text-accent-strong" : "text-ink-soft"}`}>
+          <span className={`rounded-full px-4 py-0.5 ${inMenu ? "bg-active" : ""}`}>
+            <Menu size={20} strokeWidth={1.75} aria-hidden />
           </span>
-          Categorías
+          Menú
         </button>
       </nav>
     </>

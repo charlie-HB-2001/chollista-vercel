@@ -30,30 +30,6 @@ export function ErrorState(props: StateProps) {
   return <StatePanel role="alert" icon={<CircleAlert size={21} strokeWidth={1.75} aria-hidden />} {...props} />;
 }
 
-/** Esqueleto de una página de listado mientras llega el contenido. */
-export function LoadingState({ cards = 8 }: { cards?: number }) {
-  return (
-    <div role="status" className="animate-pulse">
-      <span className="sr-only">Cargando…</span>
-      <div className="mb-5 flex items-center gap-3.5">
-        <div className="h-11 w-11 rounded-control bg-hover" />
-        <div className="h-7 w-44 rounded-control bg-hover" />
-      </div>
-      <div className="mb-6 h-24 border-b border-line" />
-      <div className="product-grid">
-        {Array.from({ length: cards }, (_, i) => (
-          <div key={i} className="flex h-56 flex-col rounded-card border border-line bg-panel p-4">
-            <div className="h-12 w-12 rounded-control bg-subtle" />
-            <div className="mt-4 h-4 w-3/4 rounded bg-subtle" />
-            <div className="mt-2.5 h-3 w-full rounded bg-subtle" />
-            <div className="mt-auto h-9 rounded-control bg-subtle" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Página inexistente de la web pública. */
 export function NotFoundState({ title = "Esta página no existe", text = "Puede que el enlace haya cambiado. Prueba desde Favoritos o Chollos." }: { title?: string; text?: string }) {
   return (

@@ -255,13 +255,18 @@ test("la respuesta rápida de una guía baja a sus productos", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Productos relacionados" })).toBeInViewport();
 });
 
-test("en móvil, el menú de categorías se abre y navega", async ({ page, isMobile }) => {
+test("en móvil, el menú lleva a las categorías y a las herramientas", async ({ page, isMobile }) => {
   test.skip(!isMobile, "En escritorio las categorías están siempre a la vista");
   await page.goto("/");
-  await page.getByRole("button", { name: "Categorías" }).click();
+  const open = page.getByRole("button", { name: "Menú", exact: true });
+  await open.click();
   const menu = page.getByRole("dialog", { name: "Menú" });
   await menu.getByRole("link", { name: /^Cocina/ }).click();
   await expect(page).toHaveURL("/categoria/cocina");
+  await expect(menu).toBeHidden();
+  await open.click();
+  await menu.getByRole("link", { name: "Herramientas" }).click();
+  await expect(page).toHaveURL("/herramientas");
   await expect(menu).toBeHidden();
 });
 
