@@ -51,6 +51,7 @@ Están en `src/components`.
 | `Breadcrumbs`, `BreadcrumbData` | `breadcrumbs.tsx` | Ruta de la página, visible y en datos estructurados. `BreadcrumbData` solo añade los datos |
 | `AdSlot` | `ad-slot.tsx` | Hueco de anuncios de la portada y las guías (`PUBLICIDAD.md`). Nunca junto a productos |
 | `GuideList` | `guide-list.tsx` | Tarjetas de guías. Con `compact`, sin resumen |
+| `Disclosure` | `disclosure.tsx` | Apartado cerrado que se abre al pulsarlo. Lo usan las herramientas |
 | `GuideBlocks`, `GuideText` | `guide-blocks.tsx` | Texto de una guía: párrafos, listas, pasos, avisos y tablas |
 | `ProductProfile` | `product-profile.tsx` | En la ficha: datos del fabricante, para quién encaja y qué tener en cuenta |
 | `SourceList` | `source-list.tsx` | Fuentes de una guía o de una ficha |

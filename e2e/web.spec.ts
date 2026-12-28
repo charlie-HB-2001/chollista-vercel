@@ -407,6 +407,20 @@ test("las explicaciones del detector están en la página, cerradas hasta que se
   await expect(text).toBeVisible();
 });
 
+test("en todas las herramientas, los textos largos salen cerrados y el teclado los abre", async ({ page }) => {
+  for (const slug of ["consumo-electrico", "potencia-por-metro-cuadrado", "amigo-invisible", "precio-por-unidad"]) {
+    await page.goto(`/herramientas/${slug}`);
+    // Safari da error si se cambia de página mientras termina de cargar.
+    await page.waitForLoadState("networkidle");
+    const blocks = page.locator("article details");
+    expect(await blocks.count(), slug).toBeGreaterThan(2);
+    await expect(page.locator("article details[open]"), slug).toHaveCount(0);
+    const faqs = blocks.filter({ has: page.getByText("Preguntas frecuentes", { exact: true }) });
+    await faqs.locator("summary").press("Enter");
+    await expect(faqs.getByRole("heading", { level: 3 }).first(), slug).toBeVisible();
+  }
+});
+
 test("la calculadora de potencia sirve para calor y para frío", async ({ page }) => {
   await page.goto("/herramientas/potencia-por-metro-cuadrado");
   await page.waitForLoadState("networkidle");

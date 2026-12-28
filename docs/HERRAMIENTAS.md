@@ -20,6 +20,7 @@ Páginas de `/herramientas`: calculadoras, el detector de dropshipping y el sort
 ## Reglas
 
 - Las de las guías (`GUIAS.md`): redacción propia, datos con fuente, sin precios ni valoraciones de productos.
+- **Los textos largos van en desplegables cerrados** (`Disclosure`): explicaciones, preguntas frecuentes y fuentes. A la vista quedan la herramienta y los productos.
 - **Nada sale del navegador.** Lo dicen las páginas y la política de privacidad. No se guarda ni se envía lo que alguien escribe.
 - **Llegan rellenas con un ejemplo**, y dicen que lo es. El precio de la luz (0,15 € por kWh) es una cifra redonda, no una tarifa.
 - Una cifra que está en el texto y también en el código tiene una prueba que comprueba que coinciden.

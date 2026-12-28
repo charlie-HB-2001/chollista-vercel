@@ -21,8 +21,6 @@ export interface Tool {
   /** Tipo de aplicación, para los datos estructurados. */
   category: "UtilitiesApplication" | "LifestyleApplication" | "ShoppingApplication";
   sections: { title: string; blocks: GuideBlock[] }[];
-  /** Las secciones salen cerradas y se abren al pulsarlas. El texto va igual en la página, así que Google lo lee. */
-  collapsed?: boolean;
   faqs: { question: string; answer: string }[];
   productsTitle: string;
   products: { slug: string; why: string }[];
@@ -48,7 +46,6 @@ export const tools: Tool[] = [
     description: "Pega el enlace de un producto de Amazon, contesta lo que ves en su ficha y descubre cuántas señales de dropshipping tiene, de 0 a 100. Gratis y sin registro.",
     intro: "Pega el enlace, contesta unas preguntas rápidas sobre lo que ves en la ficha y te decimos cuántas señales tiene.",
     category: "ShoppingApplication",
-    collapsed: true,
     sections: [
       {
         title: "Qué es el dropshipping",
