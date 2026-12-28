@@ -490,4 +490,83 @@ export const dailyGuides: Guide[] = [
     publishedAt: "2026-12-27",
     reviewedAt: "2026-12-27",
   },
+  {
+    slug: "etiqueta-ropa-calzado-devolver",
+    title: "Ropa y calzado por internet: qué dice la etiqueta y cómo devolver lo que no te queda bien",
+    metaTitle: "Ropa y calzado online: etiqueta, talla y devolución",
+    description: "Cómo leer la composición de la ropa y los materiales del calzado, acertar con la talla y saber quién paga si devuelves una compra por internet.",
+    group: "moda",
+    answer:
+      "La etiqueta de la ropa dice qué porcentaje lleva de cada fibra, de más a menos. La del calzado, de qué son el empeine, el forro con la plantilla y la suela. Si compras por internet tienes 14 días desde que lo recibes para devolverlo sin dar motivos, aunque el envío de vuelta puede correr de tu cuenta.",
+    sections: [
+      {
+        title: "La etiqueta de la ropa",
+        blocks: [
+          { p: "En la Unión Europea tiene que ir bien sujeta a la prenda, por ejemplo cosida, y en el idioma del país donde se vende." },
+          {
+            list: [
+              "Las fibras van con su porcentaje, de mayor a menor: la primera es la que más pesa.",
+              "«100 %», «puro» o «todo» solo se pueden poner si no lleva ninguna otra fibra.",
+              "Si tiene partes de origen animal que no son tejido, como piel o plumas, tiene que decirlo.",
+            ],
+          },
+          { p: "Fíjate en que el título del anuncio y la composición digan lo mismo: «tacto lana» no es lana." },
+        ],
+      },
+      {
+        title: "La etiqueta del calzado",
+        blocks: [
+          { p: "Va al menos en uno de los dos zapatos, con dibujos o con palabras, y describe tres partes." },
+          {
+            table: {
+              caption: "Partes del calzado que describe la etiqueta",
+              head: ["Parte", "Qué es"],
+              rows: [
+                ["Empeine", "Lo que cubre el pie por fuera"],
+                ["Forro y plantilla", "Lo que toca el pie por dentro"],
+                ["Suela", "Lo que toca el suelo"],
+              ],
+            },
+          },
+          { p: "De cada una dice si es cuero, cuero untado, textil u otro material. Si ninguno llega al 80 %, tiene que nombrar los dos principales. Por eso un zapato puede ser de cuero por fuera y no por dentro." },
+        ],
+      },
+      {
+        title: "Antes de elegir talla",
+        blocks: [
+          {
+            steps: [
+              "Mide una prenda tuya que te quede bien, extendida y sin estirar. En calzado, mide el pie de talón a dedo.",
+              "Compáralo con la tabla de medidas de esa marca, en centímetros. El mismo número cambia de una a otra.",
+              "Mira si la talla que ves es española, europea, británica o americana.",
+              "Lee quién lo vende y qué dice de las devoluciones.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Si no te queda bien",
+        blocks: [
+          {
+            list: [
+              "Tienes 14 días desde que lo recibes para decir que lo devuelves, sin explicar por qué. Hazlo por escrito.",
+              "Te tienen que devolver lo pagado, con el envío normal de ida, como mucho 14 días después de saberlo.",
+              "El envío de vuelta lo pagas tú, salvo que el vendedor lo asuma o no te avisara antes de comprar.",
+              "Puedes comprobar cómo es. Si lo usas más de lo necesario para eso, pueden descontarte lo que haya perdido de valor.",
+            ],
+          },
+          { note: "No se pueden devolver así las prendas hechas a medida o personalizadas, ni las que vienen precintadas por higiene si has roto el precinto. Tampoco lo que compras a un particular." },
+        ],
+      },
+    ],
+    products: [],
+    sources: [
+      { publisher: "Unión Europea", title: "Etiquetado de los textiles", url: "https://europa.eu/youreurope/business/product-requirements/labels-markings/textile-label/index_es.htm" },
+      { publisher: "Unión Europea", title: "Etiquetado del calzado", url: "https://europa.eu/youreurope/business/product-requirements/labels-markings/footwear-label/index_es.htm" },
+      { publisher: "Centro Europeo del Consumidor en España", title: "Devoluciones de compras en línea", url: "https://portal-cec.consumo.gob.es/es/informacion-general/compras-online/devoluciones" },
+      { publisher: "Unión Europea", title: "Devolución de productos", url: "https://europa.eu/youreurope/citizens/consumers/shopping/returning-unwanted-goods/index_es.htm" },
+    ],
+    publishedAt: "2026-12-28",
+    reviewedAt: "2026-12-28",
+  },
 ];

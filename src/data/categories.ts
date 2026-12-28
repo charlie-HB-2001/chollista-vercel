@@ -9,7 +9,8 @@ export const categories: Category[] = [
   { id: "basicos-casa", name: "Básicos de casa", description: "Lo que se gasta cada semana, en formatos que compensan.", sortOrder: 6 },
   { id: "ninos-familia", name: "Niños y familia", description: "Juegos y juguetes para disfrutar en casa.", sortOrder: 7 },
   { id: "alimentacion", name: "Alimentación", description: "Comida, bebida y complementos alimenticios.", sortOrder: 8 },
-  { id: "otros", name: "Otros", description: "Todo lo que no encaja en otra sección.", sortOrder: 9 },
+  { id: "moda", name: "Moda", description: "Ropa, calzado y complementos.", sortOrder: 9 },
+  { id: "otros", name: "Otros", description: "Todo lo que no encaja en otra sección.", sortOrder: 10 },
 ];
 
 export const categoryById = Object.fromEntries(

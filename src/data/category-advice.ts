@@ -83,4 +83,13 @@ export const categoryAdvice: Record<GroupId, CategoryAdvice> = {
       { title: "Packs", text: "Divide el precio entre los litros, los kilos o las dosis y compáralo con el formato normal: el grande no siempre sale mejor." },
     ],
   },
+  moda: {
+    metaDescription: "Ropa, calzado y complementos en Amazon España, con lo que dice la etiqueta y lo que conviene saber de tallas y devoluciones antes de pedir.",
+    title: "Qué mirar antes de comprar ropa y calzado",
+    points: [
+      { title: "La talla", text: "Cada marca talla a su manera. Compara la tabla de medidas con una prenda tuya que te quede bien, no solo el número." },
+      { title: "El material", text: "La etiqueta de la ropa dice cuánto lleva de cada fibra, y la del calzado, de qué son el empeine, el forro y la suela. [Cómo leerlas](/guias/etiqueta-ropa-calzado-devolver)." },
+      { title: "La devolución", text: "Al comprar por internet tienes 14 días para devolver, pero [el envío de vuelta puede correr de tu cuenta](/guias/etiqueta-ropa-calzado-devolver)." },
+    ],
+  },
 };
