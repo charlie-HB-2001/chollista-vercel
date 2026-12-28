@@ -16,6 +16,9 @@ for (const path of paths.filter((p) => /^\/herramientas\/[^/]+$/.test(p)))
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     for (const summary of await page.locator("article summary").all()) await summary.click();
+    // Se mide desde arriba, como en las demás: a media página, la cabecera fija tapa en parte lo que pasa por debajo y cuenta como botón pequeño.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
