@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Page, type Request } from "@playwright/test";
 import { amazonPages, amazonPageUrl } from "@/data/amazon-pages";
 import { associateTag } from "@/lib/amazon";
 
@@ -17,6 +17,24 @@ const test = base.extend<{ vigilancia: void }>({
 });
 
 const names = (page: Page) => page.getByRole("main").getByRole("heading", { level: 3 });
+
+/** Espera a que acaben las peticiones en curso. «networkidle» no sirve tras filtrar: se cumple una vez por carga y ya no vuelve a esperar. */
+function trackRequests(page: Page) {
+  const pending = new Set<Request>();
+  let last = Date.now();
+  page.on("request", (r) => {
+    pending.add(r);
+    last = Date.now();
+  });
+  const done = (r: Request) => {
+    pending.delete(r);
+    last = Date.now();
+  };
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+  return () => expect.poll(() => pending.size === 0 && Date.now() - last > 500, { message: "peticiones en curso" }).toBe(true);
+}
+
 const results = (page: Page) => page.getByRole("region", { name: "Filtros" }).locator("[aria-live]");
 
 test("la portada lleva a Chollos y a Favoritos", async ({ page, isMobile }) => {
@@ -31,6 +49,7 @@ test("la portada lleva a Chollos y a Favoritos", async ({ page, isMobile }) => {
 });
 
 test("el buscador de una sección filtra, se guarda en la dirección y se borra", async ({ page }) => {
+  const settled = trackRequests(page);
   await page.goto("/favoritos");
   const search = page.getByRole("searchbox", { name: "Buscar en Favoritos" });
   await expect(search).toBeEditable();
@@ -42,8 +61,8 @@ test("el buscador de una sección filtra, se guarda en la dirección y se borra"
   await expect(names(page)).not.toHaveCount(0);
   for (const name of await names(page).allInnerTexts()) expect(name.toLowerCase()).toMatch(/anker|soundcore/);
 
-  // Safari da por fallidas las precargas del menú que corta una recarga.
-  await page.waitForLoadState("networkidle");
+  // Al filtrar, la lista se acorta y el pie precarga sus páginas: Safari da error si una recarga las corta.
+  await settled();
   await page.reload();
   await expect(search).toHaveValue("anker");
 
