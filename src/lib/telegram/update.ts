@@ -57,10 +57,13 @@ export interface GroupMessage {
 /** Mensaje en el chat privado del bot. Nada de esto se guarda, tampoco quién lo escribe: ver commands.ts. */
 export interface PrivateMessage {
   kind: "private";
+  updateId: number;
+  /** En un chat privado es también el número de la persona: con él se pregunta a Telegram si está en el grupo. */
   chatId: number;
   messageId: number;
   text: string;
   links: string[];
+  linkTexts: string[];
   command: BotCommand | null;
 }
 
@@ -136,13 +139,15 @@ function parseCommand(message: Json, text: string): BotCommand | null {
   return match && { name: normalize(match[1]), bot: match[2] ?? null, args: match[3] ?? "" };
 }
 
-function parsePrivateMessage(message: Json): PrivateMessage | null {
+function parsePrivateMessage(message: Json, updateId: number): PrivateMessage | null {
   const chat = object(message.chat);
   const chatId = integer(chat?.id);
   const messageId = integer(message.message_id);
   if (chat?.type !== "private" || chatId === null || messageId === null || object(message.from)?.is_bot === true) return null;
-  const text = withoutNull((string(message.text) || string(message.caption)).slice(0, MAX_TEXT));
-  return { kind: "private", chatId, messageId, text, links: findLinks(message, text).map((l) => l.url), command: parseCommand(message, text) };
+  // Con el texto original: las posiciones de los enlaces cuentan todos los caracteres.
+  const text = (string(message.text) || string(message.caption)).slice(0, MAX_TEXT);
+  const links = findLinks(message, text);
+  return { kind: "private", updateId, chatId, messageId, text: withoutNull(text), links: links.map((l) => l.url), linkTexts: textByLink(text, links).map(withoutNull), command: parseCommand(message, withoutNull(text)) };
 }
 
 function parseGroupMessage(message: Json, updateId: number, botId: number | null, edited: boolean): GroupMessage | GroupMove | null {
@@ -185,7 +190,7 @@ export function parseTelegramUpdate(input: unknown, botId: number | null = null)
   if (!update || updateId === null) return ignored;
 
   const inGroup = object(update.message);
-  if (inGroup) return parseGroupMessage(inGroup, updateId, botId, false) ?? parsePrivateMessage(inGroup) ?? ignored;
+  if (inGroup) return parseGroupMessage(inGroup, updateId, botId, false) ?? parsePrivateMessage(inGroup, updateId) ?? ignored;
 
   // En privado, una edición no repite la consulta.
   const editedInGroup = object(update.edited_message);

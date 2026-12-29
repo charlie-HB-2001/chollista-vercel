@@ -44,13 +44,14 @@ export default function PrivacidadPage() {
           <p>
             <strong>Si escribes en nuestro grupo de Telegram.</strong> Un programa lee los mensajes para encontrar enlaces de
             productos y contesta con la ficha del producto. Guardamos el producto, su nombre y qué contestó el programa, para saber si funciona, pero no quién lo pide ni el texto
-            del mensaje. Para que nadie agote los productos del día, contamos cuántos añade cada persona con un código
-            que sustituye a su nombre y su número, y que caduca esa medianoche. Quien está en el grupo ve tu perfil de Telegram y lo que publiques, y Telegram lo trata según su propia política. La base legal es el interés
+            del mensaje. Quien está en el grupo ve tu perfil de Telegram y lo que publiques, y Telegram lo trata según su propia política. La base legal es el interés
             legítimo en atender lo que se pide.
           </p>
           <p>
-            <strong>Si preguntas a nuestro bot de Telegram.</strong> Un programa lee lo que le escribes solo para buscar en
+            <strong>Si preguntas a nuestro bot de Telegram.</strong> Un programa lee lo que le escribes para buscar en
             nuestro catálogo y contestarte. Anotamos que ha llegado una consulta y si se ha contestado, pero no quién pregunta ni qué busca.
+            Si le envías el enlace de un producto, preguntamos a Telegram si estás en nuestro grupo. Si lo estás, lo añadimos a la
+            web y guardamos el producto, pero no quién lo ha enviado.
           </p>
           <p>No vendemos datos, no hacemos perfiles y no tomamos decisiones automatizadas.</p>
         </section>

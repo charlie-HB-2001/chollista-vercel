@@ -51,8 +51,11 @@ describe("anotaciones de lo que hace el bot", () => {
     const now = new Date("2026-12-26T10:00:00Z");
     for (let i = 0; i < MAX_NOTES + 5; i++) await takeNotes(["Ha llegado en privado: un texto"], memory, write, now);
     expect(write).toHaveBeenCalledTimes(MAX_NOTES);
+    await takeNotes([describeSent(5, noted("B07XLML2YS"))], memory, write, now);
+    expect(write).toHaveBeenLastCalledWith(expect.stringContaining("(ref. B07XLML2YS)"));
+    write.mockClear();
     await takeNotes(["Ha llegado en privado: un texto"], memory, write, new Date("2026-12-27T10:00:00Z"));
-    expect(write).toHaveBeenCalledTimes(MAX_NOTES + 1);
+    expect(write).toHaveBeenCalledOnce();
   });
 
   it("anota juntas las notas de un aviso, y de los grupos no deja ninguna fuera", async () => {

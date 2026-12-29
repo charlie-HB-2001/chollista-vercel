@@ -48,7 +48,7 @@ function fakeQueue(extra: Partial<Queue> = {}) {
   };
 }
 
-function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as string | null, headers = {} as Record<string, string> } = {}) {
+function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as string | null, headers = {} as Record<string, string>, isMember = async (): Promise<boolean | null> => false } = {}) {
   const onPending = vi.fn();
   const onRetired = vi.fn();
   const onReceived = vi.fn();
@@ -59,7 +59,7 @@ function send(body: unknown, { queue = fakeQueue() as Queue, secret = SECRET as 
     headers: { ...(secret === null ? {} : { "X-Telegram-Bot-Api-Secret-Token": secret }), ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onReceived, onRetired, onPublished, reply, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot", isAdmin: async () => true }).then((r) => ({ status: r.status, onPending, onReceived, onRetired, onPublished, reply, queue }));
+  return receiveUpdate(request, { secret: SECRET, queue: () => queue, onPending, onReceived, onRetired, onPublished, reply, botId: 99, catalog: async () => [], username: async () => "Chollista_Bot", isAdmin: async () => true, isMember }).then((r) => ({ status: r.status, onPending, onReceived, onRetired, onPublished, reply, queue }));
 }
 
 describe("entrada de avisos de Telegram", () => {
@@ -143,6 +143,44 @@ describe("mensajes de un grupo", () => {
     expect(r.onPublished).toHaveBeenCalledOnce();
     expect(r.reply).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500, messageId: 7 }), expect.stringContaining("/producto/x-b07xlml2ys"));
     expect(r.queue.ingest).not.toHaveBeenCalled();
+  });
+
+  describe("un enlace en privado", () => {
+    const priv = (text: string) => ({ update_id: 12, message: { message_id: 8, chat: { id: 5, type: "private" }, from: { id: 5, is_bot: false }, date: 1, text, entities: [{ type: "url", offset: text.indexOf("http"), length: text.length - text.indexOf("http") }] } });
+    const groups = (extra: Partial<Queue> = {}) => fakeQueue({ alertState: async () => ({ enabled: false, groupIds: [-400, -500], stuck: 0, unknownLinks: 0 }), ...extra });
+    const inSecond = async (...[chatId]: number[]) => chatId === -500;
+
+    it("se añade con la autorización del grupo en el que está la persona, y se le contesta a ella", async () => {
+      const queue = groups({ publishGroupProduct: vi.fn(async () => ({ outcome: "published" as const, slug: "botella-b07xlml2ys", name: "Botella" })) });
+      const r = await send(priv(`Botella de acero ${url}`), { queue, isMember: inSecond as never });
+      expect(queue.publishGroupProduct).toHaveBeenCalledWith(expect.objectContaining({ chatId: -500, updateId: 12, messageId: 8 }), expect.objectContaining({ asin: "B07XLML2YS", name: "Botella de acero" }));
+      expect(r.reply).toHaveBeenCalledOnce();
+      expect(r.reply).toHaveBeenCalledWith(expect.objectContaining({ chatId: 5, messageId: 8 }), expect.stringContaining("Añadido a Chollista: Botella"), undefined);
+      expect(r.onPublished).toHaveBeenCalledOnce();
+    });
+
+    it("no se añade si no está en el grupo, o si Telegram no lo dice", async () => {
+      for (const answer of [false, null]) {
+        const r = await send(priv(url), { queue: groups(), isMember: async () => answer });
+        expect(r.queue.publishGroupProduct).not.toHaveBeenCalled();
+        expect(r.reply).toHaveBeenCalledOnce();
+        expect(r.reply).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("todavía no está"), { noPreview: true });
+      }
+    });
+
+    it("no se contesta dos veces a un aviso repetido, y si falla la base de datos Telegram lo repite", async () => {
+      const again = await send(priv(url), { queue: groups(), isMember: async () => true });
+      expect(again.status).toBe(200);
+      expect(again.reply).not.toHaveBeenCalled();
+      const broken = await send(priv(url), { queue: groups({ alertState: async () => { throw new Error("sin conexión"); } }), isMember: async () => true });
+      expect(broken.status).toBe(500);
+    });
+
+    it("si no es de una tienda con la que trabajamos, se atiende como una consulta", async () => {
+      const r = await send(priv("https://ejemplo.test/x"), { queue: groups(), isMember: async () => true });
+      expect(r.reply).toHaveBeenCalledOnce();
+      expect(r.queue.publishGroupProduct).not.toHaveBeenCalled();
+    });
   });
 
   it("contesta a las órdenes solo en grupos autorizados, y en privado sin tocar la base de datos", async () => {

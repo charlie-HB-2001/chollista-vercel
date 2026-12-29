@@ -8,8 +8,8 @@ globalThis.fetch = async (input, init) => {
   const method = url.split("/").at(-1);
   const body = JSON.parse(init?.body ?? "{}");
   appendFileSync(process.env.TELEGRAM_FALSO, `${JSON.stringify({ method, ...body })}\n`);
-  // La persona 1 administra todos los grupos.
-  const results = { getMe: { username: "Chollista_Bot" }, getWebhookInfo: {}, getMyCommands: [], getChatAdministrators: [{ user: { id: 1, is_bot: false } }, { user: { id: 2, is_bot: true } }], getChatMember: { status: body.user_id === 1 ? "administrator" : "member" } };
+  // La persona 1 administra todos los grupos y la 78 no está en ninguno.
+  const results = { getMe: { username: "Chollista_Bot" }, getWebhookInfo: {}, getMyCommands: [], getChatAdministrators: [{ user: { id: 1, is_bot: false } }, { user: { id: 2, is_bot: true } }], getChatMember: { status: body.user_id === 1 ? "administrator" : body.user_id === 78 ? "left" : "member" } };
   return Response.json({ ok: true, result: results[method] ?? true });
 };
 
