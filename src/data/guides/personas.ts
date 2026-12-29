@@ -275,6 +275,20 @@ export const peopleGuides: Guide[] = [
         ],
       },
       {
+        title: "En las rebajas de enero",
+        blocks: [
+          { p: "Cada comercio elige cuándo empiezan y acaban las suyas, y tiene que ponerlo a la vista. Enero y julio son los meses habituales, pero no hay una fecha común." },
+          {
+            list: [
+              "En una tienda física, si el producto está bien, no tienen obligación de aceptar la devolución. Pregunta antes de pagar si admiten cambios, en qué plazo y si devuelven el dinero o dan un vale.",
+              "Por internet, los 14 días para arrepentirte son los mismos que el resto del año.",
+              "Si sale defectuoso, puedes reclamar igual que con un producto sin rebajar: la calidad y el servicio posventa tienen que ser los mismos.",
+              "Guarda el tique o la factura, y las condiciones de devolución si te las dan por escrito.",
+            ],
+          },
+        ],
+      },
+      {
         title: "Cómo lo hacemos en Chollista",
         blocks: [
           { p: "Solo enseñamos un precio anterior o un descuento si los hemos obtenido de Amazon en las últimas 24 horas. Si no los tenemos, no ponemos ninguno y te pedimos que mires el precio en la ficha. En [Chollos](/chollos) verás la fecha en que publicamos cada oferta, y en [transparencia](/transparencia), cómo ganamos dinero." },
@@ -283,6 +297,8 @@ export const peopleGuides: Guide[] = [
     ],
     products: [],
     sources: [
+      { publisher: "Centro Europeo del Consumidor en España", title: "Recomendaciones para comprar en rebajas (enero de 2026)", url: "https://portal-cec.consumo.gob.es/sites/default/files/documentos/NI_Rebajas_Invierno_14_01_2026.pdf" },
+      { publisher: "Comunidad de Madrid", title: "Rebajas: consejos para comprar con garantías", url: "https://www.comunidad.madrid/consumo/rebajas-consejos-comprar-garantias" },
       { publisher: "Ministerio de Consumo", title: "Primeras sanciones por falsas rebajas", url: "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/derechos-sociales-consumo-agenda-2030/paginas/2024/030724-sanciones-falsas-rebajas.aspx" },
       { publisher: "Ministerio de Consumo", title: "Expediente por posibles rebajas engañosas", url: "https://www.dsca.gob.es/es/comunicacion/notas-prensa/consumo-abre-expediente-sancionador-grandes-operadores-comercio" },
       { publisher: "Centro Europeo del Consumidor en España", title: "Consejos para compras en Black Friday", url: "https://portal-cec.consumo.gob.es/sites/default/files/documentos/NI_Black_Friday_21_11_2025.pdf" },

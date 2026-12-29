@@ -28,7 +28,8 @@ describe("guías", () => {
   it.each(guides.map((g) => [g.slug, g] as const))("%s no promete pruebas, opiniones ni ofertas", (_, g) => {
     const text = bodyOf(g).join("\n");
     expect(text).not.toMatch(/hemos (probado|analizado|comprobado)(?! ninguna)|nuestra experiencia|el mejor del mercado|estrellas|valoraci[oó]n|a buen precio|chollazo/i);
-    expect(text).not.toMatch(/ — |undefined|TODO:|lorem ipsum/);
+    // Las guías no admiten negritas: los asteriscos saldrían en la página.
+    expect(text).not.toMatch(/ — |\*\*|undefined|TODO:|lorem ipsum/);
   });
 
   it("las tablas tienen las mismas columnas en todas sus filas", () => {
