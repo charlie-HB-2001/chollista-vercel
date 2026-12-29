@@ -26,11 +26,12 @@ function trackRequests(page: Page) {
     pending.add(r);
     last = Date.now();
   });
-  for (const event of ["requestfinished", "requestfailed"] as const)
-    page.on(event, (r) => {
-      pending.delete(r);
-      last = Date.now();
-    });
+  const done = (r: Request) => {
+    pending.delete(r);
+    last = Date.now();
+  };
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
   return () => expect.poll(() => pending.size === 0 && Date.now() - last > 500, { message: "peticiones en curso" }).toBe(true);
 }
 
