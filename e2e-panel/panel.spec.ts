@@ -220,6 +220,13 @@ test("lo que envía el grupo y lo que publica un canal van solos a Favoritos, se
   expect(sentTo(group.id).at(-1)).toMatch(/Lo último en Chollista:\n• (Manta de sofa|Cafetera de viaje) inventada/);
   await say(2, direct, "cafetera de viaje inventada");
   expect(sentTo(direct.id)).toEqual([expect.stringContaining("/producto/cafetera-de-viaje-inventada-b0grupo003")]);
+  // Un enlace en privado se añade si quien lo envía está en el grupo. La persona 78 no está.
+  const teapot = "https://www.amazon.es/Tetera-de-viaje-inventada/dp/B0GRUPO009";
+  const share = async (id: number, person: number) => expect((await telegram({ update_id: 550 + id, message: { message_id: 50 + id, chat: { id: person, type: "private" }, from: { id: person, is_bot: false }, date: 1, text: teapot, entities: [{ type: "url", offset: 0, length: teapot.length }] } })).status()).toBe(200);
+  await share(1, 78);
+  expect(sentTo(78).at(-1)).toMatch(/todavía no está/);
+  await share(2, direct.id);
+  expect(sentTo(direct.id).at(-1)).toMatch(/^Añadido a Chollista: Tetera de viaje inventada/);
   await say(5, group, "/chollos");
   expect(sentTo(group.id).at(-1)).toMatch(/^(Chollos activos:|Ahora mismo no hay ningún chollo activo)/);
   const answers = sentTo(group.id).length;

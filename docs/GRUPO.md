@@ -84,9 +84,10 @@ Necesita `supabase/migrations/0015_otras_tiendas.sql`, aplicada **antes** de pub
 | Grupo autorizado | `/ultimos` | Los 5 últimos añadidos |
 | Grupo autorizado | `/ayuda` | Cómo se usa |
 | Chat privado con el bot | Cualquier texto, con o sin orden | Lo busca |
-| Chat privado con el bot | Un enlace de Amazon | La ficha, si ya está. Si no, pide enviarlo en el grupo |
+| Chat privado con el bot | Un enlace, de alguien que está en un grupo autorizado | Lo añade, igual que en el grupo, y contesta en privado |
+| Chat privado con el bot | Un enlace de Amazon, de otra persona | La ficha, si ya está. Si no, explica que hace falta estar en el grupo |
 
-En privado no se añade nada: puede escribirle cualquiera y no hay un grupo que lo autorice. Las consultas leen el catálogo público y no se guardan (`src/lib/telegram/commands.ts`). Telegram sugiere las órdenes al escribir «/» después de pulsar «Actualizar la conexión» en `/admin/fuentes`; sin pulsarlo funcionan igual.
+En privado se añaden los enlaces de quien está en un grupo autorizado, con las mismas normas que allí (`src/lib/telegram/private.ts`). Como al bot puede escribirle cualquiera, con cada enlace se pregunta a Telegram si esa persona está en el grupo; la respuesta no se guarda. Los enlaces que no son de una tienda con la que trabajamos se tratan como una consulta. Las consultas leen el catálogo público y no se guardan (`src/lib/telegram/commands.ts`). Telegram sugiere las órdenes al escribir «/» después de pulsar «Actualizar la conexión» en `/admin/fuentes`; sin pulsarlo funcionan igual.
 
 ## Productos vistos en canales de otras personas
 
@@ -128,7 +129,7 @@ De los grupos no se guarda quién escribe ni el texto de los mensajes: solo el n
 
 `/admin/automatizaciones` enseña qué ha llegado al bot y qué ha contestado, como «Ha llegado al grupo: un enlace» y «Contestado en Telegram: Ya está en Chollista: Tetera de cristal». Si llega algo y no aparece una respuesta, el bot ha callado o ha fallado; los fallos salen en la misma lista. También se anotan «Actualizar la conexión» y el aviso de prueba.
 
-No se copia el mensaje ni lo que se busca, ni se anota la conversación entre personas ni nada de grupos sin autorizar. Del chat privado hay un máximo de 300 notas al día (`src/lib/telegram/journal.ts`), porque puede escribir cualquiera. De los grupos se anota todo: de ahí salen los productos que esperan un nombre.
+No se copia el mensaje ni lo que se busca, ni se anota la conversación entre personas ni nada de grupos sin autorizar. Del chat privado hay un máximo de 300 notas al día (`src/lib/telegram/journal.ts`), porque puede escribir cualquiera; las de productos que esperan un nombre no cuentan. De los grupos se anota todo: de ahí salen los productos que esperan un nombre.
 
 ## Avisos de averías
 

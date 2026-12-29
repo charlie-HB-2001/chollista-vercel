@@ -48,7 +48,7 @@ export async function commandIn<T extends string>(aliases: Record<string, T>, co
 }
 export const knownCommand = (command: BotCommand | null, deps: Pick<CommandDeps, "username">) => commandIn(ALIASES, command, deps);
 
-const HELP_GROUP = `Envía aquí el enlace de un producto de amazon.es y lo añado a Chollista. Caben hasta 10 en un mensaje, y cada persona puede añadir 15 al día.
+const HELP_GROUP = `Envía aquí el enlace de un producto de amazon.es y lo añado a Chollista. Caben hasta 10 en un mensaje.
 
 /buscar cafetera: busca en lo que ya tenemos
 /chollos: los chollos activos
@@ -66,7 +66,7 @@ const HELP_PRIVATE = `Hola. Escribe qué producto buscas, por ejemplo «cafetera
 /chollos: los chollos activos
 /ultimos: lo último que se ha añadido
 
-Para añadir un producto, envía su enlace en nuestro grupo: en este chat solo puedo buscar.
+Para añadir un producto, envía su enlace. En este chat hace falta que estés en nuestro grupo.
 
 La web: ${site.url}`;
 
@@ -78,7 +78,7 @@ function searchAnswer(items: BotProduct[], raw: string, inGroup: boolean): Answe
   const query = raw.replace(/\s+/g, " ").trim().slice(0, MAX_QUERY);
   if (!/[\p{L}\p{N}]/u.test(query)) return { text: "Escribe qué buscas detrás, por ejemplo: /buscar cafetera" };
   const { found, approximate } = searchProducts(items, query);
-  if (found.length === 0) return { text: `No tenemos nada con «${query}». ${inGroup ? "Si lo encuentras en Amazon España, envía aquí su enlace y lo añado." : "Si lo encuentras en Amazon España, envía su enlace en nuestro grupo y lo añado."}` };
+  if (found.length === 0) return { text: `No tenemos nada con «${query}». ${inGroup ? "Si lo encuentras en Amazon España, envía aquí su enlace y lo añado." : "Si lo encuentras en Amazon España y estás en nuestro grupo, envía aquí su enlace y lo añado."}` };
   const title = approximate ? `No tenemos nada con «${query}». Lo más parecido` : `Para «${query}» tenemos`;
   const more = found.length > SHOWN ? `Hay ${found.length - SHOWN} más: ${site.url}/favoritos?q=${encodeURIComponent(query)}` : null;
   return { text: [listReply(title, found.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more].filter(Boolean).join("\n\n") };
@@ -96,12 +96,12 @@ function dealsAnswer(items: BotProduct[]): Answer {
   return { text: [listReply("Chollos activos", deals.slice(0, SHOWN).map((p) => ({ name: p.title, slug: p.slug }))), more, "Los precios cambian: comprueba el de Amazon antes de comprar."].filter(Boolean).join("\n\n") };
 }
 
-/** En privado no se añade nada, porque no hay un grupo que lo autorice. Si el producto ya está, se enseña. */
+/** Enlaces de quien no está en un grupo autorizado: no se añaden (ver private.ts). Si el producto ya está, se enseña. */
 async function linkAnswer(link: string, deps: CommandDeps): Promise<Answer> {
   const read = await readLink(link);
   const item = read.ok ? (await deps.catalog()).find((p) => p.asin === read.asin) : null;
   if (item) return { text: productReply(false, item.title, item.slug), preview: true };
-  return { text: read.ok ? "Ese producto todavía no está en Chollista. Envía el enlace en nuestro grupo y lo añado." : "Ese enlace no lleva a un producto de Amazon España. Abre el producto en amazon.es y copia su enlace, o escribe qué buscas." };
+  return { text: read.ok ? "Ese producto todavía no está en Chollista. Solo añado los de quienes están en nuestro grupo: únete y envíalo allí o aquí." : "Ese enlace no lleva a un producto de Amazon España. Abre el producto en amazon.es y copia su enlace, o escribe qué buscas." };
 }
 
 /** Un fallo al consultar no se devuelve a Telegram: repetiría la pregunta durante horas. */

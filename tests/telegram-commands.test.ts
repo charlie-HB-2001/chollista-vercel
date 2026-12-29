@@ -79,16 +79,16 @@ describe("órdenes del bot", () => {
     for (const text of ["/start", "Hola", "hola!", "Buenos días", "Hola, muy buenas tardes", "👍", "/loquesea"]) expect(await direct(text), text).toMatch(/Escribe qué producto buscas/);
     expect(await direct("cafetera")).toContain("Cafetera de goteo");
     expect(await direct("/buscar manta")).toContain("Manta de viaje");
-    expect(await direct("hola busco patinete")).toMatch(/envía su enlace en nuestro grupo/);
+    expect(await direct("hola busco patinete")).toMatch(/estás en nuestro grupo, envía aquí su enlace/);
   });
 
-  it("en privado no añade productos, pero enseña los que ya están", async () => {
+  it("a quien no está en el grupo no le añade productos, pero le enseña los que ya están", async () => {
     const known = "https://www.amazon.es/dp/B0ORDEN002?tag=otra-21";
     const text = await direct(known, deps(), withLink(known));
     expect(text).toContain("Ya estaba en Chollista: Manta de viaje");
     expect(text).not.toMatch(/amazon\.es|otra-21/);
     const other = "https://www.amazon.es/dp/B0ORDEN999";
-    expect(await direct(other, deps(), withLink(other))).toMatch(/todavía no está[\s\S]*nuestro grupo/);
+    expect(await direct(other, deps(), withLink(other))).toMatch(/todavía no está[\s\S]*nuestro grupo: únete/);
     const list = "https://www.amazon.es/s?k=manta";
     expect(await direct(list, deps(), withLink(list))).toMatch(/no lleva a un producto/);
   });
