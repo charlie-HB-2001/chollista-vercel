@@ -2,7 +2,7 @@ import { revalidateTag } from "next/cache";
 import { alertDeps, botMemory } from "@/lib/telegram/alert-deps";
 import { checkBot } from "@/lib/telegram/alerts";
 import { CATALOG_TAG } from "@/lib/catalog/public";
-import { botUsername, isGroupAdmin, sendReply } from "@/lib/telegram/bot";
+import { botUsername, isGroupAdmin, isGroupMember, sendReply } from "@/lib/telegram/bot";
 import { botCatalog } from "@/lib/telegram/catalog";
 import { telegramConfig } from "@/lib/telegram/config";
 import { processPending } from "@/lib/telegram/process";
@@ -33,7 +33,9 @@ export async function POST(request: Request): Promise<Response> {
     if (!problem) return note(describeSent(to.chatId, text));
     console.error(`[telegram] No se ha podido contestar: ${problem}`);
     // En privado suele ser que esa persona ha bloqueado al bot: no es un fallo que haya que mirar.
-    if (to.chatId > 0) return;
+    // Los productos que esperan un nombre se anotan de todas formas, o se perderían.
+    const waiting = pendingNames(text);
+    if (to.chatId > 0) return waiting ? note(`Contestado en privado: sin entregar${waiting}`) : undefined;
     // Que no se pueda anotar tampoco debe hacer que Telegram repita el aviso.
     await getQueue().logError(`El bot no ha podido contestar: ${problem}${pendingNames(text)}`).catch(() => {});
   };
@@ -51,6 +53,7 @@ export async function POST(request: Request): Promise<Response> {
     catalog: botCatalog,
     username: botUsername,
     isAdmin: isGroupAdmin,
+    isMember: isGroupMember,
   });
   if (pending) {
     try {

@@ -78,6 +78,15 @@ export async function isGroupAdmin(chatId: number, userId: number): Promise<bool
   return member?.ok ? member.result.status === "creator" || member.result.status === "administrator" : null;
 }
 
+/** Si una persona está en un grupo; null si Telegram no lo dice. */
+export async function isGroupMember(chatId: number, userId: number): Promise<boolean | null> {
+  const { botToken } = telegramConfig();
+  const member = botToken ? await call<{ status?: string; is_member?: boolean }>(botToken, "getChatMember", { chat_id: chatId, user_id: userId }) : null;
+  if (!member?.ok) return null;
+  const { status = "", is_member } = member.result;
+  return ["creator", "administrator", "member"].includes(status) || (status === "restricted" && is_member === true);
+}
+
 /** Personas que administran un grupo, sin los bots. Vacío si Telegram no lo dice. */
 export async function groupAdmins(chatId: number): Promise<number[]> {
   const { botToken } = telegramConfig();

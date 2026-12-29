@@ -8,6 +8,7 @@ import { describeReceived } from "./journal";
 import type { Queue } from "./queue";
 import type { Reply } from "./replies";
 import { readOffer } from "./store-link";
+import { addFromPrivate } from "./private";
 import { parseTelegramUpdate } from "./update";
 
 const MAX_BODY = 256 * 1024;
@@ -50,6 +51,8 @@ export interface WebhookDeps {
   username: () => Promise<string | null>;
   /** Si una persona administra el grupo; null si Telegram no lo dice. */
   isAdmin: (chatId: number, userId: number) => Promise<boolean | null>;
+  /** Si una persona está en el grupo; null si Telegram no lo dice. */
+  isMember: (chatId: number, userId: number) => Promise<boolean | null>;
 }
 
 /**
@@ -76,9 +79,25 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
   if (update.kind === "post" && !update.text.trim() && update.links.length === 0) return reply(200);
 
   try {
-    // No necesita la base de datos de la automatización: solo lee lo que ya es público.
+    // Lo que comparten el grupo y el chat privado para añadir productos.
+    const publishing = (queue: Queue) => ({
+      publish: queue.publishGroupProduct,
+      offers: { read: readOffer, publish: queue.publishGroupOffer },
+      reply: deps.reply,
+      onPublished: deps.onPublished,
+      // Es solo una nota: si falla (o falta la migración 0009), el mensaje se atiende igual.
+      onUnknown: async (links: string[], groupId: number) => {
+        for (const host of new Set(links.map((l) => new URL(l).hostname))) await queue.reportUnknownLink(groupId, host).catch(() => {});
+      },
+    });
     if (update.kind === "private") {
       deps.onReceived(describeReceived(update)!);
+      // Las consultas no necesitan la base de datos de la automatización: solo leen lo que ya es público.
+      if (update.links.length > 0) {
+        const queue = deps.queue();
+        const added = await addFromPrivate(update, { ...publishing(queue), groups: async () => (await queue.alertState()).groupIds, active: queue.groupIsActive, isMember: deps.isMember });
+        if (added) return reply(200);
+      }
       await handlePrivateMessage(update, deps);
       return reply(200);
     }
@@ -105,17 +124,7 @@ export async function receiveUpdate(request: Request, deps: WebhookDeps): Promis
         if (await isActive()) await handleCorrection(update, correction, { isAdmin: deps.isAdmin, reply: deps.reply, onChanged: deps.onPublished, correct: (c) => queue.correctGroupProduct(update.chatId, c) });
         return reply(200);
       }
-      await handleGroupMessage(update, {
-        active: isActive,
-        publish: (m, p) => queue.publishGroupProduct(m, p),
-        offers: { read: readOffer, publish: (m, p) => queue.publishGroupOffer(m, p) },
-        reply: deps.reply,
-        onPublished: deps.onPublished,
-        // Es solo una nota: si falla (o falta la migración 0009), el mensaje se atiende igual.
-        onUnknown: async (links) => {
-          for (const host of new Set(links.map((l) => new URL(l).hostname))) await queue.reportUnknownLink(update.chatId, host).catch(() => {});
-        },
-      });
+      await handleGroupMessage(update, { ...publishing(queue), active: isActive });
       return reply(200);
     }
     if (update.kind === "membership") {

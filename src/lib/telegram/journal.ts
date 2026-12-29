@@ -50,7 +50,8 @@ export function today(now: Date): { day: string; seconds: number } {
   return { day, seconds: 24 * 3600 - (h * 3600 + m * 60 + s) };
 }
 
-const isPrivateNote = (note: string) => /^(?:Ha llegado|Contestado) en privado/.test(note);
+/** Las que nombran un producto que espera su nombre no cuentan: solo salen de personas de un grupo autorizado, y sin ellas se perdería. */
+const isPrivateNote = (note: string) => /^(?:Ha llegado|Contestado) en privado/.test(note) && !/ ?\(ref\. /.test(note);
 
 /** Anota de una vez todo lo de un aviso. Si falla no pasa nada: son solo notas. */
 export async function takeNotes(messages: string[], memory: Memory, write: (...messages: string[]) => Promise<void>, now = new Date()): Promise<void> {
