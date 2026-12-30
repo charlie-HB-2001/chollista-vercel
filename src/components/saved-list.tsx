@@ -56,7 +56,9 @@ export function SavedList({ items }: { items: ProductListing[] }) {
       </div>
       {found.length > MAX_SHARED && <p className="text-caption text-muted">Al compartirla se envían los {MAX_SHARED} últimos que has guardado.</p>}
       {gone > 0 && <p className="text-caption text-muted">{gone === 1 ? "Un producto que guardaste ya no está" : `${gone} productos que guardaste ya no están`} en Chollista.</p>}
-      <ProductGrid items={found} view="list" saveOnMobile />
+      <div className="md:mt-4">
+        <ProductGrid items={found} saveOnMobile />
+      </div>
     </section>
   );
 }

@@ -3,7 +3,7 @@ import type { ProductListing } from "@/lib/listing";
 import { ProductCard, ProductRow } from "./product-card";
 
 const rows = "filas-iguales filas";
-/** En móvil los favoritos son filas en las dos vistas: ver FavoriteItem. */
+/** En móvil los productos son filas en las dos vistas: ver product-card.tsx. */
 const columns = {
   auto: "md:product-grid",
   home: "md:grid-cols-2 md:gap-4 xl:grid-cols-3",
@@ -26,12 +26,11 @@ export function ProductGrid({ items, view = "grid", layout = "auto", showCategor
     );
   }
   const media = items.some((i) => i.product.image) ? "photo" : "tile";
-  const favorites = items.every((i) => i.kind === "favorite");
   return (
-    <ul className={favorites ? `filas-iguales max-md:filas ${columns[layout]}` : "product-grid filas-iguales"}>
+    <ul className={`filas-iguales max-md:filas ${columns[layout]}`}>
       {items.map((i) => (
         <li key={i.id}>
-          <ProductCard item={i} media={media} showCategory={showCategory} />
+          <ProductCard item={i} media={media} showCategory={showCategory} saveOnMobile={saveOnMobile} />
         </li>
       ))}
     </ul>

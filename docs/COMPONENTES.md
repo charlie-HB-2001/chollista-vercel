@@ -71,7 +71,7 @@ Están en `src/components`.
 | `SectionCard` | `section-card.tsx` | Acceso a Chollos o a Favoritos en la portada, con su recuento |
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría, con su tono y su recuento |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
-| `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. El chollo es una fila ancha o una tarjeta; el favorito, una tarjeta compacta o una fila, y siempre fila corta en móvil |
+| `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. Tarjeta o fila, y siempre fila en móvil. En todos, la categoría y la marca van encima del nombre y el icono mide 48 px (64 en las filas de ordenador) |
 | `SaveButton`, `SavedList` | `save-button.tsx`, `saved-list.tsx` | Marcador para guardar un producto y lista de `/guardados`. Los datos están en `src/lib/saved.ts` |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Lo que no se ha comprobado no lleva etiqueta |
@@ -109,7 +109,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Un solo panel:** `layout.tsx` pone el contenido sobre un panel blanco. Los bloques de página no añaden otro panel alrededor.
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
 - **Altura de controles:** 48 px en móvil y 40 px desde 768 px. El buscador mide 48 px siempre y el botón principal de la ficha, 56 px.
-- **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
+- **Vista inicial:** cuadrícula en todos los listados de productos, también en la portada y en Guardados. En móvil no hay selector de vista: siempre son filas.
 - **Chollos sin comprobar:** no llevan etiqueta ni aviso, ni en los listados ni en la ficha, por decisión del propietario. No se enseña su precio, y la ficha dice cuándo se publicó y si se conoce su fecha de fin. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
 - **Fichas y buscadores:** solo se ofrecen a Google y salen en el mapa del sitio las que tienen datos del fabricante (`src/data/product-profiles.ts`). Las demás llevan `noindex`, porque son demasiado breves.

@@ -48,7 +48,9 @@ export function SharedList({ items }: { items: ProductListing[] }) {
         </button>
       </div>
       {gone > 0 && <p className="text-caption text-muted">{gone === 1 ? "Un producto de la lista ya no está" : `${gone} productos de la lista ya no están`} en Chollista.</p>}
-      <ProductGrid items={found} view="list" saveOnMobile />
+      <div className="md:mt-4">
+        <ProductGrid items={found} saveOnMobile />
+      </div>
     </section>
   );
 }

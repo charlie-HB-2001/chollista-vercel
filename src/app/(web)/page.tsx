@@ -54,7 +54,7 @@ export default async function HomePage() {
         <section className="mb-6">
           <SectionTitle title={dealsVerified ? "Últimos chollos verificados" : "Últimos chollos"} href="/chollos" linkLabel={deals.length === 1 ? "Ver Chollos" : `Ver los ${deals.length} chollos`} shortLabel="Ver todos" />
           <AffiliateNote className="mb-1" />
-          <ProductGrid items={homeDeals.map(dealListing)} view="list" />
+          <ProductGrid items={homeDeals.map(dealListing)} layout="home" />
         </section>
       )}
 
