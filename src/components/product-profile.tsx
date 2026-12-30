@@ -6,7 +6,7 @@ import { Units } from "./units";
 /** Datos del fabricante y nuestra lectura de ellos, debajo de la compra. */
 export function ProductProfile({ profile }: { profile: Profile }) {
   return (
-    <div className="mt-10 grid gap-x-12 gap-y-8 lg:grid-cols-2">
+    <div className="mt-12 grid gap-x-12 gap-y-8 lg:grid-cols-2">
       <section>
         <h2 className="text-heading font-semibold">Datos del fabricante</h2>
         <p className="mt-1 text-label text-muted">Modelo: {profile.model}</p>

@@ -27,7 +27,7 @@ export function ToolList({ tools, titleAs: Title = "h2" }: { tools: Tool[]; titl
             <ToolIcon slug={t.slug} />
           </span>
           <div className="min-w-0 flex-1">
-            <Title className="text-[1rem] font-semibold leading-snug">
+            <Title className="text-body font-semibold leading-snug">
               <Link href={toolPath(t)} className="after:absolute after:inset-0 after:rounded-card">
                 {t.name}
               </Link>

@@ -31,7 +31,7 @@ export function AmazonPages({ className = "" }: { className?: string }) {
                   <Icon size={21} strokeWidth={1.75} aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[1rem] font-semibold leading-snug">{title}</span>
+                  <span className="block text-body font-semibold leading-snug">{title}</span>
                   <span className="block text-label text-muted">
                     {text}
                     <span className="sr-only"> Se abre Amazon en una pestaña nueva.</span>

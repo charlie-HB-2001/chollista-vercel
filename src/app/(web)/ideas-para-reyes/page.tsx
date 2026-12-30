@@ -51,7 +51,7 @@ export default async function ReyesPage() {
             ))}
           </nav>
           {sections.map((s) => (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-9 scroll-mt-20">
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-12 scroll-mt-20">
               <h2 id={`${s.id}-titulo`} className="text-heading font-semibold">{s.title}</h2>
               <p className="mt-1 max-w-3xl text-label text-muted">{s.tip}</p>
               <GuideProducts items={s.items} />

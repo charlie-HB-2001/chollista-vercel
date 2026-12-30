@@ -9,12 +9,12 @@ import { PriceDisplay } from "./price-display";
 import { useNow } from "./use-now";
 
 /** Precio de un favorito: solo si se comprobó en Amazon hace menos de 24 horas. */
-export function FavoritePrice({ pricing, className = "" }: { pricing: DealPricing; className?: string }) {
+export function FavoritePrice({ pricing, large, className = "" }: { pricing: DealPricing; large?: boolean; className?: string }) {
   const now = useNow();
   if (pricing.price === null || priceStatus(pricing, now) !== "verified") return null;
   return (
     <div className={className}>
-      <PriceDisplay pricing={pricing} />
+      <PriceDisplay pricing={pricing} large={large} />
       <p className="mt-1 text-caption text-muted">El precio y la disponibilidad pueden cambiar.</p>
     </div>
   );

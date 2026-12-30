@@ -34,7 +34,7 @@ export default function HerramientasPage() {
       />
       <PageHeader icon={<Wrench size={22} strokeWidth={1.75} aria-hidden />} title="Herramientas" description="Comprueba un producto y haz las cuentas antes de comprar, o el sorteo del amigo invisible. Gratis, sin registro y sin que nos llegue lo que escribes." />
       <ToolList tools={tools} />
-      <section className="mt-10">
+      <section className="mt-12">
         <SectionTitle title="Para entender las cuentas" href="/guias" linkLabel="Ver las guías" />
         <GuideList guides={related} compact />
       </section>

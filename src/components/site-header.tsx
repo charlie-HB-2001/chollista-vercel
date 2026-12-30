@@ -16,7 +16,7 @@ import { SidebarFooter, SidebarNav } from "./sidebar";
 
 type Panel = "menu" | "search" | null;
 
-const tabClass = "flex h-15 flex-1 flex-col items-center justify-center gap-1 text-[0.75rem] font-medium transition-colors active:bg-subtle";
+const tabClass = "flex h-15 flex-1 flex-col items-center justify-center gap-1 text-caption font-medium transition-colors active:bg-subtle";
 
 /** Páginas cuyo listado se filtra desde la cabecera. */
 const searchSections: Record<string, string | undefined> = {

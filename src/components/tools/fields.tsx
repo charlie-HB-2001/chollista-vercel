@@ -87,7 +87,7 @@ export function Result({ children }: { children: React.ReactNode }) {
 export function Figure({ value, label }: { value: string; label: string }) {
   return (
     <span className="block min-w-0">
-      <span className="tabular block text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-accent-strong md:text-title">{value}</span>
+      <span className="tabular block text-subtitle font-semibold text-accent-strong">{value}</span>
       <span className="block text-label text-ink-soft">{label}</span>
     </span>
   );

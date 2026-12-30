@@ -51,7 +51,7 @@ export function ShareButton({ title, path, label = "Compartir", className = "" }
         {url && (
           <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
             <div className="mb-1 flex items-center justify-between">
-              <h2 className="text-heading font-semibold">{label}</h2>
+              <h2 className="text-lead font-semibold">{label}</h2>
               <button type="button" onClick={close} aria-label="Cerrar" className={iconButtonClass}>
                 <X {...iconProps} />
               </button>

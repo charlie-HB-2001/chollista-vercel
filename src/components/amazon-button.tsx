@@ -8,12 +8,14 @@ export function AmazonButton({
   product,
   short = false,
   variant = "soft",
+  size,
   className = "",
 }: {
   product: PublicProduct;
   /** En móvil solo dice el nombre de la tienda: el botón comparte línea con el del producto. */
   short?: boolean;
   variant?: "primary" | "soft" | "soft-md-ghost";
+  size?: "md" | "lg";
   className?: string;
 }) {
   const href = publicProductUrl(product);
@@ -40,12 +42,12 @@ export function AmazonButton({
       rel={product.offer ? "nofollow sponsored noopener" : amazonLinkRel()}
       // Lo lee AmazonClicks para sumar la pulsación.
       data-producto={product.slug}
-      className={buttonClass({ variant, className })}
+      className={buttonClass({ variant, size, className })}
       aria-label={`${label}: ${product.name} (se abre en una pestaña nueva)`}
     >
       {short && <span className="max-w-24 truncate md:hidden">{store}</span>}
       <span className={short ? "max-md:hidden" : undefined}>{label}</span>
-      <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />
+      <ArrowUpRight size={size === "lg" ? 20 : 16} strokeWidth={1.75} aria-hidden />
     </a>
   );
 }
