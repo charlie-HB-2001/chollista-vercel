@@ -109,7 +109,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
 - **Altura de controles:** 48 px en móvil y 40 px desde 768 px. El buscador mide 48 px siempre y el botón principal de la ficha, 56 px.
 - **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
-- **Chollos sin comprobar:** no llevan etiqueta en los listados, por decisión del propietario. La ficha avisa de que no se ha comprobado si la oferta sigue vigente y no enseña precio. No se les pone fecha de fin si no se conoce.
+- **Chollos sin comprobar:** no llevan etiqueta ni aviso, ni en los listados ni en la ficha, por decisión del propietario. No se enseña su precio, y la ficha dice cuándo se publicó y si se conoce su fecha de fin. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
 - **Fichas y buscadores:** solo se ofrecen a Google y salen en el mapa del sitio las que tienen datos del fabricante (`src/data/product-profiles.ts`). Las demás llevan `noindex`, porque son demasiado breves.
 - **Guías (`/guias`):** se escriben según [GUIAS.md](GUIAS.md). La ficha enseña las guías que citan ese producto y la categoría, las suyas.

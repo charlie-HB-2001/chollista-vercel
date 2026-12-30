@@ -70,10 +70,8 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const { product, category, pricing, favorite, deal, related } = detail;
   const profile = profileOf(product);
   const hasDealPrice = !!deal && deal.pricing.price !== null;
-  const warning =
-    deal && !hasDealPrice
-      ? "No hemos comprobado si la oferta sigue vigente. Confirma el precio y el modelo en Amazon."
-      : product.linkStatus !== "verified" && `No hemos comprobado esta ficha en ${storeOfProduct(product)}. Confirma el modelo antes de comprar.`;
+  // En un chollo sin precio no se avisa de que la oferta está sin comprobar (decisión del propietario): quedan sus fechas.
+  const warning = (!deal || hasDealPrice) && product.linkStatus !== "verified" && `No hemos comprobado esta ficha en ${storeOfProduct(product)}. Confirma el modelo antes de comprar.`;
   const productGuides = guidesOfProduct(product.slug);
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];
@@ -117,7 +115,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               {deal && (
                 <Fact icon={<BadgePercent {...iconProps} />}>
                   Publicado en <Link href={`/chollos?q=${encodeURIComponent(deal.headline)}`} className="font-medium text-accent-strong underline">Chollos</Link> el {formatDate(deal.publishedAt)}
-                  {deal.validUntil ? <>. <DealEnding validUntil={deal.validUntil} /></> : ". No sabemos hasta cuándo dura la oferta."}
+                  {deal.validUntil ? <>. <DealEnding validUntil={deal.validUntil} /></> : "."}
                 </Fact>
               )}
               {favorite?.origin && (

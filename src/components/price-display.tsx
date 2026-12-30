@@ -17,7 +17,7 @@ export function DealBadge({ percent }: { percent: number }) {
   return <span className="tabular rounded-md bg-positive-soft px-2 py-1 text-caption font-semibold text-positive">−{percent} %</span>;
 }
 
-/** Estado de la comprobación en Amazon. Lo que no se ha comprobado no lleva etiqueta (decisión del propietario): lo dice la ficha. */
+/** Estado de la comprobación en Amazon. Lo que no se ha comprobado no lleva etiqueta (decisión del propietario). */
 export function PriceStatusBadge({ pricing }: { pricing: DealPricing }) {
   const status = priceStatus(pricing, useNow());
   if (status === "unverified") return null;
