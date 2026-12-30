@@ -285,6 +285,8 @@
 @keyframes mancha-c {
   50% { transform: translate3d(4%, 5%, 0) scale(1.06); }
 }
+/* Quietas cuando no se ven: con la portada fuera de la pantalla o con el buscador o el menú del móvil encima. */
+html:has(dialog[open]) .tablero-mancha,
 .tablero[data-parado] .tablero-mancha {
   animation-play-state: paused;
 }

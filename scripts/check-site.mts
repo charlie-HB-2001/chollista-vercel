@@ -5,7 +5,7 @@
  * avisos de afiliado, etiqueta de los enlaces a Amazon y lo que lee Google de
  * cada página (título, resumen, dirección y mapa del sitio). No visita Amazon.
  */
-import { amazonPages, amazonPageUrl } from "@/data/amazon-pages";
+import { AMAZON_COUPONS_PATH, amazonPages, amazonPageUrl } from "@/data/amazon-pages";
 import { associateTag, isValidAsin } from "@/lib/amazon";
 
 const base = process.argv[2];
@@ -24,7 +24,7 @@ const get = (path: string) => fetch(origin + path, { redirect: "manual", signal:
 const pending = [...PAGES];
 const seen = new Set(pending);
 const amazonLinks = new Set<string>();
-const fixedPages = new Set(amazonPages.map((p) => amazonPageUrl(p.path)));
+const fixedPages = new Set([...amazonPages.map((p) => p.path), AMAZON_COUPONS_PATH].map((path) => amazonPageUrl(path)));
 /** Páginas que Google puede enseñar. */
 const indexable = new Set<string>();
 const usedBy = { título: new Map<string, string>(), resumen: new Map<string, string>() };
