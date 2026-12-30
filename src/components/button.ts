@@ -22,5 +22,13 @@ export function buttonClass({ variant = "primary", size = "md", className = "" }
   } ${variants[variant]} ${className}`;
 }
 
+/** Botón de categoría: redondeado, con icono y, si lo hay, recuento (`chipCountClass`). Lo usan los filtros y los índices de Guías y de Reyes. */
+export function chipClass(active = false) {
+  return `inline-flex h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-body font-medium transition-colors duration-150 md:h-10 ${
+    active ? "border-ink bg-ink text-white" : "border-line bg-panel text-ink-soft hover:border-line-strong hover:text-ink active:bg-subtle"
+  }`;
+}
+export const chipCountClass = "tabular text-caption font-normal";
+
 export const iconButtonClass =
   "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-control text-ink-soft transition-colors duration-150 hover:bg-hover hover:text-ink active:bg-line md:h-10 md:w-10";

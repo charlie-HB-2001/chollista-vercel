@@ -95,7 +95,7 @@ Están en `src/components`.
 | `ToolList`, `ToolIcon` | `tool-list.tsx` | Botones de `/herramientas` |
 | `DropshippingTool`, `ConsumptionTool`, `PowerTool`, `PacksTool`, `SecretSantaTool` | `tools/` | Las herramientas. Las cuentas, en `src/lib/calculators.ts`; el sorteo, en `src/lib/secret-santa.ts`; los textos y sus fuentes, en `src/data/tools.ts` (`HERRAMIENTAS.md`) |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
-| `buttonClass`, `iconButtonClass` | `button.ts` | Aspecto de los botones |
+| `buttonClass`, `iconButtonClass`, `chipClass` | `button.ts` | Aspecto de los botones. `chipClass` es el de las categorías: siempre redondeado y con icono |
 
 `ProductCard` recibe un `ProductListing` (`src/lib/listing.ts`). Se obtiene con `dealListing` o `favoriteListing`.
 
