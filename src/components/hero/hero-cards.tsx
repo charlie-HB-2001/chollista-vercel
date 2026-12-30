@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Copy, Flame, Sparkles, Star, TicketPercent, TrendingDown, Zap } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { amazonPageUrl } from "@/data/amazon-pages";
+import { AMAZON_COUPONS_PATH, amazonPageUrl } from "@/data/amazon-pages";
 import type { HeroCoupon } from "@/data/hero";
 import { amazonLinkRel } from "@/lib/amazon";
 import { formatDate, formatInt, formatPrice } from "@/lib/format";
@@ -206,7 +206,7 @@ export function CouponWidget({ coupon }: { coupon: HeroCoupon | null }) {
           <>
             <AffiliateNote className="mb-1" />
             <a
-              href={amazonPageUrl("/cupones")}
+              href={amazonPageUrl(AMAZON_COUPONS_PATH)}
               target="_blank"
               rel={amazonLinkRel()}
               className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-control bg-logo-medio px-4 text-caption font-semibold text-white transition-colors hover:bg-logo"
