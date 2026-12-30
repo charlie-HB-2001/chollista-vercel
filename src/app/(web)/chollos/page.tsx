@@ -42,7 +42,8 @@ export default async function ChollosPage() {
         }}
       />
       <PageHeader
-        title="Chollos"
+        figure={deals.length}
+        title={deals.length === 1 ? "chollo publicado" : "chollos publicados"}
         description="Ofertas temporales de Amazon España, con su fecha de publicación. Consulta el precio actual y la disponibilidad en Amazon."
       />
       <AffiliateNote />

@@ -4,7 +4,7 @@ import { Clock } from "lucide-react";
 import { dealEnding, type Ending } from "@/lib/ending";
 import { useNow } from "./use-now";
 
-const tone: Record<Ending["state"], string> = { later: "text-muted", soon: "font-semibold text-warning", ended: "font-semibold text-danger" };
+const tone: Record<Ending["state"], string> = { later: "text-muted", soon: "font-semibold text-ink", ended: "font-semibold text-ink" };
 
 /** Cuándo termina el chollo. Se actualiza solo mientras la página está abierta. */
 export function DealEnding({ validUntil }: { validUntil: string }) {

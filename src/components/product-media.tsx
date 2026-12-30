@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { PublicProduct } from "@/lib/types";
-import { categoryTone } from "./category-icon";
 import { ProductIcon } from "./product-icon";
 
 /** Lado del recuadro o, con foto, marco 4:3. `photo-md` lo usa desde 768 px. */
@@ -28,9 +27,8 @@ export function ProductMedia({ product, variant, eager = false, className = "" }
   const frame = frames[variant];
   // En móvil la foto principal merece más alto que un icono. Depende del dato, no de si ha fallado.
   const sizeByPhoto = variant === "detail" ? (product.image ? "h-60" : "h-20") : "";
-  const tone = categoryTone(product.categoryId);
   return (
-    <div className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-field ${image ? "bg-panel" : `${tone.soft} ${tone.text}`} ${frame.box} ${sizeByPhoto} ${className}`}>
+    <div className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-field ${image ? "bg-panel" : "border border-line bg-panel text-ink-soft"} ${frame.box} ${sizeByPhoto} ${className}`}>
       {image ? (
         <Image
           src={image.src}

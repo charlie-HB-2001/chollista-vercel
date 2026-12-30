@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Wrench } from "lucide-react";
-import { GroupIcon, groupTone, sectionIcons } from "./category-icon";
+import { GroupIcon, sectionIcons } from "./category-icon";
 import { categoryNav, guidesNav, infoNav, isActive, mainNav, toolsNav } from "./nav-config";
 
 function Item({ href, label, icon, active, count }: { href: string; label: string; icon: React.ReactNode; active: boolean; count?: number }) {
@@ -46,7 +46,7 @@ export function SidebarNav({ counts, onNavigate }: { counts: Record<string, numb
       <ul className="space-y-0.5">
         {categoryNav.map((n) => (
           <li key={n.href}>
-            <Item href={n.href} label={n.label} icon={<GroupIcon id={n.id} size={18} className={groupTone[n.id].text} />} active={isActive(pathname, n.href)} count={counts[n.href]} />
+            <Item href={n.href} label={n.label} icon={<GroupIcon id={n.id} size={18} />} active={isActive(pathname, n.href)} count={counts[n.href]} />
           </li>
         ))}
       </ul>

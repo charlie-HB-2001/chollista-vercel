@@ -7,21 +7,21 @@ import { priceStatus, type PriceStatus } from "@/lib/verification";
 import { useNow } from "./use-now";
 
 const badge: Record<PriceStatus, { label: string; className: string; Icon: typeof History }> = {
-  verified: { label: "Precio verificado", className: "bg-positive-soft text-positive", Icon: BadgeCheck },
-  stale: { label: "Pendiente de actualizar", className: "bg-subtle text-ink-soft", Icon: History },
-  unverified: { label: "Sin verificar", className: "bg-warning-soft text-warning", Icon: CircleAlert },
+  verified: { label: "Precio verificado", className: "text-ink", Icon: BadgeCheck },
+  stale: { label: "Pendiente de actualizar", className: "text-ink-soft", Icon: History },
+  unverified: { label: "Sin verificar", className: "text-ink-soft", Icon: CircleAlert },
 };
 
 /** Porcentaje de rebaja. Úsalo solo con descuentos verificados (lo decide PriceDisplay). */
 export function DealBadge({ percent }: { percent: number }) {
-  return <span className="tabular rounded-md bg-positive-soft px-1.5 py-0.5 text-caption font-semibold text-positive">−{percent} %</span>;
+  return <span className="tabular text-label font-semibold text-ink">−{percent} %</span>;
 }
 
 /** Estado de la comprobación en Amazon. */
 export function PriceStatusBadge({ pricing }: { pricing: DealPricing }) {
   const { label, className, Icon } = badge[priceStatus(pricing, useNow())];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold ${className}`}>
+    <span className={`inline-flex items-center gap-1 text-caption font-semibold ${className}`}>
       <Icon size={14} strokeWidth={2} aria-hidden />
       {label}
     </span>

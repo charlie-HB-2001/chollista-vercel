@@ -23,7 +23,7 @@ import { currentQuery, useUrlFilters } from "./use-url-filters";
 /** Chollos y favoritos de una categoría. El orden y la vista son los de Favoritos; los chollos van siempre primero, por fecha. */
 export function CategoryExplorer({ group, deals, items, urlQuery = "" }: { group: CategoryGroup; deals: ExplorerDeal[]; items: ExplorerFavorite[]; urlQuery?: string }) {
   const { filters: requested, update } = useUrlFilters(urlQuery, favoritesCodec);
-  const [view, setView] = useState<ViewMode>("grid");
+  const [view, setView] = useState<ViewMode>("list");
   const sorts = useMemo(() => availableFavoriteSorts(items), [items]);
   const filters = useMemo<FavoriteFilterState>(
     () => ({ ...defaultFavoriteFilters, query: requested.query, sort: sorts.some((o) => o.value === requested.sort) ? requested.sort : defaultFavoriteFilters.sort }),

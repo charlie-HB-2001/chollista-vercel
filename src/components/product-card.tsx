@@ -4,7 +4,6 @@ import { formatDate } from "@/lib/format";
 import type { ProductListing } from "@/lib/listing";
 import { productPath } from "@/lib/site";
 import { AmazonButton } from "./amazon-button";
-import { categoryTone } from "./category-icon";
 import { DealEnding } from "./deal-ending";
 import { FavoritePrice, OfferHint } from "./favorite-extras";
 import { PriceDisplay, PriceStatusBadge } from "./price-display";
@@ -24,14 +23,14 @@ function Title({ item, className }: { item: ProductListing; className: string })
   );
 }
 
-/** Categoría, con su tono, y marca en una línea. */
+/** Categoría y marca en una línea. */
 function Meta({ item, category = true }: { item: ProductListing; category?: boolean }) {
-  const { brand, categoryId } = item.product;
+  const { brand } = item.product;
   // Sin marca se dice la categoría, para no dejar la línea vacía.
   const showCategory = category || !brand;
   return (
     <p className="truncate text-caption text-muted">
-      {showCategory && <span className={`font-semibold ${categoryTone(categoryId).text}`}>{item.categoryName}</span>}
+      {showCategory && <span className="font-semibold text-ink-soft">{item.categoryName}</span>}
       {showCategory && brand && " · "}
       {brand}
     </p>
@@ -44,7 +43,7 @@ export const originLabel = { users: "Propuesto por nuestros usuarios", channel: 
 function OriginBadge({ origin }: { origin: ProductListing["origin"] }) {
   if (!origin) return null;
   return (
-    <p className="mt-1 inline-flex items-center gap-1 rounded-control bg-accent-softer px-1.5 py-0.5 text-caption font-medium text-accent-strong">
+    <p className="mt-1 inline-flex items-center gap-1 text-caption font-medium text-ink-soft">
       <MessageCircle size={12} strokeWidth={1.75} className="shrink-0" aria-hidden />
       {originLabel[origin]}
     </p>

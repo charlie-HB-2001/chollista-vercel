@@ -9,7 +9,6 @@ import { byRelevance, createSearch } from "@/lib/search";
 import type { SearchItem } from "@/lib/search-index";
 import { productPath, readingPath } from "@/lib/site";
 import type { CategoryId } from "@/lib/types";
-import { categoryTone } from "./category-icon";
 import { ProductIcon } from "./product-icon";
 import { SearchField, shortcutHint } from "./search-field";
 import { useSearchIndex } from "./use-search-index";
@@ -93,7 +92,7 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
             onClick={(e) => { e.preventDefault(); go(o.href); }}
             className={`mx-1.5 flex items-center gap-3 rounded-control px-2.5 py-2 ${active === i ? "bg-accent-softer" : ""}`}
           >
-            <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${categoryTone(o.item!.categoryId as CategoryId).soft} ${categoryTone(o.item!.categoryId as CategoryId).text}`}>
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-ink-soft">
               {kind === "guide" ? <BookOpen size={17} strokeWidth={1.75} aria-hidden /> : <ProductIcon productId={o.item!.productId} categoryId={o.item!.categoryId as CategoryId} size={17} />}
             </span>
             <span className="min-w-0 flex-1">

@@ -38,7 +38,8 @@ export default async function FavoritosPage() {
         }}
       />
       <PageHeader
-        title="Favoritos"
+        figure={items.length}
+        title={items.length === 1 ? "favorito" : "favoritos"}
         description="Una selección estable de productos de Amazon España, organizada por categorías. No depende de que estén en oferta: para eso está Chollos. Lo que proponen nuestros usuarios va señalado."
       />
       <AffiliateNote />

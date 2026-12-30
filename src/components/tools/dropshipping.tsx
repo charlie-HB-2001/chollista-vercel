@@ -20,7 +20,7 @@ const problems = {
 };
 
 type Tone = "good" | "warn" | "bad";
-// Sin verde: en la web solo indica precios verificados.
+// Todo en gris: la diferencia la dicen el icono, el título y la puntuación.
 const tones: Record<Tone, { box: string; text: string }> = {
   good: { box: "bg-accent-soft", text: "text-accent-strong" },
   warn: { box: "bg-warning-soft", text: "text-warning" },
@@ -299,9 +299,9 @@ function PriceBars({ here, there, ratio }: { here: string; there: string; ratio:
 const RADIUS = 80;
 const ARC = Math.PI * RADIUS;
 const bands = [
-  { from: 0, to: LEVELS.some, color: "var(--color-accent)" },
-  { from: LEVELS.some, to: LEVELS.many, color: "#c98a2b" },
-  { from: LEVELS.many, to: 100, color: "var(--color-danger)" },
+  { from: 0, to: LEVELS.some, color: "var(--color-line-strong)" },
+  { from: LEVELS.some, to: LEVELS.many, color: "var(--color-line-field)" },
+  { from: LEVELS.many, to: 100, color: "var(--color-ink)" },
 ];
 
 /** Medidor de 0 a 100. El dato está también en texto, así que para los lectores de pantalla es un adorno. */

@@ -11,13 +11,23 @@ Todo sale de `src/app/globals.css`. Los componentes usan estos nombres, no color
 | Texto | `text-ink`, `text-ink-soft`, `text-muted` |
 | Acento | `accent`, `accent-strong`, `accent-soft`, `accent-softer` |
 | Estados | `positive` y `positive-soft` (verificado), `warning` y `warning-soft` (sin verificar), `danger` y `danger-soft` (caducado o fallo) |
-| Categorías | Un tono por grupo (`tecnologia`, `hogar`, `cocina`, `belleza`, `cuidado`, `familia`, con `-soft`). Se usan mediante `groupTone` y `categoryTone` (`category-icon.tsx`), solo en iconos y accesos |
-| Tamaños de texto | `text-caption`, `text-label`, `text-body`, `text-heading`, `text-title`, `text-display` |
+| Tamaños de texto | `text-caption`, `text-label`, `text-body`, `text-heading`, `text-title`, `text-display` y `text-figure` (el dato principal) |
 | Radios | `rounded-control` (botones), `rounded-field` (buscadores e iconos), `rounded-card` (tarjetas), `rounded-panel` (panel principal), `rounded-full` (filtros) |
 | Sombras | `shadow-xs`, `shadow-hover`, `shadow-pop` (menús y paneles) |
 | Cuadrícula | `product-grid`: el número de columnas depende del ancho disponible |
 
-El verde solo se usa para precios y descuentos verificados.
+Solo hay blanco, negro y grises. Los estados los distinguen el icono y el texto. El panel (`/admin`) recupera el color de los avisos y los fallos con `estados-con-color`. El logotipo se ve en gris en la cabecera (`grayscale` en `logo.tsx`), pero sus archivos no cambian.
+
+## Jerarquía
+
+Cada pantalla responde primero a una pregunta, arriba a la izquierda y con lo más grande que hay en ella (`BigFigure`):
+
+| Pantalla | Pregunta | Dato principal |
+|---|---|---|
+| Portada, Chollos, Favoritos y categorías | ¿Cuántos hay? | El recuento |
+| Ficha | ¿Cuánto cuesta? | El precio, si se puede enseñar. Si es un chollo sin precio, los días que le quedan o, si no se sabe cuándo termina, los que lleva publicado. Si no hay ninguno de los dos, el nombre |
+
+Debajo va una línea que dice si conviene fiarse y, si hay datos, una barra (`ProgressBar`): en la ficha, de la publicación al final de la oferta; en la portada, cuántos precios se han comprobado en 24 horas. Sin fecha de fin no hay barra en la ficha. Todo lo demás va en `InfoList`.
 
 ## Componentes
 
@@ -34,8 +44,9 @@ Están en `src/components`.
 | `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Categorías (opcional), recuento, vista y menús. En móvil los menús van en un panel, salvo que solo haya uno |
 | `CategoryExplorer` | `category-explorer.tsx` | Listado de una página de categoría: chollos primero y favoritos después |
 | `UnverifiedNote` | `unverified-note.tsx` | Explica «Sin verificar» encima de los chollos sin comprobar |
-| `SectionCard` | `section-card.tsx` | Acceso a Chollos o a Favoritos en la portada, con su recuento |
-| `CategoryCard` | `category-card.tsx` | Acceso a una categoría, con su tono y su recuento |
+| `BigFigure`, `ProgressBar` | `main-figure.tsx` | El dato principal de la pantalla y su barra |
+| `InfoList`, `InfoRow` | `info-list.tsx` | Lista simple: icono de línea, nombre a la izquierda y valor a la derecha |
+| `ProductAnswer`, `PriceRows` | `product-answer.tsx` | En la ficha: dato principal, y filas del precio en la lista |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
 | `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. El chollo es una fila ancha o una tarjeta; el favorito, una tarjeta compacta o una fila, y siempre fila corta en móvil |
 | `SaveButton`, `SavedList` | `save-button.tsx`, `saved-list.tsx` | Marcador para guardar un producto y lista de `/guardados`. Los datos están en `src/lib/saved.ts` |
@@ -50,13 +61,13 @@ Están en `src/components`.
 | `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
 | `Breadcrumbs`, `BreadcrumbData` | `breadcrumbs.tsx` | Ruta de la página, visible y en datos estructurados. `BreadcrumbData` solo añade los datos |
 | `AdSlot` | `ad-slot.tsx` | Hueco de anuncios de la portada y las guías (`PUBLICIDAD.md`). Nunca junto a productos |
-| `GuideList` | `guide-list.tsx` | Tarjetas de guías. Con `compact`, sin resumen |
+| `GuideList` | `guide-list.tsx` | Filas de guías. Con `compact`, sin resumen |
 | `Disclosure` | `disclosure.tsx` | Apartado cerrado que se abre al pulsarlo. Lo usan las herramientas |
 | `GuideBlocks`, `GuideText` | `guide-blocks.tsx` | Texto de una guía: párrafos, listas, pasos, avisos y tablas |
 | `ProductProfile` | `product-profile.tsx` | En la ficha: datos del fabricante, para quién encaja y qué tener en cuenta |
 | `SourceList` | `source-list.tsx` | Fuentes de una guía o de una ficha |
 | `GuideProducts` | `guide-products.tsx` | Productos del catálogo relacionados con una guía |
-| `ToolList`, `ToolIcon` | `tool-list.tsx` | Botones de `/herramientas` |
+| `ToolList`, `ToolIcon` | `tool-list.tsx` | Filas de `/herramientas` |
 | `DropshippingTool`, `ConsumptionTool`, `PowerTool`, `PacksTool`, `SecretSantaTool` | `tools/` | Las herramientas. Las cuentas, en `src/lib/calculators.ts`; el sorteo, en `src/lib/secret-santa.ts`; los textos y sus fuentes, en `src/data/tools.ts` (`HERRAMIENTAS.md`) |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
 | `buttonClass`, `iconButtonClass` | `button.ts` | Aspecto de los botones |
@@ -73,7 +84,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Un solo panel:** `layout.tsx` pone el contenido sobre un panel blanco. Los bloques de página no añaden otro panel alrededor.
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
 - **Altura de controles:** 44 px en móvil; 36 a 48 px desde 768 px.
-- **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
+- **Vista inicial:** lista en Chollos, Favoritos y categorías. En móvil no hay selector de vista.
 - **Chollos sin comprobar:** llevan «Sin verificar» y la nota de `UnverifiedNote`. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
 - **Fichas y buscadores:** solo se ofrecen a Google y salen en el mapa del sitio las que tienen datos del fabricante (`src/data/product-profiles.ts`). Las demás llevan `noindex`, porque son demasiado breves.

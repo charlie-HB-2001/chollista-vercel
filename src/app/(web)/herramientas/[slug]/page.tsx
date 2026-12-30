@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { ShareButton } from "@/components/share-button";
 import { SourceList } from "@/components/source-list";
-import { ToolIcon, ToolList, toolTone } from "@/components/tool-list";
+import { ToolIcon, ToolList } from "@/components/tool-list";
 import { ConsumptionTool } from "@/components/tools/consumption";
 import { DropshippingTool } from "@/components/tools/dropshipping";
 import { PacksTool } from "@/components/tools/packs";
@@ -76,7 +76,7 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
           publisher: { "@type": "Organization", name: site.name, url: site.url },
         }}
       />
-      <PageHeader icon={<ToolIcon slug={tool.slug} />} iconClassName={toolTone(tool)} title={tool.title} description={tool.intro} />
+      <PageHeader icon={<ToolIcon slug={tool.slug} />} title={tool.title} description={tool.intro} />
       <section aria-label={tool.name} className="max-w-3xl rounded-card border border-line p-4 md:p-6">
         <Widget />
       </section>

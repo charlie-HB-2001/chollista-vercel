@@ -6,55 +6,37 @@
  * Guía de uso: docs/COMPONENTES.md
  */
 @theme {
+  /* Solo blanco, negro y grises. El panel recupera el color de los estados: ver .estados-con-color */
   /* Superficies */
-  --color-canvas: #f3f6fb;
+  --color-canvas: #f7f7f7;
   --color-panel: #ffffff;
-  --color-subtle: #eef3fa;
-  --color-hover: #e6ecf5;
-  --color-line: #dfe6f0;
-  --color-line-strong: #c3cede;
+  --color-subtle: #f4f4f4;
+  --color-hover: #ececec;
+  --color-line: #e4e4e4;
+  --color-line-strong: #bdbdbd;
   /* Borde de buscadores y menús: 3:1 sobre panel y canvas */
-  --color-line-field: #7f8da3;
+  --color-line-field: #868686;
 
   /* Texto (todos superan 4,5:1 sobre panel, canvas y subtle) */
-  --color-ink: #1c2739;
-  --color-ink-soft: #3f4c61;
-  /* La palabra del logotipo, igual que la parte oscura de public/logo.svg */
-  --color-logo: #0e1829;
-  --color-muted: #55637a;
+  --color-ink: #111111;
+  --color-ink-soft: #404040;
+  --color-logo: #111111;
+  --color-muted: #5c5c5c;
 
-  /* Acento */
-  --color-accent: #2f66c4;
-  --color-accent-strong: #1f4c9c;
-  --color-accent-soft: #e5eefd;
-  --color-accent-softer: #f1f6fe;
-  --color-active: #dbe7fb;
+  /* Acento: negro para lo que se pulsa */
+  --color-accent: #111111;
+  --color-accent-strong: #333333;
+  --color-accent-soft: #ededed;
+  --color-accent-softer: #f7f7f7;
+  --color-active: #e6e6e6;
 
-  /* Estados */
-  --color-positive: #1b7049;
-  --color-positive-soft: #e4f4eb;
-  --color-warning: #7d4b0c;
-  --color-warning-soft: #fdf1dd;
-  --color-danger: #a33a3a;
-  --color-danger-soft: #fdecec;
-
-  /* Un tono por categoría, solo en iconos y accesos (ver groupTone en category-icon.tsx) */
-  --color-tecnologia: #285ab0;
-  --color-tecnologia-soft: #e5eefd;
-  --color-hogar: #0d655d;
-  --color-hogar-soft: #dff3ef;
-  --color-cocina: #97451a;
-  --color-cocina-soft: #fdeadf;
-  --color-belleza: #a1385a;
-  --color-belleza-soft: #fce8ef;
-  --color-cuidado: #5a45aa;
-  --color-cuidado-soft: #ece9fb;
-  --color-familia: #56641a;
-  --color-familia-soft: #eff3d8;
-  --color-alimentacion: #7a5200;
-  --color-alimentacion-soft: #fbefcf;
-  --color-moda: #86358c;
-  --color-moda-soft: #f8e8f9;
+  /* Estados: los distinguen el icono y el texto */
+  --color-positive: #111111;
+  --color-positive-soft: #ededed;
+  --color-warning: #333333;
+  --color-warning-soft: #ededed;
+  --color-danger: #111111;
+  --color-danger-soft: #ededed;
 
   /* Tipografía */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -74,6 +56,11 @@
   --text-display--line-height: 1.15;
   --text-display--letter-spacing: -0.03em;
 
+  /* El dato principal de la pantalla: nada puede ser más grande */
+  --text-figure: clamp(3.5rem, 2.25rem + 5.5vw, 6rem);
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.045em;
+
   /* Radios: control (botones), field (buscadores e iconos), card (tarjetas) y panel (superficies grandes) */
   --radius-control: 0.625rem;
   --radius-field: 0.75rem;
@@ -81,9 +68,9 @@
   --radius-panel: 1.25rem;
 
   /* Sombras */
-  --shadow-xs: 0 1px 2px rgb(28 39 57 / 0.04);
-  --shadow-hover: 0 1px 2px rgb(28 39 57 / 0.04), 0 8px 20px -12px rgb(28 39 57 / 0.18);
-  --shadow-pop: 0 1px 2px rgb(28 39 57 / 0.05), 0 16px 40px -12px rgb(28 39 57 / 0.2);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-hover: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 20px -12px rgb(0 0 0 / 0.18);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.05), 0 16px 40px -12px rgb(0 0 0 / 0.2);
 
   /* Movimiento */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -129,6 +116,16 @@
   display: grid;
   gap: 0.875rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+/* En el panel de administración, un fallo o un aviso tienen que saltar a la vista. */
+@utility estados-con-color {
+  --color-positive: #1b7049;
+  --color-positive-soft: #e4f4eb;
+  --color-warning: #7d4b0c;
+  --color-warning-soft: #fdf1dd;
+  --color-danger: #a33a3a;
+  --color-danger-soft: #fdecec;
 }
 
 @utility no-scrollbar {

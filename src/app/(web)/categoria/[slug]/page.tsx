@@ -6,7 +6,6 @@ import { AffiliateNote } from "@/components/affiliate-note";
 import { BreadcrumbData } from "@/components/breadcrumbs";
 import { buttonClass } from "@/components/button";
 import { CategoryExplorer } from "@/components/category-explorer";
-import { GroupIcon, groupTone } from "@/components/category-icon";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { GuideText } from "@/components/guide-blocks";
 import { GuideList } from "@/components/guide-list";
@@ -50,7 +49,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
   const [allDeals, allFavorites] = await Promise.all([getDeals(), getFavorites()]);
   const deals = withFavorites(allDeals.filter(inGroup), allFavorites).map(withDealFilterFields);
   const items = withOffers(allFavorites.filter(inGroup), allDeals).map(withFavoriteFilterFields);
-  const tone = groupTone[g.id];
+  const total = new Set([...deals, ...items].map((e) => e.productId)).size;
   const advice = categoryAdvice[g.id];
   // Las que ya enlazan los consejos no se repiten debajo.
   const guides = guidesOfGroup(g.id).filter((guide) => !advice.points.some((p) => p.text.includes(`(${guidePath(guide)})`)));
@@ -58,7 +57,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
   return (
     <>
       <BreadcrumbData trail={[{ name: "Inicio", href: "/" }, { name: g.name, href: `/categoria/${g.id}` }]} />
-      <PageHeader icon={<GroupIcon id={g.id} size={22} />} iconClassName={`${tone.soft} ${tone.text}`} title={g.name} description={g.description} />
+      <PageHeader figure={total} title={`${total === 1 ? "producto" : "productos"} de ${g.name}`} description={g.description} />
       <AffiliateNote />
       {deals.length + items.length === 0 ? (
         <EmptyState title="Todavía no hay productos en esta categoría" text="Puedes elegir otra categoría en el menú o ver todos los favoritos." action={<Link href="/favoritos" className={buttonClass()}>Ver Favoritos</Link>} />

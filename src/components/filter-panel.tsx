@@ -6,7 +6,7 @@ import { categoryGroups, UNGROUPED, type GroupChoice } from "@/data/category-gro
 import type { GroupCounts } from "@/lib/category-counts";
 import type { ViewMode } from "@/lib/deal-filters";
 import { buttonClass, iconButtonClass } from "./button";
-import { CategoryIcon, GroupIcon, groupTone } from "./category-icon";
+import { CategoryIcon, GroupIcon } from "./category-icon";
 import { Modal } from "./modal";
 
 export function FilterChip({ active, onClick, children, count, icon }: { active: boolean; onClick: () => void; children: React.ReactNode; count: number; icon?: React.ReactNode }) {
@@ -157,7 +157,7 @@ function GroupChips({ value, onChange, counts, totals }: NonNullable<FilterPanel
         Todas
       </FilterChip>
       {categoryGroups.filter((g) => totals[g.id] || value === g.id).map((g) => (
-        <FilterChip key={g.id} active={value === g.id} onClick={() => onChange(g.id)} count={counts[g.id] ?? 0} icon={<GroupIcon id={g.id} size={16} className={value === g.id ? "" : groupTone[g.id].text} />}>
+        <FilterChip key={g.id} active={value === g.id} onClick={() => onChange(g.id)} count={counts[g.id] ?? 0} icon={<GroupIcon id={g.id} size={16} />}>
           {g.name}
         </FilterChip>
       ))}

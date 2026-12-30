@@ -19,7 +19,7 @@ import { favoriteListing, type FavoriteWithOffer } from "@/lib/listing";
 import { createSearch } from "@/lib/search";
 import { ApproximateNote } from "./approximate-note";
 import { buttonClass } from "./button";
-import { GroupIcon, groupTone } from "./category-icon";
+import { GroupIcon } from "./category-icon";
 import { filterMenu, FilterPanel } from "./filter-panel";
 import { LimitedGrid } from "./limited-grid";
 import { SectionTitle } from "./page-header";
@@ -37,7 +37,7 @@ export const favoritesCodec = { fromParams: favoriteFiltersFromParams, toParams:
 
 export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFavorite[]; urlQuery?: string }) {
   const { filters: requested, update } = useUrlFilters(urlQuery, favoritesCodec);
-  const [view, setView] = useState<ViewMode>("grid");
+  const [view, setView] = useState<ViewMode>("list");
   const ref = useRef<HTMLDivElement>(null);
 
   const sorts = useMemo(() => availableFavoriteSorts(items), [items]);
@@ -134,7 +134,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
             const list = results.filter((r) => r.groupId === g.id);
             return list.length ? (
               <section key={g.id} id={g.id}>
-                <SectionTitle title={g.name} count={list.length} icon={<GroupIcon id={g.id} size={20} className={groupTone[g.id].text} />} />
+                <SectionTitle title={g.name} count={list.length} icon={<GroupIcon id={g.id} size={20} />} />
                 {preview(list, g.id, g.name)}
               </section>
             ) : null;

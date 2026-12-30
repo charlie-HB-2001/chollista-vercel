@@ -10,11 +10,11 @@ export function ProductProfile({ profile }: { profile: Profile }) {
       <section>
         <h2 className="text-heading font-semibold">Datos del fabricante</h2>
         <p className="mt-1 text-label text-muted">Modelo: {profile.model}</p>
-        <dl className="mt-3 divide-y divide-line rounded-field border border-line text-label">
+        <dl className="mt-3 divide-y divide-line border-y border-line text-label">
           {profile.facts.map((f) => (
-            <div key={f.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3.5 py-2.5">
+            <div key={f.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-2.5">
               <dt className="font-medium text-ink">{f.label}</dt>
-              <dd className="text-ink-soft"><Units>{f.value}</Units></dd>
+              <dd className="text-right text-ink-soft"><Units>{f.value}</Units></dd>
             </div>
           ))}
         </dl>

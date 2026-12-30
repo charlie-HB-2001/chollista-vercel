@@ -7,7 +7,7 @@ import { BookOpen } from "lucide-react";
 import { productPath, readingPath } from "@/lib/site";
 import { suggestionsFor, wordsInPath } from "@/lib/suggestions";
 import type { CategoryId } from "@/lib/types";
-import { categoryTone, GroupIcon, groupTone } from "./category-icon";
+import { GroupIcon } from "./category-icon";
 import { categoryNav } from "./nav-config";
 import { ProductIcon } from "./product-icon";
 import { useSearchIndex } from "./use-search-index";
@@ -27,10 +27,9 @@ export function Suggestions({ query }: { query: string }) {
       <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
         {items.length
           ? items.map((item) => {
-              const tone = categoryTone(item.categoryId as CategoryId);
               return (
                 <li key={item.id} className={rowClass}>
-                  <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${tone.soft} ${tone.text}`}>
+                  <span className="shrink-0 text-ink-soft">
                     {item.kind === "guide" ? <BookOpen size={17} strokeWidth={1.75} aria-hidden /> : <ProductIcon productId={item.productId} categoryId={item.categoryId as CategoryId} size={17} />}
                   </span>
                   <span className="min-w-0">
@@ -44,7 +43,7 @@ export function Suggestions({ query }: { query: string }) {
             })
           : categoryNav.map((c) => (
               <li key={c.id} className={rowClass}>
-                <GroupIcon id={c.id} size={19} className={`shrink-0 ${groupTone[c.id].text}`} />
+                <GroupIcon id={c.id} size={19} className="shrink-0 text-ink-soft" />
                 <Link href={c.href} className="text-label font-semibold after:absolute after:inset-0 after:rounded-field">
                   {c.label}
                 </Link>

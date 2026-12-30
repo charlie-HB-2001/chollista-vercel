@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgePercent, CalendarDays, CircleHelp, MessageCircle } from "lucide-react";
+import { CalendarDays, Clock, MessageCircle, Store, Tag } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { AmazonButton } from "@/components/amazon-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { categoryTone } from "@/components/category-icon";
-import { DealEnding } from "@/components/deal-ending";
-import { FavoritePrice } from "@/components/favorite-extras";
+import { CategoryIcon } from "@/components/category-icon";
 import { GuideList } from "@/components/guide-list";
+import { InfoList, InfoRow } from "@/components/info-list";
 import { SectionTitle } from "@/components/page-header";
-import { PriceDisplay } from "@/components/price-display";
+import { PriceRows, ProductAnswer } from "@/components/product-answer";
 import { originLabel } from "@/components/product-card";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductMedia } from "@/components/product-media";
@@ -24,7 +22,9 @@ import { profileOf } from "@/data/product-profiles";
 import { formatDate } from "@/lib/format";
 import { favoriteListing } from "@/lib/listing";
 import { getProductDetail, productSlugs } from "@/lib/product-detail";
+import { cachedNow } from "@/lib/repository";
 import { openGraph, productPath } from "@/lib/site";
+import { priceStatus } from "@/lib/verification";
 
 // Al guardar en el panel la página se rehace entera: sin esto, el menú (usePathname) la haría fallar.
 export const instant = false;
@@ -52,27 +52,19 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   };
 }
 
-function Fact({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2">
-      <span className="mt-0.5 shrink-0 text-muted">{icon}</span>
-      <span>{children}</span>
-    </li>
-  );
-}
-
-const iconProps = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const;
+const iconProps = { size: 19, strokeWidth: 1.5, "aria-hidden": true } as const;
 
 export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
   const detail = await getProductDetail((await params).slug);
   if (!detail) notFound();
   const { product, category, pricing, favorite, deal, related } = detail;
   const profile = profileOf(product);
-  const hasDealPrice = !!deal && deal.pricing.price !== null;
-  const warning =
-    deal && !hasDealPrice
-      ? "No hemos comprobado si la oferta sigue vigente. Confirma el precio y el modelo en Amazon."
-      : product.linkStatus !== "verified" && `No hemos comprobado esta ficha en ${storeOfProduct(product)}. Confirma el modelo antes de comprar.`;
+  const now = await cachedNow();
+  const dealDates = deal && { publishedAt: deal.publishedAt, validUntil: deal.validUntil };
+  // Con un dato principal arriba, el nombre pasa a segundo plano. Sin precio ni chollo, el nombre es lo más grande.
+  const answered = !!deal || (!!pricing && priceStatus(pricing, now) === "verified");
+  // Un chollo sin precio ya lo advierte junto al dato principal.
+  const warning = !(deal && deal.pricing.price === null) && product.linkStatus !== "verified" && `No hemos comprobado esta ficha en ${storeOfProduct(product)}. Confirma el modelo antes de comprar.`;
   const productGuides = guidesOfProduct(product.slug);
   const groupId = groupOf(product.categoryId);
   const group = groupId && groupById[groupId];
@@ -82,49 +74,34 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
     <>
       <Breadcrumbs trail={[...trail, { name: product.name, href: productPath(product) }]} />
 
-      <article className="grid gap-x-8 gap-y-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-x-12">
-        <ProductMedia product={product} variant="detail" eager className="self-start" />
-
+      <article className="grid gap-x-8 gap-y-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-x-12">
         <div className="min-w-0">
-          <p className="text-label text-muted">
-            <span className={`font-semibold ${categoryTone(product.categoryId).text}`}>{category.name}</span>
-            {product.brand && ` · ${product.brand}`}
-          </p>
-          <h1 className={`mt-1 font-semibold [overflow-wrap:anywhere] ${product.name.length > 70 ? "text-heading" : "text-title"}`}>{product.name}</h1>
-          <p className="mt-2 max-w-2xl text-body text-ink-soft">{product.description}</p>
+          <h1 className={`mb-3 font-semibold [overflow-wrap:anywhere] ${answered ? "text-body md:text-[1rem]" : product.name.length > 70 ? "text-heading" : "text-title"}`}>{product.name}</h1>
+          <ProductAnswer pricing={pricing} deal={dealDates} renderedAt={now} />
 
-          <section aria-label="Precio y compra" className="mt-5 rounded-card border border-line p-4 md:p-5">
-            {deal ? (
-              hasDealPrice && <PriceDisplay pricing={deal.pricing} />
-            ) : (
-              pricing && <FavoritePrice pricing={pricing} />
-            )}
-            {/* El aviso va antes del botón. Las fechas, después: en un móvil pequeño lo empujaban fuera de la pantalla. */}
-            {warning && (
-              <ul className="mt-3 text-label text-ink-soft first:mt-0">
-                <Fact icon={<CircleHelp {...iconProps} />}>{warning}</Fact>
-              </ul>
-            )}
-            <div className="mt-4 flex flex-wrap gap-2 first:mt-0">
+          <section aria-label="Precio y compra" className="mt-5">
+            {warning && <p className="mb-4 max-w-xl text-label text-ink-soft">{warning}</p>}
+            <div className="flex flex-wrap gap-2">
               <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />
               <SaveButton productId={product.id} name={product.name} withText className="max-sm:flex-1" />
               <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
             </div>
-            {hasDealPrice && <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>}
             <AffiliateNote className="mt-3" />
-            <ul className="mt-3 space-y-1.5 text-label text-ink-soft empty:hidden">
-              {deal && (
-                <Fact icon={<BadgePercent {...iconProps} />}>
-                  Publicado en <Link href={`/chollos?q=${encodeURIComponent(deal.headline)}`} className="font-medium text-accent-strong underline">Chollos</Link> el {formatDate(deal.publishedAt)}
-                  {deal.validUntil ? <>. <DealEnding validUntil={deal.validUntil} /></> : ". No sabemos hasta cuándo dura la oferta."}
-                </Fact>
-              )}
-              {favorite?.origin && (
-                <Fact icon={<MessageCircle {...iconProps} />}>{originLabel[favorite.origin]}. Se añadió automáticamente el {formatDate(favorite.publishedAt)}: no es una selección nuestra ni una oferta comprobada.</Fact>
-              )}
-              {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
-            </ul>
+            {pricing && pricing.price !== null && <p className="mt-1 text-caption text-muted">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>}
           </section>
+
+          <InfoList className="mt-6">
+            <PriceRows pricing={pricing} deal={dealDates} />
+            {deal && <InfoRow href={`/chollos?q=${encodeURIComponent(deal.headline)}`} icon={<CalendarDays {...iconProps} />} label="Publicado en Chollos" value={formatDate(deal.publishedAt)} />}
+            {deal && <InfoRow icon={<Clock {...iconProps} />} label="Termina" value={deal.validUntil ? formatDate(deal.validUntil) : "No se sabe"} />}
+            {!deal && !favorite && <InfoRow icon={<Clock {...iconProps} />} label="Oferta" value="Ya ha terminado" />}
+            <InfoRow href={group ? `/categoria/${group.id}` : undefined} icon={<CategoryIcon id={product.categoryId} size={19} strokeWidth={1.5} />} label="Categoría" value={category.name} />
+            {product.brand && <InfoRow icon={<Tag {...iconProps} />} label="Marca" value={product.brand} />}
+            <InfoRow icon={<Store {...iconProps} />} label="Tienda" value={storeOfProduct(product)} />
+            {favorite?.origin && <InfoRow icon={<MessageCircle {...iconProps} />} label={originLabel[favorite.origin]} text="Se añadió automáticamente: no es una selección nuestra ni una oferta comprobada." value={formatDate(favorite.publishedAt)} />}
+          </InfoList>
+
+          <p className="mt-6 max-w-2xl text-body text-ink-soft">{product.description}</p>
 
           {!profile && deal && deal.highlights.length > 0 && (
             <section className="mt-6">
@@ -138,6 +115,8 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             </section>
           )}
         </div>
+        {/* En móvil, un icono suelto debajo de la lista no aporta nada: solo se enseña si hay foto. */}
+        <ProductMedia product={product} variant="detail" eager className={`self-start ${product.image ? "" : "max-md:hidden"}`} />
       </article>
 
       {profile && <ProductProfile profile={profile} />}
@@ -152,7 +131,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       {related.length > 0 && (
         <section className="mt-10">
           {group ? <SectionTitle title={`Otros productos de ${group.name}`} href={`/categoria/${group.id}`} linkLabel="Ver categoría" /> : <SectionTitle title="Más en Favoritos" href="/favoritos" linkLabel="Ver todos" />}
-          <ProductGrid items={related.map(favoriteListing)} layout="home" />
+          <ProductGrid items={related.map(favoriteListing)} view="list" />
         </section>
       )}
     </>
