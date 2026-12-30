@@ -40,7 +40,7 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
   const inMenu = pathname.startsWith("/categoria") || isActive(pathname, guidesNav.href) || isActive(pathname, toolsNav.href);
 
   // En la portada, el buscador está en el propio tablero (salvo en móvil) y su sitio lo ocupan las secciones.
-  const home = isActive(pathname, "/");
+  const home = isActive(pathname, "/") || pathname === "/ejemplo-portada";
   const section = searchSections[pathname];
   // Quitar «En Chollos» pasa al buscador de toda la web hasta cambiar de página.
   const [wideAt, setWideAt] = useState<string | null>(null);
