@@ -30,7 +30,7 @@ export function SecretSantaSlip() {
   }
   const { giver, receiver, budget, date } = slip;
   return (
-    <div className="max-w-xl rounded-card bg-accent-soft p-6 text-center md:p-8" aria-live="polite">
+    <div className="rounded-card bg-accent-soft p-6 text-center md:p-8" aria-live="polite">
       <Gift size={34} strokeWidth={1.5} className="mx-auto text-accent-strong" aria-hidden />
       {opened === hash ? (
         <>

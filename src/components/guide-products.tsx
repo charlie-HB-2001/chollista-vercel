@@ -7,7 +7,7 @@ import { ProductMedia } from "./product-media";
 /** Productos de una guía. A diferencia de los listados, enseña siempre entero por qué se enlaza cada uno. */
 export function GuideProducts({ items }: { items: { listing: ProductListing; why: string }[] }) {
   return (
-    <ul className="filas-iguales filas max-w-3xl">
+    <ul className="filas-iguales filas">
       {items.map(({ listing: { product }, why }) => (
         <li key={product.id} className="grid h-full grid-cols-[3rem_minmax(0,1fr)] content-between items-start gap-4 py-4 md:grid-cols-[3rem_minmax(0,1fr)_auto] md:content-center md:items-center">
           <ProductMedia product={product} variant="small" />
@@ -18,7 +18,7 @@ export function GuideProducts({ items }: { items: { listing: ProductListing; why
               </Link>
             </h3>
             {product.brand && <p className="text-caption text-muted">{product.brand}</p>}
-            <p className={`text-body text-ink-soft ${product.brand ? "mt-1" : "mt-2"}`}>{why}</p>
+            <p className={`max-w-3xl text-body text-ink-soft ${product.brand ? "mt-1" : "mt-2"}`}>{why}</p>
           </div>
           <AmazonButton product={product} variant="primary" className="max-md:col-span-full" />
         </li>

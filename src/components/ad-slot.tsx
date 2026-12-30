@@ -22,7 +22,7 @@ export function AdBox({ ad, className = "" }: { ad: Ad; className?: string }) {
     <aside aria-label={label} className={`rounded-card border border-line bg-canvas p-4 md:p-6 ${className}`}>
       <p className="text-caption font-semibold text-muted">{label}</p>
       <p className="mt-1 text-body font-semibold text-ink">{ad.title}</p>
-      <p className="mt-1 text-body text-ink-soft">{ad.text}</p>
+      <p className="mt-1 max-w-3xl text-body text-ink-soft">{ad.text}</p>
       {ad.href.startsWith("https:") ? (
         <a href={ad.href} target="_blank" rel={paid ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"} className={linkClass}>
           {ad.cta}

@@ -30,13 +30,13 @@ export function GuideBlocks({ blocks }: { blocks: GuideBlock[] }) {
 function Block({ block }: { block: GuideBlock }) {
   if ("p" in block)
     return (
-      <p>
+      <p className="max-w-3xl">
         <GuideText>{block.p}</GuideText>
       </p>
     );
   if ("list" in block)
     return (
-      <ul className="list-disc space-y-2 pl-6 marker:text-muted">
+      <ul className="max-w-3xl list-disc space-y-2 pl-6 marker:text-muted">
         {block.list.map((item) => (
           <li key={item}>
             <GuideText>{item}</GuideText>
@@ -46,7 +46,7 @@ function Block({ block }: { block: GuideBlock }) {
     );
   if ("steps" in block)
     return (
-      <ol className="list-decimal space-y-2 pl-6 marker:font-semibold marker:text-accent-strong">
+      <ol className="max-w-3xl list-decimal space-y-2 pl-6 marker:font-semibold marker:text-accent-strong">
         {block.steps.map((item) => (
           <li key={item} className="pl-1">
             <GuideText>{item}</GuideText>
@@ -58,7 +58,7 @@ function Block({ block }: { block: GuideBlock }) {
     return (
       <p className="flex gap-2 rounded-field bg-accent-softer p-4">
         <Info size={20} strokeWidth={1.75} className="h-6 shrink-0 text-accent-strong" aria-hidden />
-        <span>
+        <span className="max-w-3xl">
           <GuideText>{block.note}</GuideText>
         </span>
       </p>

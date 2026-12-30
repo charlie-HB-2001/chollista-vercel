@@ -48,6 +48,7 @@ Todo va en una cuadrícula de 8 puntos: márgenes, rellenos, separaciones y alto
 | 24 px | Margen lateral de la página y separación entre secciones |
 
 - **Filas:** todas las de un listado miden lo mismo que la más alta (`filas-iguales`). La línea que las separa (`filas`) no suma alto.
+- **Ancho:** los recuadros, las tablas, las herramientas y las filas de productos llegan hasta el borde derecho, como los listados. Solo los párrafos y las listas de texto se quedan en `max-w-3xl` (768 px), para que las líneas no sean demasiado largas.
 - **Tarjetas con borde:** usan `relleno-4` o `relleno-6`, que descuentan el píxel del borde.
 - **Alturas de línea:** 20 px en `caption`, 24 en `body`, 32 en `heading` y 40 o 48 en `display`.
 - **Borde izquierdo:** el título, la descripción y los bloques empiezan en la misma línea. El icono de `PageHeader` va en la línea del título, no en una columna aparte.
