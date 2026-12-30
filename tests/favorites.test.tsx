@@ -181,10 +181,10 @@ describe("fila y tarjeta de un chollo", () => {
   const marked = withFavorites(deals, favs);
   const render = (d: Parameters<typeof dealListing>[0]) => [ProductRow, ProductCard].map((View) => renderToStaticMarkup(<View item={dealListing(d)} />));
 
-  it("sin comprobar, dice «Sin verificar» y no enseña ningún precio", () => {
+  it("sin comprobar, no lleva etiqueta ni enseña ningún precio", () => {
     const d = marked[0];
     for (const out of render({ ...d, pricing: { ...d.pricing, price: null, previousPrice: null, discountPercent: null, verifiedAt: null } })) {
-      expect(out).toContain("Sin verificar");
+      expect(out).not.toMatch(/verifica/i);
       expect(out).toContain("Publicado el");
       expect(out).not.toContain("El precio y la disponibilidad pueden cambiar.");
       expect(out).not.toMatch(/€|\d %/);

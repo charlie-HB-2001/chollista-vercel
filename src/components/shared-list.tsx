@@ -9,7 +9,6 @@ import { parseSharedList } from "@/lib/shared-list";
 import { buttonClass } from "./button";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
-import { UnverifiedNote } from "./unverified-note";
 
 const subscribe = (listener: () => void) => {
   window.addEventListener("hashchange", listener);
@@ -49,7 +48,6 @@ export function SharedList({ items }: { items: ProductListing[] }) {
         </button>
       </div>
       {gone > 0 && <p className="text-caption text-muted">{gone === 1 ? "Un producto de la lista ya no está" : `${gone} productos de la lista ya no están`} en Chollista.</p>}
-      <UnverifiedNote deals={found.flatMap((i) => (i.kind === "deal" && i.pricing ? [{ pricing: i.pricing }] : []))} />
       <ProductGrid items={found} view="list" saveOnMobile />
     </section>
   );

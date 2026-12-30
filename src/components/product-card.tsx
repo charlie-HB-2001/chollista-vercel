@@ -51,14 +51,14 @@ function OriginBadge({ origin }: { origin: ProductListing["origin"] }) {
   );
 }
 
-/** Precio con su estado, o solo el estado si no hay precio que enseñar, y las fechas de publicación y de fin. */
+/** Precio con su estado, o solo el estado (si se ha comprobado) cuando no hay precio que enseñar, y las fechas de publicación y de fin. */
 function DealStatus({ item, className = "" }: { item: ProductListing; className?: string }) {
   if (!item.pricing) return null;
   return (
     <div className={className}>
       {item.pricing.price === null ? <PriceStatusBadge pricing={item.pricing} /> : <PriceDisplay pricing={item.pricing} />}
       {item.publishedAt && (
-        <time dateTime={item.publishedAt} className="tabular inline-flex items-center gap-2 whitespace-nowrap text-caption text-muted">
+        <time dateTime={item.publishedAt} className="tabular inline-flex min-h-6 items-center gap-2 whitespace-nowrap text-caption text-muted">
           <CalendarDays size={16} strokeWidth={1.75} aria-hidden />
           Publicado el {formatDate(item.publishedAt)}
         </time>

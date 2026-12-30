@@ -28,7 +28,6 @@ import { filterMenu, FilterPanel } from "./filter-panel";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
 import { Suggestions } from "./suggestions";
-import { UnverifiedNote } from "./unverified-note";
 import { useNow } from "./use-now";
 import { currentQuery, useUrlFilters } from "./use-url-filters";
 
@@ -113,7 +112,6 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
         ) : (
           <>
             {approximate && <ApproximateNote query={filters.query} />}
-            <UnverifiedNote deals={shown} className={view === "grid" ? "mb-4" : ""} />
             <ProductGrid items={shown.map(dealListing)} view={view} />
             {shown.length < results.length && (
               <div className="mt-6 flex flex-col items-center gap-2">

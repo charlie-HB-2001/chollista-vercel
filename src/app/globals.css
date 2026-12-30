@@ -59,7 +59,7 @@
   /* Tipografía */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   /*
-   * Cuatro tamaños para toda la web: 88 el número principal, 24 los títulos, 17 los textos y valores y 13 las notas.
+   * Cuatro tamaños para toda la web: 48 (40 en móvil) el número principal y el título de la portada, 24 los títulos, 17 los textos y valores y 13 las notas.
    * Lo secundario se distingue con color. Tres grosores: normal (400), medio (500) y seminegrita (600).
    */
   --text-*: initial;
@@ -70,9 +70,9 @@
   --text-heading: 1.5rem;
   --text-heading--line-height: 2rem;
   --text-heading--letter-spacing: -0.02em;
-  --text-display: 5.5rem;
-  --text-display--line-height: 5.5rem;
-  --text-display--letter-spacing: -0.05em;
+  --text-display: var(--tamano-principal);
+  --text-display--line-height: var(--tamano-principal);
+  --text-display--letter-spacing: -0.04em;
   /* Solo para el panel (/admin), junto con escala-compacta. */
   --text-label: 0.875rem;
   --text-label--line-height: 1.45;
@@ -99,6 +99,16 @@
   @keyframes pop-in {
     from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: none; }
+  }
+}
+
+/* El tamaño mayor, con la misma altura de línea. */
+:root {
+  --tamano-principal: 2.5rem;
+}
+@media (width >= 48rem) {
+  :root {
+    --tamano-principal: 3rem;
   }
 }
 

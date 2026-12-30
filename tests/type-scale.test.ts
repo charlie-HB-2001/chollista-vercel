@@ -10,9 +10,10 @@ const found = (pattern: RegExp) =>
     return [...code.matchAll(pattern)].map(([c]) => `${f}: ${c}`);
   });
 
-it("la web usa solo cuatro tamaños de letra: 88, 24, 17 y 13", () => {
+it("la web usa solo cuatro tamaños de letra: 48 (40 en móvil), 24, 17 y 13", () => {
   const px = Object.fromEntries([...css.matchAll(/^ {2}--text-(\w+): ([\d.]+)rem;/gm)].reverse().map(([, name, rem]) => [name, Number(rem) * 16]));
-  expect(px).toMatchObject({ display: 88, heading: 24, body: 17, caption: 13 });
+  expect(px).toMatchObject({ heading: 24, body: 17, caption: 13 });
+  expect([...css.matchAll(/--tamano-principal: ([\d.]+)rem;/g)].map(([, rem]) => Number(rem) * 16)).toEqual([40, 48]);
   expect(css).toContain("--text-*: initial;");
   expect(found(/\btext-(?:label|base|title|xs|sm|lg|xl|\dxl|\[\d[^\]]*\])(?![\w-])/g)).toEqual([]);
 });

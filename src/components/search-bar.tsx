@@ -100,10 +100,9 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
               <span className="block truncate text-body font-medium text-ink">{o.label}</span>
               <span className="block truncate text-caption text-muted">{o.sub}</span>
             </span>
-            {o.item?.price != null && (
+            {o.item?.price != null && o.item.priceChecked && (
               <span className="text-right text-ink-soft">
                 <span className="tabular block text-body font-medium">{formatPrice(o.item.price)}</span>
-                {!o.item.priceChecked && <span className="block text-caption">sin verificar</span>}
               </span>
             )}
             {active === i && <CornerDownLeft size={16} strokeWidth={1.75} className="text-muted" aria-hidden />}

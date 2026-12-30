@@ -9,7 +9,6 @@ import { SectionTitle } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionCard } from "@/components/section-card";
 import { ToolList } from "@/components/tool-list";
-import { UnverifiedNote } from "@/components/unverified-note";
 import { categoryGroups } from "@/data/category-groups";
 import { guides } from "@/data/guides";
 import { isReyesSeason, REYES_PATH, REYES_TITLE } from "@/data/reyes";
@@ -34,7 +33,7 @@ export default async function HomePage() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
       <section className="mb-6">
-        <h1 className="max-w-3xl text-balance text-heading font-semibold">Encuentra tu próxima compra sin dar vueltas.</h1>
+        <h1 className="max-w-3xl text-balance text-display font-semibold">Encuentra tu próxima compra sin dar vueltas.</h1>
         <p className="mt-2 max-w-2xl text-body text-muted">Ofertas puntuales y una selección estable de productos de Amazon España, ordenados por categorías.</p>
         <nav aria-label="Secciones principales" className="mt-6 grid gap-4 md:grid-cols-2">
           <SectionCard href="/chollos" title="Chollos" text="Ofertas temporales, con su fecha de publicación." count={deals.length} icon={BadgePercent} />
@@ -51,7 +50,6 @@ export default async function HomePage() {
         <section className="mb-6">
           <SectionTitle title={dealsVerified ? "Últimos chollos verificados" : "Últimos chollos"} href="/chollos" linkLabel={deals.length === 1 ? "Ver Chollos" : `Ver los ${deals.length} chollos`} shortLabel="Ver todos" />
           <AffiliateNote className="mb-1" />
-          <UnverifiedNote deals={homeDeals} />
           <ProductGrid items={homeDeals.map(dealListing)} view="list" />
         </section>
       )}

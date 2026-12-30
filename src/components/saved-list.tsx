@@ -9,7 +9,6 @@ import { buttonClass } from "./button";
 import { ProductGrid } from "./product-grid";
 import { ShareButton } from "./share-button";
 import { EmptyState } from "./states";
-import { UnverifiedNote } from "./unverified-note";
 
 /** Productos guardados en este navegador. `items` es todo el catálogo: el servidor no sabe cuáles son. */
 export function SavedList({ items }: { items: ProductListing[] }) {
@@ -57,7 +56,6 @@ export function SavedList({ items }: { items: ProductListing[] }) {
       </div>
       {found.length > MAX_SHARED && <p className="text-caption text-muted">Al compartirla se envían los {MAX_SHARED} últimos que has guardado.</p>}
       {gone > 0 && <p className="text-caption text-muted">{gone === 1 ? "Un producto que guardaste ya no está" : `${gone} productos que guardaste ya no están`} en Chollista.</p>}
-      <UnverifiedNote deals={found.flatMap((i) => (i.kind === "deal" && i.pricing ? [{ pricing: i.pricing }] : []))} />
       <ProductGrid items={found} view="list" saveOnMobile />
     </section>
   );

@@ -46,7 +46,6 @@ export const statusOptions: { value: StatusKey; label: string }[] = [
   { value: "all", label: "Cualquier estado" },
   { value: "verified", label: "Precio verificado" },
   { value: "stale", label: "Pendiente de actualizar" },
-  { value: "unverified", label: "Sin verificar" },
 ];
 
 /** Forma mínima que necesita el filtro (desacoplada del modelo completo). */

@@ -17,7 +17,6 @@ import { SectionTitle } from "./page-header";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
 import { Suggestions } from "./suggestions";
-import { UnverifiedNote } from "./unverified-note";
 import { currentQuery, useUrlFilters } from "./use-url-filters";
 
 /** Chollos y favoritos de una categoría. El orden y la vista son los de Favoritos; los chollos van siempre primero, por fecha. */
@@ -65,7 +64,6 @@ export function CategoryExplorer({ group, deals, items, urlQuery = "" }: { group
       {offers.length > 0 && (
         <section className="mt-6">
           <SectionTitle title="Chollos" count={offers.length} href={`/chollos?categoria=${group.id}`} linkLabel="Filtrar en Chollos" shortLabel="Filtrar" />
-          <UnverifiedNote deals={offers} />
           <ProductGrid items={offers.map(dealListing)} view="list" />
         </section>
       )}

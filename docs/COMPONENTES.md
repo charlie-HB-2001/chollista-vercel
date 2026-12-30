@@ -10,7 +10,7 @@ Todo sale de `src/app/globals.css`. Los componentes usan estos nombres, no color
 | Bordes | `border-line`, `border-line-strong` (al pasar el ratón), `border-line-field` (buscadores y menús) |
 | Texto | `text-ink`, `text-ink-soft`, `text-muted` |
 | Acento | `accent`, `accent-strong`, `accent-soft`, `accent-softer` |
-| Estados | `positive` y `positive-soft` (verificado), `warning` y `warning-soft` (sin verificar), `danger` y `danger-soft` (caducado o fallo) |
+| Estados | `positive` y `positive-soft` (verificado), `warning` y `warning-soft` (avisos), `danger` y `danger-soft` (caducado o fallo) |
 | Categorías | Un tono por grupo (`tecnologia`, `hogar`, `cocina`, `belleza`, `cuidado`, `familia`, con `-soft`). Se usan mediante `groupTone` y `categoryTone` (`category-icon.tsx`), solo en iconos y accesos |
 | Tamaños de texto | `text-caption`, `text-body`, `text-heading`, `text-display` (ver «Letra») |
 | Radios | `rounded-control` (botones), `rounded-field` (buscadores e iconos), `rounded-card` (tarjetas), `rounded-panel` (panel principal), `rounded-full` (filtros) |
@@ -21,16 +21,16 @@ El verde solo se usa para precios y descuentos verificados.
 
 ### Letra
 
-Una sola familia, Inter, con cuatro tamaños iguales en móvil y ordenador, y tres grosores: 400, 500 y 600. Lo comprueba `tests/type-scale.test.ts`. Lo secundario se distingue con color (`text-ink-soft`, `text-muted`), no con otro tamaño.
+Una sola familia, Inter, con cuatro tamaños y tres grosores: 400, 500 y 600. Lo comprueba `tests/type-scale.test.ts`. Lo secundario se distingue con color (`text-ink-soft`, `text-muted`), no con otro tamaño.
 
 | Clase | Tamaño | Para qué |
 |---|---|---|
-| `text-display` | 88 px | El número principal, como mucho uno por pantalla (`MainNumber`), en grosor medio y con las cifras algo más juntas |
+| `text-display` | 48 px, 40 en móvil | El título de la portada y el número principal, como mucho uno por pantalla (`MainNumber`). El número va en grosor medio y con las cifras algo más juntas |
 | `text-heading` | 24 px | Títulos de página y de sección, precio en los listados y lo que acompaña al número principal, en gris |
 | `text-body` | 17 px | Textos, valores, botones, menús y nombres de producto |
 | `text-caption` | 13 px | Notas: fechas, marca, estado, avisos, recuentos del menú y opciones con icono |
 
-Llevan número principal la ficha de un chollo (el precio si se puede enseñar o, si no, sus días: `DealDays`), la de un favorito con precio comprobado y las calculadoras de consumo y potencia y el detector. Las demás pantallas no tienen ninguno, y los recuentos de la portada van en `text-body` a propósito.
+Llevan número principal la ficha de un chollo (el precio si se puede enseñar o, si no, sus días: `DealDays`), la de un favorito con precio comprobado y las calculadoras de consumo y potencia y el detector. Las demás pantallas no tienen, y los recuentos de la portada van en `text-body` a propósito.
 
 Las cifras que cambian o se comparan llevan `tabular`, para que ocupen todas lo mismo. No se pone en toda la web porque en Inter también ensancha los guiones.
 
@@ -49,7 +49,7 @@ Todo va en una cuadrícula de 8 puntos: márgenes, rellenos, separaciones y alto
 
 - **Filas:** todas las de un listado miden lo mismo que la más alta (`filas-iguales`). La línea que las separa (`filas`) no suma alto.
 - **Tarjetas con borde:** usan `relleno-4` o `relleno-6`, que descuentan el píxel del borde.
-- **Alturas de línea:** 20 px en `caption`, 24 en `body`, 32 en `heading` y 88 en `display`.
+- **Alturas de línea:** 20 px en `caption`, 24 en `body`, 32 en `heading` y 40 o 48 en `display`.
 - **Borde izquierdo:** el título, la descripción y los bloques empiezan en la misma línea. El icono de `PageHeader` va en la línea del título, no en una columna aparte.
 - **Botones:** «Ver en Amazon» va siempre relleno (`primary`), los accesos a una sección en azul suave (`soft`) y el resto con borde (`outline`).
 
@@ -67,14 +67,13 @@ Están en `src/components`.
 | `SectionSearch` | `section-search.tsx` | Buscador de Chollos, de Favoritos o de una categoría: filtra el listado de la página |
 | `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Categorías (opcional), recuento, vista y menús. En móvil los menús van en un panel, salvo que solo haya uno |
 | `CategoryExplorer` | `category-explorer.tsx` | Listado de una página de categoría: chollos primero y favoritos después |
-| `UnverifiedNote` | `unverified-note.tsx` | Explica «Sin verificar» encima de los chollos sin comprobar |
 | `SectionCard` | `section-card.tsx` | Acceso a Chollos o a Favoritos en la portada, con su recuento |
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría, con su tono y su recuento |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
 | `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. El chollo es una fila ancha o una tarjeta; el favorito, una tarjeta compacta o una fila, y siempre fila corta en móvil |
 | `SaveButton`, `SavedList` | `save-button.tsx`, `saved-list.tsx` | Marcador para guardar un producto y lista de `/guardados`. Los datos están en `src/lib/saved.ts` |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
-| `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
+| `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Lo que no se ha comprobado no lleva etiqueta |
 | `MainNumber` | `main-number.tsx` | Número principal: la cifra grande y su unidad pequeña y gris |
 | `DealDays` | `deal-days.tsx` | En la ficha de un chollo sin precio: los días que le quedan o los que lleva publicado |
 | `DealEnding` | `deal-ending.tsx` | Cuándo termina un chollo: la fecha, «Termina hoy», «Termina mañana» u «Oferta terminada». Sin fecha no se muestra |
@@ -110,7 +109,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
 - **Altura de controles:** 48 px en móvil y 40 px desde 768 px. El buscador mide 48 px siempre y el botón principal de la ficha, 56 px.
 - **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
-- **Chollos sin comprobar:** llevan «Sin verificar» y la nota de `UnverifiedNote`. No se les pone fecha de fin si no se conoce.
+- **Chollos sin comprobar:** no llevan etiqueta en los listados, por decisión del propietario. La ficha avisa de que no se ha comprobado si la oferta sigue vigente y no enseña precio. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
 - **Fichas y buscadores:** solo se ofrecen a Google y salen en el mapa del sitio las que tienen datos del fabricante (`src/data/product-profiles.ts`). Las demás llevan `noindex`, porque son demasiado breves.
 - **Guías (`/guias`):** se escriben según [GUIAS.md](GUIAS.md). La ficha enseña las guías que citan ese producto y la categoría, las suyas.

@@ -7,9 +7,8 @@ export function MainNumber({ value, className = "" }: { value: string; className
   if (!whole || / a \d/.test(value)) return <span className={`tabular block text-heading font-semibold ${className}`}>{value}</span>;
   return (
     <span className={`tabular block ${className}`}>
-      <span className="-ml-1 text-display font-medium">{whole}</span>
-      {/* Desde mil, la unidad va más pequeña para que quepa en un móvil; si aun así no cabe, baja entera de línea. */}
-      {rest && <span className={`inline-block whitespace-pre font-medium text-muted ${whole.length > 3 ? "text-body" : "text-heading"}`}>{rest}</span>}
+      <span className="text-display font-medium">{whole}</span>
+      {rest && <span className="inline-block whitespace-pre text-heading font-medium text-muted">{rest}</span>}
     </span>
   );
 }
