@@ -127,7 +127,7 @@ export function ProductWidget({ card, main = false }: { card: HeroProduct; main?
 
   const votes = card.votes !== null && (
     <span className="tabular inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full bg-logo-azul/12 px-2 text-caption font-semibold text-logo-medio">
-      <Flame size={16} strokeWidth={2} className="shrink-0" aria-hidden />
+      <Flame size={16} strokeWidth={2} className="shrink-0 @max-[11.5rem]/tarjeta:hidden" aria-hidden />
       {formatInt(card.votes)} {card.votes === 1 ? "voto" : "votos"}
     </span>
   );
