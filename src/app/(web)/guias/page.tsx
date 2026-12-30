@@ -24,7 +24,7 @@ export default function GuiasPage() {
     <>
       <BreadcrumbData trail={[{ name: "Inicio", href: "/" }, { name: "Guías", href: "/guias" }]} />
       <PageHeader
-        icon={<BookOpen size={22} strokeWidth={1.75} aria-hidden />}
+        icon={<BookOpen size={24} strokeWidth={1.75} aria-hidden />}
         title="Guías de compra"
         description="Qué mirar antes de elegir, qué dicen las normas y cómo hacer las cuentas. Cada guía enseña de dónde salen sus datos."
       />
@@ -36,13 +36,13 @@ export default function GuiasPage() {
         ))}
       </nav>
       {guideSections.map((s) => (
-        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-8 scroll-mt-20">
-          <h2 id={`${s.id}-titulo`} className="mb-3 text-heading font-semibold">{s.name}</h2>
+        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-6 scroll-mt-24">
+          <h2 id={`${s.id}-titulo`} className="mb-4 text-heading font-semibold">{s.name}</h2>
           <GuideList guides={s.guides} />
         </section>
       ))}
-      <AdSlot path="/guias" className="mt-8" />
-      <p className="mt-8 text-label text-muted">
+      <AdSlot path="/guias" className="mt-6" />
+      <p className="mt-6 text-label text-muted">
         <Link href="/sobre-nosotros#guias" className="font-medium text-accent-strong underline">
           Cómo hacemos las guías
         </Link>

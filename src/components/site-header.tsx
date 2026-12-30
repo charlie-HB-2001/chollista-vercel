@@ -16,7 +16,7 @@ import { SidebarFooter, SidebarNav } from "./sidebar";
 
 type Panel = "menu" | "search" | null;
 
-const tabClass = "flex h-15 flex-1 flex-col items-center justify-center gap-1 text-caption font-medium transition-colors active:bg-subtle";
+const tabClass = "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-caption font-medium transition-colors active:bg-subtle";
 
 /** Páginas cuyo listado se filtra desde la cabecera. */
 const searchSections: Record<string, string | undefined> = {
@@ -47,11 +47,11 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
   return (
     <>
       <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-15 max-w-[100rem] items-center gap-2.5 px-4 md:h-17 md:gap-3 md:px-6">
+        <div className="mx-auto flex h-16 max-w-[100rem] items-center gap-4 px-6 md:h-18">
           <button type="button" onClick={() => show("menu")} className={`${iconButtonClass} -ml-2 max-md:hidden lg:hidden`} aria-label="Abrir menú" aria-haspopup="dialog">
-            <Menu size={20} strokeWidth={1.75} aria-hidden />
+            <Menu size={24} strokeWidth={1.75} aria-hidden />
           </button>
-          <Logo className="lg:w-52" compact={section !== undefined} />
+          <Logo className="lg:w-50" compact={section !== undefined} />
 
           <nav aria-label="Principal" className="hidden md:flex lg:hidden">
             {mainNav.map((n) => (
@@ -59,7 +59,7 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
                 key={n.href}
                 href={n.href}
                 aria-current={isActive(pathname, n.href) ? "page" : undefined}
-                className={`inline-flex h-11 items-center rounded-control px-3 text-label font-medium transition-colors ${
+                className={`inline-flex h-12 items-center rounded-control px-4 text-label font-medium transition-colors ${
                   isActive(pathname, n.href) ? "bg-active text-accent-strong" : "text-ink-soft hover:bg-hover hover:text-ink"
                 }`}
               >
@@ -83,21 +83,21 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
               type="button"
               onClick={() => show("search")}
               aria-haspopup="dialog"
-              className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-field border border-line-field bg-panel px-3 text-base text-muted active:bg-subtle md:hidden"
+              className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-field border border-line-field bg-panel px-4 text-base text-muted active:bg-subtle md:hidden"
             >
-              <Search size={19} strokeWidth={1.75} className="shrink-0" aria-hidden />
+              <Search size={20} strokeWidth={1.75} className="shrink-0" aria-hidden />
               <span className="truncate">Buscar productos</span>
             </button>
           )}
-          <Link href="/transparencia" className="ml-auto hidden h-11 shrink-0 items-center gap-1.5 rounded-control px-3 text-label font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink lg:inline-flex">
-            <CircleHelp size={17} strokeWidth={1.75} aria-hidden />
+          <Link href="/transparencia" className="ml-auto hidden h-12 shrink-0 items-center gap-2 rounded-control px-4 text-label font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink lg:inline-flex">
+            <CircleHelp size={16} strokeWidth={1.75} aria-hidden />
             Cómo funciona
           </Link>
         </div>
       </header>
 
       <Modal open={panel === "search"} onClose={close} label="Buscar" className="h-dvh w-full bg-canvas md:hidden">
-        <div className="flex items-center gap-1 p-3">
+        <div className="flex items-center gap-2 px-6 py-2">
           <SearchBar onDone={close} />
           <button type="button" onClick={close} className={iconButtonClass} aria-label="Cerrar búsqueda">
             <X size={20} strokeWidth={1.75} aria-hidden />
@@ -111,8 +111,8 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
         label="Menú"
         className="h-dvh w-72 max-w-[85vw] bg-panel shadow-pop transition-transform duration-200 ease-out-soft starting:open:-translate-x-full lg:hidden"
       >
-        <div className="flex min-h-full flex-col p-3">
-          <div className="mb-3 flex items-center justify-between pl-3">
+        <div className="flex min-h-full flex-col px-2 py-4">
+          <div className="mb-4 flex items-center justify-between pl-4 pr-2">
             <Logo />
             <button type="button" onClick={close} className={iconButtonClass} aria-label="Cerrar menú">
               <X size={20} strokeWidth={1.75} aria-hidden />
@@ -131,7 +131,7 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
           const active = isActive(pathname, n.href);
           return (
             <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`${tabClass} ${active ? "text-accent-strong" : "text-ink-soft"}`}>
-              <span className={`rounded-full px-4 py-0.5 ${active ? "bg-active" : ""}`}>
+              <span className={`rounded-full px-4 py-1 ${active ? "bg-active" : ""}`}>
                 <Icon size={20} strokeWidth={1.75} aria-hidden />
               </span>
               {n.label}
@@ -139,7 +139,7 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
           );
         })}
         <button type="button" onClick={() => show("menu")} aria-haspopup="dialog" className={`${tabClass} ${inMenu ? "text-accent-strong" : "text-ink-soft"}`}>
-          <span className={`rounded-full px-4 py-0.5 ${inMenu ? "bg-active" : ""}`}>
+          <span className={`rounded-full px-4 py-1 ${inMenu ? "bg-active" : ""}`}>
             <Menu size={20} strokeWidth={1.75} aria-hidden />
           </span>
           Menú

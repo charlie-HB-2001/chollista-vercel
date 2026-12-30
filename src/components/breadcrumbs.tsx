@@ -27,15 +27,15 @@ export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
   return (
     <>
       <BreadcrumbData trail={trail} />
-      <nav aria-label="Ruta de navegación" className="-mt-2 mb-3 md:mb-5">
-        <ol className="flex flex-wrap items-center gap-x-1.5 text-label text-muted">
+      <nav aria-label="Ruta de navegación" className="-mt-2 mb-2 md:mb-4">
+        <ol className="flex flex-wrap items-center gap-x-2 text-label text-muted">
           {trail.slice(0, -1).map((t, i) => (
-            <li key={t.href} className="inline-flex items-center gap-1.5">
-              <Link href={t.href} className="inline-flex h-11 items-center font-medium text-accent-strong hover:underline md:h-8">
+            <li key={t.href} className="inline-flex items-center gap-2">
+              <Link href={t.href} className="inline-flex h-12 items-center font-medium text-accent-strong hover:underline md:h-8">
                 {t.name}
               </Link>
               {/* En móvil no se ve el último paso: su flecha no llevaría a nada. */}
-              <ChevronRight size={14} strokeWidth={1.75} className={i === trail.length - 2 ? "max-md:hidden" : undefined} aria-hidden />
+              <ChevronRight size={16} strokeWidth={1.75} className={i === trail.length - 2 ? "max-md:hidden" : undefined} aria-hidden />
             </li>
           ))}
           <li aria-current="page" className="line-clamp-1 min-w-0 max-md:sr-only">

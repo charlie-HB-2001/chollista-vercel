@@ -16,7 +16,7 @@ export function SaveButton({ productId, name, withText = false, className = "" }
       onClick={() => toggleSaved(productId)}
       className={`${withText ? buttonClass({ variant: "outline" }) : iconButtonClass} ${className}`}
     >
-      <Bookmark size={withText ? 16 : 19} strokeWidth={1.75} fill={saved ? "currentColor" : "none"} className={saved ? "text-accent-strong" : ""} aria-hidden />
+      <Bookmark size={withText ? 16 : 24} strokeWidth={1.75} fill={saved ? "currentColor" : "none"} className={saved ? "text-accent-strong" : ""} aria-hidden />
       {withText && (
         <span>
           {saved ? "Guardado" : "Guardar"}

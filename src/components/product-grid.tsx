@@ -2,11 +2,11 @@ import type { ViewMode } from "@/lib/deal-filters";
 import type { ProductListing } from "@/lib/listing";
 import { ProductCard, ProductRow } from "./product-card";
 
-const rows = "divide-y divide-line";
+const rows = "filas-iguales filas";
 /** En móvil los favoritos son filas en las dos vistas: ver FavoriteItem. */
 const columns = {
   auto: "md:product-grid",
-  home: "md:grid md:grid-cols-2 md:gap-3.5 xl:grid-cols-3",
+  home: "md:grid-cols-2 md:gap-4 xl:grid-cols-3",
 };
 
 /**
@@ -28,7 +28,7 @@ export function ProductGrid({ items, view = "grid", layout = "auto", showCategor
   const media = items.some((i) => i.product.image) ? "photo" : "tile";
   const favorites = items.every((i) => i.kind === "favorite");
   return (
-    <ul className={favorites ? `max-md:divide-y max-md:divide-line ${columns[layout]}` : "product-grid"}>
+    <ul className={favorites ? `filas-iguales max-md:filas ${columns[layout]}` : "product-grid filas-iguales"}>
       {items.map((i) => (
         <li key={i.id}>
           <ProductCard item={i} media={media} showCategory={showCategory} />

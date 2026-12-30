@@ -81,11 +81,11 @@ export function DropshippingTool() {
   return (
     <div className="space-y-6">
       <div>
-        <label htmlFor={linkId} className="mb-1.5 block text-body font-semibold">
+        <label htmlFor={linkId} className="mb-2 block text-body font-semibold">
           Pega el enlace del producto de Amazon
         </label>
         <div className="relative">
-          <Link2 size={20} strokeWidth={1.75} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
+          <Link2 size={20} strokeWidth={1.75} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden />
           <input
             id={linkId}
             type="text"
@@ -99,14 +99,14 @@ export function DropshippingTool() {
             onFocus={(e) => e.target.select()}
             aria-invalid={problem ? true : undefined}
             aria-describedby={`${linkId}-note`}
-            className={`h-14 w-full rounded-field border-2 bg-panel pl-11 pr-3 text-base text-ink placeholder:text-muted ${problem ? "border-danger" : "border-accent"}`}
+            className={`h-14 w-full rounded-field border-2 bg-panel pl-12 pr-4 text-base text-ink placeholder:text-muted ${problem ? "border-danger" : "border-accent"}`}
           />
         </div>
-        <p id={`${linkId}-note`} role={problem ? "alert" : undefined} className={`mt-1.5 text-caption ${problem ? "text-danger" : "text-muted"}`}>
+        <p id={`${linkId}-note`} role={problem ? "alert" : undefined} className={`mt-2 text-caption ${problem ? "text-danger" : "text-muted"}`}>
           {problem ?? "En la aplicación de Amazon: Compartir y Copiar enlace. Valen también los cortos, como amzn.eu."}
         </p>
         {!read.ok && (
-          <button type="button" onClick={showExample} className={buttonClass({ variant: "soft", className: "mt-3" })}>
+          <button type="button" onClick={showExample} className={buttonClass({ variant: "soft", className: "mt-4" })}>
             Ver un ejemplo
           </button>
         )}
@@ -114,7 +114,7 @@ export function DropshippingTool() {
 
       {read.ok && (
         <>
-          {isExample && <p className="rounded-field bg-warning-soft px-3.5 py-2.5 text-label text-warning">Es un ejemplo inventado, no un producto real. Pega tu enlace para empezar con el tuyo.</p>}
+          {isExample && <p className="rounded-field bg-warning-soft px-4 py-2 text-label text-warning">Es un ejemplo inventado, no un producto real. Pega tu enlace para empezar con el tuyo.</p>}
 
           <div>
             <label htmlFor={nameId} className={labelClass}>
@@ -125,10 +125,10 @@ export function DropshippingTool() {
               {name ? "Lo hemos sacado del enlace. Puedes pegar el nombre completo de la ficha." : "Este enlace no lleva el nombre. Con él podemos mirar el título y ayudarte a comparar."}
             </p>
             {page && (
-              <p className="mt-2.5 text-caption text-muted">
+              <p className="mt-2 text-caption text-muted">
                 <a href={page} target="_blank" rel={amazonLinkRel()} className="inline-flex min-h-6 items-center gap-1 text-label font-semibold text-accent-strong underline" aria-label="Abrir la ficha en Amazon (se abre en una pestaña nueva)">
                   Abrir la ficha en Amazon
-                  <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden />
+                  <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />
                 </a>
                 {associateTag() && <span className="ml-2">Publicidad: enlace de afiliado.</span>}
               </p>
@@ -196,7 +196,7 @@ export function DropshippingTool() {
                 </div>
               )}
               <p className="text-caption text-muted">Fíjate en que sea el mismo: misma foto, medidas y piezas. Suma el envío en los dos.</p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <NumberField label="En Amazon" unit="€" value={here} onValue={setHere} />
                 <NumberField label="En la otra tienda" unit="€" value={there} onValue={setThere} />
               </div>
@@ -241,7 +241,7 @@ export function DropshippingTool() {
 
           <ResultCard result={result} />
 
-          <button type="button" onClick={() => changeLink("")} className={buttonClass({ variant: "ghost" })}>
+          <button type="button" onClick={() => changeLink("")} className={buttonClass({ variant: "outline" })}>
             <RotateCcw size={16} strokeWidth={1.75} aria-hidden />
             Comprobar otro producto
           </button>
@@ -251,13 +251,13 @@ export function DropshippingTool() {
   );
 }
 
-const Icon = ({ of: Shape }: { of: LucideIcon }) => <Shape size={17} strokeWidth={1.75} aria-hidden />;
+const Icon = ({ of: Shape }: { of: LucideIcon }) => <Shape size={16} strokeWidth={1.75} aria-hidden />;
 
 function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-4 border-t border-line pt-5">
-      <p className="flex items-center gap-2.5 text-body font-semibold">
-        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-label text-white">{number}</span>
+    <div className="space-y-4 border-t border-line pt-6">
+      <p className="flex items-center gap-2 text-body font-semibold">
+        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-label text-white">{number}</span>
         {title}
       </p>
       {children}
@@ -281,9 +281,9 @@ function PriceBars({ here, there, ratio }: { here: string; there: string; ratio:
     { label: "Otra tienda", price: there, width: (1 / top) * 100, color: "bg-line-field" },
   ];
   return (
-    <div className="space-y-2 rounded-field bg-subtle p-3.5">
+    <div className="space-y-2 rounded-field bg-subtle p-4">
       {rows.map((r) => (
-        <div key={r.label} className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-2.5 text-label">
+        <div key={r.label} className="grid grid-cols-[5rem_1fr_auto] items-center gap-2 text-label">
           <span className="text-ink-soft">{r.label}</span>
           <span className="h-3 overflow-hidden rounded-full bg-panel">
             <span className={`block h-full rounded-full ${r.color}`} style={{ width: `${Math.max(3, r.width)}%` }} />
@@ -323,7 +323,7 @@ function ResultCard({ result }: { result: Assessment }) {
   const { verdict, score, signals, done, total, ratio } = result;
   if (!verdict)
     return (
-      <output className="block rounded-card bg-accent-soft p-4 text-body md:p-5">
+      <output className="block rounded-card bg-accent-soft p-4 text-body md:p-6">
         <span className="font-semibold">Aún no hay resultado.</span> Contesta las preguntas del paso 1 y lo verás aquí.
       </output>
     );
@@ -334,17 +334,17 @@ function ResultCard({ result }: { result: Assessment }) {
   return (
     <div className="overflow-hidden rounded-card border border-line">
       <output className={`block p-4 md:p-6 ${style.box}`}>
-        <span className="grid items-center gap-4 sm:grid-cols-[13rem_1fr] sm:gap-6">
+        <span className="grid items-center gap-4 sm:grid-cols-[12rem_1fr] sm:gap-6">
           <span className="block text-center">
             <Gauge score={score} />
-            <span className="tabular mt-1 block text-title font-semibold leading-none">
+            <span className="tabular mt-1 block text-title font-semibold leading-10">
               {score}
               <span className="text-label font-normal text-ink-soft"> de 100</span>
             </span>
           </span>
           <span className="block">
             <span className={`flex items-start gap-2 text-heading font-semibold ${style.text}`}>
-              <Shape size={24} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden />
+              <Shape size={24} strokeWidth={1.75} className="h-8 shrink-0" aria-hidden />
               {pricey ? "No parece dropshipping, pero sale caro" : title}
             </span>
             <span className="mt-2 block text-body text-ink">{text}</span>
@@ -361,8 +361,8 @@ function ResultCard({ result }: { result: Assessment }) {
           <p className="text-label font-semibold">Por qué sale este resultado</p>
           <ul className="mt-2 divide-y divide-line">
             {signals.map((s) => (
-              <li key={s.id} className="flex items-start gap-2.5 py-2.5 text-label">
-                {s.points > 0 ? <CircleAlert size={18} strokeWidth={1.75} className="mt-px shrink-0 text-warning" aria-hidden /> : <Check size={18} strokeWidth={1.75} className="mt-px shrink-0 text-accent-strong" aria-hidden />}
+              <li key={s.id} className="flex items-start gap-2 py-2 text-label">
+                {s.points > 0 ? <CircleAlert size={20} strokeWidth={1.75} className="mt-px shrink-0 text-warning" aria-hidden /> : <Check size={20} strokeWidth={1.75} className="mt-px shrink-0 text-accent-strong" aria-hidden />}
                 <span className="flex-1">{s.text}</span>
                 <span className={`tabular shrink-0 font-semibold ${s.points > 0 ? "text-warning" : "text-muted"}`}>
                   {s.points > 0 ? `+${s.points}` : "0"}

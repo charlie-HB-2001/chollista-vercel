@@ -85,7 +85,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
     <>
       <ProductGrid items={list.slice(0, PREVIEW).map(favoriteListing)} view={view} showCategory={false} />
       {list.length > PREVIEW && (
-        <button type="button" onClick={() => showGroup(id)} className={buttonClass({ variant: "outline", className: "mx-auto mt-5 flex" })}>
+        <button type="button" onClick={() => showGroup(id)} className={buttonClass({ variant: "outline", className: "mx-auto mt-6 flex" })}>
           Ver los {list.length} de {name}
         </button>
       )}
@@ -109,7 +109,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
 
       {/* Sin filtros: catálogo agrupado por categoría. Con filtros u otro orden: resultados seguidos. */}
       {results.length === 0 ? (
-        <section className="mt-5">
+        <section className="mt-6">
           <h2 className="sr-only">Resultados</h2>
           <EmptyState
             title="No hemos encontrado productos"
@@ -123,13 +123,13 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
           {filters.query.trim() && <Suggestions query={filters.query} />}
         </section>
       ) : isFiltered ? (
-        <section className="mt-5">
+        <section className="mt-6">
           <h2 className="sr-only">Resultados</h2>
           {search.approximate && <ApproximateNote query={filters.query} />}
           <LimitedGrid key={favoriteFiltersToParams(filters).toString()} items={results.map(favoriteListing)} view={view} showCategory />
         </section>
       ) : (
-        <div className="mt-7 space-y-12">
+        <div className="mt-6 space-y-12">
           {categoryGroups.map((g) => {
             const list = results.filter((r) => r.groupId === g.id);
             return list.length ? (

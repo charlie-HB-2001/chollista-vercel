@@ -36,6 +36,23 @@ Cada tamaño es el anterior por la misma razón, a partir de 16 px: 1,2 en móvi
 
 En la ficha, «Ver en Amazon» es el único botón grande (`size="lg"`). El panel (`/admin`) usa `escala-compacta`, con tamaños más juntos.
 
+### Espacios
+
+Todo va en una cuadrícula de 8 puntos: márgenes, rellenos, separaciones y altos son múltiplos de 8. Lo comprueba `tests/spacing.test.ts`.
+
+| Medida | Dónde |
+|---|---|
+| 4 px | Solo detalles: entre un título y su línea de apoyo, dentro de una etiqueta |
+| 8 px | Entre un icono y su texto, entre botones que van juntos |
+| 16 px | Entre elementos relacionados: tarjetas de un listado, imagen y texto, relleno de una tarjeta |
+| 24 px | Margen lateral de la página y separación entre secciones |
+
+- **Filas:** todas las de un listado miden lo mismo que la más alta (`filas-iguales`). La línea que las separa (`filas`) no suma alto.
+- **Tarjetas con borde:** usan `relleno-4` o `relleno-6`, que descuentan el píxel del borde.
+- **Alturas de línea:** 20 px en `caption` y `label`, 24 en `body` y `lead`, 32 en `heading`, 40 en `subtitle` y 40 o 48 en `title`. Un texto secundario de varias líneas dentro de una fila lleva `leading-6`.
+- **Borde izquierdo:** el título, la descripción y los bloques empiezan en la misma línea. El icono de `PageHeader` va en la línea del título, no en una columna aparte.
+- **Botones:** «Ver en Amazon» va siempre relleno (`primary`), los accesos a una sección en azul suave (`soft`) y el resto con borde (`outline`).
+
 ## Componentes
 
 Están en `src/components`.
@@ -89,7 +106,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Guías en el buscador de toda la web:** salen debajo de los productos, hasta tres, y solo si lo escrito aparece en su título o su resumen. «Ideas para Reyes» sale con ellas al buscar regalos; sus palabras están en `src/lib/search-index.ts`.
 - **Un solo panel:** `layout.tsx` pone el contenido sobre un panel blanco. Los bloques de página no añaden otro panel alrededor.
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
-- **Altura de controles:** 44 px en móvil; 36 a 48 px desde 768 px.
+- **Altura de controles:** 48 px en móvil y 40 px desde 768 px. El buscador mide 48 px siempre y el botón principal de la ficha, 56 px.
 - **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
 - **Chollos sin comprobar:** llevan «Sin verificar» y la nota de `UnverifiedNote`. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.

@@ -74,7 +74,7 @@ function Form() {
 
   return (
     <form
-      className="space-y-5"
+      className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         start();
@@ -97,14 +97,14 @@ function Form() {
           spellCheck={false}
           aria-invalid={error ? true : undefined}
           aria-describedby={`${id}-count${error ? ` ${id}-error` : ""}`}
-          className={`w-full rounded-control border bg-panel px-3 py-2.5 text-base text-ink placeholder:text-muted ${error ? "border-danger" : "border-line-field"}`}
+          className={`w-full rounded-control border bg-panel px-4 py-2 text-base text-ink placeholder:text-muted ${error ? "border-danger" : "border-line-field"}`}
         />
         <p id={`${id}-count`} className="tabular mt-1 text-caption text-muted">
           {names.length === 1 ? "1 persona" : `${names.length} personas`}
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor={`${id}-budget`} className={labelClass}>
             Presupuesto <span className="font-normal text-muted">(si quieres)</span>
@@ -124,7 +124,7 @@ function Form() {
           <legend className="text-label font-medium">
             Que no se regalen entre sí <span className="font-normal text-muted">(parejas, hermanos…)</span>
           </legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             {select("Una persona", one, setOne, other)}
             {select("La otra persona", other, setOther, one)}
             <button
@@ -137,15 +137,15 @@ function Form() {
                 setOther("");
                 setError(null);
               }}
-              className={buttonClass({ variant: "outline", className: "max-sm:col-span-2 sm:!h-11" })}
+              className={buttonClass({ variant: "outline", className: "max-sm:col-span-2 sm:!h-12" })}
             >
               Añadir
             </button>
           </div>
           {valid.length > 0 && (
-            <ul className="mt-2.5 flex flex-wrap gap-2">
+            <ul className="mt-2 flex flex-wrap gap-2">
               {valid.map((c) => (
-                <li key={c.join("\n")} className="inline-flex min-w-0 max-w-full items-center rounded-control bg-subtle pl-3 text-label">
+                <li key={c.join("\n")} className="inline-flex min-w-0 max-w-full items-center rounded-control bg-subtle pl-4 text-label">
                   <span className="truncate">{c.join(" y ")}</span>
                   <button type="button" onClick={() => setCouples(valid.filter((v) => v !== c))} aria-label={`Quitar a ${c.join(" y ")}`} className={iconButtonClass}>
                     <X size={16} strokeWidth={1.75} aria-hidden />
@@ -161,7 +161,7 @@ function Form() {
         {error}
       </div>
       <button type="submit" className={buttonClass({ className: "w-full sm:w-auto sm:px-8" })}>
-        <Shuffle size={17} strokeWidth={1.75} aria-hidden />
+        <Shuffle size={16} strokeWidth={1.75} aria-hidden />
         Sortear
       </button>
     </form>
@@ -188,7 +188,7 @@ function Links({ draw: { slips, sent } }: { draw: SavedDraw }) {
 
   return (
     <div className="space-y-4">
-      <div id="sorteo-hecho" className="rounded-card bg-accent-soft p-4 md:p-5" role="status">
+      <div id="sorteo-hecho" className="rounded-card bg-accent-soft p-4 md:p-6" role="status">
         <p className="text-heading font-semibold">Sorteo hecho</p>
         <p className="mt-1 text-body text-ink-soft">Envía a cada persona su enlace en privado. No abras los de los demás: verías su resultado.</p>
         <p className="tabular mt-2 text-label font-semibold text-accent-strong">
@@ -200,10 +200,10 @@ function Links({ draw: { slips, sent } }: { draw: SavedDraw }) {
           const done = sent.includes(slip.giver);
           const mine = copied?.giver === slip.giver ? copied : null;
           return (
-            <li key={slip.giver} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+            <li key={slip.giver} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
               <span className="flex min-w-32 flex-1 items-center gap-2 text-body font-semibold">
                 <span className="[overflow-wrap:anywhere]">{slip.giver}</span>
-                {done && <Check size={17} strokeWidth={2} className="shrink-0 text-positive" aria-label="Enviado" role="img" />}
+                {done && <Check size={16} strokeWidth={2} className="shrink-0 text-positive" aria-label="Enviado" role="img" />}
               </span>
               <span className="flex gap-2">
                 <a href={`https://wa.me/?text=${encodeURIComponent(message(slip, urlOf(slip)))}`} target="_blank" rel="noopener noreferrer" onClick={() => mark(slip.giver)} aria-label={`Enviar a ${slip.giver} por WhatsApp`} className={buttonClass({ variant: "soft" })}>
@@ -222,13 +222,13 @@ function Links({ draw: { slips, sent } }: { draw: SavedDraw }) {
       {asking ? (
         <div className="rounded-field border border-line p-4">
           <p className="text-label text-ink">Se borrará este sorteo y los enlaces que hayas enviado dejarán de servir para el nuevo. ¿Seguro?</p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={() => save(null)} className={buttonClass()}>Sí, empezar otro</button>
             <button type="button" onClick={() => setAsking(false)} className={buttonClass({ variant: "outline" })}>No, seguir con este</button>
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setAsking(true)} className={buttonClass({ variant: "ghost", className: "-ml-4" })}>
+        <button type="button" onClick={() => setAsking(true)} className={buttonClass({ variant: "outline" })}>
           Hacer otro sorteo
         </button>
       )}

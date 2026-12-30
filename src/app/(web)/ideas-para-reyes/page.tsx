@@ -36,7 +36,7 @@ export default async function ReyesPage() {
   return (
     <>
       <Breadcrumbs trail={[{ name: "Inicio", href: "/" }, { name: REYES_TITLE, href: REYES_PATH }]} />
-      <PageHeader icon={<Gift size={22} strokeWidth={1.75} aria-hidden />} title={REYES_TITLE} description="Regalos de nuestro catálogo, según para quién son." />
+      <PageHeader icon={<Gift size={24} strokeWidth={1.75} aria-hidden />} title={REYES_TITLE} description="Regalos de nuestro catálogo, según para quién son." />
       {sections.length === 0 ? (
         <EmptyState title="Ahora no hay ideas en esta página" text="Los productos que la formaban ya no están en Chollista." action={<Link href="/favoritos" className={buttonClass()}>Ver Favoritos</Link>} />
       ) : (
@@ -51,13 +51,13 @@ export default async function ReyesPage() {
             ))}
           </nav>
           {sections.map((s) => (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-12 scroll-mt-20">
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-6 scroll-mt-24">
               <h2 id={`${s.id}-titulo`} className="text-heading font-semibold">{s.title}</h2>
               <p className="mt-1 max-w-3xl text-label text-muted">{s.tip}</p>
               <GuideProducts items={s.items} />
             </section>
           ))}
-          <ShareButton title={REYES_TITLE} path={REYES_PATH} label="Compartir estas ideas" className="mt-8" />
+          <ShareButton title={REYES_TITLE} path={REYES_PATH} label="Compartir estas ideas" className="mt-6" />
           <p className="mt-6 max-w-3xl text-label text-ink-soft">
             ¿Dudas con una rebaja o con una devolución? Lee{" "}
             <Link href="/guias/descuento-real" className="font-medium text-accent-strong underline">cómo saber si un descuento es real y qué derechos tienes</Link>.

@@ -21,7 +21,7 @@ export default async function ListaPage() {
   return (
     <>
       <PageHeader title="Lista compartida" description="La ha elegido quien te ha enviado el enlace, no Chollista." />
-      <AffiliateNote className="mb-3" />
+      <AffiliateNote className="mb-4" />
       <SharedList items={await getAllListings()} />
     </>
   );

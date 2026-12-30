@@ -36,23 +36,23 @@ export function PacksTool() {
   const tie = second && second.extra < 0.5;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Choice legend="¿Qué comparas?" value={measure} onValue={setMeasure} options={measures} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {packs.map((p, i) => {
           const wins = results.length > 1 && !tie && best.name === p.name;
           return (
-            <fieldset key={p.name} className={`min-w-0 rounded-field border p-3.5 ${wins ? "border-accent bg-accent-softer" : "border-line"}`}>
+            <fieldset key={p.name} className={`min-w-0 rounded-field border p-4 ${wins ? "border-accent bg-accent-softer" : "border-line"}`}>
               <legend className="sr-only">Envase {p.name}</legend>
               <p className="mb-2 flex items-center justify-between text-label font-semibold" aria-hidden>
                 Envase {p.name}
                 {wins && (
                   <span className="inline-flex items-center gap-1 text-caption text-accent-strong">
-                    <Trophy size={14} strokeWidth={1.75} /> Sale mejor
+                    <Trophy size={16} strokeWidth={1.75} /> Sale mejor
                   </span>
                 )}
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <NumberField label="Precio" unit="€" value={p.price} onValue={(price) => change(i, { price })} />
                 <NumberField label={field} value={p.units} onValue={(units) => change(i, { units })} />
               </div>
@@ -67,7 +67,7 @@ export function PacksTool() {
             Añadir otro envase
           </button>
         )}
-        <button type="button" onClick={() => setPacks([empty("A"), empty("B")])} className={buttonClass({ variant: "ghost" })}>
+        <button type="button" onClick={() => setPacks([empty("A"), empty("B")])} className={buttonClass({ variant: "outline" })}>
           Vaciar
         </button>
       </div>
@@ -77,7 +77,7 @@ export function PacksTool() {
         ) : (
           <>
             <Figure value={tie ? `${best.name} y ${second.name}, casi igual` : `Sale mejor el envase ${best.name}`} label={`${unitPrice.format(best.perUnit)} ${per}`} />
-            <span className="mt-3 block space-y-0.5 text-label text-ink-soft">
+            <span className="mt-4 block space-y-1 text-label text-ink-soft">
               {results.slice(1).map((r) => (
                 <span key={r.name} className="tabular block">
                   Envase {r.name}: {unitPrice.format(r.perUnit)} {per}

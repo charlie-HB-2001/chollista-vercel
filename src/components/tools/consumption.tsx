@@ -56,9 +56,9 @@ export function ConsumptionTool() {
   const top = compared[0]?.month ?? 1;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Choice legend="¿Qué aparato es?" tiles value={id} onValue={setId} options={appliances.map(({ id: value, name, Icon }) => ({ value, label: name, icon: <Icon size={20} strokeWidth={1.75} aria-hidden /> }))} />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {current.kind === "power" && (
           <>
             <NumberField label="Potencia" unit="W" value={current.watts} onValue={(watts) => change({ ...current, watts })} hint="En la etiqueta del aparato" />
@@ -85,19 +85,19 @@ export function ConsumptionTool() {
               <Figure value={perKwh ? formatPrice(used.month * perKwh) : `${formatNumber(used.month)} kWh`} label={perKwh ? `al mes · ${formatNumber(used.month)} kWh` : "al mes"} />
               <Figure value={perKwh ? formatPrice(used.year * perKwh) : `${formatNumber(used.year)} kWh`} label={perKwh ? `en un año igual · ${formatNumber(used.year)} kWh` : "en un año igual"} />
             </span>
-            <span className="tabular mt-3 block text-label text-ink-soft">{perKwh ? perUse(current, perKwh) : "Añade el precio del kWh para verlo en euros."}</span>
+            <span className="tabular mt-4 block text-label text-ink-soft">{perKwh ? perUse(current, perKwh) : "Añade el precio del kWh para verlo en euros."}</span>
           </>
         )}
       </Result>
       {compared.length > 1 && (
         <section aria-labelledby="comparar-aparatos">
           <h2 id="comparar-aparatos" className="text-body font-semibold">Frente a otros aparatos, al mes</h2>
-          <p className="mt-0.5 text-label text-muted">Con los números de ejemplo de cada uno y los que tú hayas cambiado.</p>
-          <ul className="mt-3 space-y-2">
+          <p className="mt-1 text-label text-muted">Con los números de ejemplo de cada uno y los que tú hayas cambiado.</p>
+          <ul className="mt-4 space-y-2">
             {compared.map(({ id: key, name, month }) => (
-              <li key={key} className={`grid grid-cols-[7rem_minmax(0,1fr)_4.75rem] items-center gap-2.5 text-label ${key === id ? "font-semibold text-ink" : "text-ink-soft"}`}>
+              <li key={key} className={`grid grid-cols-[7rem_minmax(0,1fr)_5rem] items-center gap-2 text-label ${key === id ? "font-semibold text-ink" : "text-ink-soft"}`}>
                 <span className="truncate">{name}</span>
-                <span className="h-2.5 overflow-hidden rounded-full bg-subtle" aria-hidden>
+                <span className="h-2 overflow-hidden rounded-full bg-subtle" aria-hidden>
                   <span className={`block h-full rounded-full ${key === id ? "bg-accent" : "bg-line-strong"}`} style={{ width: `${Math.max(1.5, (month / top) * 100)}%` }} />
                 </span>
                 <span className="tabular text-right">{perKwh ? formatPrice(month * perKwh) : `${formatNumber(month)} kWh`}</span>

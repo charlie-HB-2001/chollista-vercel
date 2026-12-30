@@ -63,25 +63,25 @@
    * 1,2 en móvil y 1,25 desde 768 px (abajo, en :root). text-label es el medio paso por debajo de 16.
    */
   --text-caption: var(--paso-menos-1);
-  --text-caption--line-height: 1.45;
+  --text-caption--line-height: 1.25rem;
   --text-label: var(--paso-menos-medio);
-  --text-label--line-height: 1.45;
+  --text-label--line-height: 1.25rem;
   --text-body: 1rem;
-  --text-body--line-height: 1.55;
+  --text-body--line-height: 1.5rem;
   --text-lead: var(--paso-1);
-  --text-lead--line-height: 1.3;
+  --text-lead--line-height: 1.5rem;
   --text-lead--letter-spacing: -0.015em;
   --text-heading: var(--paso-2);
-  --text-heading--line-height: 1.2;
+  --text-heading--line-height: 2rem;
   --text-heading--letter-spacing: -0.02em;
   --text-subtitle: var(--paso-3);
-  --text-subtitle--line-height: 1.15;
+  --text-subtitle--line-height: 2.5rem;
   --text-subtitle--letter-spacing: -0.025em;
   --text-title: var(--paso-4);
-  --text-title--line-height: 1.1;
+  --text-title--line-height: var(--linea-titulo);
   --text-title--letter-spacing: -0.03em;
   --text-display: var(--paso-5);
-  --text-display--line-height: 1.05;
+  --text-display--line-height: var(--linea-portada);
   --text-display--letter-spacing: -0.035em;
 
   /* Radios: control (botones), field (buscadores e iconos), card (tarjetas) y panel (superficies grandes) */
@@ -113,6 +113,8 @@
   --paso-3: 1.728rem;
   --paso-4: 2.0736rem;
   --paso-5: 2.0736rem;
+  --linea-titulo: 2.5rem;
+  --linea-portada: 2.5rem;
 }
 @media (width >= 48rem) {
   :root {
@@ -123,13 +125,15 @@
     --paso-3: 1.9531rem;
     --paso-4: 2.4414rem;
     --paso-5: 3.0518rem;
+    --linea-titulo: 3rem;
+    --linea-portada: 3.5rem;
   }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 6rem;
   }
   html:has(dialog[open]) {
     overflow: hidden;
@@ -159,14 +163,34 @@
 /* Cuadrícula de productos: el número de columnas sale del ancho real. */
 @utility product-grid {
   display: grid;
-  gap: 0.875rem;
+  gap: 1rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+/* Cuadrícula de 8 puntos: todas las filas de un listado miden lo mismo que la más alta. */
+@utility filas-iguales {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+
+/* Relleno de una tarjeta con borde de 1 px: el borde cuenta, así que la medida exterior cae en la cuadrícula. */
+@utility relleno-* {
+  padding: calc(var(--spacing) * --value(integer) - 1px);
+}
+
+/* Filas separadas por una línea que no suma alto. */
+@utility filas {
+  & > li + li {
+    box-shadow: inset 0 1px 0 var(--color-line);
+  }
 }
 
 /* El panel de administración es una herramienta de trabajo: conserva tamaños más juntos, para que quepan más datos. */
 @utility escala-compacta {
   --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
   --text-label: 0.875rem;
+  --text-label--line-height: 1.45;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.6;
   --text-heading: 1.25rem;

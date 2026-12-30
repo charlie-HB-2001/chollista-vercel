@@ -16,7 +16,7 @@ export default async function GuardadosPage() {
   return (
     <>
       <PageHeader title="Guardados" description="Tu lista personal. Se guarda solo en este navegador, sin registro. Para verla en otro dispositivo, compártela contigo." />
-      <AffiliateNote className="mb-3" />
+      <AffiliateNote className="mb-4" />
       <SavedList items={await getAllListings()} />
     </>
   );

@@ -56,13 +56,13 @@ export function SectionSearch({ section, onLeave }: { section: string; onLeave: 
           onClick={onLeave}
           aria-label={`Buscando en ${section}. Buscar en toda la web`}
           title="Buscar en toda la web"
-          className="relative inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-accent-soft after:absolute after:-inset-x-1 after:-inset-y-1.5 pl-2 pr-1.5 text-caption font-semibold text-accent-strong transition-colors hover:bg-active"
+          className="relative inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-accent-soft after:absolute after:-inset-x-1 after:-inset-y-1.5 pl-2 pr-2 text-caption font-semibold text-accent-strong transition-colors hover:bg-active"
         >
           <span>
             <span className="max-md:hidden">En </span>
             {section}
           </span>
-          <X size={14} strokeWidth={2} aria-hidden />
+          <X size={16} strokeWidth={2} aria-hidden />
         </button>
       }
     />

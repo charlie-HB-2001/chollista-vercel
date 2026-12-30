@@ -80,10 +80,10 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
       <section aria-label={tool.name} className="max-w-3xl rounded-card border border-line p-4 md:p-6">
         <Widget />
       </section>
-      <p className="mt-2.5 max-w-3xl text-caption text-muted">Todo se hace en tu navegador: no recibimos lo que escribes.</p>
+      <p className="mt-2 max-w-3xl text-caption text-muted">Todo se hace en tu navegador: no recibimos lo que escribes.</p>
 
       {products.length > 0 && (
-        <section id="productos" className="mt-12">
+        <section id="productos" className="mt-6">
           <SectionTitle title={tool.productsTitle} href={gifts ? REYES_PATH : "/favoritos"} linkLabel={gifts ? "Más ideas" : "Ver Favoritos"} />
           <p className="mb-2 max-w-3xl text-label text-muted">No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />
@@ -91,8 +91,8 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
         </section>
       )}
 
-      <article className="mt-12 max-w-3xl">
-        <div className="space-y-2.5">
+      <article className="mt-6 max-w-3xl">
+        <div className="space-y-2">
           {tool.sections.map((s) => (
             <Disclosure key={s.title} title={s.title}>
               <GuideBlocks blocks={s.blocks} />
@@ -101,7 +101,7 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
           <Disclosure title="Preguntas frecuentes">
             <div className="divide-y divide-line">
               {tool.faqs.map((f) => (
-                <div key={f.question} className="py-3.5 first:pt-1 last:pb-0">
+                <div key={f.question} className="py-4 first:pt-1 last:pb-0">
                   <h3 className="text-body font-semibold">{f.question}</h3>
                   <p className="mt-1 text-body text-ink-soft">{f.answer}</p>
                 </div>
@@ -117,11 +117,11 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
         <ShareButton title={tool.title} path={toolPath(tool)} label="Compartir esta herramienta" className="mt-6" />
       </article>
 
-      <section className="mt-12">
+      <section className="mt-6">
         <SectionTitle title="Otras herramientas" href={TOOLS_PATH} linkLabel="Ver todas" />
         <ToolList tools={tools.filter((t) => t !== tool)} titleAs="h3" />
       </section>
-      <section className="mt-12">
+      <section className="mt-6">
         <SectionTitle title="Guías relacionadas" href="/guias" linkLabel="Ver todas" />
         <GuideList guides={tool.guides.flatMap((slug) => guideBySlug(slug) ?? [])} compact />
       </section>

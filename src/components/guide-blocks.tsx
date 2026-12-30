@@ -19,7 +19,7 @@ export function GuideText({ children }: { children: string }) {
 
 export function GuideBlocks({ blocks }: { blocks: GuideBlock[] }) {
   return (
-    <div className="mt-3 space-y-3.5 text-body text-ink-soft">
+    <div className="mt-4 space-y-4 text-body text-ink-soft">
       {blocks.map((block, i) => (
         <Block key={i} block={block} />
       ))}
@@ -36,7 +36,7 @@ function Block({ block }: { block: GuideBlock }) {
     );
   if ("list" in block)
     return (
-      <ul className="list-disc space-y-1.5 pl-5 marker:text-muted">
+      <ul className="list-disc space-y-2 pl-6 marker:text-muted">
         {block.list.map((item) => (
           <li key={item}>
             <GuideText>{item}</GuideText>
@@ -46,7 +46,7 @@ function Block({ block }: { block: GuideBlock }) {
     );
   if ("steps" in block)
     return (
-      <ol className="list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-accent-strong">
+      <ol className="list-decimal space-y-2 pl-6 marker:font-semibold marker:text-accent-strong">
         {block.steps.map((item) => (
           <li key={item} className="pl-1">
             <GuideText>{item}</GuideText>
@@ -56,8 +56,8 @@ function Block({ block }: { block: GuideBlock }) {
     );
   if ("note" in block)
     return (
-      <p className="flex gap-2.5 rounded-field bg-accent-softer p-4">
-        <Info size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden />
+      <p className="flex gap-2 rounded-field bg-accent-softer p-4">
+        <Info size={20} strokeWidth={1.75} className="h-6 shrink-0 text-accent-strong" aria-hidden />
         <span>
           <GuideText>{block.note}</GuideText>
         </span>
@@ -76,19 +76,19 @@ const needsStacking = (head: string[], rows: string[][]) => head.length > 2 && r
 function GuideTable({ caption, head, rows }: { caption: string; head: string[]; rows: string[][] }) {
   const stack = needsStacking(head, rows);
   // Con cuatro columnas el sitio va justo a 360 px.
-  const narrow = `${head.length > 3 ? "px-2" : "px-3"} sm:px-3.5`;
-  const cellPadding = stack ? "px-3.5 py-2.5 max-sm:block max-sm:p-0" : `${narrow} py-2.5`;
+  const narrow = `${head.length > 3 ? "px-2" : "px-4"} sm:px-4`;
+  const cellPadding = stack ? "px-4 py-2 max-sm:block max-sm:p-0" : `${narrow} py-2`;
   return (
     // Si aun así no cabe (con la letra muy grande), se desplaza dentro de su marco: tabIndex permite moverla con el teclado.
     <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-field border border-line">
       <table role="table" className={`w-full text-left text-label [overflow-wrap:break-word] ${stack ? "max-sm:block" : ""}`}>
-        <caption className={`border-b border-line px-3.5 py-2.5 text-left text-caption text-muted ${stack ? "max-sm:block" : ""}`}>{caption}</caption>
+        <caption className={`border-b border-line px-4 py-2 text-left text-caption text-muted ${stack ? "max-sm:block" : ""}`}>{caption}</caption>
         <thead role="rowgroup" className={`bg-subtle text-ink ${stack ? "max-sm:sr-only" : ""}`}>
           <tr role="row">
             {head.map((h, i) =>
               // La esquina de una comparativa no tiene título.
               h ? (
-                <th key={i} role="columnheader" scope="col" className={`py-2.5 font-semibold ${stack ? "px-3.5" : narrow}`}>
+                <th key={i} role="columnheader" scope="col" className={`py-2 font-semibold ${stack ? "px-4" : narrow}`}>
                   <Units>{h}</Units>
                 </th>
               ) : (
@@ -99,7 +99,7 @@ function GuideTable({ caption, head, rows }: { caption: string; head: string[]; 
         </thead>
         <tbody role="rowgroup" className={`divide-y divide-line ${stack ? "max-sm:block" : ""}`}>
           {rows.map((row) => (
-            <tr key={row[0]} role="row" className={`align-top ${stack ? "max-sm:block max-sm:space-y-1.5 max-sm:px-3.5 max-sm:py-3" : ""}`}>
+            <tr key={row[0]} role="row" className={`align-top ${stack ? "max-sm:block max-sm:space-y-2 max-sm:px-4 max-sm:py-4" : ""}`}>
               {row.map((cell, i) =>
                 i === 0 ? (
                   <th key={i} role="rowheader" scope="row" className={`${cellPadding} text-ink ${stack ? "font-medium max-sm:font-semibold" : "font-medium"}`}>

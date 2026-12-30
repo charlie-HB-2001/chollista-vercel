@@ -58,7 +58,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
   return (
     <>
       <BreadcrumbData trail={[{ name: "Inicio", href: "/" }, { name: g.name, href: `/categoria/${g.id}` }]} />
-      <PageHeader icon={<GroupIcon id={g.id} size={22} />} iconClassName={`${tone.soft} ${tone.text}`} title={g.name} description={g.description} />
+      <PageHeader icon={<GroupIcon id={g.id} size={24} />} iconClassName={`${tone.soft} ${tone.text}`} title={g.name} description={g.description} />
       <AffiliateNote />
       {deals.length + items.length === 0 ? (
         <EmptyState title="Todavía no hay productos en esta categoría" text="Puedes elegir otra categoría en el menú o ver todos los favoritos." action={<Link href="/favoritos" className={buttonClass()}>Ver Favoritos</Link>} />
@@ -67,9 +67,9 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
           <CategoryFromUrl group={g} deals={deals} items={items} />
         </Suspense>
       )}
-      <section className="mt-12">
+      <section className="mt-6">
         <SectionTitle title={advice.title} href="/guias" linkLabel="Ver las guías" />
-        <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+        <dl className="grid gap-x-10 gap-y-6 md:grid-cols-2">
           {advice.points.map((p) => (
             <div key={p.title}>
               <dt className="text-body font-semibold">{p.title}</dt>
@@ -81,7 +81,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
         </dl>
       </section>
       {guides.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-6">
           <SectionTitle title={`Más guías de ${g.name.toLowerCase()}`} />
           <GuideList guides={guides} compact />
         </section>

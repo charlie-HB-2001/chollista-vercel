@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function AvisoLegalPage() {
   return (
     <>
-      <PageHeader icon={<Scale size={22} strokeWidth={1.75} />} title="Aviso legal" description="En qué condiciones puedes usar esta web." />
+      <PageHeader icon={<Scale size={24} strokeWidth={1.75} />} title="Aviso legal" description="En qué condiciones puedes usar esta web." />
       <ProseArticle>
         {ownerComplete && (
           <section>
