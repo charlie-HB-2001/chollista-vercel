@@ -20,13 +20,13 @@ const labels: Record<HeroLabel, { text: string; Icon: typeof Zap }> = {
   drop: { text: "Bajada de precio", Icon: TrendingDown },
   new: { text: "Nuevo chollo", Icon: Sparkles },
   top: { text: "Top votado", Icon: Flame },
-  favorite: { text: "Favorito destacado", Icon: Star },
+  favorite: { text: "Favorito", Icon: Star },
 };
 
 function Label({ text, Icon, solid = false }: { text: string; Icon: typeof Zap; solid?: boolean }) {
   return (
-    <span className={`inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full px-2 text-caption font-semibold ${solid ? "bg-logo-medio text-white" : "bg-logo-azul/12 text-logo-medio"}`}>
-      <Icon size={16} strokeWidth={2} aria-hidden />
+    <span className={`inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full px-2 text-caption font-semibold @max-[7.5rem]/tarjeta:whitespace-normal ${solid ? "bg-logo-medio text-white" : "bg-logo-azul/12 text-logo-medio"}`}>
+      <Icon size={16} strokeWidth={2} className="shrink-0 @max-[8.5rem]/tarjeta:hidden" aria-hidden />
       {text}
     </span>
   );
@@ -53,7 +53,7 @@ function Countdown({ validUntil }: { validUntil: string }) {
 function Drop({ from, to }: { from: number; to: number }) {
   const end = 6 + (1 - to / from) * 34;
   return (
-    <svg viewBox="0 0 100 48" className="h-12 w-20 shrink-0 @min-[18rem]/tarjeta:w-24" aria-hidden>
+    <svg viewBox="0 0 100 48" className="h-12 w-20 shrink-0 @max-[11.5rem]/tarjeta:hidden @min-[18rem]/tarjeta:w-24" aria-hidden>
       <path d={`M4 6 C40 6 52 ${end} 94 ${end} L94 48 L4 48 Z`} className="fill-logo-azul/16" />
       <path d={`M4 6 C40 6 52 ${end} 94 ${end}`} className="fill-none stroke-logo-azul-2" strokeWidth={3} strokeLinecap="round" />
       <circle cx={94} cy={end} r={4} className="fill-logo-azul-2" />
@@ -65,14 +65,14 @@ function Media({ product, percent }: { product: HeroProduct["product"]; percent:
   const [failed, setFailed] = useState(false);
   const image = failed ? null : product.image;
   return (
-    <div className={`relative flex h-20 w-20 shrink-0 items-center justify-center rounded-field text-logo ${image ? "bg-panel" : "tablero-icono"}`}>
+    <div className={`relative flex h-12 w-12 shrink-0 items-center @min-[11.5rem]/tarjeta:h-20 @min-[11.5rem]/tarjeta:w-20 justify-center rounded-field text-logo ${image ? "bg-panel" : "tablero-icono"}`}>
       {image ? (
         // Amazon no permite guardar copias de sus imágenes: se sirven desde su servidor.
         <Image src={image.src} alt={image.alt} fill unoptimized sizes="80px" onError={() => setFailed(true)} className="rounded-field object-contain p-1" />
       ) : (
-        <ProductIcon productId={product.id} categoryId={product.categoryId} className="h-10 w-10" />
+        <ProductIcon productId={product.id} categoryId={product.categoryId} className="h-6 w-6 @min-[11.5rem]/tarjeta:h-10 @min-[11.5rem]/tarjeta:w-10" />
       )}
-      {percent !== null && <span className="tabular absolute -right-2 -top-2 rounded-full bg-logo px-2 py-1 text-caption font-semibold text-white">−{percent} %</span>}
+      {percent !== null && <span className="tabular absolute -right-2 -top-2 rounded-full @max-[11.5rem]/tarjeta:hidden bg-logo px-2 py-1 text-caption font-semibold text-white">−{percent} %</span>}
     </div>
   );
 }
@@ -115,42 +115,59 @@ export function ProductWidget({ card, main = false }: { card: HeroProduct; main?
     </div>
   );
 
+  const stamp = card.validUntil ? (
+    <Countdown validUntil={card.validUntil} />
+  ) : (
+    card.publishedAt && (
+      <time dateTime={card.publishedAt} className="tabular whitespace-nowrap text-caption text-logo-suave">
+        {formatDate(card.publishedAt)}
+      </time>
+    )
+  );
+
+  const votes = card.votes !== null && (
+    <span className="tabular inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full bg-logo-azul/12 px-2 text-caption font-semibold text-logo-medio">
+      <Flame size={16} strokeWidth={2} className="shrink-0" aria-hidden />
+      {formatInt(card.votes)} {card.votes === 1 ? "voto" : "votos"}
+    </span>
+  );
+  const saving = percent !== null && (card.label === "top" || main ? `−${percent} %` : `−${formatPrice(previous! - pricing!.price!)}`);
+  // En las tarjetas estrechas del móvil, todas llevan la imagen arriba y, a su lado, el dato que las distingue.
+  const compactTop = (
+    <div className="mt-2 flex items-center gap-2 @max-[7.5rem]/tarjeta:flex-wrap @min-[11.5rem]/tarjeta:hidden">
+      <Media product={card.product} percent={null} />
+      <div className="tabular flex min-w-0 flex-col items-start gap-1 text-caption font-semibold text-logo-medio">
+        {saving && <span className="whitespace-nowrap px-1">{saving}</span>}
+        {main ? stamp : votes}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
         <Label {...label} solid={main} />
-        {main && card.validUntil && <Countdown validUntil={card.validUntil} />}
-        {main && !card.validUntil && card.publishedAt && (
-          <time dateTime={card.publishedAt} className="tabular whitespace-nowrap text-caption text-logo-suave">
-            {formatDate(card.publishedAt)}
-          </time>
-        )}
-        {!main && percent !== null && (
-          <span className="tabular text-caption font-semibold text-logo-medio">
-            {card.label === "top" ? `−${percent} %` : `−${formatPrice(previous! - pricing!.price!)}`}
-          </span>
-        )}
+        {main && <span className="@max-[11.5rem]/tarjeta:hidden">{stamp}</span>}
+        {!main && saving && <span className="tabular text-caption font-semibold text-logo-medio @max-[11.5rem]/tarjeta:hidden">{saving}</span>}
       </div>
+      {compactTop}
       {main ? (
-        <div className="mt-4 flex flex-1 items-center gap-4">
-          <Media product={card.product} percent={percent} />
-          <div className="min-w-0 flex-1">
+        <div className="mt-2 flex flex-1 flex-col gap-2 @min-[11.5rem]/tarjeta:mt-4 @min-[11.5rem]/tarjeta:flex-row @min-[11.5rem]/tarjeta:items-center @min-[11.5rem]/tarjeta:gap-4">
+          <div className="@max-[11.5rem]/tarjeta:hidden">
+            <Media product={card.product} percent={percent} />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col">
             {heading}
-            <div className="mt-1">{price || open}</div>
+            <div className="mt-auto pt-1">{price || open}</div>
           </div>
         </div>
       ) : (
         <>
           <div className="mt-2">{heading}</div>
-          <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+          <div className="mt-auto flex items-end justify-between gap-2 pt-1 @min-[11.5rem]/tarjeta:pt-4">
             {price || open}
             {previous !== null && card.label !== "top" && <Drop from={previous} to={pricing!.price!} />}
-            {card.votes !== null && (
-              <span className="tabular inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full bg-logo-azul/12 px-2 text-caption font-semibold text-logo-medio">
-                <Flame size={16} strokeWidth={2} aria-hidden />
-                {formatInt(card.votes)} {card.votes === 1 ? "voto" : "votos"}
-              </span>
-            )}
+            {votes && <span className="@max-[11.5rem]/tarjeta:hidden">{votes}</span>}
           </div>
         </>
       )}
@@ -177,9 +194,9 @@ function CopyCode({ code }: { code: string }) {
     setState(done ? "copied" : "failed");
   };
   return (
-    <div className="flex items-center gap-2 rounded-field border border-dashed border-logo-medio/60 bg-logo/4 p-1 pl-2 @min-[16rem]/tarjeta:pl-4">
-      <input ref={input} readOnly value={code} aria-label="Código del cupón" className="tabular min-w-0 flex-1 bg-transparent text-body font-semibold text-logo outline-none" />
-      <button type="button" onClick={copy} className="inline-flex h-10 shrink-0 items-center gap-1 rounded-control bg-logo-medio px-2 text-caption font-semibold text-white transition-colors hover:bg-logo">
+    <div className="flex items-center gap-2 rounded-field border border-dashed @max-[11.5rem]/tarjeta:flex-col @max-[11.5rem]/tarjeta:items-stretch @max-[11.5rem]/tarjeta:pl-1 border-logo-medio/60 bg-logo/4 p-1 pl-2 @min-[16rem]/tarjeta:pl-4">
+      <input ref={input} readOnly value={code} aria-label="Código del cupón" className="tabular min-w-0 flex-1 bg-transparent @max-[11.5rem]/tarjeta:text-center text-body font-semibold text-logo outline-none" />
+      <button type="button" onClick={copy} className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-control bg-logo-medio px-2 text-caption font-semibold text-white transition-colors hover:bg-logo">
         {state === "copied" ? <Check size={16} strokeWidth={2} aria-hidden /> : <Copy size={16} strokeWidth={2} className="@max-[14rem]/tarjeta:hidden" aria-hidden />}
         {state === "copied" ? "Copiado" : "Copiar"}
       </button>
