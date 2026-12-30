@@ -27,9 +27,9 @@ Cada tamaño es el anterior por la misma razón, a partir de 16 px: 1,2 en móvi
 |---|---|---|---|
 | `text-display` | 33 px | 49 px | Título de la portada |
 | `text-title` | 33 px | 39 px | Título de página y precio en la ficha |
-| `text-subtitle` | 28 px | 31 px | Nombre del producto en la ficha, título de una guía en móvil y cifras |
+| `text-subtitle` | 28 px | 31 px | Nombre del producto en la ficha, título de una guía en móvil y cifras de las herramientas |
 | `text-heading` | 23 px | 25 px | Título de sección, accesos a Chollos y Favoritos y precio en los listados |
-| `text-lead` | 19 px | 20 px | Nombre de un chollo y entradilla |
+| `text-lead` | 19 px | 20 px | Nombre de un chollo, entradilla y recuento de las tarjetas de la portada |
 | `text-body` | 16 px | 16 px | Texto y nombre de un favorito |
 | `text-label` | 15 px | 14 px | Botones, menús y texto secundario (medio paso) |
 | `text-caption` | 13 px | 13 px | Fechas, marca y avisos |

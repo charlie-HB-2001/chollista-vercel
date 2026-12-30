@@ -19,7 +19,7 @@ export function SectionCard({ href, title, text, count, icon: Icon }: { href: st
         <span className={`block font-semibold ${main ? "text-heading" : "text-body"}`}>{title}</span>
         <span className={`block text-label text-muted ${main ? "mt-0.5" : ""}`}>{text}</span>
       </span>
-      {main ? <span className="tabular text-subtitle font-semibold text-accent-strong">{count}</span> : <ArrowRight size={18} strokeWidth={1.75} className="shrink-0 text-accent-strong transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />}
+      {main ? <span className="tabular text-lead font-medium text-muted">{count}</span> : <ArrowRight size={18} strokeWidth={1.75} className="shrink-0 text-accent-strong transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />}
     </Link>
   );
 }
