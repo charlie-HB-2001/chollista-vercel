@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ListChecks } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { PageHeader } from "@/components/page-header";
 import { SharedList } from "@/components/shared-list";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 export default async function ListaPage() {
   return (
     <>
-      <PageHeader title="Lista compartida" description="La ha elegido quien te ha enviado el enlace, no Chollista." />
+      <PageHeader icon={<ListChecks size={24} strokeWidth={1.75} aria-hidden />} title="Lista compartida" description="La ha elegido quien te ha enviado el enlace, no Chollista." />
       <AffiliateNote className="mb-4" />
       <SharedList items={await getAllListings()} />
     </>

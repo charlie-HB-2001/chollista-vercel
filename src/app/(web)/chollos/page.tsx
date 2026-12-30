@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BadgePercent } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { AmazonPages } from "@/components/amazon-pages";
 import { DealsExplorer } from "@/components/deals-explorer";
@@ -42,6 +43,7 @@ export default async function ChollosPage() {
         }}
       />
       <PageHeader
+        icon={<BadgePercent size={24} strokeWidth={1.75} aria-hidden />}
         title="Chollos"
         description="Ofertas temporales de Amazon España, con su fecha de publicación. Consulta el precio actual y la disponibilidad en Amazon."
       />

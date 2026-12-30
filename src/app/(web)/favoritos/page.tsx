@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Star } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { FavoritesExplorer } from "@/components/favorites-explorer";
 import { JsonLd } from "@/components/json-ld";
@@ -38,6 +39,7 @@ export default async function FavoritosPage() {
         }}
       />
       <PageHeader
+        icon={<Star size={24} strokeWidth={1.75} aria-hidden />}
         title="Favoritos"
         description="Una selección estable de productos de Amazon España, organizada por categorías. No depende de que estén en oferta: para eso está Chollos. Lo que proponen nuestros usuarios va señalado."
       />

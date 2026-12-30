@@ -42,7 +42,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
   const [more, setMore] = useState({ filters: requested, visible: PAGE_SIZE });
   const visible = more.filters === requested ? more.visible : PAGE_SIZE;
   const showMore = () => setMore({ filters: requested, visible: visible + PAGE_SIZE });
-  const [view, setView] = useState<ViewMode>("list");
+  const [view, setView] = useState<ViewMode>("grid");
   const now = useNow();
 
   // La página puede llevar un rato guardada: los que terminan mientras tanto se quitan aquí.
@@ -94,7 +94,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
       />
 
       {/* El encabezado mantiene el orden de títulos (h1, h2, h3) para lectores de pantalla. */}
-      <section className="mt-4">
+      <section className="mt-6">
         <h2 className="sr-only">Resultados</h2>
         {results.length === 0 ? (
           <>

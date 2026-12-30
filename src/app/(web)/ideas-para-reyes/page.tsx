@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Gift } from "lucide-react";
+import { CookingPot, Dices, Droplets, Gift, Puzzle, Smartphone, type LucideIcon } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { buttonClass } from "@/components/button";
+import { buttonClass, chipClass } from "@/components/button";
 import { GuideProducts } from "@/components/guide-products";
 import { PageHeader } from "@/components/page-header";
 import { ShareButton } from "@/components/share-button";
@@ -19,6 +19,14 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: REYES_PATH },
   openGraph: openGraph({ title: REYES_TITLE, description, path: REYES_PATH, ownImage: true }),
+};
+
+const icons: Record<string, { Icon: LucideIcon; tone: string }> = {
+  ninos: { Icon: Puzzle, tone: "text-familia" },
+  familia: { Icon: Dices, tone: "text-moda" },
+  cocina: { Icon: CookingPot, tone: "text-cocina" },
+  tecnologia: { Icon: Smartphone, tone: "text-tecnologia" },
+  cuidado: { Icon: Droplets, tone: "text-cuidado" },
 };
 
 export default async function ReyesPage() {
@@ -44,11 +52,15 @@ export default async function ReyesPage() {
           <AffiliateNote className="mb-1" />
           <p className="max-w-3xl text-caption text-ink-soft">No hemos probado los productos. Antes de pagar, mira en Amazon la fecha de entrega y el plazo para devolverlo.</p>
           <nav aria-label="Para quién es el regalo" className="mt-4 flex flex-wrap gap-2">
-            {sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className={buttonClass({ variant: "outline" })}>
-                {s.short}
-              </a>
-            ))}
+            {sections.map((s) => {
+              const { Icon, tone } = icons[s.id] ?? { Icon: Gift, tone: "text-accent-strong" };
+              return (
+                <a key={s.id} href={`#${s.id}`} className={chipClass()}>
+                  <Icon size={16} strokeWidth={1.75} className={tone} aria-hidden />
+                  {s.short}
+                </a>
+              );
+            })}
           </nav>
           {sections.map((s) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-6 scroll-mt-24">

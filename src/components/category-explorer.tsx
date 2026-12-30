@@ -64,7 +64,7 @@ export function CategoryExplorer({ group, deals, items, urlQuery = "" }: { group
       {offers.length > 0 && (
         <section className="mt-6">
           <SectionTitle title="Chollos" count={offers.length} href={`/chollos?categoria=${group.id}`} linkLabel="Filtrar en Chollos" shortLabel="Filtrar" />
-          <ProductGrid items={offers.map(dealListing)} view="list" />
+          <ProductGrid items={offers.map(dealListing)} view={view} />
         </section>
       )}
       {favs.length > 0 && (

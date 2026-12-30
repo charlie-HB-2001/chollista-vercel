@@ -61,7 +61,7 @@ export function Hero({ widgets, activeDeals }: { widgets: HeroWidgets; activeDea
               </button>
             ))}
           </div>
-          <Link href="/chollos" className="neu-principal inline-flex h-12 shrink-0 items-center justify-center rounded-field px-6 text-body font-semibold text-white">
+          <Link href="/chollos" className="boton-principal inline-flex h-12 shrink-0 items-center justify-center rounded-control px-6 text-body font-semibold text-white">
             Explorar chollos
           </Link>
         </div>

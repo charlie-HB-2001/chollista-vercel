@@ -196,7 +196,7 @@ function CopyCode({ code }: { code: string }) {
   return (
     <div className="flex items-center gap-2 rounded-field border border-dashed @max-[11.5rem]/tarjeta:flex-col @max-[11.5rem]/tarjeta:items-stretch @max-[11.5rem]/tarjeta:pl-1 border-logo-medio/60 bg-logo/4 p-1 pl-2 @min-[16rem]/tarjeta:pl-4">
       <input ref={input} readOnly value={code} aria-label="Código del cupón" className="tabular min-w-0 flex-1 bg-transparent @max-[11.5rem]/tarjeta:text-center text-body font-semibold text-logo outline-none" />
-      <button type="button" onClick={copy} className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-control bg-logo-medio px-2 text-caption font-semibold text-white transition-colors hover:bg-logo">
+      <button type="button" onClick={copy} className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-control boton-principal px-2 text-caption font-semibold text-white">
         {state === "copied" ? <Check size={16} strokeWidth={2} aria-hidden /> : <Copy size={16} strokeWidth={2} className="@max-[14rem]/tarjeta:hidden" aria-hidden />}
         {state === "copied" ? "Copiado" : "Copiar"}
       </button>
@@ -226,7 +226,7 @@ export function CouponWidget({ coupon }: { coupon: HeroCoupon | null }) {
               href={amazonPageUrl(AMAZON_COUPONS_PATH)}
               target="_blank"
               rel={amazonLinkRel()}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-control bg-logo-medio px-2 text-caption font-semibold text-white transition-colors hover:bg-logo"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-control boton-principal px-2 text-caption font-semibold text-white"
             >
               Ver cupones
               <span className="sr-only"> en Amazon (se abre en una pestaña nueva)</span>

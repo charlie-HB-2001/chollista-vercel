@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, BookOpen } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { buttonClass } from "@/components/button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { GroupIcon, groupTone } from "@/components/category-icon";
 import { GuideBlocks } from "@/components/guide-blocks";
 import { GuideList } from "@/components/guide-list";
 import { GuideProducts } from "@/components/guide-products";
 import { JsonLd } from "@/components/json-ld";
-import { SectionTitle } from "@/components/page-header";
+import { HeaderIcon, SectionTitle } from "@/components/page-header";
 import { ShareButton } from "@/components/share-button";
 import { SourceList } from "@/components/source-list";
 import { groupById } from "@/data/category-groups";
@@ -69,14 +70,19 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
           citation: guide.sources.map((s) => s.url),
         }}
       />
-      <article className="max-w-3xl">
-        <h1 className="text-balance text-heading font-semibold">{guide.title}</h1>
+      <article>
+        <div className="flex items-start gap-4">
+          <HeaderIcon className={guide.group ? `${groupTone[guide.group].soft} ${groupTone[guide.group].text}` : undefined}>
+            {guide.group ? <GroupIcon id={guide.group} size={24} /> : <BookOpen size={24} strokeWidth={1.75} aria-hidden />}
+          </HeaderIcon>
+          <h1 className="max-w-3xl text-balance py-2 text-heading font-semibold">{guide.title}</h1>
+        </div>
         <p className="mt-2 text-caption text-muted">
           Por Chollista, a partir de las fuentes del final. Revisada el <time dateTime={guide.reviewedAt}>{formatDate(guide.reviewedAt)}</time>.
         </p>
         <section aria-label="Respuesta rápida" className="mt-6 rounded-card bg-accent-soft p-4 text-body text-ink md:p-6">
           <p className="text-body font-semibold text-accent-strong">En pocas palabras</p>
-          <p className="mt-1">{guide.answer}</p>
+          <p className="mt-1 max-w-3xl">{guide.answer}</p>
           {products.length > 0 && (
             <a href="#productos" className={buttonClass({ variant: "outline", className: "mt-4" })}>
               {products.length === 1 ? "Ver el producto" : `Ver los ${products.length} productos`}
@@ -105,7 +111,7 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
         </section>
       )}
 
-      <section className="mt-6 max-w-3xl">
+      <section className="mt-6">
         <h2 className="text-heading font-semibold">Fuentes</h2>
         <SourceList sources={guide.sources} />
       </section>

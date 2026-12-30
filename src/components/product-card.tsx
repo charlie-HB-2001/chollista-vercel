@@ -85,13 +85,14 @@ function FavoriteLink({ item, className = "" }: { item: ProductListing; classNam
   );
 }
 
-const cardClass = "rounded-card border border-line bg-panel relleno-4 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-hover";
+/** Tarjeta desde 768 px. En móvil es una fila más del listado, sin borde. */
+const cardClass = "max-md:py-4 md:rounded-card md:border md:border-line md:bg-panel md:relleno-4 md:transition-[border-color,box-shadow] md:duration-150 md:hover:border-line-strong md:hover:shadow-hover";
 
 /** Un chollo en una fila ancha; en móvil, sus partes se apilan. */
 function DealRow({ item }: { item: ProductListing }) {
   return (
-    <article id={item.id} className="relative grid h-full content-center grid-cols-[4rem_minmax(0,1fr)] gap-x-4 gap-y-4 py-4 md:grid-cols-[6rem_minmax(0,1fr)_auto] md:items-center md:gap-y-0 xl:grid-cols-[6rem_minmax(0,1fr)_12rem_auto]">
-      <ProductMedia product={item.product} variant="large" className="md:row-span-3 md:self-start xl:row-span-2 xl:row-start-1 xl:self-center" />
+    <article id={item.id} className="relative grid h-full content-center grid-cols-[3rem_minmax(0,1fr)] gap-x-4 gap-y-4 py-4 md:grid-cols-[4rem_minmax(0,1fr)_auto] md:items-center md:gap-y-0 xl:grid-cols-[4rem_minmax(0,1fr)_12rem_auto]">
+      <ProductMedia product={item.product} variant="row" className="md:row-span-3 md:self-start xl:row-span-2 xl:row-start-1 xl:self-center" />
       <div className="min-w-0 max-md:self-center md:self-end">
         <Meta item={item} />
         <Title item={item} className="mt-1 text-body" />
@@ -113,8 +114,8 @@ function DealRow({ item }: { item: ProductListing }) {
 function DealCard({ item, media }: { item: ProductListing; media: Media }) {
   return (
     <article id={item.id} className={`relative flex h-full flex-col ${cardClass}`}>
-      <div className={media === "photo" ? "space-y-4" : "flex items-center gap-4"}>
-        <ProductMedia product={item.product} variant={media} />
+      <div className={`flex items-start gap-4 ${media === "photo" ? "md:flex-col" : ""}`}>
+        <ProductMedia product={item.product} variant={media === "photo" ? "photo-md" : "small"} />
         <div className="min-w-0">
           <Meta item={item} />
           <Title item={item} className="mt-1 text-body" />
@@ -143,16 +144,16 @@ function FavoriteItem({ item, view, media, showCategory, saveOnMobile = false }:
   return (
     <article
       id={item.id}
-      className={`relative grid h-full grid-cols-[3rem_minmax(0,1fr)_auto] content-center items-center gap-x-4 gap-y-2 border-line max-md:py-4 ${
+      className={`relative grid h-full grid-cols-[3rem_minmax(0,1fr)_auto] content-center items-center gap-x-4 gap-y-2 ${
         card
-          ? `md:grid-cols-[3rem_minmax(0,1fr)] md:items-start md:gap-y-4 md:rounded-card md:border md:bg-panel md:relleno-4 md:transition-[border-color,box-shadow] md:duration-150 md:hover:border-line-strong md:hover:shadow-hover ${photo ? "md:grid-rows-[auto_auto_1fr]" : "md:grid-rows-[auto_1fr]"}`
-          : "md:grid-cols-[3rem_minmax(0,1fr)_auto] md:gap-x-4 md:gap-y-1 md:py-4"
+          ? `md:grid-cols-[3rem_minmax(0,1fr)] md:items-start md:gap-y-4 ${cardClass} ${photo ? "md:grid-rows-[auto_auto_1fr]" : "md:grid-rows-[auto_1fr]"}`
+          : "py-4 md:grid-cols-[4rem_minmax(0,1fr)_auto] md:gap-y-1"
       }`}
     >
-      <ProductMedia product={item.product} variant={photo ? "photo-md" : "small"} className={photo ? "md:col-span-full" : card ? "" : "md:row-span-2"} />
+      <ProductMedia product={item.product} variant={photo ? "photo-md" : card ? "small" : "row"} className={photo ? "md:col-span-full" : card ? "" : "md:row-span-2"} />
       <div className={`min-w-0 ${photo ? "md:col-span-full" : ""}`}>
-        <Title item={item} className="text-body" />
-        <Meta item={item} category={showCategory} className="mt-1" />
+        <Meta item={item} category={showCategory} />
+        <Title item={item} className="mt-1 text-body" />
         <OriginBadge origin={item.origin} />
       </div>
       <p className={`max-md:hidden text-body text-muted ${full} ${card ? "line-clamp-2 self-start" : "line-clamp-1"}`}>{item.text}</p>
@@ -181,8 +182,8 @@ interface ProductCardProps {
 }
 
 /** Tarjeta para la vista de cuadrícula. */
-export function ProductCard({ item, media = "tile", showCategory = true }: ProductCardProps) {
-  return item.kind === "deal" ? <DealCard item={item} media={media} /> : <FavoriteItem item={item} view="card" media={media} showCategory={showCategory} />;
+export function ProductCard({ item, media = "tile", showCategory = true, saveOnMobile }: ProductCardProps) {
+  return item.kind === "deal" ? <DealCard item={item} media={media} /> : <FavoriteItem item={item} view="card" media={media} showCategory={showCategory} saveOnMobile={saveOnMobile} />;
 }
 
 /** El mismo producto en una fila, para la vista de lista. */

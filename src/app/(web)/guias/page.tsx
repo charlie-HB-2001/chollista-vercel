@@ -3,7 +3,8 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
 import { BreadcrumbData } from "@/components/breadcrumbs";
-import { buttonClass } from "@/components/button";
+import { chipClass, chipCountClass } from "@/components/button";
+import { GroupIcon, groupTone } from "@/components/category-icon";
 import { GuideList } from "@/components/guide-list";
 import { PageHeader } from "@/components/page-header";
 import { guideSections } from "@/data/guides";
@@ -30,8 +31,9 @@ export default function GuiasPage() {
       />
       <nav aria-label="Categorías de las guías" className="flex flex-wrap gap-2">
         {guideSections.map((s) => (
-          <a key={s.id} href={`#${s.id}`} className={buttonClass({ variant: "outline" })}>
-            {s.name} <span className="font-normal text-muted">{s.guides.length}</span>
+          <a key={s.id} href={`#${s.id}`} className={chipClass()}>
+            {s.group ? <GroupIcon id={s.group} size={16} className={groupTone[s.group].text} /> : <BookOpen size={16} strokeWidth={1.75} className="text-accent-strong" aria-hidden />}
+            {s.name} <span className={`${chipCountClass} text-muted`}>{s.guides.length}</span>
           </a>
         ))}
       </nav>

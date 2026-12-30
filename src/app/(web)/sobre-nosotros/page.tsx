@@ -11,34 +11,34 @@ export const metadata: Metadata = {
 
 export default function SobreNosotrosPage() {
   return (
-    <div className="max-w-4xl">
+    <>
       <PageHeader
         icon={<Users size={24} strokeWidth={1.75} />}
         title="Sobre nosotros"
         description="Chollista reúne en un solo sitio productos y ofertas de Amazon España, para que encuentres antes lo que buscas."
       />
-      <section className="rounded-panel border border-line bg-panel p-6 md:p-8">
-        <h2 className="text-heading font-semibold tracking-[-0.01em]">Dos formas de explorar</h2>
-        <div className="mt-4 space-y-4 text-body text-ink-soft">
+      <section className="rounded-card border border-line p-4 md:p-6">
+        <h2 className="text-heading font-semibold">Dos formas de explorar</h2>
+        <div className="mt-4 max-w-3xl space-y-4 text-body text-ink-soft">
           <p>Los productos y las ofertas salen de listas y canales dedicados a Amazon. No los hemos probado todos.</p>
           <p>
-            <Link href="/favoritos" className="font-medium text-accent hover:underline">Favoritos</Link> es un catálogo permanente de productos.
+            <Link href="/favoritos" className="font-medium text-accent-strong underline">Favoritos</Link> es un catálogo permanente de productos.
           </p>
           <p>
-            <Link href="/chollos" className="font-medium text-accent hover:underline">Chollos</Link> recoge ofertas puntuales con su fecha de publicación. Los precios cambian rápido, así que te recomendamos comprobarlos en Amazon antes de comprar.
+            <Link href="/chollos" className="font-medium text-accent-strong underline">Chollos</Link> recoge ofertas puntuales con su fecha de publicación. Los precios cambian rápido, así que te recomendamos comprobarlos en Amazon antes de comprar.
           </p>
           <p>
             Chollista es un proyecto independiente. Participa en el programa de afiliados de Amazon, pero ni Amazon ni las marcas que aparecen en la web lo patrocinan o respaldan.{" "}
-            <Link href="/transparencia" className="font-medium text-accent hover:underline">Más sobre transparencia y afiliación</Link>.
+            <Link href="/transparencia" className="font-medium text-accent-strong underline">Más sobre transparencia y afiliación</Link>.
           </p>
         </div>
       </section>
 
-      <section id="guias" className="mt-6 scroll-mt-24 rounded-panel border border-line bg-panel p-6 md:p-8">
-        <h2 className="text-heading font-semibold tracking-[-0.01em]">Cómo hacemos las guías</h2>
-        <div className="mt-4 space-y-4 text-body text-ink-soft">
+      <section id="guias" className="mt-6 scroll-mt-24 rounded-card border border-line p-4 md:p-6">
+        <h2 className="text-heading font-semibold">Cómo hacemos las guías</h2>
+        <div className="mt-4 max-w-3xl space-y-4 text-body text-ink-soft">
           <p>
-            Las <Link href="/guias" className="font-medium text-accent hover:underline">guías de compra</Link> y los datos del fabricante de algunas fichas salen de fuentes que puedes abrir: organismos públicos, normas, fabricantes, organizaciones de consumidores y, cuando no hay otra mejor, medios especializados. Están al final de cada página.
+            Las <Link href="/guias" className="font-medium text-accent-strong underline">guías de compra</Link> y los datos del fabricante de algunas fichas salen de fuentes que puedes abrir: organismos públicos, normas, fabricantes, organizaciones de consumidores y, cuando no hay otra mejor, medios especializados. Están al final de cada página.
           </p>
           <ul className="list-disc space-y-2 pl-6 marker:text-muted">
             <li>No hemos probado los productos. Si dos fuentes no coinciden en un dato, no lo ponemos.</li>
@@ -47,6 +47,6 @@ export default function SobreNosotrosPage() {
           </ul>
         </div>
       </section>
-    </div>
+    </>
   );
 }

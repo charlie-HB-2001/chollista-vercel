@@ -5,7 +5,7 @@ import { ChevronDown, LayoutGrid, List, SlidersHorizontal, X } from "lucide-reac
 import { categoryGroups, UNGROUPED, type GroupChoice } from "@/data/category-groups";
 import type { GroupCounts } from "@/lib/category-counts";
 import type { ViewMode } from "@/lib/deal-filters";
-import { buttonClass, iconButtonClass } from "./button";
+import { buttonClass, chipClass, chipCountClass, iconButtonClass } from "./button";
 import { CategoryIcon, GroupIcon, groupTone } from "./category-icon";
 import { Modal } from "./modal";
 
@@ -15,13 +15,11 @@ export function FilterChip({ active, onClick, children, count, icon }: { active:
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-body font-medium transition-colors duration-150 md:h-10 ${
-        active ? "border-ink bg-ink text-white" : "border-line bg-panel text-ink-soft hover:border-line-strong hover:text-ink active:bg-subtle"
-      }`}
+      className={chipClass(active)}
     >
       {icon}
       {children}
-      <span className={`tabular text-caption font-normal ${active ? "text-white/85" : "text-muted"}`}>{count}</span>
+      <span className={`${chipCountClass} ${active ? "text-white/85" : "text-muted"}`}>{count}</span>
     </button>
   );
 }

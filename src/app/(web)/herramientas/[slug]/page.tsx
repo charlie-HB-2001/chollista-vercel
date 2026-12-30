@@ -77,7 +77,7 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
         }}
       />
       <PageHeader icon={<ToolIcon slug={tool.slug} />} iconClassName={toolTone(tool)} title={tool.title} description={tool.intro} />
-      <section aria-label={tool.name} className="max-w-3xl rounded-card border border-line p-4 md:p-6">
+      <section aria-label={tool.name} className="rounded-card border border-line p-4 md:p-6">
         <Widget />
       </section>
       <p className="mt-2 max-w-3xl text-caption text-muted">Todo se hace en tu navegador: no recibimos lo que escribes.</p>
@@ -91,7 +91,7 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
         </section>
       )}
 
-      <article className="mt-6 max-w-3xl">
+      <article className="mt-6">
         <div className="space-y-2">
           {tool.sections.map((s) => (
             <Disclosure key={s.title} title={s.title}>
@@ -103,7 +103,7 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
               {tool.faqs.map((f) => (
                 <div key={f.question} className="py-4 first:pt-1 last:pb-0">
                   <h3 className="text-body font-semibold">{f.question}</h3>
-                  <p className="mt-1 text-body text-ink-soft">{f.answer}</p>
+                  <p className="mt-1 max-w-3xl text-body text-ink-soft">{f.answer}</p>
                 </div>
               ))}
             </div>

@@ -48,10 +48,11 @@ Todo va en una cuadrícula de 8 puntos: márgenes, rellenos, separaciones y alto
 | 24 px | Margen lateral de la página y separación entre secciones |
 
 - **Filas:** todas las de un listado miden lo mismo que la más alta (`filas-iguales`). La línea que las separa (`filas`) no suma alto.
+- **Ancho:** los recuadros, las tablas, las herramientas y las filas de productos llegan hasta el borde derecho, como los listados. Solo los párrafos y las listas de texto se quedan en `max-w-3xl` (768 px), para que las líneas no sean demasiado largas.
 - **Tarjetas con borde:** usan `relleno-4` o `relleno-6`, que descuentan el píxel del borde.
 - **Alturas de línea:** 20 px en `caption`, 24 en `body`, 32 en `heading` y 40 o 48 en `display`.
 - **Borde izquierdo:** el título, la descripción y los bloques empiezan en la misma línea. El icono de `PageHeader` va en la línea del título, no en una columna aparte.
-- **Botones:** «Ver en Amazon» va siempre relleno (`primary`), los accesos a una sección en azul suave (`soft`) y el resto con borde (`outline`).
+- **Botones:** «Ver en Amazon» va siempre relleno (`primary`, con el degradado de `boton-principal`, igual en la portada y en el resto), los accesos a una sección en azul suave (`soft`) y el resto con borde (`outline`).
 
 ## Componentes
 
@@ -71,7 +72,7 @@ Están en `src/components`.
 | `SectionCard` | `section-card.tsx` | Acceso a Chollos o a Favoritos en la portada, con su recuento |
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría, con su tono y su recuento |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
-| `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. El chollo es una fila ancha o una tarjeta; el favorito, una tarjeta compacta o una fila, y siempre fila corta en móvil |
+| `ProductCard`, `ProductRow` | `product-card.tsx` | Un producto. Tarjeta o fila, y siempre fila en móvil. En todos, la categoría y la marca van encima del nombre y el icono mide 48 px (64 en las filas de ordenador) |
 | `SaveButton`, `SavedList` | `save-button.tsx`, `saved-list.tsx` | Marcador para guardar un producto y lista de `/guardados`. Los datos están en `src/lib/saved.ts` |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Lo que no se ha comprobado no lleva etiqueta |
@@ -83,10 +84,10 @@ Están en `src/components`.
 | `SharedList` | `shared-list.tsx` | Lista de `/lista` que alguien ha compartido desde Guardados |
 | `EmptyState`, `ErrorState` | `states.tsx` | Sin resultados y error |
 | `Suggestions`, `PathSuggestions` | `suggestions.tsx` | Por dónde seguir si una búsqueda no da nada o la página no existe: productos y guías parecidos o, si no hay, las categorías |
-| `PageHeader`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección |
+| `PageHeader`, `HeaderIcon`, `SectionTitle` | `page-header.tsx` | Títulos de página y de sección. Todos los de página llevan icono con una sombra pequeña (`shadow-icono`); la portada y las fichas, no |
 | `Breadcrumbs`, `BreadcrumbData` | `breadcrumbs.tsx` | Ruta de la página, visible y en datos estructurados. `BreadcrumbData` solo añade los datos |
 | `AdSlot` | `ad-slot.tsx` | Hueco de anuncios de la portada y las guías (`PUBLICIDAD.md`). Nunca junto a productos |
-| `GuideList` | `guide-list.tsx` | Tarjetas de guías. Con `compact`, sin resumen |
+| `GuideList` | `guide-list.tsx` | Tarjetas de guías. Con `compact`, sin resumen. Su aspecto, el de las herramientas y el de `AmazonPages` sale de `access-card.ts`: tres columnas, icono de 40 px y sin flecha |
 | `Disclosure` | `disclosure.tsx` | Apartado cerrado que se abre al pulsarlo. Lo usan las herramientas |
 | `GuideBlocks`, `GuideText` | `guide-blocks.tsx` | Texto de una guía: párrafos, listas, pasos, avisos y tablas |
 | `ProductProfile` | `product-profile.tsx` | En la ficha: datos del fabricante, para quién encaja y qué tener en cuenta |
@@ -95,7 +96,7 @@ Están en `src/components`.
 | `ToolList`, `ToolIcon` | `tool-list.tsx` | Botones de `/herramientas` |
 | `DropshippingTool`, `ConsumptionTool`, `PowerTool`, `PacksTool`, `SecretSantaTool` | `tools/` | Las herramientas. Las cuentas, en `src/lib/calculators.ts`; el sorteo, en `src/lib/secret-santa.ts`; los textos y sus fuentes, en `src/data/tools.ts` (`HERRAMIENTAS.md`) |
 | `Modal` | `modal.tsx` | Panel modal con el foco controlado por el navegador |
-| `buttonClass`, `iconButtonClass` | `button.ts` | Aspecto de los botones |
+| `buttonClass`, `iconButtonClass`, `chipClass` | `button.ts` | Aspecto de los botones. `chipClass` es el de las categorías: siempre redondeado y con icono |
 
 `ProductCard` recibe un `ProductListing` (`src/lib/listing.ts`). Se obtiene con `dealListing` o `favoriteListing`.
 
@@ -109,7 +110,7 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Un solo panel:** `layout.tsx` pone el contenido sobre un panel blanco. Los bloques de página no añaden otro panel alrededor.
 - **Menús con una sola opción:** se muestran como texto, porque no filtran nada.
 - **Altura de controles:** 48 px en móvil y 40 px desde 768 px. El buscador mide 48 px siempre y el botón principal de la ficha, 56 px.
-- **Vista inicial:** lista en Chollos y cuadrícula en Favoritos. En móvil no hay selector de vista.
+- **Vista inicial:** cuadrícula en todos los listados de productos, también en la portada y en Guardados. En móvil no hay selector de vista: siempre son filas.
 - **Chollos sin comprobar:** no llevan etiqueta ni aviso, ni en los listados ni en la ficha, por decisión del propietario. No se enseña su precio, y la ficha dice cuándo se publicó y si se conoce su fecha de fin. No se les pone fecha de fin si no se conoce.
 - **Ficha de producto (`/producto/[slug]`):** sus datos salen de `src/lib/product-detail.ts`. Sigue disponible cuando caduca la oferta. Las características son las de la publicación del chollo; si no hay, no se inventan. Los relacionados son de la misma categoría, con la misma marca primero.
 - **Fichas y buscadores:** solo se ofrecen a Google y salen en el mapa del sitio las que tienen datos del fabricante (`src/data/product-profiles.ts`). Las demás llevan `noindex`, porque son demasiado breves.
