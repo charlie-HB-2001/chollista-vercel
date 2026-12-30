@@ -18,7 +18,7 @@ import { useSearchShortcut } from "./use-search-shortcut";
 type Option = { key: string; href: string; label: string; sub: string; kind: SearchItem["kind"] | "all"; item?: SearchItem };
 
 /** Buscador de toda la web, con resultados al instante y manejo completo con teclado. */
-export function SearchBar({ onDone }: { onDone?: () => void }) {
+export function SearchBar({ onDone, inset }: { onDone?: () => void; inset?: boolean }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -134,6 +134,7 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
         onKeyDown={onKeyDown}
         hint={shortcutHint}
         attached={open}
+        inset={inset}
       />
 
       {open && (

@@ -9,14 +9,17 @@ type SearchFieldProps = Omit<React.ComponentProps<"input">, "type" | "value" | "
   hint?: React.ReactNode;
   /** Con un desplegable debajo, las esquinas inferiores quedan rectas. */
   attached?: boolean;
+  /** Hundido en una base con relieve, como el de la portada. */
+  inset?: boolean;
 };
 
 /** Campo de búsqueda de toda la web. El foco se marca en todo el recuadro. */
-export function SearchField({ value, onValue, leading, hint, attached = false, ...input }: SearchFieldProps) {
+export function SearchField({ value, onValue, leading, hint, attached = false, inset = false, ...input }: SearchFieldProps) {
   return (
     <div
-      className={`group flex h-12 w-full items-center gap-2 border border-line-field bg-panel pl-4 pr-1 transition-colors hover:border-ink-soft has-[input:focus-visible]:border-accent has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-accent md:pr-2 ${
-        attached ? "rounded-t-field" : "rounded-field"
+      className={`group flex h-12 w-full items-center gap-2 border pl-4 pr-1 transition-colors has-[input:focus-visible]:border-accent has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-accent md:pr-2 ${
+        inset && !attached ? "neu-hundido border-transparent" : "border-line-field bg-panel hover:border-ink-soft"
+      } ${attached ? "rounded-t-field" : "rounded-field"
       }`}
     >
       <Search size={20} strokeWidth={1.75} className="shrink-0 text-muted group-focus-within:text-accent" aria-hidden />

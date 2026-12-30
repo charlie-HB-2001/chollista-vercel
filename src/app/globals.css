@@ -21,6 +21,11 @@
   --color-ink-soft: #3f4c61;
   /* La palabra del logotipo, igual que la parte oscura de public/logo.svg */
   --color-logo: #0e1829;
+  /* Los dos azules del símbolo y sus mezclas con la parte oscura. Solo en la portada. */
+  --color-logo-azul: #468ad7;
+  --color-logo-azul-2: #3b85c9;
+  --color-logo-medio: color-mix(in srgb, #3b85c9 48%, #0e1829);
+  --color-logo-suave: color-mix(in srgb, #3b85c9 22%, #0e1829);
   --color-muted: #55637a;
 
   /* Acento */
@@ -210,6 +215,209 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Portada en forma de tablero (components/hero). Solo usa los colores del logotipo, sus mezclas y blanco.
+ * Las manchas son degradados, sin `filter: blur`, y lo único que se anima es `transform`: el navegador las mueve sin repintarlas.
+ */
+.tablero-fondo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-logo-azul) 6%, white);
+  /* El borde del panel que la contiene mide 1 px. */
+  border-radius: calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px) 0 0;
+}
+.tablero-fondo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 6rem;
+  background: linear-gradient(transparent, var(--color-panel));
+}
+/* Claridad detrás del titular, para que se lea igual pase la mancha que pase. */
+.tablero-fondo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 3rem max(0px, 50% - 30rem) auto;
+  height: 14rem;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.7) 40%, transparent);
+}
+.tablero-capa {
+  position: absolute;
+  inset: -2rem;
+  will-change: transform;
+}
+.tablero-puntos {
+  background: radial-gradient(color-mix(in srgb, var(--color-logo) 18%, transparent) 1.2px, transparent 1.6px) 0 0 / 28px 28px;
+}
+.tablero-mancha {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--mancha), transparent);
+  will-change: transform;
+}
+.tablero-mancha-a {
+  --mancha: color-mix(in srgb, var(--color-logo-azul) 42%, transparent);
+  inset: -20% 38% 10% 2%;
+  animation: mancha-a 18s ease-in-out infinite;
+}
+.tablero-mancha-b {
+  --mancha: color-mix(in srgb, color-mix(in srgb, var(--color-logo-azul-2) 58%, var(--color-logo)) 32%, transparent);
+  inset: 0 6% 4% 40%;
+  animation: mancha-b 20s ease-in-out infinite;
+}
+.tablero-mancha-c {
+  --mancha: color-mix(in srgb, var(--color-logo-azul-2) 48%, transparent);
+  inset: 38% -8% -24% 36%;
+  animation: mancha-c 16s ease-in-out infinite;
+}
+@keyframes mancha-a {
+  33% { transform: translate3d(5%, -5%, 0) scale(1.08); }
+  66% { transform: translate3d(-4%, 6%, 0) scale(0.95); }
+}
+@keyframes mancha-b {
+  33% { transform: translate3d(-6%, 4%, 0) scale(1.1); }
+  66% { transform: translate3d(4%, -6%, 0) scale(0.92); }
+}
+@keyframes mancha-c {
+  50% { transform: translate3d(4%, 5%, 0) scale(1.06); }
+}
+.tablero[data-parado] .tablero-mancha {
+  animation-play-state: paused;
+}
+.tablero-degradado {
+  background: linear-gradient(120deg, var(--color-logo-medio), color-mix(in srgb, var(--color-logo-azul-2) 78%, var(--color-logo)));
+  background-clip: text;
+  color: transparent;
+}
+.tablero-pildora {
+  background: rgb(255 255 255 / 0.8);
+  border: 1px solid white;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-logo) 8%, transparent);
+}
+.tablero-icono {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-logo-azul) 30%, white), color-mix(in srgb, var(--color-logo) 14%, white));
+}
+
+/* Tarjetas: carrusel en móvil, 2 × 2 en tableta y una fila escalonada en ordenador. */
+.tablero-fila {
+  display: flex;
+  gap: 1rem;
+  margin-inline: -1.5rem;
+  padding: 0.5rem 1.5rem 2rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.5rem;
+  scrollbar-width: none;
+}
+.tablero-hueco {
+  flex: 0 0 min(17rem, 80%);
+  display: grid;
+  scroll-snap-align: start;
+  will-change: transform;
+}
+@container tablero (width >= 36rem) {
+  .tablero-fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-inline: 0;
+    padding: 0.5rem 0 1rem;
+    overflow: visible;
+  }
+}
+@container tablero (width >= 60rem) {
+  .tablero-fila {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* Cristal */
+.tablero-cristal {
+  background: rgb(255 255 255 / 0.7);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: 0 12px 32px -8px color-mix(in srgb, var(--color-logo) 16%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.85);
+  transition: transform 0.3s var(--ease-out-soft), box-shadow 0.3s, border-color 0.3s, background-color 0.3s, opacity 0.3s;
+}
+.tablero-cristal[data-estado="resaltada"] {
+  background: rgb(255 255 255 / 0.86);
+  border-color: var(--color-logo-azul-2);
+}
+.tablero-cristal[data-estado="atenuada"] {
+  opacity: 0.88;
+  transform: scale(0.96);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .tablero-cristal:hover {
+    transform: translateY(-4px);
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--color-logo-azul-2) 60%, white);
+    box-shadow: 0 20px 40px -12px color-mix(in srgb, var(--color-logo-azul-2) 45%, transparent), inset 0 1px 0 white;
+  }
+}
+
+/* La etiqueta de afiliado, legible también sobre el cristal. */
+.tablero-cristal [data-aviso-afiliado] {
+  color: var(--color-logo-suave);
+}
+
+/* Relieve suave: una base neutra, y sobre ella luz arriba a la izquierda y sombra abajo a la derecha. Al pulsar se hunde. */
+.neu-base,
+.neu-boton,
+.neu-hundido {
+  --neu-fondo: #edf1f7;
+  --neu-sombra: color-mix(in srgb, var(--color-logo) 20%, transparent);
+  --neu-luz: rgb(255 255 255 / 0.95);
+  background: var(--neu-fondo);
+}
+.neu-base {
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 10px 10px 24px var(--neu-sombra), -10px -10px 24px rgb(255 255 255 / 0.6);
+}
+.neu-boton {
+  color: var(--color-logo);
+  box-shadow: 4px 4px 10px var(--neu-sombra), -4px -4px 10px var(--neu-luz);
+  transition: box-shadow 0.18s, color 0.18s, transform 0.18s;
+}
+.neu-boton:active,
+.neu-boton[aria-pressed="true"],
+.neu-hundido {
+  box-shadow: inset 4px 4px 8px var(--neu-sombra), inset -4px -4px 8px var(--neu-luz);
+}
+.neu-boton[aria-pressed="true"] {
+  color: var(--color-logo-medio);
+}
+.neu-principal {
+  background: linear-gradient(135deg, var(--color-logo), color-mix(in srgb, var(--color-logo-azul-2) 82%, var(--color-logo)));
+  box-shadow: 5px 5px 14px color-mix(in srgb, var(--color-logo) 34%, transparent), -4px -4px 12px rgb(255 255 255 / 0.95), inset 0 1px 1px rgb(255 255 255 / 0.3);
+  transition: box-shadow 0.18s, transform 0.18s;
+}
+@media (hover: hover) {
+  .neu-boton:not([aria-pressed="true"]):hover,
+  .neu-principal:hover {
+    transform: translateY(-1px);
+  }
+}
+.neu-principal:active {
+  transform: translateY(1px);
+  box-shadow: inset 4px 4px 10px rgb(0 0 0 / 0.4), inset -3px -3px 8px rgb(255 255 255 / 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tablero-mancha {
+    animation: none !important;
+  }
+  .tablero-cristal:hover,
+  .neu-boton:hover,
+  .neu-principal:hover {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
