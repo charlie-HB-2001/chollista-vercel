@@ -67,6 +67,7 @@ Están en `src/components`.
 | `SectionSearch` | `section-search.tsx` | Buscador de Chollos, de Favoritos o de una categoría: filtra el listado de la página |
 | `FilterPanel`, `FilterChip`, `filterMenu` | `filter-panel.tsx` | Categorías (opcional), recuento, vista y menús. En móvil los menús van en un panel, salvo que solo haya uno |
 | `CategoryExplorer` | `category-explorer.tsx` | Listado de una página de categoría: chollos primero y favoritos después |
+| `Hero`, `ProductWidget`, `CouponWidget` | `hero/` | Portada en forma de tablero: titular, buscador, interruptor y cuatro tarjetas de cristal. El movimiento está en `use-parallax.ts` y los estilos (`tablero-*`, `neu-*`), en `globals.css` |
 | `SectionCard` | `section-card.tsx` | Acceso a Chollos o a Favoritos en la portada, con su recuento |
 | `CategoryCard` | `category-card.tsx` | Acceso a una categoría, con su tono y su recuento |
 | `ProductGrid` | `product-grid.tsx` | Listado en cuadrícula o en lista |
@@ -128,5 +129,8 @@ El panel (`/admin`) usa los mismos colores, textos y botones, con sus propias pi
 - **Listas compartidas (`/lista`):** los productos van detrás de `#` en el enlace (`src/lib/shared-list.ts`), que el navegador no envía al servidor. Por eso la vista previa es igual para todas.
 - **Guardados:** la lista solo existe en el navegador de quien la hace; el servidor no la conoce, así que `useSaved` devuelve `null` hasta que carga la página. En móvil, las filas cortas de Favoritos no llevan marcador por falta de sitio: se guarda desde la ficha.
 - **Favoritos no es un listado de ofertas:** nunca muestra precio anterior ni descuento. El precio y «También en Chollos» solo aparecen con datos de Amazon de menos de 24 horas.
+- **Tablero de la portada:** solo usa los colores del logotipo (`logo`, `logo-azul`, `logo-azul-2`), sus mezclas (`logo-medio`, `logo-suave`) y blanco. `heroWidgets` (`src/lib/hero.ts`) elige qué enseña cada tarjeta y su etiqueta depende del dato: «Mínimo histórico», «Cupón exclusivo» y «Top votado» solo salen si están rellenos en `src/data/hero.ts`; si no, «Bajada de precio» o «Nuevo chollo», los cupones de Amazon y un favorito destacado. El gráfico une el precio anterior y el actual: no es un historial, que Amazon no permite.
+- **Movimiento del tablero:** solo se anima `transform`. Con el ratón desde 1024 px y con el desplazamiento por debajo; nada con «reducir movimiento» ni fuera de la pantalla.
+- **Buscador en la portada:** desde 768 px está en el tablero y no en la cabecera, que enseña en su lugar las secciones.
 - **Portada:** `getHomeSelection` (`src/lib/repository.ts`) elige hasta 3 chollos y 4 favoritos de categorías distintas, sin repetir productos. El título «Últimos chollos verificados» solo aparece si lo están; si no hay ninguno, se titula «Últimos chollos».
 - **Listados largos:** Chollos muestra 24 ofertas y añade otras 24 con «Mostrar más».

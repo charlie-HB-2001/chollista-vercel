@@ -48,6 +48,28 @@ test("la portada lleva a Chollos y a Favoritos", async ({ page, isMobile }) => {
   }
 });
 
+test("el interruptor de la portada resalta las tarjetas que tocan y dice si no hay ninguna", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Flash", exact: true }).click();
+  await expect(page.locator("[data-tarjeta=flash]")).toHaveAttribute("data-estado", "resaltada");
+  await expect(page.locator("[data-tarjeta=top]")).toHaveAttribute("data-estado", "atenuada");
+  await page.getByRole("button", { name: "Mínimos", exact: true }).click();
+  await expect(page.getByText("Ahora mismo no hay ningún mínimo histórico confirmado.")).toBeVisible();
+  await page.getByRole("link", { name: "Explorar chollos" }).click();
+  await expect(page).toHaveURL("/chollos");
+});
+
+test("con «reducir movimiento» la portada no se mueve", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.mouse.move(300, 300);
+  await page.mouse.move(900, 500);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.playState === "running").length)).toBe(0);
+  expect(await page.locator("[data-depth]").evaluateAll((all) => all.map((e) => (e as HTMLElement).style.transform).join(""))).toBe("");
+});
+
 test("el buscador de una sección filtra, se guarda en la dirección y se borra", async ({ page }) => {
   const settled = trackRequests(page);
   await page.goto("/favoritos");

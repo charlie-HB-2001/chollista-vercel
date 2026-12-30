@@ -4,6 +4,7 @@ import { AffiliateNote } from "@/components/affiliate-note";
 import { CategoryCard } from "@/components/category-card";
 import { FeedLink } from "@/components/feed-link";
 import { GuideList } from "@/components/guide-list";
+import { Hero } from "@/components/hero/hero";
 import { JsonLd } from "@/components/json-ld";
 import { SectionTitle } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-grid";
@@ -11,9 +12,11 @@ import { SectionCard } from "@/components/section-card";
 import { ToolList } from "@/components/tool-list";
 import { categoryGroups } from "@/data/category-groups";
 import { guides } from "@/data/guides";
+import { heroPicks } from "@/data/hero";
 import { isReyesSeason, REYES_PATH, REYES_TITLE } from "@/data/reyes";
 import { tools, TOOLS_PATH } from "@/data/tools";
 import { countByGroup } from "@/lib/category-counts";
+import { heroWidgets } from "@/lib/hero";
 import { dealListing, favoriteListing } from "@/lib/listing";
 import { getHomeSelection } from "@/lib/repository";
 import { site } from "@/lib/site";
@@ -25,6 +28,7 @@ const homeGuides = guides.filter((g, i) => guides.findIndex((o) => o.group === g
 
 export default async function HomePage() {
   const { favorites, deals, homeDeals, dealsVerified, homeFavorites, now } = await getHomeSelection();
+  const widgets = heroWidgets({ deals, favorites: favorites.filter((f) => !homeFavorites.includes(f)), picks: heroPicks, now });
   const counts = countByGroup([...favorites, ...deals]);
 
   return (
@@ -32,10 +36,10 @@ export default async function HomePage() {
       <FeedLink />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
+      <Hero widgets={widgets} activeDeals={deals.length} />
+
       <section className="mb-6">
-        <h1 className="max-w-3xl text-balance text-display font-semibold">Encuentra tu próxima compra sin dar vueltas.</h1>
-        <p className="mt-2 max-w-2xl text-body text-muted">Ofertas puntuales y una selección estable de productos de Amazon España, ordenados por categorías.</p>
-        <nav aria-label="Secciones principales" className="mt-6 grid gap-4 md:grid-cols-2">
+        <nav aria-label="Secciones principales" className="grid gap-4 md:grid-cols-2">
           <SectionCard href="/chollos" title="Chollos" text="Ofertas temporales, con su fecha de publicación." count={deals.length} icon={BadgePercent} />
           <SectionCard href="/favoritos" title="Favoritos" text="Productos para consultar en cualquier momento." count={favorites.length} icon={Star} />
           {isReyesSeason(now) && (

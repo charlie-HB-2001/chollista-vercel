@@ -39,6 +39,8 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
   // En móvil, a estas páginas se llega desde el botón «Menú».
   const inMenu = pathname.startsWith("/categoria") || isActive(pathname, guidesNav.href) || isActive(pathname, toolsNav.href);
 
+  // En la portada, el buscador está en el propio tablero (salvo en móvil) y su sitio lo ocupan las secciones.
+  const home = isActive(pathname, "/");
   const section = searchSections[pathname];
   // Quitar «En Chollos» pasa al buscador de toda la web hasta cambiar de página.
   const [wideAt, setWideAt] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
           </button>
           <Logo className="lg:w-50" compact={section !== undefined} />
 
-          <nav aria-label="Principal" className="hidden md:flex lg:hidden">
+          <nav aria-label="Principal" className={`hidden md:flex ${home ? "lg:mx-auto" : "lg:hidden"}`}>
             {mainNav.map((n) => (
               <Link
                 key={n.href}
@@ -69,8 +71,8 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
           </nav>
 
           {/* En móvil, el buscador de toda la web se abre a pantalla completa; el de una sección filtra su listado. */}
-          <div className={`min-w-0 flex-1 lg:max-w-3xl ${section ? "" : "max-md:hidden"}`}>
-            {scoped ? (
+          <div className={`min-w-0 flex-1 lg:max-w-3xl ${home ? "hidden" : section ? "" : "max-md:hidden"}`}>
+            {home ? null : scoped ? (
               <Suspense fallback={<SectionSearchFallback section={section} />}>
                 <SectionSearch key={pathname} section={section} onLeave={() => setWideAt(pathname)} />
               </Suspense>
@@ -89,7 +91,7 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
               <span className="truncate">Buscar productos</span>
             </button>
           )}
-          <Link href="/transparencia" className="ml-auto hidden h-12 shrink-0 items-center gap-2 rounded-control px-4 text-body font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink lg:inline-flex">
+          <Link href="/transparencia" className={`${home ? "" : "ml-auto"} hidden h-12 shrink-0 items-center gap-2 rounded-control px-4 text-body font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink lg:inline-flex`}>
             <CircleHelp size={16} strokeWidth={1.75} aria-hidden />
             Cómo funciona
           </Link>

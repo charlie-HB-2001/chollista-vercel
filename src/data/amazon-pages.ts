@@ -11,6 +11,9 @@ export const amazonPages = [
   { id: "mas-vendidos", title: "Lo más vendido", text: "Las listas de ventas por categorías. No tienen por qué estar rebajados.", path: "/gp/bestsellers" },
 ] as const;
 
+/** Los cupones de la propia Amazon: los enlaza la portada cuando no hay ninguno nuestro. */
+export const AMAZON_COUPONS_PATH = "/cupones";
+
 export function amazonPageUrl(path: string, tag: string | null = associateTag()): string {
   const url = new URL(path, "https://www.amazon.es");
   if (tag) url.searchParams.set("tag", tag);
