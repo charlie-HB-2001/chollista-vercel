@@ -7,7 +7,9 @@ const test = base.extend<{ vigilancia: void }>({
   vigilancia: [
     async ({ page, baseURL }, use) => {
       const errors: string[] = [];
-      page.on("pageerror", (e) => errors.push(e.message));
+      // Safari anota como error una precarga de Next (`_rsc`) cortada al cambiar de página. Es de la propia web: no es un fallo.
+      const cutPrefetch = (message: string) => /[?&]_rsc=\S+ due to access control checks\.$/.test(message);
+      page.on("pageerror", (e) => !cutPrefetch(e.message) && errors.push(e.message));
       await page.route((url) => url.origin !== baseURL, (route) => route.abort());
       await use();
       expect(errors, "errores de JavaScript en la página").toEqual([]);
