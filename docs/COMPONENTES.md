@@ -51,7 +51,7 @@ Todo va en una cuadrícula de 8 puntos: márgenes, rellenos, separaciones y alto
 - **Tarjetas con borde:** usan `relleno-4` o `relleno-6`, que descuentan el píxel del borde.
 - **Alturas de línea:** 20 px en `caption`, 24 en `body`, 32 en `heading` y 40 o 48 en `display`.
 - **Borde izquierdo:** el título, la descripción y los bloques empiezan en la misma línea. El icono de `PageHeader` va en la línea del título, no en una columna aparte.
-- **Botones:** «Ver en Amazon» va siempre relleno (`primary`), los accesos a una sección en azul suave (`soft`) y el resto con borde (`outline`).
+- **Botones:** «Ver en Amazon» va siempre relleno (`primary`, con el degradado de `boton-principal`, igual en la portada y en el resto), los accesos a una sección en azul suave (`soft`) y el resto con borde (`outline`).
 
 ## Componentes
 

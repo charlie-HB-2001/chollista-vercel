@@ -195,6 +195,21 @@
   line-height: var(--text-body--line-height);
 }
 
+/* Botón principal de toda la web: degradado con los azules del logotipo, sin relieve. Al pasar el ratón y al pulsar se oscurece. */
+@utility boton-principal {
+  background-color: var(--color-logo-medio);
+  background-image: linear-gradient(135deg, var(--color-logo-medio), color-mix(in srgb, var(--color-logo-azul-2) 82%, var(--color-logo)));
+  @media (hover: hover) {
+    &:hover {
+      background-image: linear-gradient(135deg, var(--color-logo-suave), var(--color-logo-medio));
+    }
+  }
+  &:active {
+    background-image: none;
+    background-color: var(--color-logo-suave);
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -376,20 +391,10 @@ html:has(dialog[open]) .tablero-mancha,
 .neu-boton[aria-pressed="true"] {
   color: var(--color-logo-medio);
 }
-.neu-principal {
-  background: linear-gradient(135deg, var(--color-logo), color-mix(in srgb, var(--color-logo-azul-2) 82%, var(--color-logo)));
-  box-shadow: 5px 5px 14px color-mix(in srgb, var(--color-logo) 34%, transparent), -4px -4px 12px rgb(255 255 255 / 0.95), inset 0 1px 1px rgb(255 255 255 / 0.3);
-  transition: box-shadow 0.18s, transform 0.18s;
-}
 @media (hover: hover) {
-  .neu-boton:not([aria-pressed="true"]):hover,
-  .neu-principal:hover {
+  .neu-boton:not([aria-pressed="true"]):hover {
     transform: translateY(-1px);
   }
-}
-.neu-principal:active {
-  transform: translateY(1px);
-  box-shadow: inset 4px 4px 10px rgb(0 0 0 / 0.4), inset -3px -3px 8px rgb(255 255 255 / 0.18);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -397,8 +402,7 @@ html:has(dialog[open]) .tablero-mancha,
     animation: none !important;
   }
   .tablero-cristal:hover,
-  .neu-boton:hover,
-  .neu-principal:hover {
+  .neu-boton:hover {
     transform: none;
   }
 }
