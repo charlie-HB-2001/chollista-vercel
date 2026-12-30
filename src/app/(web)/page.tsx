@@ -33,22 +33,22 @@ export default async function HomePage() {
       <FeedLink />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
-      <section className="mb-9">
-        <h1 className="text-[1.625rem] font-semibold leading-[1.2] tracking-[-0.03em] md:text-display">Encuentra tu próxima compra sin dar vueltas.</h1>
-        <p className="mt-2 max-w-3xl text-body text-muted md:text-[1rem]">Ofertas puntuales y una selección estable de productos de Amazon España, ordenados por categorías.</p>
-        <nav aria-label="Secciones principales" className="mt-5 grid gap-2.5 md:grid-cols-2 md:gap-3.5">
-          <SectionCard href="/chollos" title="Chollos" text="Ofertas temporales, con su fecha de publicación." count={deals.length} icon={<BadgePercent size={21} strokeWidth={1.75} aria-hidden />} />
-          <SectionCard href="/favoritos" title="Favoritos" text="Productos para consultar en cualquier momento." count={favorites.length} icon={<Star size={21} strokeWidth={1.75} aria-hidden />} />
+      <section className="mb-12">
+        <h1 className="max-w-3xl text-balance text-display font-semibold">Encuentra tu próxima compra sin dar vueltas.</h1>
+        <p className="mt-3 max-w-2xl text-body text-muted md:text-lead md:font-normal">Ofertas puntuales y una selección estable de productos de Amazon España, ordenados por categorías.</p>
+        <nav aria-label="Secciones principales" className="mt-6 grid gap-2.5 md:grid-cols-2 md:gap-3.5">
+          <SectionCard href="/chollos" title="Chollos" text="Ofertas temporales, con su fecha de publicación." count={deals.length} icon={BadgePercent} />
+          <SectionCard href="/favoritos" title="Favoritos" text="Productos para consultar en cualquier momento." count={favorites.length} icon={Star} />
           {isReyesSeason(now) && (
             <div className="md:col-span-2">
-              <SectionCard href={REYES_PATH} title={REYES_TITLE} text="Regalos según la persona: niños, familia, cocina, móvil y cuidado personal." icon={<Gift size={21} strokeWidth={1.75} aria-hidden />} />
+              <SectionCard href={REYES_PATH} title={REYES_TITLE} text="Regalos según la persona: niños, familia, cocina, móvil y cuidado personal." icon={Gift} />
             </div>
           )}
         </nav>
       </section>
 
       {homeDeals.length > 0 && (
-        <section className="mb-9">
+        <section className="mb-12">
           <SectionTitle title={dealsVerified ? "Últimos chollos verificados" : "Últimos chollos"} href="/chollos" linkLabel={deals.length === 1 ? "Ver Chollos" : `Ver los ${deals.length} chollos`} />
           <AffiliateNote className="mb-1" />
           <UnverifiedNote deals={homeDeals} />
@@ -57,7 +57,7 @@ export default async function HomePage() {
       )}
 
       {/* En pantallas grandes, el menú lateral ya las enseña con el mismo recuento. */}
-      <section className="mb-9 lg:hidden">
+      <section className="mb-12 lg:hidden">
         <SectionTitle title="Categorías" />
         <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
           {categoryGroups.map((g) => (
@@ -69,14 +69,14 @@ export default async function HomePage() {
       </section>
 
       {homeFavorites.length > 0 && (
-        <section className="mb-9">
+        <section className="mb-12">
           <SectionTitle title="De Favoritos" href="/favoritos" linkLabel={`Ver los ${favorites.length} productos`} />
           {homeDeals.length === 0 && <AffiliateNote className="mb-3" />}
           <ProductGrid items={homeFavorites.map(favoriteListing)} layout="home" />
         </section>
       )}
 
-      <section className="mb-9">
+      <section className="mb-12">
         <SectionTitle title="Herramientas" href={TOOLS_PATH} linkLabel="Ver todas" />
         <ToolList tools={tools} titleAs="h3" />
       </section>

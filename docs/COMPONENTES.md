@@ -12,12 +12,29 @@ Todo sale de `src/app/globals.css`. Los componentes usan estos nombres, no color
 | Acento | `accent`, `accent-strong`, `accent-soft`, `accent-softer` |
 | Estados | `positive` y `positive-soft` (verificado), `warning` y `warning-soft` (sin verificar), `danger` y `danger-soft` (caducado o fallo) |
 | Categorías | Un tono por grupo (`tecnologia`, `hogar`, `cocina`, `belleza`, `cuidado`, `familia`, con `-soft`). Se usan mediante `groupTone` y `categoryTone` (`category-icon.tsx`), solo en iconos y accesos |
-| Tamaños de texto | `text-caption`, `text-label`, `text-body`, `text-heading`, `text-title`, `text-display` |
+| Tamaños de texto | `text-caption`, `text-label`, `text-body`, `text-lead`, `text-heading`, `text-subtitle`, `text-title`, `text-display` (ver «Escala») |
 | Radios | `rounded-control` (botones), `rounded-field` (buscadores e iconos), `rounded-card` (tarjetas), `rounded-panel` (panel principal), `rounded-full` (filtros) |
 | Sombras | `shadow-xs`, `shadow-hover`, `shadow-pop` (menús y paneles) |
 | Cuadrícula | `product-grid`: el número de columnas depende del ancho disponible |
 
 El verde solo se usa para precios y descuentos verificados.
+
+### Escala
+
+Cada tamaño es el anterior por la misma razón, a partir de 16 px: 1,2 en móvil y 1,25 desde 768 px. No se añaden tamaños sueltos entre medias. La única excepción es la etiqueta de afiliado (`affiliate-note.tsx`).
+
+| Clase | Móvil | Ordenador | Para qué |
+|---|---|---|---|
+| `text-display` | 33 px | 49 px | Título de la portada |
+| `text-title` | 33 px | 39 px | Título de página y precio en la ficha |
+| `text-subtitle` | 28 px | 31 px | Nombre del producto en la ficha, título de una guía en móvil y cifras de las herramientas |
+| `text-heading` | 23 px | 25 px | Título de sección, accesos a Chollos y Favoritos y precio en los listados |
+| `text-lead` | 19 px | 20 px | Nombre de un chollo, entradilla y recuento de las tarjetas de la portada |
+| `text-body` | 16 px | 16 px | Texto y nombre de un favorito |
+| `text-label` | 15 px | 14 px | Botones, menús y texto secundario (medio paso) |
+| `text-caption` | 13 px | 13 px | Fechas, marca y avisos |
+
+En la ficha, «Ver en Amazon» es el único botón grande (`size="lg"`). El panel (`/admin`) usa `escala-compacta`, con tamaños más juntos.
 
 ## Componentes
 

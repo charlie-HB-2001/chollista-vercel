@@ -90,11 +90,11 @@ const cardClass = "rounded-card border border-line bg-panel p-4 transition-[bord
 /** Un chollo en una fila ancha; en móvil, sus partes se apilan. */
 function DealRow({ item }: { item: ProductListing }) {
   return (
-    <article id={item.id} className="relative grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3.5 gap-y-2.5 py-4 md:grid-cols-[4.5rem_minmax(0,1fr)_auto] md:items-center md:gap-x-5 md:gap-y-1 xl:grid-cols-[4.5rem_minmax(0,1fr)_12rem_auto]">
+    <article id={item.id} className="relative grid grid-cols-[4rem_minmax(0,1fr)] gap-x-4 gap-y-2.5 py-5 md:grid-cols-[6.25rem_minmax(0,1fr)_auto] md:items-center md:gap-x-5 md:gap-y-1 xl:grid-cols-[6.25rem_minmax(0,1fr)_12.5rem_auto]">
       <ProductMedia product={item.product} variant="large" className="md:row-span-3 md:self-start xl:row-span-2 xl:row-start-1 xl:self-center" />
       <div className="min-w-0 max-md:self-center md:self-end">
         <Meta item={item} />
-        <Title item={item} className="mt-0.5 text-[1rem] tracking-[-0.01em]" />
+        <Title item={item} className="mt-0.5 text-lead" />
       </div>
       <div className="col-span-2 md:col-span-1 md:col-start-2 md:self-start">
         <p className="line-clamp-2 text-label text-muted">{item.text}</p>
@@ -117,7 +117,7 @@ function DealCard({ item, media }: { item: ProductListing; media: Media }) {
         <ProductMedia product={item.product} variant={media} />
         <div className="min-w-0">
           <Meta item={item} />
-          <Title item={item} className="mt-0.5 text-[1rem] tracking-[-0.01em]" />
+          <Title item={item} className="mt-0.5 text-lead" />
         </div>
       </div>
       <p className="mb-3 mt-3 line-clamp-3 text-label text-muted">{item.text}</p>

@@ -129,7 +129,7 @@ export function FavoritesExplorer({ items, urlQuery = "" }: { items: ExplorerFav
           <LimitedGrid key={favoriteFiltersToParams(filters).toString()} items={results.map(favoriteListing)} view={view} showCategory />
         </section>
       ) : (
-        <div className="mt-6 space-y-9">
+        <div className="mt-7 space-y-12">
           {categoryGroups.map((g) => {
             const list = results.filter((r) => r.groupId === g.id);
             return list.length ? (

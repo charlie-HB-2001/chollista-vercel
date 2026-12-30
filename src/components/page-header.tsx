@@ -4,15 +4,15 @@ import { buttonClass } from "./button";
 
 export function PageHeader({ title, description, icon, iconClassName = "bg-accent-soft text-accent-strong" }: { title: string; description?: React.ReactNode; icon?: React.ReactNode; iconClassName?: string }) {
   return (
-    <div className="mb-5 flex items-start gap-3.5">
+    <div className="mb-6 flex items-start gap-4">
       {icon && (
-        <span className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-field ${iconClassName}`}>
+        <span className={`inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-field ${iconClassName}`}>
           {icon}
         </span>
       )}
       <div>
         <h1 className="text-title font-semibold">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-body text-muted">{description}</p>}
+        {description && <p className="mt-2 max-w-2xl text-body text-muted">{description}</p>}
       </div>
     </div>
   );
@@ -20,7 +20,7 @@ export function PageHeader({ title, description, icon, iconClassName = "bg-accen
 
 export function SectionTitle({ title, count, href, linkLabel, icon }: { title: string; count?: number; href?: string; linkLabel?: string; icon?: React.ReactNode }) {
   return (
-    <div className="mb-3 flex min-h-9 items-center justify-between gap-4">
+    <div className="mb-4 flex min-h-9 items-center justify-between gap-4">
       <h2 className="flex items-center gap-2 text-heading font-semibold">
         {icon && <span className="text-accent">{icon}</span>}
         {title}

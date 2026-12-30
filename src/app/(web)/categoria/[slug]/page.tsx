@@ -67,7 +67,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
           <CategoryFromUrl group={g} deals={deals} items={items} />
         </Suspense>
       )}
-      <section className="mt-10">
+      <section className="mt-12">
         <SectionTitle title={advice.title} href="/guias" linkLabel="Ver las guías" />
         <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">
           {advice.points.map((p) => (
@@ -81,7 +81,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
         </dl>
       </section>
       {guides.length > 0 && (
-        <section className="mt-10">
+        <section className="mt-12">
           <SectionTitle title={`Más guías de ${g.name.toLowerCase()}`} />
           <GuideList guides={guides} compact />
         </section>

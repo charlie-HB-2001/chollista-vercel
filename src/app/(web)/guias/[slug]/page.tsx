@@ -69,13 +69,13 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
         }}
       />
       <article className="max-w-3xl">
-        <h1 className="text-title font-semibold">{guide.title}</h1>
+        <h1 className="text-balance text-subtitle font-semibold md:text-title">{guide.title}</h1>
         <p className="mt-2 text-label text-muted">
           Por Chollista, a partir de las fuentes del final. Revisada el <time dateTime={guide.reviewedAt}>{formatDate(guide.reviewedAt)}</time>.
         </p>
         <section aria-label="Respuesta rápida" className="mt-5 rounded-card bg-accent-soft p-4 text-body text-ink md:p-5">
           <p className="text-label font-semibold text-accent-strong">En pocas palabras</p>
-          <p className="mt-1">{guide.answer}</p>
+          <p className="mt-1 md:text-lead md:leading-normal">{guide.answer}</p>
           {products.length > 0 && (
             <a href="#productos" className="-mb-2 mt-1 inline-flex h-11 items-center gap-1.5 text-label font-semibold text-accent-strong hover:underline">
               {products.length === 1 ? "Ir al producto relacionado" : `Ir a los ${products.length} productos relacionados`}
@@ -96,7 +96,7 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
       </article>
 
       {products.length > 0 && (
-        <section id="productos" className="mt-10">
+        <section id="productos" className="mt-12">
           <SectionTitle title="Productos relacionados" href={group ? `/categoria/${group.id}` : "/favoritos"} linkLabel={group ? `Ver ${group.name}` : "Ver Favoritos"} />
           <p className="mb-2 max-w-3xl text-label text-muted">Son de nuestro catálogo. No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />
@@ -104,12 +104,12 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
         </section>
       )}
 
-      <section className="mt-10 max-w-3xl">
+      <section className="mt-12 max-w-3xl">
         <h2 className="text-heading font-semibold">Fuentes</h2>
         <SourceList sources={guide.sources} />
       </section>
 
-      <section className="mt-10">
+      <section className="mt-12">
         <SectionTitle title="Más guías" href="/guias" linkLabel="Ver todas" />
         <GuideList guides={relatedGuides(guide)} compact />
       </section>

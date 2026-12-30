@@ -83,7 +83,7 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
       <p className="mt-2.5 max-w-3xl text-caption text-muted">Todo se hace en tu navegador: no recibimos lo que escribes.</p>
 
       {products.length > 0 && (
-        <section id="productos" className="mt-10">
+        <section id="productos" className="mt-12">
           <SectionTitle title={tool.productsTitle} href={gifts ? REYES_PATH : "/favoritos"} linkLabel={gifts ? "Más ideas" : "Ver Favoritos"} />
           <p className="mb-2 max-w-3xl text-label text-muted">No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />
@@ -91,7 +91,7 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
         </section>
       )}
 
-      <article className="mt-9 max-w-3xl">
+      <article className="mt-12 max-w-3xl">
         <div className="space-y-2.5">
           {tool.sections.map((s) => (
             <Disclosure key={s.title} title={s.title}>
@@ -117,11 +117,11 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
         <ShareButton title={tool.title} path={toolPath(tool)} label="Compartir esta herramienta" className="mt-6" />
       </article>
 
-      <section className="mt-10">
+      <section className="mt-12">
         <SectionTitle title="Otras herramientas" href={TOOLS_PATH} linkLabel="Ver todas" />
         <ToolList tools={tools.filter((t) => t !== tool)} titleAs="h3" />
       </section>
-      <section className="mt-10">
+      <section className="mt-12">
         <SectionTitle title="Guías relacionadas" href="/guias" linkLabel="Ver todas" />
         <GuideList guides={tool.guides.flatMap((slug) => guideBySlug(slug) ?? [])} compact />
       </section>

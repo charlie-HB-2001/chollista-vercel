@@ -34,7 +34,7 @@ export default async function PapelitoPage() {
       <PageHeader title={title} />
       <SecretSantaSlip />
       {products.length > 0 && (
-        <section className="mt-10">
+        <section className="mt-12">
           <SectionTitle title="Ideas para regalar" href={REYES_PATH} linkLabel="Más ideas" />
           <p className="mb-2 max-w-3xl text-label text-muted">No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />

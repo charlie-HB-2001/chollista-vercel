@@ -90,14 +90,14 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             <span className={`font-semibold ${categoryTone(product.categoryId).text}`}>{category.name}</span>
             {product.brand && ` · ${product.brand}`}
           </p>
-          <h1 className={`mt-1 font-semibold [overflow-wrap:anywhere] ${product.name.length > 70 ? "text-heading" : "text-title"}`}>{product.name}</h1>
+          <h1 className={`mt-1 font-semibold [overflow-wrap:anywhere] ${product.name.length > 70 ? "text-heading" : "text-subtitle"}`}>{product.name}</h1>
           <p className="mt-2 max-w-2xl text-body text-ink-soft">{product.description}</p>
 
           <section aria-label="Precio y compra" className="mt-5 rounded-card border border-line p-4 md:p-5">
             {deal ? (
-              hasDealPrice && <PriceDisplay pricing={deal.pricing} />
+              hasDealPrice && <PriceDisplay pricing={deal.pricing} large />
             ) : (
-              pricing && <FavoritePrice pricing={pricing} />
+              pricing && <FavoritePrice pricing={pricing} large />
             )}
             {/* El aviso va antes del botón. Las fechas, después: en un móvil pequeño lo empujaban fuera de la pantalla. */}
             {warning && (
@@ -106,7 +106,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               </ul>
             )}
             <div className="mt-4 flex flex-wrap gap-2 first:mt-0">
-              <AmazonButton product={product} variant="primary" className="w-full sm:w-auto sm:min-w-56" />
+              <AmazonButton product={product} variant="primary" size="lg" className="w-full" />
               <SaveButton productId={product.id} name={product.name} withText className="max-sm:flex-1" />
               <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
             </div>
@@ -143,14 +143,14 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       {profile && <ProductProfile profile={profile} />}
 
       {productGuides.length > 0 && (
-        <section className="mt-10">
+        <section className="mt-12">
           <SectionTitle title="Antes de comprar" href="/guias" linkLabel="Ver guías" />
           <GuideList guides={productGuides} compact />
         </section>
       )}
 
       {related.length > 0 && (
-        <section className="mt-10">
+        <section className="mt-12">
           {group ? <SectionTitle title={`Otros productos de ${group.name}`} href={`/categoria/${group.id}`} linkLabel="Ver categoría" /> : <SectionTitle title="Más en Favoritos" href="/favoritos" linkLabel="Ver todos" />}
           <ProductGrid items={related.map(favoriteListing)} layout="home" />
         </section>

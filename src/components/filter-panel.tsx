@@ -91,7 +91,7 @@ function MobileFilters({ menus, resultText, onClear }: { menus: FilterMenu[]; re
       <Modal open={open} onClose={close} label="Orden y filtros" className="mx-0 mb-0 mt-auto w-full rounded-t-panel bg-panel md:hidden">
         <div className="max-h-[85dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-heading font-semibold">Orden y filtros</h2>
+            <h2 className="text-lead font-semibold">Orden y filtros</h2>
             <button type="button" data-autofocus onClick={close} aria-label="Cerrar filtros" className={iconButtonClass}>
               <X size={18} strokeWidth={1.75} aria-hidden />
             </button>

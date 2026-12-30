@@ -30,9 +30,10 @@ export function PriceStatusBadge({ pricing }: { pricing: DealPricing }) {
 
 /**
  * Precio con su estado y su fecha. El precio anterior y el descuento aparecen
- * solo si se han comprobado en Amazon hace menos de 24 horas.
+ * solo si se han comprobado en Amazon hace menos de 24 horas. Con `large`, para la ficha,
+ * es lo más grande de la página.
  */
-export function PriceDisplay({ pricing, className = "" }: { pricing: DealPricing; className?: string }) {
+export function PriceDisplay({ pricing, large = false, className = "" }: { pricing: DealPricing; large?: boolean; className?: string }) {
   const now = useNow();
   if (pricing.price === null) return null;
   const status = priceStatus(pricing, now);
@@ -40,7 +41,7 @@ export function PriceDisplay({ pricing, className = "" }: { pricing: DealPricing
   return (
     <div className={className}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className={`tabular text-[1.375rem] font-semibold leading-tight tracking-[-0.02em] ${verified ? "text-ink" : "text-ink-soft"}`}>{formatPrice(pricing.price)}</span>
+        <span className={`tabular font-semibold ${large ? "text-title" : "text-heading"} ${verified ? "text-ink" : "text-ink-soft"}`}>{formatPrice(pricing.price)}</span>
         {verified && pricing.previousPrice !== null && (
           <span className="tabular text-label text-muted">
             <span className="sr-only">Precio anterior: </span>
