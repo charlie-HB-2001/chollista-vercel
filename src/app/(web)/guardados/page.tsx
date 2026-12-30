@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Bookmark } from "lucide-react";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { PageHeader } from "@/components/page-header";
 import { SavedList } from "@/components/saved-list";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default async function GuardadosPage() {
   return (
     <>
-      <PageHeader title="Guardados" description="Tu lista personal. Se guarda solo en este navegador, sin registro. Para verla en otro dispositivo, compártela contigo." />
+      <PageHeader icon={<Bookmark size={24} strokeWidth={1.75} aria-hidden />} title="Guardados" description="Tu lista personal. Se guarda solo en este navegador, sin registro. Para verla en otro dispositivo, compártela contigo." />
       <AffiliateNote className="mb-4" />
       <SavedList items={await getAllListings()} />
     </>

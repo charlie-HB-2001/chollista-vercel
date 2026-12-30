@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AffiliateNote } from "@/components/affiliate-note";
 import { GuideProducts } from "@/components/guide-products";
 import { PageHeader, SectionTitle } from "@/components/page-header";
+import { ToolIcon, toolTone } from "@/components/tool-list";
 import { SecretSantaSlip } from "@/components/tools/slip";
 import { REYES_PATH } from "@/data/reyes";
 import { toolBySlug, toolImagePath, toolPath } from "@/data/tools";
@@ -31,7 +32,7 @@ export default async function PapelitoPage() {
   });
   return (
     <>
-      <PageHeader title={title} />
+      <PageHeader icon={<ToolIcon slug={tool.slug} />} iconClassName={toolTone(tool)} title={title} />
       <SecretSantaSlip />
       {products.length > 0 && (
         <section className="mt-6">
