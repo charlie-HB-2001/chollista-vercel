@@ -51,12 +51,12 @@ export function ShareButton({ title, path, label = "Compartir", className = "" }
         {url && (
           <div className="p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
             <div className="mb-1 flex items-center justify-between">
-              <h2 className="text-lead font-semibold">{label}</h2>
+              <h2 className="text-body font-semibold">{label}</h2>
               <button type="button" onClick={close} aria-label="Cerrar" className={iconButtonClass}>
                 <X {...iconProps} />
               </button>
             </div>
-            <p className="mb-4 text-label text-ink-soft [overflow-wrap:anywhere]">{title}</p>
+            <p className="mb-4 text-body text-ink-soft [overflow-wrap:anywhere]">{title}</p>
             <div className="space-y-2">
               <a data-autofocus href={`https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`} target="_blank" rel="noopener noreferrer" onClick={close} className={optionClass}>
                 <MessageCircle {...iconProps} />

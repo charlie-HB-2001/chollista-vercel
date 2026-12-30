@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { ArrowUpRight, Check, CircleAlert, CircleCheck, Link2, PackageCheck, RotateCcw, Search, Store, Tag, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
+import { MainNumber } from "@/components/main-number";
 import { buttonClass } from "@/components/button";
 import { amazonLinkRel, amazonProductUrl, associateTag } from "@/lib/amazon";
 import { assess, brandAnswer, formatRatio, LEVELS, priceRatio, readProductLink, searchWords, type Answers, type Assessment, type Verdict } from "@/lib/dropshipping";
@@ -99,7 +100,7 @@ export function DropshippingTool() {
             onFocus={(e) => e.target.select()}
             aria-invalid={problem ? true : undefined}
             aria-describedby={`${linkId}-note`}
-            className={`h-14 w-full rounded-field border-2 bg-panel pl-12 pr-4 text-base text-ink placeholder:text-muted ${problem ? "border-danger" : "border-accent"}`}
+            className={`h-14 w-full rounded-field border-2 bg-panel pl-12 pr-4 text-body text-ink placeholder:text-muted ${problem ? "border-danger" : "border-accent"}`}
           />
         </div>
         <p id={`${linkId}-note`} role={problem ? "alert" : undefined} className={`mt-2 text-caption ${problem ? "text-danger" : "text-muted"}`}>
@@ -114,7 +115,7 @@ export function DropshippingTool() {
 
       {read.ok && (
         <>
-          {isExample && <p className="rounded-field bg-warning-soft px-4 py-2 text-label text-warning">Es un ejemplo inventado, no un producto real. Pega tu enlace para empezar con el tuyo.</p>}
+          {isExample && <p className="rounded-field bg-warning-soft px-4 py-2 text-caption text-warning">Es un ejemplo inventado, no un producto real. Pega tu enlace para empezar con el tuyo.</p>}
 
           <div>
             <label htmlFor={nameId} className={labelClass}>
@@ -126,7 +127,7 @@ export function DropshippingTool() {
             </p>
             {page && (
               <p className="mt-2 text-caption text-muted">
-                <a href={page} target="_blank" rel={amazonLinkRel()} className="inline-flex min-h-6 items-center gap-1 text-label font-semibold text-accent-strong underline" aria-label="Abrir la ficha en Amazon (se abre en una pestaña nueva)">
+                <a href={page} target="_blank" rel={amazonLinkRel()} className="inline-flex min-h-6 items-center gap-1 text-body font-semibold text-accent-strong underline" aria-label="Abrir la ficha en Amazon (se abre en una pestaña nueva)">
                   Abrir la ficha en Amazon
                   <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />
                 </a>
@@ -257,7 +258,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
   return (
     <div className="space-y-4 border-t border-line pt-6">
       <p className="flex items-center gap-2 text-body font-semibold">
-        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-label text-white">{number}</span>
+        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-caption text-white">{number}</span>
         {title}
       </p>
       {children}
@@ -283,7 +284,7 @@ function PriceBars({ here, there, ratio }: { here: string; there: string; ratio:
   return (
     <div className="space-y-2 rounded-field bg-subtle p-4">
       {rows.map((r) => (
-        <div key={r.label} className="grid grid-cols-[5rem_1fr_auto] items-center gap-2 text-label">
+        <div key={r.label} className="grid grid-cols-[5rem_1fr_auto] items-center gap-2 text-caption">
           <span className="text-ink-soft">{r.label}</span>
           <span className="h-3 overflow-hidden rounded-full bg-panel">
             <span className={`block h-full rounded-full ${r.color}`} style={{ width: `${Math.max(3, r.width)}%` }} />
@@ -291,7 +292,7 @@ function PriceBars({ here, there, ratio }: { here: string; there: string; ratio:
           <span className="tabular font-semibold">{r.price} €</span>
         </div>
       ))}
-      <p className="text-label font-medium">{ratio >= 1.05 ? `En Amazon cuesta ${formatRatio(ratio)} veces lo que en la otra tienda.` : ratio > 0.95 ? "Cuesta casi lo mismo." : "En Amazon sale más barato."}</p>
+      <p className="text-body font-medium">{ratio >= 1.05 ? `En Amazon cuesta ${formatRatio(ratio)} veces lo que en la otra tienda.` : ratio > 0.95 ? "Cuesta casi lo mismo." : "En Amazon sale más barato."}</p>
     </div>
   );
 }
@@ -334,13 +335,10 @@ function ResultCard({ result }: { result: Assessment }) {
   return (
     <div className="overflow-hidden rounded-card border border-line">
       <output className={`block p-4 md:p-6 ${style.box}`}>
-        <span className="grid items-center gap-4 sm:grid-cols-[12rem_1fr] sm:gap-6">
+        <span className="grid items-center gap-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
           <span className="block text-center">
             <Gauge score={score} />
-            <span className="tabular mt-1 block text-title font-semibold leading-10">
-              {score}
-              <span className="text-label font-normal text-ink-soft"> de 100</span>
-            </span>
+            <MainNumber value={`${score} de 100`} className="mt-2" />
           </span>
           <span className="block">
             <span className={`flex items-start gap-2 text-heading font-semibold ${style.text}`}>
@@ -349,7 +347,7 @@ function ResultCard({ result }: { result: Assessment }) {
             </span>
             <span className="mt-2 block text-body text-ink">{text}</span>
             {verdict !== "amazon" && (
-              <span className="mt-2 block text-label text-ink-soft">
+              <span className="mt-2 block text-caption text-ink-soft">
                 {done} de {total} comprobaciones hechas.{done < total && " Cuantas más hagas, más fiable es."}
               </span>
             )}
@@ -358,10 +356,10 @@ function ResultCard({ result }: { result: Assessment }) {
       </output>
       {signals.length > 0 && (
         <div className="p-4 md:p-6">
-          <p className="text-label font-semibold">Por qué sale este resultado</p>
+          <p className="text-body font-semibold">Por qué sale este resultado</p>
           <ul className="mt-2 divide-y divide-line">
             {signals.map((s) => (
-              <li key={s.id} className="flex items-start gap-2 py-2 text-label">
+              <li key={s.id} className="flex items-start gap-2 py-2 text-body">
                 {s.points > 0 ? <CircleAlert size={20} strokeWidth={1.75} className="mt-px shrink-0 text-warning" aria-hidden /> : <Check size={20} strokeWidth={1.75} className="mt-px shrink-0 text-accent-strong" aria-hidden />}
                 <span className="flex-1">{s.text}</span>
                 <span className={`tabular shrink-0 font-semibold ${s.points > 0 ? "text-warning" : "text-muted"}`}>

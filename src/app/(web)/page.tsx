@@ -34,8 +34,8 @@ export default async function HomePage() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
       <section className="mb-6">
-        <h1 className="max-w-3xl text-balance text-display font-semibold">Encuentra tu próxima compra sin dar vueltas.</h1>
-        <p className="mt-2 max-w-2xl text-body text-muted md:text-lead md:font-normal">Ofertas puntuales y una selección estable de productos de Amazon España, ordenados por categorías.</p>
+        <h1 className="max-w-3xl text-balance text-heading font-semibold">Encuentra tu próxima compra sin dar vueltas.</h1>
+        <p className="mt-2 max-w-2xl text-body text-muted">Ofertas puntuales y una selección estable de productos de Amazon España, ordenados por categorías.</p>
         <nav aria-label="Secciones principales" className="mt-6 grid gap-4 md:grid-cols-2">
           <SectionCard href="/chollos" title="Chollos" text="Ofertas temporales, con su fecha de publicación." count={deals.length} icon={BadgePercent} />
           <SectionCard href="/favoritos" title="Favoritos" text="Productos para consultar en cualquier momento." count={favorites.length} icon={Star} />

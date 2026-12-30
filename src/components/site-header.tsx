@@ -59,7 +59,7 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
                 key={n.href}
                 href={n.href}
                 aria-current={isActive(pathname, n.href) ? "page" : undefined}
-                className={`inline-flex h-12 items-center rounded-control px-4 text-label font-medium transition-colors ${
+                className={`inline-flex h-12 items-center rounded-control px-2 text-body font-medium transition-colors ${
                   isActive(pathname, n.href) ? "bg-active text-accent-strong" : "text-ink-soft hover:bg-hover hover:text-ink"
                 }`}
               >
@@ -83,13 +83,13 @@ export function SiteHeader({ counts }: { counts: Record<string, number> }) {
               type="button"
               onClick={() => show("search")}
               aria-haspopup="dialog"
-              className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-field border border-line-field bg-panel px-4 text-base text-muted active:bg-subtle md:hidden"
+              className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-field border border-line-field bg-panel px-4 text-body text-muted active:bg-subtle md:hidden"
             >
               <Search size={20} strokeWidth={1.75} className="shrink-0" aria-hidden />
               <span className="truncate">Buscar productos</span>
             </button>
           )}
-          <Link href="/transparencia" className="ml-auto hidden h-12 shrink-0 items-center gap-2 rounded-control px-4 text-label font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink lg:inline-flex">
+          <Link href="/transparencia" className="ml-auto hidden h-12 shrink-0 items-center gap-2 rounded-control px-4 text-body font-medium text-ink-soft transition-colors hover:bg-hover hover:text-ink lg:inline-flex">
             <CircleHelp size={16} strokeWidth={1.75} aria-hidden />
             Cómo funciona
           </Link>

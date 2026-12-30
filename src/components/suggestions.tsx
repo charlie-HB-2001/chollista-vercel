@@ -34,7 +34,7 @@ export function Suggestions({ query }: { query: string }) {
                     {item.kind === "guide" ? <BookOpen size={16} strokeWidth={1.75} aria-hidden /> : <ProductIcon productId={item.productId} categoryId={item.categoryId as CategoryId} size={16} />}
                   </span>
                   <span className="min-w-0">
-                    <Link href={item.kind === "guide" ? readingPath(item) : productPath(item)} className="block text-label font-semibold [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-field">
+                    <Link href={item.kind === "guide" ? readingPath(item) : productPath(item)} className="block text-body font-semibold [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-field">
                       {item.title}
                     </Link>
                     <span className="block text-caption text-muted">{item.kind === "guide" && !item.path ? "Guía de compra" : item.category}</span>
@@ -45,7 +45,7 @@ export function Suggestions({ query }: { query: string }) {
           : categoryNav.map((c) => (
               <li key={c.id} className={rowClass}>
                 <GroupIcon id={c.id} size={20} className={`shrink-0 ${groupTone[c.id].text}`} />
-                <Link href={c.href} className="text-label font-semibold after:absolute after:inset-0 after:rounded-field">
+                <Link href={c.href} className="text-body font-semibold after:absolute after:inset-0 after:rounded-field">
                   {c.label}
                 </Link>
               </li>

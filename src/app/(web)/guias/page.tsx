@@ -42,7 +42,7 @@ export default function GuiasPage() {
         </section>
       ))}
       <AdSlot path="/guias" className="mt-6" />
-      <p className="mt-6 text-label text-muted">
+      <p className="mt-6 text-caption text-muted">
         <Link href="/sobre-nosotros#guias" className="font-medium text-accent-strong underline">
           Cómo hacemos las guías
         </Link>

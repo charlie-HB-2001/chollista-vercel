@@ -68,7 +68,7 @@ export default async function CategoriaPage({ params }: PageProps<"/categoria/[s
         </Suspense>
       )}
       <section className="mt-6">
-        <SectionTitle title={advice.title} href="/guias" linkLabel="Ver las guías" />
+        <SectionTitle title={advice.title} href="/guias" linkLabel="Ver las guías" shortLabel="Ver más" />
         <dl className="grid gap-x-10 gap-y-6 md:grid-cols-2">
           {advice.points.map((p) => (
             <div key={p.title}>

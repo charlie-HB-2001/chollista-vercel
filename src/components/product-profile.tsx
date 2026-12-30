@@ -9,8 +9,8 @@ export function ProductProfile({ profile }: { profile: Profile }) {
     <div className="mt-6 grid gap-6 lg:grid-cols-2">
       <section>
         <h2 className="text-heading font-semibold">Datos del fabricante</h2>
-        <p className="mt-1 text-label text-muted">Modelo: {profile.model}</p>
-        <dl className="mt-4 divide-y divide-line rounded-field border border-line text-label">
+        <p className="mt-1 text-caption text-muted">Modelo: {profile.model}</p>
+        <dl className="mt-4 divide-y divide-line rounded-field border border-line text-body">
           {profile.facts.map((f) => (
             <div key={f.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 px-4 py-2">
               <dt className="font-medium text-ink">{f.label}</dt>

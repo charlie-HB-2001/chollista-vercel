@@ -12,29 +12,29 @@ Todo sale de `src/app/globals.css`. Los componentes usan estos nombres, no color
 | Acento | `accent`, `accent-strong`, `accent-soft`, `accent-softer` |
 | Estados | `positive` y `positive-soft` (verificado), `warning` y `warning-soft` (sin verificar), `danger` y `danger-soft` (caducado o fallo) |
 | Categorías | Un tono por grupo (`tecnologia`, `hogar`, `cocina`, `belleza`, `cuidado`, `familia`, con `-soft`). Se usan mediante `groupTone` y `categoryTone` (`category-icon.tsx`), solo en iconos y accesos |
-| Tamaños de texto | `text-caption`, `text-label`, `text-body`, `text-lead`, `text-heading`, `text-subtitle`, `text-title`, `text-display` (ver «Escala») |
+| Tamaños de texto | `text-caption`, `text-body`, `text-heading`, `text-display` (ver «Letra») |
 | Radios | `rounded-control` (botones), `rounded-field` (buscadores e iconos), `rounded-card` (tarjetas), `rounded-panel` (panel principal), `rounded-full` (filtros) |
 | Sombras | `shadow-xs`, `shadow-hover`, `shadow-pop` (menús y paneles) |
 | Cuadrícula | `product-grid`: el número de columnas depende del ancho disponible |
 
 El verde solo se usa para precios y descuentos verificados.
 
-### Escala
+### Letra
 
-Cada tamaño es el anterior por la misma razón, a partir de 16 px: 1,2 en móvil y 1,25 desde 768 px. No se añaden tamaños sueltos entre medias. La única excepción es la etiqueta de afiliado (`affiliate-note.tsx`).
+Una sola familia, Inter, con cuatro tamaños iguales en móvil y ordenador, y tres grosores: 400, 500 y 600. Lo comprueba `tests/type-scale.test.ts`. Lo secundario se distingue con color (`text-ink-soft`, `text-muted`), no con otro tamaño.
 
-| Clase | Móvil | Ordenador | Para qué |
-|---|---|---|---|
-| `text-display` | 33 px | 49 px | Título de la portada |
-| `text-title` | 33 px | 39 px | Título de página y precio en la ficha |
-| `text-subtitle` | 28 px | 31 px | Nombre del producto en la ficha, título de una guía en móvil y cifras de las herramientas |
-| `text-heading` | 23 px | 25 px | Título de sección, accesos a Chollos y Favoritos y precio en los listados |
-| `text-lead` | 19 px | 20 px | Nombre de un chollo, entradilla y recuento de las tarjetas de la portada |
-| `text-body` | 16 px | 16 px | Texto y nombre de un favorito |
-| `text-label` | 15 px | 14 px | Botones, menús y texto secundario (medio paso) |
-| `text-caption` | 13 px | 13 px | Fechas, marca y avisos |
+| Clase | Tamaño | Para qué |
+|---|---|---|
+| `text-display` | 88 px | El número principal, como mucho uno por pantalla (`MainNumber`), en grosor medio y con las cifras algo más juntas |
+| `text-heading` | 24 px | Títulos de página y de sección, precio en los listados y lo que acompaña al número principal, en gris |
+| `text-body` | 17 px | Textos, valores, botones, menús y nombres de producto |
+| `text-caption` | 13 px | Notas: fechas, marca, estado, avisos, recuentos del menú y opciones con icono |
 
-En la ficha, «Ver en Amazon» es el único botón grande (`size="lg"`). El panel (`/admin`) usa `escala-compacta`, con tamaños más juntos.
+Llevan número principal la ficha de un chollo (el precio si se puede enseñar o, si no, sus días: `DealDays`), la de un favorito con precio comprobado y las calculadoras de consumo y potencia y el detector. Las demás pantallas no tienen ninguno, y los recuentos de la portada van en `text-body` a propósito.
+
+Las cifras que cambian o se comparan llevan `tabular`, para que ocupen todas lo mismo. No se pone en toda la web porque en Inter también ensancha los guiones.
+
+El panel (`/admin`) usa `escala-compacta`; `text-label`, `text-base` y `text-title` son solo suyos.
 
 ### Espacios
 
@@ -49,7 +49,7 @@ Todo va en una cuadrícula de 8 puntos: márgenes, rellenos, separaciones y alto
 
 - **Filas:** todas las de un listado miden lo mismo que la más alta (`filas-iguales`). La línea que las separa (`filas`) no suma alto.
 - **Tarjetas con borde:** usan `relleno-4` o `relleno-6`, que descuentan el píxel del borde.
-- **Alturas de línea:** 20 px en `caption` y `label`, 24 en `body` y `lead`, 32 en `heading`, 40 en `subtitle` y 40 o 48 en `title`. Un texto secundario de varias líneas dentro de una fila lleva `leading-6`.
+- **Alturas de línea:** 20 px en `caption`, 24 en `body`, 32 en `heading` y 88 en `display`.
 - **Borde izquierdo:** el título, la descripción y los bloques empiezan en la misma línea. El icono de `PageHeader` va en la línea del título, no en una columna aparte.
 - **Botones:** «Ver en Amazon» va siempre relleno (`primary`), los accesos a una sección en azul suave (`soft`) y el resto con borde (`outline`).
 
@@ -75,6 +75,8 @@ Están en `src/components`.
 | `SaveButton`, `SavedList` | `save-button.tsx`, `saved-list.tsx` | Marcador para guardar un producto y lista de `/guardados`. Los datos están en `src/lib/saved.ts` |
 | `ProductMedia`, `ProductIcon` | `product-media.tsx`, `product-icon.tsx` | Foto autorizada o, si no la hay o no carga, icono del tipo de producto. El marco no cambia de tamaño |
 | `PriceDisplay`, `PriceStatusBadge`, `DealBadge` | `price-display.tsx` | Precio, estado y fecha de comprobación. Sin precio se muestra solo el estado |
+| `MainNumber` | `main-number.tsx` | Número principal: la cifra grande y su unidad pequeña y gris |
+| `DealDays` | `deal-days.tsx` | En la ficha de un chollo sin precio: los días que le quedan o los que lleva publicado |
 | `DealEnding` | `deal-ending.tsx` | Cuándo termina un chollo: la fecha, «Termina hoy», «Termina mañana» u «Oferta terminada». Sin fecha no se muestra |
 | `FavoritePrice`, `OfferHint` | `favorite-extras.tsx` | En Favoritos: precio vigente y aviso «También en Chollos» |
 | `ShareButton` | `share-button.tsx` | Abre el menú de compartir del móvil o, si no lo hay, ofrece WhatsApp, Telegram y copiar. Nunca comparte el enlace de afiliado |

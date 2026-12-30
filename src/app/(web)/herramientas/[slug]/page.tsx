@@ -84,8 +84,8 @@ export default async function HerramientaPage({ params }: PageProps<"/herramient
 
       {products.length > 0 && (
         <section id="productos" className="mt-6">
-          <SectionTitle title={tool.productsTitle} href={gifts ? REYES_PATH : "/favoritos"} linkLabel={gifts ? "Más ideas" : "Ver Favoritos"} />
-          <p className="mb-2 max-w-3xl text-label text-muted">No los hemos probado: comprueba sus datos en Amazon.</p>
+          <SectionTitle title={tool.productsTitle} href={gifts ? REYES_PATH : "/favoritos"} linkLabel={gifts ? "Más ideas" : "Ver Favoritos"} shortLabel="Ver más" />
+          <p className="mb-2 max-w-3xl text-caption text-muted">No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />
           <GuideProducts items={products} />
         </section>

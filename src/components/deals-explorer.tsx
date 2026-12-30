@@ -117,7 +117,7 @@ export function DealsExplorer({ deals, urlQuery = "" }: { deals: ExplorerDeal[];
             <ProductGrid items={shown.map(dealListing)} view={view} />
             {shown.length < results.length && (
               <div className="mt-6 flex flex-col items-center gap-2">
-                <p className="tabular text-label text-muted" aria-live="polite">
+                <p className="tabular text-body text-muted" aria-live="polite">
                   Mostrando {shown.length} de {results.length}
                 </p>
                 <button type="button" onClick={showMore} className={buttonClass({ variant: "outline" })}>

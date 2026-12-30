@@ -270,7 +270,7 @@ test.describe("sin JavaScript", () => {
 
 test("la respuesta rápida de una guía baja a sus productos", async ({ page }) => {
   await page.goto("/guias/bateria-externa-avion");
-  await page.getByRole("link", { name: "Ir a los 2 productos relacionados" }).click();
+  await page.getByRole("link", { name: "Ver los 2 productos" }).click();
   await expect(page.getByRole("heading", { name: "Productos relacionados" })).toBeInViewport();
 });
 
@@ -497,7 +497,7 @@ test("el amigo invisible reparte los nombres, no los envía y sobrevive a una re
     const giver = (await slip.getByText(/^Hola, /).innerText()).replace("Hola, ", "");
     await slip.getByRole("button", { name: "Ver a quién regalo" }).click();
     await expect(slip.getByText("Presupuesto: Hasta 20 €")).toBeVisible();
-    const receiver = await slip.locator("p.text-title").innerText();
+    const receiver = await slip.locator("p.text-heading").innerText();
     expect(receiver).not.toBe(giver);
     expect([giver, receiver].sort().join()).not.toBe("Ana,Luis");
     receivers.push(receiver);

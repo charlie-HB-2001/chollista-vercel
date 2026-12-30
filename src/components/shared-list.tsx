@@ -40,7 +40,7 @@ export function SharedList({ items }: { items: ProductListing[] }) {
     <section>
       <h2 className="sr-only">Productos de la lista</h2>
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
-        <p className="tabular text-label text-ink-soft">
+        <p className="tabular text-body text-ink-soft">
           {found.length} {found.length === 1 ? "producto" : "productos"}
         </p>
         <button type="button" disabled={missing.length === 0} onClick={() => saveAll(missing)} className={buttonClass({ variant: "outline" })}>
@@ -48,7 +48,7 @@ export function SharedList({ items }: { items: ProductListing[] }) {
           <span aria-live="polite">{missing.length ? "Guardar en mi lista" : "En tu lista"}</span>
         </button>
       </div>
-      {gone > 0 && <p className="text-label text-muted">{gone === 1 ? "Un producto de la lista ya no está" : `${gone} productos de la lista ya no están`} en Chollista.</p>}
+      {gone > 0 && <p className="text-caption text-muted">{gone === 1 ? "Un producto de la lista ya no está" : `${gone} productos de la lista ya no están`} en Chollista.</p>}
       <UnverifiedNote deals={found.flatMap((i) => (i.kind === "deal" && i.pricing ? [{ pricing: i.pricing }] : []))} />
       <ProductGrid items={found} view="list" saveOnMobile />
     </section>

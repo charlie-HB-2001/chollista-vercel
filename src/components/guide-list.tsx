@@ -20,7 +20,7 @@ export function GuideList({ guides, compact = false }: { guides: Guide[]; compac
                   {g.title}
                 </Link>
               </h3>
-              {!compact && <p className="mt-2 text-label leading-6 text-muted">{g.description}</p>}
+              {!compact && <p className="mt-2 text-body text-muted">{g.description}</p>}
             </div>
           </li>
         );

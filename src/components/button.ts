@@ -11,8 +11,8 @@ const variants: Record<Variant, string> = {
 /** Altos de la cuadrícula de 8. `lg` es para la acción principal de una página: solo una. `sm`, solo en el panel. */
 const sizes: Record<Size, string> = {
   sm: "h-11 px-3 text-label md:h-9",
-  md: "h-12 px-4 text-label md:h-10",
-  lg: "h-14 px-6 text-body md:text-lead",
+  md: "h-12 px-4 text-body md:h-10",
+  lg: "h-14 px-6 text-body",
 };
 
 /** Estilo común de botones y enlaces con aspecto de botón. */

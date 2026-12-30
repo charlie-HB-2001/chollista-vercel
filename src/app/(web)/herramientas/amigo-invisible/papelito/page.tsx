@@ -36,12 +36,12 @@ export default async function PapelitoPage() {
       {products.length > 0 && (
         <section className="mt-6">
           <SectionTitle title="Ideas para regalar" href={REYES_PATH} linkLabel="Más ideas" />
-          <p className="mb-2 max-w-3xl text-label text-muted">No los hemos probado: comprueba sus datos en Amazon.</p>
+          <p className="mb-2 max-w-3xl text-caption text-muted">No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />
           <GuideProducts items={products} />
         </section>
       )}
-      <p className="mt-6 text-label text-ink-soft">
+      <p className="mt-6 text-body text-ink-soft">
         ¿Organizas otro?{" "}
         <Link href={toolPath(tool)} className="font-medium text-accent-strong underline">
           Haz tu sorteo de amigo invisible

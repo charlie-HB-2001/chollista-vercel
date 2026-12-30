@@ -4,6 +4,7 @@ import { BadgeCheck, CircleAlert, History } from "lucide-react";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import type { DealPricing } from "@/lib/types";
 import { priceStatus, type PriceStatus } from "@/lib/verification";
+import { MainNumber } from "./main-number";
 import { useNow } from "./use-now";
 
 const badge: Record<PriceStatus, { label: string; className: string; Icon: typeof History }> = {
@@ -41,9 +42,9 @@ export function PriceDisplay({ pricing, large = false, className = "" }: { prici
   return (
     <div className={className}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className={`tabular font-semibold ${large ? "text-title" : "text-heading"} ${verified ? "text-ink" : "text-ink-soft"}`}>{formatPrice(pricing.price)}</span>
+        {large ? <MainNumber value={formatPrice(pricing.price)} /> : <span className={`tabular text-heading font-semibold ${verified ? "text-ink" : "text-ink-soft"}`}>{formatPrice(pricing.price)}</span>}
         {verified && pricing.previousPrice !== null && (
-          <span className="tabular text-label text-muted">
+          <span className="tabular text-body text-muted">
             <span className="sr-only">Precio anterior: </span>
             <s>{formatPrice(pricing.previousPrice)}</s>
           </span>

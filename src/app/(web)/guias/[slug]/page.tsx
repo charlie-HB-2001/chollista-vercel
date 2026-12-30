@@ -70,16 +70,16 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
         }}
       />
       <article className="max-w-3xl">
-        <h1 className="text-balance text-subtitle font-semibold md:text-title">{guide.title}</h1>
-        <p className="mt-2 text-label text-muted">
+        <h1 className="text-balance text-heading font-semibold">{guide.title}</h1>
+        <p className="mt-2 text-caption text-muted">
           Por Chollista, a partir de las fuentes del final. Revisada el <time dateTime={guide.reviewedAt}>{formatDate(guide.reviewedAt)}</time>.
         </p>
         <section aria-label="Respuesta rápida" className="mt-6 rounded-card bg-accent-soft p-4 text-body text-ink md:p-6">
-          <p className="text-label font-semibold text-accent-strong">En pocas palabras</p>
-          <p className="mt-1 md:text-lead">{guide.answer}</p>
+          <p className="text-body font-semibold text-accent-strong">En pocas palabras</p>
+          <p className="mt-1">{guide.answer}</p>
           {products.length > 0 && (
             <a href="#productos" className={buttonClass({ variant: "outline", className: "mt-4" })}>
-              {products.length === 1 ? "Ir al producto relacionado" : `Ir a los ${products.length} productos relacionados`}
+              {products.length === 1 ? "Ver el producto" : `Ver los ${products.length} productos`}
               <ArrowDown size={16} strokeWidth={1.75} aria-hidden />
             </a>
           )}
@@ -98,8 +98,8 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
 
       {products.length > 0 && (
         <section id="productos" className="mt-6">
-          <SectionTitle title="Productos relacionados" href={group ? `/categoria/${group.id}` : "/favoritos"} linkLabel={group ? `Ver ${group.name}` : "Ver Favoritos"} />
-          <p className="mb-2 max-w-3xl text-label text-muted">Son de nuestro catálogo. No los hemos probado: comprueba sus datos en Amazon.</p>
+          <SectionTitle title="Productos relacionados" href={group ? `/categoria/${group.id}` : "/favoritos"} linkLabel={group ? `Ver ${group.name}` : "Ver Favoritos"} shortLabel="Ver más" />
+          <p className="mb-2 max-w-3xl text-caption text-muted">Son de nuestro catálogo. No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />
           <GuideProducts items={products} />
         </section>

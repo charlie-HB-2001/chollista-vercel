@@ -28,7 +28,7 @@ export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
     <>
       <BreadcrumbData trail={trail} />
       <nav aria-label="Ruta de navegación" className="-mt-2 mb-2 md:mb-4">
-        <ol className="flex flex-wrap items-center gap-x-2 text-label text-muted">
+        <ol className="flex flex-wrap items-center gap-x-2 text-body text-muted">
           {trail.slice(0, -1).map((t, i) => (
             <li key={t.href} className="inline-flex items-center gap-2">
               <Link href={t.href} className="inline-flex h-12 items-center font-medium text-accent-strong hover:underline md:h-8">

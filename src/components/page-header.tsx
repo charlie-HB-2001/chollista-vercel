@@ -7,7 +7,7 @@ export function PageHeader({ title, description, icon, iconClassName = "bg-accen
     <div className="mb-6">
       <div className="flex items-start gap-4">
         {icon && <span className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-field ${iconClassName}`}>{icon}</span>}
-        <h1 className={`text-title font-semibold ${icon ? "py-1 md:py-0" : ""}`}>{title}</h1>
+        <h1 className={`text-heading font-semibold ${icon ? "py-2" : ""}`}>{title}</h1>
       </div>
       {description && <p className="mt-2 max-w-2xl text-body text-muted">{description}</p>}
     </div>
@@ -20,7 +20,7 @@ export function SectionTitle({ title, count, href, linkLabel, shortLabel, icon }
       <h2 className="flex items-center gap-2 text-heading font-semibold">
         {icon && <span className="text-accent">{icon}</span>}
         {title}
-        {count !== undefined && <span className="tabular text-label font-normal text-muted">{count}</span>}
+        {count !== undefined && <span className="tabular text-body font-normal text-muted">{count}</span>}
       </h2>
       {href && (
         <Link href={href} className={buttonClass({ variant: "soft" })}>

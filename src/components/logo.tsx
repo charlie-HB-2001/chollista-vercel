@@ -7,7 +7,7 @@ export function Logo({ className = "", compact = false }: { className?: string; 
   return (
     <Link href="/" className={`inline-flex h-12 shrink-0 items-center gap-2 rounded-control ${className}`} aria-label="Chollista, ir al inicio">
       <Image src={logoMark} alt="" width={30} height={30} priority className="h-8 w-8" />
-      <span className={`text-xl font-semibold tracking-[0.01em] text-logo ${compact ? "max-lg:hidden" : ""}`}>Chollista</span>
+      <span className={`text-body md:text-heading font-semibold text-logo ${compact ? "max-lg:hidden" : "md:max-lg:hidden"}`}>Chollista</span>
     </Link>
   );
 }

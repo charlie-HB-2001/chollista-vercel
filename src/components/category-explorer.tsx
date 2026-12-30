@@ -64,14 +64,14 @@ export function CategoryExplorer({ group, deals, items, urlQuery = "" }: { group
       )}
       {offers.length > 0 && (
         <section className="mt-6">
-          <SectionTitle title="Chollos" count={offers.length} href={`/chollos?categoria=${group.id}`} linkLabel="Filtrar en Chollos" />
+          <SectionTitle title="Chollos" count={offers.length} href={`/chollos?categoria=${group.id}`} linkLabel="Filtrar en Chollos" shortLabel="Filtrar" />
           <UnverifiedNote deals={offers} />
           <ProductGrid items={offers.map(dealListing)} view="list" />
         </section>
       )}
       {favs.length > 0 && (
         <section className="mt-6">
-          <SectionTitle title="Favoritos" count={favs.length} href={`/favoritos?categoria=${group.id}`} linkLabel="Filtrar en Favoritos" />
+          <SectionTitle title="Favoritos" count={favs.length} href={`/favoritos?categoria=${group.id}`} linkLabel="Filtrar en Favoritos" shortLabel="Filtrar" />
           <LimitedGrid key={favoriteFiltersToParams(filters).toString()} items={favs.map(favoriteListing)} view={view} showCategory={false} />
         </section>
       )}

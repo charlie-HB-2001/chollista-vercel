@@ -11,7 +11,7 @@ function Item({ href, label, icon, active, count }: { href: string; label: strin
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex h-12 items-center gap-2 lg:h-10 rounded-control px-4 text-label transition-colors duration-150 ${
+      className={`flex h-12 items-center gap-2 lg:h-10 rounded-control px-4 text-body transition-colors duration-150 ${
         active ? "bg-active font-semibold text-accent-strong" : "font-medium text-ink-soft hover:bg-hover hover:text-ink active:bg-line"
       }`}
     >

@@ -7,7 +7,7 @@ export function SiteFooter() {
   return (
     <footer className="bg-panel px-6 pb-24 md:border-x md:border-transparent md:bg-transparent md:pb-6">
       <div className="border-t border-line pt-6 md:border-0 text-caption text-muted">
-        <nav aria-label="Información" className="flex flex-wrap gap-x-6 text-label font-medium text-ink-soft">
+        <nav aria-label="Información" className="flex flex-wrap gap-x-6 text-caption font-medium text-ink-soft">
           {[guidesNav, toolsNav, ...infoNav].map((n) => (
             <Link key={n.href} href={n.href} className="inline-flex min-h-12 items-center hover:text-accent-strong hover:underline md:min-h-10">
               {n.label}

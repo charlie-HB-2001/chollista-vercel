@@ -1,12 +1,22 @@
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-it("los tamaños de texto siguen una escala armónica: 1,2 en móvil y 1,25 en ordenador", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
-  const [mobile, desktop] = [...css.matchAll(/:root \{([^}]*)\}/g)].map(([, body]) => Object.fromEntries([...body.matchAll(/--paso-([\w-]+): ([\d.]+)rem/g)].map(([, step, size]) => [step, Number(size)])));
-  for (const [steps, ratio, last] of [[mobile, 1.2, 4], [desktop, 1.25, 5]] as const) {
-    expect(steps["menos-1"]).toBeCloseTo(1 / ratio, 2);
-    expect(steps["menos-medio"]).toBeCloseTo(1 / Math.sqrt(ratio), 2);
-    for (let n = 1; n <= last; n++) expect(steps[n], `paso ${n}`).toBeCloseTo(ratio ** n, 2);
-  }
+const files = globSync(["src/components/**/*.{ts,tsx}", "src/app/(web)/**/*.tsx", "src/app/*.tsx"]).filter((f) => !f.includes("components/admin"));
+const css = readFileSync("src/app/globals.css", "utf8");
+const found = (pattern: RegExp) =>
+  files.flatMap((f) => {
+    // El tamaño «sm» de los botones es del panel de administración.
+    const code = readFileSync(f, "utf8").replace(/^ {2}sm: .*$/m, "");
+    return [...code.matchAll(pattern)].map(([c]) => `${f}: ${c}`);
+  });
+
+it("la web usa solo cuatro tamaños de letra: 88, 24, 17 y 13", () => {
+  const px = Object.fromEntries([...css.matchAll(/^ {2}--text-(\w+): ([\d.]+)rem;/gm)].reverse().map(([, name, rem]) => [name, Number(rem) * 16]));
+  expect(px).toMatchObject({ display: 88, heading: 24, body: 17, caption: 13 });
+  expect(css).toContain("--text-*: initial;");
+  expect(found(/\btext-(?:label|base|title|xs|sm|lg|xl|\dxl|\[\d[^\]]*\])(?![\w-])/g)).toEqual([]);
+});
+
+it("la web usa solo tres grosores", () => {
+  expect(found(/\bfont-(?:thin|extralight|light|bold|extrabold|black|\[[^\]]*\])(?![\w-])/g)).toEqual([]);
 });
