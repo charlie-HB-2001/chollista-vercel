@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
 function Fact({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-2">
-      <span className="mt-0.5 shrink-0 text-muted">{icon}</span>
+      <span className="flex h-5 shrink-0 items-center text-muted">{icon}</span>
       <span>{children}</span>
     </li>
   );
@@ -82,7 +82,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
     <>
       <Breadcrumbs trail={[...trail, { name: product.name, href: productPath(product) }]} />
 
-      <article className="grid gap-x-8 gap-y-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-x-12">
+      <article className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <ProductMedia product={product} variant="detail" eager className="self-start" />
 
         <div className="min-w-0">
@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
           <h1 className={`mt-1 font-semibold [overflow-wrap:anywhere] ${product.name.length > 70 ? "text-heading" : "text-subtitle"}`}>{product.name}</h1>
           <p className="mt-2 max-w-2xl text-body text-ink-soft">{product.description}</p>
 
-          <section aria-label="Precio y compra" className="mt-5 rounded-card border border-line p-4 md:p-5">
+          <section aria-label="Precio y compra" className="mt-6 rounded-card border border-line p-4 md:p-6">
             {deal ? (
               hasDealPrice && <PriceDisplay pricing={deal.pricing} large />
             ) : (
@@ -101,7 +101,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             )}
             {/* El aviso va antes del botón. Las fechas, después: en un móvil pequeño lo empujaban fuera de la pantalla. */}
             {warning && (
-              <ul className="mt-3 text-label text-ink-soft first:mt-0">
+              <ul className="mt-4 text-label text-ink-soft first:mt-0">
                 <Fact icon={<CircleHelp {...iconProps} />}>{warning}</Fact>
               </ul>
             )}
@@ -110,9 +110,9 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               <SaveButton productId={product.id} name={product.name} withText className="max-sm:flex-1" />
               <ShareButton title={product.name} path={productPath(product)} className="max-sm:flex-1" />
             </div>
-            {hasDealPrice && <p className="mt-3 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>}
-            <AffiliateNote className="mt-3" />
-            <ul className="mt-3 space-y-1.5 text-label text-ink-soft empty:hidden">
+            {hasDealPrice && <p className="mt-4 text-label text-ink-soft">El precio y la disponibilidad pueden cambiar. Vale lo que indique Amazon al comprar.</p>}
+            <AffiliateNote className="mt-4" />
+            <ul className="mt-4 space-y-2 text-label text-ink-soft empty:hidden">
               {deal && (
                 <Fact icon={<BadgePercent {...iconProps} />}>
                   Publicado en <Link href={`/chollos?q=${encodeURIComponent(deal.headline)}`} className="font-medium text-accent-strong underline">Chollos</Link> el {formatDate(deal.publishedAt)}
@@ -129,7 +129,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
           {!profile && deal && deal.highlights.length > 0 && (
             <section className="mt-6">
               <h2 className="text-body font-semibold">Características</h2>
-              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-body text-ink-soft marker:text-muted">
+              <ul className="mt-2 list-disc space-y-1 pl-6 text-body text-ink-soft marker:text-muted">
                 {deal.highlights.map((h) => (
                   <li key={h}>{h}</li>
                 ))}
@@ -143,14 +143,14 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
       {profile && <ProductProfile profile={profile} />}
 
       {productGuides.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-6">
           <SectionTitle title="Antes de comprar" href="/guias" linkLabel="Ver guías" />
           <GuideList guides={productGuides} compact />
         </section>
       )}
 
       {related.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-6">
           {group ? <SectionTitle title={`Otros productos de ${group.name}`} href={`/categoria/${group.id}`} linkLabel="Ver categoría" /> : <SectionTitle title="Más en Favoritos" href="/favoritos" linkLabel="Ver todos" />}
           <ProductGrid items={related.map(favoriteListing)} layout="home" />
         </section>

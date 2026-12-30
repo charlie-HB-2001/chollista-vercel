@@ -79,8 +79,8 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
     const rows = options.map((o, i) => ({ o, i })).filter(({ o }) => o.kind === kind);
     if (!rows.length) return null;
     return (
-      <div className="py-1.5">
-        <p className="px-4 pb-1 pt-1.5 text-caption font-medium text-muted">{title}</p>
+      <div className="py-2">
+        <p className="px-4 pb-1 pt-2 text-caption font-medium text-muted">{title}</p>
         {rows.map(({ o, i }) => (
           <Link
             key={o.key}
@@ -91,10 +91,10 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
             onMouseEnter={() => setActive(i)}
             onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => { e.preventDefault(); go(o.href); }}
-            className={`mx-1.5 flex items-center gap-3 rounded-control px-2.5 py-2 ${active === i ? "bg-accent-softer" : ""}`}
+            className={`mx-2 flex items-center gap-4 rounded-control px-2 py-2 ${active === i ? "bg-accent-softer" : ""}`}
           >
-            <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control ${categoryTone(o.item!.categoryId as CategoryId).soft} ${categoryTone(o.item!.categoryId as CategoryId).text}`}>
-              {kind === "guide" ? <BookOpen size={17} strokeWidth={1.75} aria-hidden /> : <ProductIcon productId={o.item!.productId} categoryId={o.item!.categoryId as CategoryId} size={17} />}
+            <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control ${categoryTone(o.item!.categoryId as CategoryId).soft} ${categoryTone(o.item!.categoryId as CategoryId).text}`}>
+              {kind === "guide" ? <BookOpen size={16} strokeWidth={1.75} aria-hidden /> : <ProductIcon productId={o.item!.productId} categoryId={o.item!.categoryId as CategoryId} size={16} />}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-label font-medium text-ink">{o.label}</span>
@@ -106,7 +106,7 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
                 {!o.item.priceChecked && <span className="block text-caption">sin verificar</span>}
               </span>
             )}
-            {active === i && <CornerDownLeft size={14} strokeWidth={1.75} className="text-muted" aria-hidden />}
+            {active === i && <CornerDownLeft size={16} strokeWidth={1.75} className="text-muted" aria-hidden />}
           </Link>
         ))}
       </div>
@@ -138,12 +138,12 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
 
       {open && (
         <div id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-50 max-h-[70vh] animate-pop-in overflow-y-auto rounded-b-field border border-t-0 border-line-field bg-panel pb-2 shadow-pop">
-          {hasResults && approximate && <p className="px-4 pt-3 text-label text-muted">No hay coincidencias exactas. Quizá buscabas:</p>}
-          {!hasResults && <p className="px-5 py-4 text-label text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : `No tenemos nada que coincida con «${query.trim()}».`}</p>}
+          {hasResults && approximate && <p className="px-4 pt-4 text-label text-muted">No hay coincidencias exactas. Quizá buscabas:</p>}
+          {!hasResults && <p className="px-6 py-4 text-label text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : `No tenemos nada que coincida con «${query.trim()}».`}</p>}
           {group("deal", "Chollos")}
           {group("favorite", "Favoritos")}
           {group("guide", "Guías de compra")}
-          <div className="mx-1.5 border-t border-line pt-1.5">
+          <div className="mx-2 border-t border-line pt-2">
             {options.map((o, i) =>
               o.kind === "all" ? (
                 <Link
@@ -155,11 +155,11 @@ export function SearchBar({ onDone }: { onDone?: () => void }) {
                   onMouseEnter={() => setActive(i)}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={(e) => { e.preventDefault(); go(o.href); }}
-                  className={`flex items-center gap-3 rounded-control px-2.5 py-2 text-label text-ink-soft ${active === i ? "bg-accent-softer text-ink" : ""}`}
+                  className={`flex items-center gap-4 rounded-control px-2 py-2 text-label text-ink-soft ${active === i ? "bg-accent-softer text-ink" : ""}`}
                 >
-                  <Search size={15} strokeWidth={1.75} className="ml-2 text-muted" aria-hidden />
+                  <Search size={16} strokeWidth={1.75} className="ml-2 text-muted" aria-hidden />
                   <span className="flex-1">{o.label}</span>
-                  <ArrowRight size={14} strokeWidth={1.75} className="text-muted" aria-hidden />
+                  <ArrowRight size={16} strokeWidth={1.75} className="text-muted" aria-hidden />
                 </Link>
               ) : null,
             )}

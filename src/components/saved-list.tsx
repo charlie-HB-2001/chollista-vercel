@@ -38,20 +38,20 @@ export function SavedList({ items }: { items: ProductListing[] }) {
   return (
     <section>
       <h2 className="sr-only">Productos guardados</h2>
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
         <p className="tabular text-label text-ink-soft" aria-live="polite">
           {found.length} {found.length === 1 ? "producto" : "productos"}
         </p>
         {asking ? (
           <span className="flex items-center gap-2">
             <span className="text-label text-ink-soft">¿Quitar todos?</span>
-            <button type="button" onClick={() => { setAsking(false); clearSaved(); }} className={buttonClass({ size: "sm" })}>Sí, vaciar</button>
-            <button type="button" onClick={() => setAsking(false)} className={buttonClass({ size: "sm", variant: "ghost" })}>Cancelar</button>
+            <button type="button" onClick={() => { setAsking(false); clearSaved(); }} className={buttonClass()}>Sí, vaciar</button>
+            <button type="button" onClick={() => setAsking(false)} className={buttonClass({ variant: "outline" })}>Cancelar</button>
           </span>
         ) : (
           <span className="flex items-center gap-2">
             {found.length > 0 && <ShareButton label="Compartir lista" title="Mi lista de productos en Chollista" path={sharedListPath(found.map((i) => i.product.slug))} />}
-            <button type="button" onClick={() => setAsking(true)} className={buttonClass({ size: "sm", variant: "ghost" })}>Vaciar la lista</button>
+            <button type="button" onClick={() => setAsking(true)} className={buttonClass({ variant: "outline" })}>Vaciar la lista</button>
           </span>
         )}
       </div>

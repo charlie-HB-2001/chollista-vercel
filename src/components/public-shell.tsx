@@ -26,11 +26,11 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
       <AmazonClicks />
       <SiteHeader counts={counts} />
       <div className="mx-auto max-w-[100rem] lg:flex">
-        <aside className="sticky top-17 hidden h-[calc(100dvh-4.25rem)] w-58 shrink-0 overflow-y-auto px-3 pb-6 pt-2 lg:block">
+        <aside className="sticky top-18 hidden h-[calc(100dvh-4.5rem)] w-60 shrink-0 overflow-y-auto px-2 pb-6 lg:block">
           <SidebarNav counts={counts} />
         </aside>
-        <div className="flex min-h-[calc(100dvh-4.25rem)] min-w-0 flex-1 flex-col md:px-6 lg:pl-1 lg:pr-4">
-          <main id="contenido" tabIndex={-1} className="flex-1 rounded-t-panel border-line bg-panel px-4 pb-10 pt-6 focus:outline-none md:rounded-panel md:border md:px-7 md:pt-7 xl:px-8">
+        <div className="flex min-h-[calc(100dvh-4.5rem)] min-w-0 flex-1 flex-col md:px-6 lg:pl-0">
+          <main id="contenido" tabIndex={-1} className="flex-1 rounded-t-panel border-line bg-panel px-6 pb-10 pt-6 focus:outline-none md:rounded-panel md:border">
             {children}
           </main>
           <SiteFooter />

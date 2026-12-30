@@ -6,13 +6,13 @@ import { Units } from "./units";
 /** Datos del fabricante y nuestra lectura de ellos, debajo de la compra. */
 export function ProductProfile({ profile }: { profile: Profile }) {
   return (
-    <div className="mt-12 grid gap-x-12 gap-y-8 lg:grid-cols-2">
+    <div className="mt-6 grid gap-6 lg:grid-cols-2">
       <section>
         <h2 className="text-heading font-semibold">Datos del fabricante</h2>
         <p className="mt-1 text-label text-muted">Modelo: {profile.model}</p>
-        <dl className="mt-3 divide-y divide-line rounded-field border border-line text-label">
+        <dl className="mt-4 divide-y divide-line rounded-field border border-line text-label">
           {profile.facts.map((f) => (
-            <div key={f.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3.5 py-2.5">
+            <div key={f.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 px-4 py-2">
               <dt className="font-medium text-ink">{f.label}</dt>
               <dd className="text-ink-soft"><Units>{f.value}</Units></dd>
             </div>
@@ -26,7 +26,7 @@ export function ProductProfile({ profile }: { profile: Profile }) {
         </section>
         <section>
           <h2 className="text-heading font-semibold">Qué tener en cuenta</h2>
-          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-body text-ink-soft marker:text-muted">
+          <ul className="mt-2 list-disc space-y-2 pl-6 text-body text-ink-soft marker:text-muted">
             {profile.mind.map((m) => (
               <li key={m}>{m}</li>
             ))}

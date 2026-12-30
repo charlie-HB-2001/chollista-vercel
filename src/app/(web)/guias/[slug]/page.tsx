@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowDown } from "lucide-react";
 import { AdSlot } from "@/components/ad-slot";
 import { AffiliateNote } from "@/components/affiliate-note";
+import { buttonClass } from "@/components/button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { GuideBlocks } from "@/components/guide-blocks";
 import { GuideList } from "@/components/guide-list";
@@ -73,11 +74,11 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
         <p className="mt-2 text-label text-muted">
           Por Chollista, a partir de las fuentes del final. Revisada el <time dateTime={guide.reviewedAt}>{formatDate(guide.reviewedAt)}</time>.
         </p>
-        <section aria-label="Respuesta rápida" className="mt-5 rounded-card bg-accent-soft p-4 text-body text-ink md:p-5">
+        <section aria-label="Respuesta rápida" className="mt-6 rounded-card bg-accent-soft p-4 text-body text-ink md:p-6">
           <p className="text-label font-semibold text-accent-strong">En pocas palabras</p>
-          <p className="mt-1 md:text-lead md:leading-normal">{guide.answer}</p>
+          <p className="mt-1 md:text-lead">{guide.answer}</p>
           {products.length > 0 && (
-            <a href="#productos" className="-mb-2 mt-1 inline-flex h-11 items-center gap-1.5 text-label font-semibold text-accent-strong hover:underline">
+            <a href="#productos" className={buttonClass({ variant: "outline", className: "mt-4" })}>
               {products.length === 1 ? "Ir al producto relacionado" : `Ir a los ${products.length} productos relacionados`}
               <ArrowDown size={16} strokeWidth={1.75} aria-hidden />
             </a>
@@ -85,18 +86,18 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
         </section>
         {guide.sections.map((s, i) => (
           <Fragment key={s.title}>
-            <section className="mt-8">
+            <section className="mt-6">
               <h2 className="text-heading font-semibold">{s.title}</h2>
               <GuideBlocks blocks={s.blocks} />
             </section>
-            {i === adAfter && i < guide.sections.length - 1 && <AdSlot path={guidePath(guide)} className="mt-8" />}
+            {i === adAfter && i < guide.sections.length - 1 && <AdSlot path={guidePath(guide)} className="mt-6" />}
           </Fragment>
         ))}
-        <ShareButton title={guide.title} path={guidePath(guide)} className="mt-8" />
+        <ShareButton title={guide.title} path={guidePath(guide)} className="mt-6" />
       </article>
 
       {products.length > 0 && (
-        <section id="productos" className="mt-12">
+        <section id="productos" className="mt-6">
           <SectionTitle title="Productos relacionados" href={group ? `/categoria/${group.id}` : "/favoritos"} linkLabel={group ? `Ver ${group.name}` : "Ver Favoritos"} />
           <p className="mb-2 max-w-3xl text-label text-muted">Son de nuestro catálogo. No los hemos probado: comprueba sus datos en Amazon.</p>
           <AffiliateNote className="mb-1" />
@@ -104,12 +105,12 @@ export default async function GuiaPage({ params }: PageProps<"/guias/[slug]">) {
         </section>
       )}
 
-      <section className="mt-12 max-w-3xl">
+      <section className="mt-6 max-w-3xl">
         <h2 className="text-heading font-semibold">Fuentes</h2>
         <SourceList sources={guide.sources} />
       </section>
 
-      <section className="mt-12">
+      <section className="mt-6">
         <SectionTitle title="Más guías" href="/guias" linkLabel="Ver todas" />
         <GuideList guides={relatedGuides(guide)} compact />
       </section>

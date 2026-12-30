@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function PrivacidadPage() {
   return (
     <>
-      <PageHeader icon={<LockKeyhole size={22} strokeWidth={1.75} />} title="Privacidad y cookies" description="Chollista no tiene registro ni formularios, y no sigue lo que hace cada visitante." />
+      <PageHeader icon={<LockKeyhole size={24} strokeWidth={1.75} />} title="Privacidad y cookies" description="Chollista no tiene registro ni formularios, y no sigue lo que hace cada visitante." />
       <ProseArticle>
         {ownerComplete && (
           <section>

@@ -49,7 +49,7 @@ export default async function ChollosPage() {
       <Suspense fallback={<DealsExplorer deals={deals} />}>
         <DealsFromUrl deals={deals} />
       </Suspense>
-      <AmazonPages className="mt-12" />
+      <AmazonPages className="mt-6" />
     </>
   );
 }

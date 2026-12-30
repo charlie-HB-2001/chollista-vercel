@@ -7,7 +7,7 @@ const grouped = new Intl.NumberFormat("es-ES", { useGrouping: "always", maximumF
 /** Con punto de millares también en los de cuatro cifras, como en las tablas: «1.500». */
 export const formatNumber = (n: number) => grouped.format(n);
 
-export const inputClass = "h-11 w-full rounded-control border bg-panel px-3 text-base text-ink placeholder:text-muted";
+export const inputClass = "h-12 w-full rounded-control border bg-panel px-4 text-base text-ink placeholder:text-muted";
 export const labelClass = "mb-1 block text-label font-medium";
 
 /** Campo con número. Es de texto porque el de tipo «number» no admite la coma en todos los navegadores. */
@@ -54,7 +54,7 @@ export function Choice<T extends string>({ legend, hint, options, value, onValue
   const name = useId();
   return (
     <fieldset className="min-w-0" aria-describedby={hint ? `${name}-hint` : undefined}>
-      <legend className="mb-1.5 text-label font-medium">{legend}</legend>
+      <legend className="mb-2 text-label font-medium">{legend}</legend>
       {hint && (
         <p id={`${name}-hint`} className="-mt-1 mb-2 text-caption text-muted">
           {hint}
@@ -66,7 +66,7 @@ export function Choice<T extends string>({ legend, hint, options, value, onValue
             key={o.value}
             className={`cursor-pointer rounded-control border text-label transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
               o.value === value ? "border-accent bg-accent-soft font-semibold text-accent-strong" : "border-line bg-panel font-medium text-ink-soft hover:border-line-strong hover:text-ink"
-            } ${tiles ? "flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 px-1.5 py-2 text-center leading-tight" : "inline-flex min-h-11 items-center gap-1.5 px-3.5 md:min-h-10"}`}
+            } ${tiles ? "flex min-h-22 flex-col items-center justify-center gap-2 sm:min-h-18 sm:px-2 py-2 text-center" : "inline-flex min-h-12 items-center gap-2 px-4 md:min-h-10"}`}
           >
             <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onValue(o.value)} className="sr-only" />
             {o.icon}
@@ -80,7 +80,7 @@ export function Choice<T extends string>({ legend, hint, options, value, onValue
 
 /** Resultado destacado. Los lectores de pantalla lo leen al cambiar. */
 export function Result({ children }: { children: React.ReactNode }) {
-  return <output className="block rounded-card bg-accent-soft p-4 text-body text-ink md:p-5">{children}</output>;
+  return <output className="block rounded-card bg-accent-soft p-4 text-body text-ink md:p-6">{children}</output>;
 }
 
 /** Una cifra grande con su explicación. */

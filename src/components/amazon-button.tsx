@@ -14,7 +14,7 @@ export function AmazonButton({
   product: PublicProduct;
   /** En móvil solo dice el nombre de la tienda: el botón comparte línea con el del producto. */
   short?: boolean;
-  variant?: "primary" | "soft" | "soft-md-ghost";
+  variant?: "primary" | "soft";
   size?: "md" | "lg";
   className?: string;
 }) {
@@ -25,10 +25,10 @@ export function AmazonButton({
   if (!href) {
     return (
       <span
-        className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-control bg-subtle px-4 text-label font-medium text-muted md:h-10 ${className}`}
+        className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-control bg-subtle px-4 text-label font-medium text-muted md:h-10 ${className}`}
         title="Estamos verificando el enlace original de este producto."
       >
-        <Clock size={15} strokeWidth={1.75} aria-hidden />
+        <Clock size={16} strokeWidth={1.75} aria-hidden />
         {short ? "En revisión" : "Enlace en revisión"}
       </span>
     );
@@ -47,7 +47,7 @@ export function AmazonButton({
     >
       {short && <span className="max-w-24 truncate md:hidden">{store}</span>}
       <span className={short ? "max-md:hidden" : undefined}>{label}</span>
-      <ArrowUpRight size={size === "lg" ? 20 : 16} strokeWidth={1.75} aria-hidden />
+      <ArrowUpRight className={short ? "max-md:hidden" : undefined} size={size === "lg" ? 24 : 16} strokeWidth={1.75} aria-hidden />
     </a>
   );
 }

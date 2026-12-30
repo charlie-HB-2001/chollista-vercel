@@ -14,15 +14,15 @@ const badge: Record<PriceStatus, { label: string; className: string; Icon: typeo
 
 /** Porcentaje de rebaja. Úsalo solo con descuentos verificados (lo decide PriceDisplay). */
 export function DealBadge({ percent }: { percent: number }) {
-  return <span className="tabular rounded-md bg-positive-soft px-1.5 py-0.5 text-caption font-semibold text-positive">−{percent} %</span>;
+  return <span className="tabular rounded-md bg-positive-soft px-2 py-1 text-caption font-semibold text-positive">−{percent} %</span>;
 }
 
 /** Estado de la comprobación en Amazon. */
 export function PriceStatusBadge({ pricing }: { pricing: DealPricing }) {
   const { label, className, Icon } = badge[priceStatus(pricing, useNow())];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold ${className}`}>
-      <Icon size={14} strokeWidth={2} aria-hidden />
+    <span className={`inline-flex min-h-6 items-center gap-1 rounded-full px-2 text-caption font-semibold ${className}`}>
+      <Icon size={16} strokeWidth={2} aria-hidden />
       {label}
     </span>
   );
@@ -50,7 +50,7 @@ export function PriceDisplay({ pricing, large = false, className = "" }: { prici
         )}
         {verified && pricing.discountPercent !== null && <DealBadge percent={pricing.discountPercent} />}
       </div>
-      <p className="mt-1.5">
+      <p className="mt-2 flex">
         <PriceStatusBadge pricing={pricing} />
       </p>
       <p className="mt-1 text-caption text-muted">

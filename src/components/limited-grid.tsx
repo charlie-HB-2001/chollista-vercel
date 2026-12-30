@@ -20,7 +20,7 @@ export function LimitedGrid({ items, ...grid }: React.ComponentProps<typeof Prod
     <div ref={ref}>
       <ProductGrid items={items.slice(0, shown)} {...grid} />
       {left > 0 && (
-        <button type="button" onClick={more} className={buttonClass({ variant: "outline", className: "mx-auto mt-5 flex" })}>
+        <button type="button" onClick={more} className={buttonClass({ variant: "outline", className: "mx-auto mt-6 flex" })}>
           Ver {Math.min(left, STEP)} más
           <span className="sr-only"> de {left} que quedan</span>
         </button>

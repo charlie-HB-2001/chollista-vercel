@@ -11,7 +11,7 @@ function Item({ href, label, icon, active, count }: { href: string; label: strin
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex h-11 items-center gap-3 lg:h-10 rounded-control px-3 text-label transition-colors duration-150 ${
+      className={`flex h-12 items-center gap-2 lg:h-10 rounded-control px-4 text-label transition-colors duration-150 ${
         active ? "bg-active font-semibold text-accent-strong" : "font-medium text-ink-soft hover:bg-hover hover:text-ink active:bg-line"
       }`}
     >
@@ -26,27 +26,27 @@ export function SidebarNav({ counts, onNavigate }: { counts: Record<string, numb
   const pathname = usePathname();
   return (
     <nav aria-label="Secciones y categorías" onClick={onNavigate}>
-      <ul className="space-y-0.5">
+      <ul>
         {mainNav.map((n) => {
           const Icon = sectionIcons[n.icon];
           return (
             <li key={n.href}>
-              <Item href={n.href} label={n.label} icon={<Icon size={18} strokeWidth={1.75} aria-hidden />} active={isActive(pathname, n.href)} count={counts[n.href]} />
+              <Item href={n.href} label={n.label} icon={<Icon size={20} strokeWidth={1.75} aria-hidden />} active={isActive(pathname, n.href)} count={counts[n.href]} />
             </li>
           );
         })}
         <li>
-          <Item href={guidesNav.href} label={guidesNav.label} icon={<BookOpen size={18} strokeWidth={1.75} aria-hidden />} active={isActive(pathname, guidesNav.href)} />
+          <Item href={guidesNav.href} label={guidesNav.label} icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden />} active={isActive(pathname, guidesNav.href)} />
         </li>
         <li>
-          <Item href={toolsNav.href} label={toolsNav.label} icon={<Wrench size={18} strokeWidth={1.75} aria-hidden />} active={isActive(pathname, toolsNav.href)} />
+          <Item href={toolsNav.href} label={toolsNav.label} icon={<Wrench size={20} strokeWidth={1.75} aria-hidden />} active={isActive(pathname, toolsNav.href)} />
         </li>
       </ul>
-      <p className="mb-1.5 mt-6 px-3 text-caption font-semibold text-muted">Categorías</p>
-      <ul className="space-y-0.5">
+      <p className="mb-2 mt-6 px-4 text-caption font-semibold text-muted">Categorías</p>
+      <ul>
         {categoryNav.map((n) => (
           <li key={n.href}>
-            <Item href={n.href} label={n.label} icon={<GroupIcon id={n.id} size={18} className={groupTone[n.id].text} />} active={isActive(pathname, n.href)} count={counts[n.href]} />
+            <Item href={n.href} label={n.label} icon={<GroupIcon id={n.id} size={20} className={groupTone[n.id].text} />} active={isActive(pathname, n.href)} count={counts[n.href]} />
           </li>
         ))}
       </ul>
@@ -56,10 +56,10 @@ export function SidebarNav({ counts, onNavigate }: { counts: Record<string, numb
 
 export function SidebarFooter() {
   return (
-    <div className="space-y-2 px-3 text-caption text-muted">
-      <div className="flex flex-wrap gap-x-3">
+    <div className="space-y-2 px-4 text-caption text-muted">
+      <div className="flex flex-wrap gap-x-4">
         {infoNav.map((n) => (
-          <Link key={n.href} href={n.href} className="inline-flex min-h-11 items-center hover:text-ink hover:underline">
+          <Link key={n.href} href={n.href} className="inline-flex min-h-12 items-center hover:text-ink hover:underline">
             {n.label}
           </Link>
         ))}

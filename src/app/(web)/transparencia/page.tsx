@@ -18,7 +18,7 @@ export default function TransparenciaPage() {
   return (
     <>
       <PageHeader
-        icon={<ShieldCheck size={22} strokeWidth={1.75} />}
+        icon={<ShieldCheck size={24} strokeWidth={1.75} />}
         title="Transparencia y afiliación"
         description="Qué hay detrás de cada enlace y de cada precio que ves en Chollista."
       />

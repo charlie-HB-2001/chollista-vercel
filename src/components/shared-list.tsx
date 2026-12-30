@@ -39,11 +39,11 @@ export function SharedList({ items }: { items: ProductListing[] }) {
   return (
     <section>
       <h2 className="sr-only">Productos de la lista</h2>
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
         <p className="tabular text-label text-ink-soft">
           {found.length} {found.length === 1 ? "producto" : "productos"}
         </p>
-        <button type="button" disabled={missing.length === 0} onClick={() => saveAll(missing)} className={buttonClass({ size: "sm", variant: "outline" })}>
+        <button type="button" disabled={missing.length === 0} onClick={() => saveAll(missing)} className={buttonClass({ variant: "outline" })}>
           {missing.length ? <Bookmark size={16} strokeWidth={1.75} aria-hidden /> : <BookmarkCheck size={16} strokeWidth={1.75} aria-hidden />}
           <span aria-live="polite">{missing.length ? "Guardar en mi lista" : "En tu lista"}</span>
         </button>

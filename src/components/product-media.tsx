@@ -8,12 +8,12 @@ import { ProductIcon } from "./product-icon";
 
 /** Lado del recuadro o, con foto, marco 4:3. `photo-md` lo usa desde 768 px. */
 const frames = {
-  small: { box: "h-12 w-12 md:h-13 md:w-13", icon: "h-6 w-6", image: "p-1", sizes: "52px" },
-  tile: { box: "h-14 w-14", icon: "h-6.5 w-6.5", image: "p-1", sizes: "56px" },
-  large: { box: "h-16 w-16 md:h-25 md:w-25", icon: "h-7.5 w-7.5 md:h-11 md:w-11", image: "p-1", sizes: "100px" },
-  photo: { box: "aspect-[4/3] w-full", icon: "h-11 w-11", image: "p-3", sizes: "(min-width: 1024px) 22vw, (min-width: 600px) 45vw, 100vw" },
+  small: { box: "h-12 w-12 ", icon: "h-6 w-6", image: "p-1", sizes: "52px" },
+  tile: { box: "h-14 w-14", icon: "h-6 w-6", image: "p-1", sizes: "56px" },
+  large: { box: "h-16 w-16 md:h-24 md:w-24", icon: "h-8 w-8 ", image: "p-1", sizes: "100px" },
+  photo: { box: "aspect-[4/3] w-full", icon: "h-12 w-12", image: "p-4", sizes: "(min-width: 1024px) 22vw, (min-width: 600px) 45vw, 100vw" },
   detail: { box: "w-full md:aspect-square md:h-auto md:max-h-96", icon: "h-12 w-12 md:h-24 md:w-24", image: "p-4", sizes: "(min-width: 1024px) 30vw, (min-width: 768px) 38vw, 100vw" },
-  "photo-md": { box: "h-12 w-12 md:aspect-[4/3] md:h-auto md:w-full", icon: "h-6 w-6 md:h-11 md:w-11", image: "p-1 md:p-3", sizes: "(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 48px" },
+  "photo-md": { box: "h-12 w-12 md:aspect-[4/3] md:h-auto md:w-full", icon: "h-6 w-6 ", image: "p-1 md:p-4", sizes: "(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 48px" },
 };
 
 /**

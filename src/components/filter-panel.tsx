@@ -15,7 +15,7 @@ export function FilterChip({ active, onClick, children, count, icon }: { active:
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-label font-medium transition-colors duration-150 md:h-9 ${
+      className={`inline-flex h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-label font-medium transition-colors duration-150 md:h-10 ${
         active ? "border-ink bg-ink text-white" : "border-line bg-panel text-ink-soft hover:border-line-strong hover:text-ink active:bg-subtle"
       }`}
     >
@@ -46,11 +46,11 @@ function SelectMenu({ menu, block = false }: { menu: FilterMenu; block?: boolean
   const { label, value, options, onChange } = menu;
   const active = isActive(menu);
   const select = (
-    <span className={`relative items-center ${block ? "mt-1.5 flex" : "inline-flex"}`}>
+    <span className={`relative items-center ${block ? "mt-2 flex" : "inline-flex"}`}>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${block ? "h-12 w-full text-base" : "h-11 text-base md:h-10 md:text-label"} cursor-pointer appearance-none rounded-control border pl-3 pr-8 font-medium transition-colors ${
+        className={`${block ? "h-12 w-full text-base" : "h-12 text-base md:h-10 md:text-label"} cursor-pointer appearance-none rounded-control border pl-4 pr-8 font-medium transition-colors ${
           active ? "border-accent bg-accent-soft text-accent-strong" : "border-line-field bg-panel text-ink-soft hover:border-ink-soft"
         }`}
       >
@@ -60,7 +60,7 @@ function SelectMenu({ menu, block = false }: { menu: FilterMenu; block?: boolean
           </option>
         ))}
       </select>
-      <ChevronDown size={15} strokeWidth={1.75} className="pointer-events-none absolute right-2.5" aria-hidden />
+      <ChevronDown size={16} strokeWidth={1.75} className="pointer-events-none absolute right-2" aria-hidden />
     </span>
   );
   return (
@@ -89,11 +89,11 @@ function MobileFilters({ menus, resultText, onClear }: { menus: FilterMenu[]; re
         )}
       </button>
       <Modal open={open} onClose={close} label="Orden y filtros" className="mx-0 mb-0 mt-auto w-full rounded-t-panel bg-panel md:hidden">
-        <div className="max-h-[85dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+        <div className="max-h-[85dvh] overflow-y-auto p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lead font-semibold">Orden y filtros</h2>
             <button type="button" data-autofocus onClick={close} aria-label="Cerrar filtros" className={iconButtonClass}>
-              <X size={18} strokeWidth={1.75} aria-hidden />
+              <X size={20} strokeWidth={1.75} aria-hidden />
             </button>
           </div>
           <div className="space-y-4">
@@ -130,11 +130,11 @@ function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (v: ViewMo
         value === mode ? "bg-panel text-accent-strong shadow-xs" : "text-muted hover:text-ink"
       }`}
     >
-      <Icon size={17} strokeWidth={1.75} aria-hidden />
+      <Icon size={16} strokeWidth={1.75} aria-hidden />
     </button>
   );
   return (
-    <div role="group" aria-label="Vista" className="hidden h-10 shrink-0 items-center gap-0.5 rounded-control bg-subtle p-1 md:inline-flex">
+    <div role="group" aria-label="Vista" className="hidden h-10 shrink-0 items-center gap-1 rounded-control bg-subtle p-1 md:inline-flex">
       {button("grid", LayoutGrid, "Vista de cuadrícula")}
       {button("list", List, "Vista de lista")}
     </div>
@@ -152,7 +152,7 @@ function GroupChips({ value, onChange, counts, totals }: NonNullable<FilterPanel
     if (row && chip) row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
   }, [value]);
   return (
-    <div ref={ref} role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
+    <div ref={ref} role="group" aria-label="Filtrar por categoría" className="no-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 py-1 md:mx-0 md:flex-wrap md:px-0">
       <FilterChip active={value === "all"} onClick={() => onChange("all")} count={total}>
         Todas
       </FilterChip>
@@ -192,12 +192,12 @@ export function FilterPanel({ groups, view, onView, resultText, onClear, menus =
   return (
     <section aria-label="Filtros" className="border-b border-line pb-4">
       {groups && <GroupChips {...groups} />}
-      <div className={`flex flex-wrap items-center gap-2 md:gap-2.5 ${groups ? "mt-3" : ""}`}>
+      <div className={`flex flex-wrap items-center gap-2  ${groups ? "mt-4" : ""}`}>
         <p className="tabular mr-auto whitespace-nowrap text-label font-semibold" aria-live="polite">
           {resultText}
         </p>
         {onClear && (
-          <button type="button" onClick={onClear} className={buttonClass({ variant: "ghost", className: "max-md:order-last max-md:w-full" })}>
+          <button type="button" onClick={onClear} className={buttonClass({ variant: "outline", className: "max-md:order-last max-md:w-full" })}>
             <X size={16} strokeWidth={1.75} aria-hidden />
             Limpiar filtros
           </button>

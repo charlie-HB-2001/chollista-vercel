@@ -6,7 +6,7 @@ import { buttonClass, iconButtonClass } from "./button";
 import { Modal } from "./modal";
 
 const optionClass = buttonClass({ variant: "outline", className: "w-full !justify-start" });
-const iconProps = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
+const iconProps = { size: 20, strokeWidth: 1.75, "aria-hidden": true } as const;
 
 /**
  * Abre el menú de compartir del móvil. Si no lo hay, como en un ordenador o en el navegador
@@ -49,7 +49,7 @@ export function ShareButton({ title, path, label = "Compartir", className = "" }
       </button>
       <Modal open={url !== null} onClose={close} label={label} className="mx-0 mb-0 mt-auto w-full rounded-t-panel bg-panel sm:m-auto sm:w-96 sm:rounded-panel">
         {url && (
-          <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+          <div className="p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
             <div className="mb-1 flex items-center justify-between">
               <h2 className="text-lead font-semibold">{label}</h2>
               <button type="button" onClick={close} aria-label="Cerrar" className={iconButtonClass}>

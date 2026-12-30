@@ -22,17 +22,17 @@ export function PowerTool() {
   const enough = heat && COMMON.find((w) => w >= heat[0]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Choice
         legend="¿Para qué es?"
         value={mode}
         onValue={setMode}
         options={[
-          { value: "calor", label: "Calentar", icon: <Flame size={17} strokeWidth={1.75} aria-hidden /> },
-          { value: "frio", label: "Enfriar", icon: <Snowflake size={17} strokeWidth={1.75} aria-hidden /> },
+          { value: "calor", label: "Calentar", icon: <Flame size={16} strokeWidth={1.75} aria-hidden /> },
+          { value: "frio", label: "Enfriar", icon: <Snowflake size={16} strokeWidth={1.75} aria-hidden /> },
         ]}
       />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <NumberField label="Superficie" unit="m²" value={area} onValue={setArea} hint="Largo por ancho" />
         <NumberField label="Altura del techo" unit="m" value={height} onValue={setHeight} hint="Lo normal es 2,5" />
       </div>
@@ -60,7 +60,7 @@ export function PowerTool() {
               { value: "sur", label: "Mucho, sur" },
             ]}
           />
-          <div className="flex flex-wrap gap-x-8 gap-y-5">
+          <div className="flex flex-wrap gap-x-8 gap-y-6">
             <Choice legend="Personas a la vez" value={people} onValue={setPeople} options={["2", "3", "4", "5"].map((value) => ({ value, label: value === "2" ? "1 o 2" : value }))} />
             <Choice
               legend="¿Es una cocina?"
@@ -79,7 +79,7 @@ export function PowerTool() {
           heat ? (
             <>
               <Figure value={heat[0] === heat[1] ? `${formatNumber(heat[0])} W` : `${formatNumber(heat[0])} a ${formatNumber(heat[1])} W`} label="de calefacción para esa habitación" />
-              <span className="mt-3 block text-label text-ink-soft">
+              <span className="mt-4 block text-label text-ink-soft">
                 {enough ? `Busca un aparato de ${formatNumber(enough)} W o algo más.` : "Es demasiado para un solo calefactor: reparte la potencia entre varios o usa la calefacción de casa."}
               </span>
             </>
@@ -92,7 +92,7 @@ export function PowerTool() {
               <Figure value={formatNumber(cold.frigorias)} label="frigorías por hora" />
               <Figure value={`${formatNumber(cold.watts / 1000)} kW`} label="de potencia de frío" />
             </span>
-            <span className="tabular mt-3 block text-label text-ink-soft">En la caja también puede poner {formatNumber(cold.btu)} BTU/h.</span>
+            <span className="tabular mt-4 block text-label text-ink-soft">En la caja también puede poner {formatNumber(cold.btu)} BTU/h.</span>
           </>
         ) : (
           "Escribe los metros y la altura de la habitación."
