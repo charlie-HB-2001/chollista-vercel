@@ -30,7 +30,7 @@ Una sola familia, Inter, con cuatro tamaños y tres grosores: 400, 500 y 600. Lo
 | `text-body` | 17 px | Textos, valores, botones, menús y nombres de producto |
 | `text-caption` | 13 px | Notas: fechas, marca, estado, avisos, recuentos del menú y opciones con icono |
 
-Llevan número principal la ficha de un chollo (el precio si se puede enseñar o, si no, sus días: `DealDays`), la de un favorito con precio comprobado y las calculadoras de consumo y potencia y el detector. Las demás pantallas no tienen, y los recuentos de la portada van en `text-body` a propósito.
+Llevan número principal la ficha de un chollo cuando se puede enseñar su precio, la de un favorito con precio comprobado y las calculadoras de consumo y potencia y el detector. Sin precio, la ficha enseña los días del chollo a 24 px (`DealDays`), porque Carlos los vio demasiado grandes. Las demás pantallas no tienen, y los recuentos de la portada van en `text-body` a propósito.
 
 Las cifras que cambian o se comparan llevan `tabular`, para que ocupen todas lo mismo. No se pone en toda la web porque en Inter también ensancha los guiones.
 
