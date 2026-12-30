@@ -18,7 +18,7 @@ export function GuideProducts({ items }: { items: { listing: ProductListing; why
               </Link>
             </h3>
             {product.brand && <p className="text-caption text-muted">{product.brand}</p>}
-            <p className={`text-label leading-6 text-ink-soft ${product.brand ? "mt-1" : "mt-2"}`}>{why}</p>
+            <p className={`text-body text-ink-soft ${product.brand ? "mt-1" : "mt-2"}`}>{why}</p>
           </div>
           <AmazonButton product={product} variant="primary" className="max-md:col-span-full" />
         </li>

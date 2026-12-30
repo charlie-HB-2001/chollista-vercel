@@ -26,3 +26,18 @@ export function dealEnding(validUntil: string, now: number | null): Ending {
   }
   return { text: `Hasta el ${formatDate(validUntil)}`, state: "later" };
 }
+
+/** Días de calendario entre dos momentos, en Madrid. */
+const daysBetween = (from: number, to: number) => Math.round((Date.parse(madridDay.format(to)) - Date.parse(madridDay.format(from))) / DAY);
+const days = (n: number) => `${n} ${n === 1 ? "día" : "días"}`;
+
+/** Los días que le quedan a un chollo o, si no se sabe cuándo termina, los que lleva publicado. */
+export function dealDays({ publishedAt, validUntil }: { publishedAt: string; validUntil: string | null }, now: number): { value: string; note: string } {
+  if (validUntil !== null) {
+    if (Date.parse(validUntil) <= now) return { value: "Oferta terminada", note: "" };
+    const left = daysBetween(now, Date.parse(validUntil));
+    return left === 0 ? { value: "Termina hoy", note: "" } : { value: days(left), note: "para que termine" };
+  }
+  const since = Math.max(0, daysBetween(Date.parse(publishedAt), now));
+  return since === 0 ? { value: "Publicado hoy", note: "" } : { value: days(since), note: "desde que se publicó" };
+}

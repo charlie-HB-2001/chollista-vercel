@@ -42,7 +42,7 @@ export default async function ReyesPage() {
       ) : (
         <>
           <AffiliateNote className="mb-1" />
-          <p className="max-w-3xl text-label text-ink-soft">No hemos probado los productos. Antes de pagar, mira en Amazon la fecha de entrega y el plazo para devolverlo.</p>
+          <p className="max-w-3xl text-caption text-ink-soft">No hemos probado los productos. Antes de pagar, mira en Amazon la fecha de entrega y el plazo para devolverlo.</p>
           <nav aria-label="Para quién es el regalo" className="mt-4 flex flex-wrap gap-2">
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} className={buttonClass({ variant: "outline" })}>
@@ -53,12 +53,12 @@ export default async function ReyesPage() {
           {sections.map((s) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-6 scroll-mt-24">
               <h2 id={`${s.id}-titulo`} className="text-heading font-semibold">{s.title}</h2>
-              <p className="mt-1 max-w-3xl text-label text-muted">{s.tip}</p>
+              <p className="mt-1 max-w-3xl text-body text-muted">{s.tip}</p>
               <GuideProducts items={s.items} />
             </section>
           ))}
           <ShareButton title={REYES_TITLE} path={REYES_PATH} label="Compartir estas ideas" className="mt-6" />
-          <p className="mt-6 max-w-3xl text-label text-ink-soft">
+          <p className="mt-6 max-w-3xl text-caption text-ink-soft">
             ¿Dudas con una rebaja o con una devolución? Lee{" "}
             <Link href="/guias/descuento-real" className="font-medium text-accent-strong underline">cómo saber si un descuento es real y qué derechos tienes</Link>.
           </p>

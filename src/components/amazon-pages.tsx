@@ -15,7 +15,7 @@ export function AmazonPages({ className = "" }: { className?: string }) {
   return (
     <section className={className}>
       <SectionTitle title="Ofertas que elige Amazon" />
-      <p className="mb-4 max-w-3xl text-label text-muted">Estas páginas las hace y las cambia Amazon. No las hemos revisado: comprueba allí el precio, el vendedor y las condiciones.</p>
+      <p className="mb-4 max-w-3xl text-caption text-muted">Estas páginas las hace y las cambia Amazon. No las hemos revisado: comprueba allí el precio, el vendedor y las condiciones.</p>
       <ul className="filas-iguales gap-4 md:grid-cols-2 md:gap-4">
         {amazonPages.map(({ id, title, text, path }) => {
           const Icon = icons[id];
@@ -32,7 +32,7 @@ export function AmazonPages({ className = "" }: { className?: string }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-body font-semibold">{title}</span>
-                  <span className="block text-label mt-1 text-muted">
+                  <span className="mt-2 block text-body text-muted">
                     {text}
                     <span className="sr-only"> Se abre Amazon en una pestaña nueva.</span>
                   </span>

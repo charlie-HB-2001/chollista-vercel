@@ -7,7 +7,9 @@ const test = base.extend<{ vigilancia: void }>({
   vigilancia: [
     async ({ page, baseURL }, use) => {
       const errors: string[] = [];
-      page.on("pageerror", (e) => errors.push(e.message));
+      // Safari anota como error una precarga de Next (`_rsc`) cortada al cambiar de página. Es de la propia web: no es un fallo.
+      const cutPrefetch = (message: string) => /[?&]_rsc=\S+ due to access control checks\.$/.test(message);
+      page.on("pageerror", (e) => !cutPrefetch(e.message) && errors.push(e.message));
       await page.route((url) => url.origin !== baseURL, (route) => route.abort());
       await use();
       expect(errors, "errores de JavaScript en la página").toEqual([]);
@@ -292,7 +294,7 @@ test.describe("sin JavaScript", () => {
 
 test("la respuesta rápida de una guía baja a sus productos", async ({ page }) => {
   await page.goto("/guias/bateria-externa-avion");
-  await page.getByRole("link", { name: "Ir a los 2 productos relacionados" }).click();
+  await page.getByRole("link", { name: "Ver los 2 productos" }).click();
   await expect(page.getByRole("heading", { name: "Productos relacionados" })).toBeInViewport();
 });
 
@@ -519,7 +521,7 @@ test("el amigo invisible reparte los nombres, no los envía y sobrevive a una re
     const giver = (await slip.getByText(/^Hola, /).innerText()).replace("Hola, ", "");
     await slip.getByRole("button", { name: "Ver a quién regalo" }).click();
     await expect(slip.getByText("Presupuesto: Hasta 20 €")).toBeVisible();
-    const receiver = await slip.locator("p.text-title").innerText();
+    const receiver = await slip.locator("p.text-heading").innerText();
     expect(receiver).not.toBe(giver);
     expect([giver, receiver].sort().join()).not.toBe("Ana,Luis");
     receivers.push(receiver);

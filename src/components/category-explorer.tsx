@@ -17,7 +17,6 @@ import { SectionTitle } from "./page-header";
 import { ProductGrid } from "./product-grid";
 import { EmptyState } from "./states";
 import { Suggestions } from "./suggestions";
-import { UnverifiedNote } from "./unverified-note";
 import { currentQuery, useUrlFilters } from "./use-url-filters";
 
 /** Chollos y favoritos de una categoría. El orden y la vista son los de Favoritos; los chollos van siempre primero, por fecha. */
@@ -64,14 +63,13 @@ export function CategoryExplorer({ group, deals, items, urlQuery = "" }: { group
       )}
       {offers.length > 0 && (
         <section className="mt-6">
-          <SectionTitle title="Chollos" count={offers.length} href={`/chollos?categoria=${group.id}`} linkLabel="Filtrar en Chollos" />
-          <UnverifiedNote deals={offers} />
+          <SectionTitle title="Chollos" count={offers.length} href={`/chollos?categoria=${group.id}`} linkLabel="Filtrar en Chollos" shortLabel="Filtrar" />
           <ProductGrid items={offers.map(dealListing)} view="list" />
         </section>
       )}
       {favs.length > 0 && (
         <section className="mt-6">
-          <SectionTitle title="Favoritos" count={favs.length} href={`/favoritos?categoria=${group.id}`} linkLabel="Filtrar en Favoritos" />
+          <SectionTitle title="Favoritos" count={favs.length} href={`/favoritos?categoria=${group.id}`} linkLabel="Filtrar en Favoritos" shortLabel="Filtrar" />
           <LimitedGrid key={favoriteFiltersToParams(filters).toString()} items={favs.map(favoriteListing)} view={view} showCategory={false} />
         </section>
       )}

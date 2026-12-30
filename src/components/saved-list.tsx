@@ -9,7 +9,6 @@ import { buttonClass } from "./button";
 import { ProductGrid } from "./product-grid";
 import { ShareButton } from "./share-button";
 import { EmptyState } from "./states";
-import { UnverifiedNote } from "./unverified-note";
 
 /** Productos guardados en este navegador. `items` es todo el catálogo: el servidor no sabe cuáles son. */
 export function SavedList({ items }: { items: ProductListing[] }) {
@@ -39,12 +38,12 @@ export function SavedList({ items }: { items: ProductListing[] }) {
     <section>
       <h2 className="sr-only">Productos guardados</h2>
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
-        <p className="tabular text-label text-ink-soft" aria-live="polite">
+        <p className="tabular text-body text-ink-soft" aria-live="polite">
           {found.length} {found.length === 1 ? "producto" : "productos"}
         </p>
         {asking ? (
           <span className="flex items-center gap-2">
-            <span className="text-label text-ink-soft">¿Quitar todos?</span>
+            <span className="text-body text-ink-soft">¿Quitar todos?</span>
             <button type="button" onClick={() => { setAsking(false); clearSaved(); }} className={buttonClass()}>Sí, vaciar</button>
             <button type="button" onClick={() => setAsking(false)} className={buttonClass({ variant: "outline" })}>Cancelar</button>
           </span>
@@ -55,9 +54,8 @@ export function SavedList({ items }: { items: ProductListing[] }) {
           </span>
         )}
       </div>
-      {found.length > MAX_SHARED && <p className="text-label text-muted">Al compartirla se envían los {MAX_SHARED} últimos que has guardado.</p>}
-      {gone > 0 && <p className="text-label text-muted">{gone === 1 ? "Un producto que guardaste ya no está" : `${gone} productos que guardaste ya no están`} en Chollista.</p>}
-      <UnverifiedNote deals={found.flatMap((i) => (i.kind === "deal" && i.pricing ? [{ pricing: i.pricing }] : []))} />
+      {found.length > MAX_SHARED && <p className="text-caption text-muted">Al compartirla se envían los {MAX_SHARED} últimos que has guardado.</p>}
+      {gone > 0 && <p className="text-caption text-muted">{gone === 1 ? "Un producto que guardaste ya no está" : `${gone} productos que guardaste ya no están`} en Chollista.</p>}
       <ProductGrid items={found} view="list" saveOnMobile />
     </section>
   );

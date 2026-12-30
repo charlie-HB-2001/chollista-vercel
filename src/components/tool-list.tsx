@@ -32,7 +32,7 @@ export function ToolList({ tools, titleAs: Title = "h2" }: { tools: Tool[]; titl
                 {t.name}
               </Link>
             </Title>
-            <p className="mt-1 text-label text-muted">{t.short}</p>
+            <p className="mt-2 text-body text-muted">{t.short}</p>
           </div>
           <ArrowRight size={20} strokeWidth={1.75} className="shrink-0 text-accent-strong transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
         </li>

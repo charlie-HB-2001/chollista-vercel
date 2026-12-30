@@ -35,14 +35,14 @@ export function SecretSantaSlip() {
       {opened === hash ? (
         <>
           <p className="mt-4 text-body text-ink-soft [overflow-wrap:anywhere]">{giver}, tu amigo invisible es</p>
-          <p className="mt-1 text-title font-semibold text-accent-strong [overflow-wrap:anywhere]">{receiver}</p>
+          <p className="mt-1 text-heading font-semibold text-accent-strong [overflow-wrap:anywhere]">{receiver}</p>
           {(budget || date) && (
-            <p className="mt-4 text-label text-ink-soft [overflow-wrap:anywhere]">
+            <p className="mt-4 text-body text-ink-soft [overflow-wrap:anywhere]">
               {budget && <span className="block">Presupuesto: {budget}</span>}
               {date && <span className="block">Entrega: {formatLongDate(`${date}T12:00:00Z`)}</span>}
             </p>
           )}
-          <p className="mt-4 text-label font-medium text-ink">Guárdate el secreto.</p>
+          <p className="mt-4 text-body font-medium text-ink">Guárdate el secreto.</p>
         </>
       ) : (
         <>

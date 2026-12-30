@@ -1,15 +1,15 @@
 "use client";
 
-import { BadgeCheck, CircleAlert, History } from "lucide-react";
+import { BadgeCheck, History } from "lucide-react";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import type { DealPricing } from "@/lib/types";
 import { priceStatus, type PriceStatus } from "@/lib/verification";
+import { MainNumber } from "./main-number";
 import { useNow } from "./use-now";
 
-const badge: Record<PriceStatus, { label: string; className: string; Icon: typeof History }> = {
+const badge: Record<Exclude<PriceStatus, "unverified">, { label: string; className: string; Icon: typeof History }> = {
   verified: { label: "Precio verificado", className: "bg-positive-soft text-positive", Icon: BadgeCheck },
   stale: { label: "Pendiente de actualizar", className: "bg-subtle text-ink-soft", Icon: History },
-  unverified: { label: "Sin verificar", className: "bg-warning-soft text-warning", Icon: CircleAlert },
 };
 
 /** Porcentaje de rebaja. Úsalo solo con descuentos verificados (lo decide PriceDisplay). */
@@ -17,9 +17,11 @@ export function DealBadge({ percent }: { percent: number }) {
   return <span className="tabular rounded-md bg-positive-soft px-2 py-1 text-caption font-semibold text-positive">−{percent} %</span>;
 }
 
-/** Estado de la comprobación en Amazon. */
+/** Estado de la comprobación en Amazon. Lo que no se ha comprobado no lleva etiqueta (decisión del propietario). */
 export function PriceStatusBadge({ pricing }: { pricing: DealPricing }) {
-  const { label, className, Icon } = badge[priceStatus(pricing, useNow())];
+  const status = priceStatus(pricing, useNow());
+  if (status === "unverified") return null;
+  const { label, className, Icon } = badge[status];
   return (
     <span className={`inline-flex min-h-6 items-center gap-1 rounded-full px-2 text-caption font-semibold ${className}`}>
       <Icon size={16} strokeWidth={2} aria-hidden />
@@ -41,16 +43,16 @@ export function PriceDisplay({ pricing, large = false, className = "" }: { prici
   return (
     <div className={className}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className={`tabular font-semibold ${large ? "text-title" : "text-heading"} ${verified ? "text-ink" : "text-ink-soft"}`}>{formatPrice(pricing.price)}</span>
+        {large ? <MainNumber value={formatPrice(pricing.price)} /> : <span className={`tabular text-heading font-semibold ${verified ? "text-ink" : "text-ink-soft"}`}>{formatPrice(pricing.price)}</span>}
         {verified && pricing.previousPrice !== null && (
-          <span className="tabular text-label text-muted">
+          <span className="tabular text-body text-muted">
             <span className="sr-only">Precio anterior: </span>
             <s>{formatPrice(pricing.previousPrice)}</s>
           </span>
         )}
         {verified && pricing.discountPercent !== null && <DealBadge percent={pricing.discountPercent} />}
       </div>
-      <p className="mt-2 flex">
+      <p className="mt-2 flex empty:hidden">
         <PriceStatusBadge pricing={pricing} />
       </p>
       <p className="mt-1 text-caption text-muted">

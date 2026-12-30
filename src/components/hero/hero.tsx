@@ -46,7 +46,7 @@ export function Hero({ widgets, activeDeals }: { widgets: HeroWidgets; activeDea
           {activeDeals === 1 ? "1 chollo activo ahora" : `${activeDeals} chollos activos ahora`}
         </p>
         <h1 id="titulo-portada" className="mt-4 text-balance text-display font-semibold text-logo">
-          Encuentra tu <span className="tablero-degradado whitespace-nowrap">próxima compra</span>, sin darle vueltas.
+          Encuentra tu <span className="tablero-degradado min-[22.5rem]:whitespace-nowrap">próxima compra</span>, sin darle vueltas.
         </h1>
         <p className="mx-auto mt-2 hidden max-w-2xl text-balance text-body text-logo-suave md:block">Ofertas puntuales y una selección estable de productos de Amazon España.</p>
 

@@ -78,8 +78,8 @@ export function PowerTool() {
         {mode === "calor" ? (
           heat ? (
             <>
-              <Figure value={heat[0] === heat[1] ? `${formatNumber(heat[0])} W` : `${formatNumber(heat[0])} a ${formatNumber(heat[1])} W`} label="de calefacción para esa habitación" />
-              <span className="mt-4 block text-label text-ink-soft">
+              <Figure main value={heat[0] === heat[1] ? `${formatNumber(heat[0])} W` : `${formatNumber(heat[0])} a ${formatNumber(heat[1])} W`} label="de calefacción para esa habitación" />
+              <span className="mt-4 block text-body text-ink-soft">
                 {enough ? `Busca un aparato de ${formatNumber(enough)} W o algo más.` : "Es demasiado para un solo calefactor: reparte la potencia entre varios o usa la calefacción de casa."}
               </span>
             </>
@@ -88,17 +88,17 @@ export function PowerTool() {
           )
         ) : cold ? (
           <>
-            <span className="grid grid-cols-2 gap-4">
-              <Figure value={formatNumber(cold.frigorias)} label="frigorías por hora" />
+            <span className="block space-y-4">
+              <Figure main value={formatNumber(cold.frigorias)} label="frigorías por hora" />
               <Figure value={`${formatNumber(cold.watts / 1000)} kW`} label="de potencia de frío" />
             </span>
-            <span className="tabular mt-4 block text-label text-ink-soft">En la caja también puede poner {formatNumber(cold.btu)} BTU/h.</span>
+            <span className="tabular mt-4 block text-body text-ink-soft">En la caja también puede poner {formatNumber(cold.btu)} BTU/h.</span>
           </>
         ) : (
           "Escribe los metros y la altura de la habitación."
         )}
       </Result>
-      <p className="text-label text-ink-soft">
+      <p className="text-body text-ink-soft">
         ¿Y cuánto gastará? Míralo en la{" "}
         <Link href="/herramientas/consumo-electrico" className="font-medium text-accent-strong underline">
           calculadora de consumo eléctrico

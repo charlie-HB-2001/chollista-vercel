@@ -62,32 +62,30 @@
   --color-moda-soft: #f8e8f9;
 
   /* Tipografía */
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   /*
-   * Escala armónica: cada tamaño es el anterior por la misma razón, a partir de 16 px. La razón es
-   * 1,2 en móvil y 1,25 desde 768 px (abajo, en :root). text-label es el medio paso por debajo de 16.
+   * Cuatro tamaños para toda la web: 48 (40 en móvil) el número principal y el título de la portada, 24 los títulos, 17 los textos y valores y 13 las notas.
+   * Lo secundario se distingue con color. Tres grosores: normal (400), medio (500) y seminegrita (600).
    */
-  --text-caption: var(--paso-menos-1);
+  --text-*: initial;
+  --text-caption: 0.8125rem;
   --text-caption--line-height: 1.25rem;
-  --text-label: var(--paso-menos-medio);
-  --text-label--line-height: 1.25rem;
-  --text-body: 1rem;
+  --text-body: 1.0625rem;
   --text-body--line-height: 1.5rem;
-  --text-lead: var(--paso-1);
-  --text-lead--line-height: 1.5rem;
-  --text-lead--letter-spacing: -0.015em;
-  --text-heading: var(--paso-2);
+  --text-heading: 1.5rem;
   --text-heading--line-height: 2rem;
   --text-heading--letter-spacing: -0.02em;
-  --text-subtitle: var(--paso-3);
-  --text-subtitle--line-height: 2.5rem;
-  --text-subtitle--letter-spacing: -0.025em;
-  --text-title: var(--paso-4);
-  --text-title--line-height: var(--linea-titulo);
+  --text-display: var(--tamano-principal);
+  --text-display--line-height: var(--tamano-principal);
+  --text-display--letter-spacing: -0.04em;
+  /* Solo para el panel (/admin), junto con escala-compacta. */
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.03em;
-  --text-display: var(--paso-5);
-  --text-display--line-height: var(--linea-portada);
-  --text-display--letter-spacing: -0.035em;
 
   /* Radios: control (botones), field (buscadores e iconos), card (tarjetas) y panel (superficies grandes) */
   --radius-control: 0.625rem;
@@ -109,29 +107,13 @@
   }
 }
 
-/* Pasos de la escala. En móvil el mayor se queda en el cuarto: el quinto no cabe en una pantalla estrecha. */
+/* El tamaño mayor, con la misma altura de línea. */
 :root {
-  --paso-menos-1: 0.8333rem;
-  --paso-menos-medio: 0.9129rem;
-  --paso-1: 1.2rem;
-  --paso-2: 1.44rem;
-  --paso-3: 1.728rem;
-  --paso-4: 2.0736rem;
-  --paso-5: 2.0736rem;
-  --linea-titulo: 2.5rem;
-  --linea-portada: 2.5rem;
+  --tamano-principal: 2.5rem;
 }
 @media (width >= 48rem) {
   :root {
-    --paso-menos-1: 0.8rem;
-    --paso-menos-medio: 0.8944rem;
-    --paso-1: 1.25rem;
-    --paso-2: 1.5625rem;
-    --paso-3: 1.9531rem;
-    --paso-4: 2.4414rem;
-    --paso-5: 3.0518rem;
-    --linea-titulo: 3rem;
-    --linea-portada: 3.5rem;
+    --tamano-principal: 3rem;
   }
 }
 
@@ -152,6 +134,17 @@
   }
   main button {
     overflow-wrap: normal;
+  }
+  /* Cifras del mismo ancho donde los números cambian o se comparan. En el resto no: ensancharía los guiones («USB-C»). */
+  input,
+  select,
+  table,
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+  b,
+  strong {
+    font-weight: 600;
   }
   ::selection {
     background: var(--color-accent-soft);
@@ -194,14 +187,10 @@
 @utility escala-compacta {
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.45;
-  --text-label: 0.875rem;
-  --text-label--line-height: 1.45;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.6;
   --text-heading: 1.25rem;
   --text-heading--line-height: 1.3;
-  --text-title: 1.75rem;
-  --text-title--line-height: 1.2;
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
 }

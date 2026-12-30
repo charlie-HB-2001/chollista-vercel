@@ -44,7 +44,7 @@ export function PacksTool() {
           return (
             <fieldset key={p.name} className={`min-w-0 rounded-field border p-4 ${wins ? "border-accent bg-accent-softer" : "border-line"}`}>
               <legend className="sr-only">Envase {p.name}</legend>
-              <p className="mb-2 flex items-center justify-between text-label font-semibold" aria-hidden>
+              <p className="mb-2 flex items-center justify-between text-body font-semibold" aria-hidden>
                 Envase {p.name}
                 {wins && (
                   <span className="inline-flex items-center gap-1 text-caption text-accent-strong">
@@ -77,7 +77,7 @@ export function PacksTool() {
         ) : (
           <>
             <Figure value={tie ? `${best.name} y ${second.name}, casi igual` : `Sale mejor el envase ${best.name}`} label={`${unitPrice.format(best.perUnit)} ${per}`} />
-            <span className="mt-4 block space-y-1 text-label text-ink-soft">
+            <span className="mt-4 block space-y-1 text-body text-ink-soft">
               {results.slice(1).map((r) => (
                 <span key={r.name} className="tabular block">
                   Envase {r.name}: {unitPrice.format(r.perUnit)} {per}

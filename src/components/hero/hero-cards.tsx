@@ -65,7 +65,7 @@ function Media({ product, percent }: { product: HeroProduct["product"]; percent:
   const [failed, setFailed] = useState(false);
   const image = failed ? null : product.image;
   return (
-    <div className={`relative flex h-12 w-12 shrink-0 items-center @min-[11.5rem]/tarjeta:h-20 @min-[11.5rem]/tarjeta:w-20 justify-center rounded-field text-logo ${image ? "bg-panel" : "tablero-icono"}`}>
+    <div className={`relative flex h-12 w-12 shrink-0 items-center @min-[11.5rem]/tarjeta:h-16 @min-[11.5rem]/tarjeta:w-16 @min-[16rem]/tarjeta:h-20 @min-[16rem]/tarjeta:w-20 justify-center rounded-field text-logo ${image ? "bg-panel" : "tablero-icono"}`}>
       {image ? (
         // Amazon no permite guardar copias de sus imágenes: se sirven desde su servidor.
         <Image src={image.src} alt={image.alt} fill unoptimized sizes="80px" onError={() => setFailed(true)} className="rounded-field object-contain p-1" />
@@ -99,7 +99,7 @@ export function ProductWidget({ card, main = false }: { card: HeroProduct; main?
     </p>
   );
   const open = (
-    <span className="inline-flex items-center gap-1 text-caption font-semibold text-logo-medio">
+    <span className="inline-flex items-center gap-1 whitespace-nowrap text-caption font-semibold text-logo-medio">
       Ver producto
       <ArrowRight size={16} strokeWidth={2} aria-hidden />
     </span>
@@ -107,7 +107,7 @@ export function ProductWidget({ card, main = false }: { card: HeroProduct; main?
   const heading = (
     <div className="min-w-0">
       <p className="truncate text-caption text-logo-suave">{card.category}</p>
-      <h2 className="line-clamp-2 text-body font-semibold text-logo">
+      <h2 className={`text-body font-semibold text-logo ${main ? "line-clamp-2 @min-[11.5rem]/tarjeta:line-clamp-3" : "line-clamp-2"}`}>
         <Link href={card.href} className="after:absolute after:inset-0 after:rounded-card">
           {card.title}
         </Link>
@@ -152,7 +152,7 @@ export function ProductWidget({ card, main = false }: { card: HeroProduct; main?
       </div>
       {compactTop}
       {main ? (
-        <div className="mt-2 flex flex-1 flex-col gap-2 @min-[11.5rem]/tarjeta:mt-4 @min-[11.5rem]/tarjeta:flex-row @min-[11.5rem]/tarjeta:items-center @min-[11.5rem]/tarjeta:gap-4">
+        <div className="mt-2 flex flex-1 flex-col gap-2 @min-[11.5rem]/tarjeta:mt-4 @min-[11.5rem]/tarjeta:flex-row @min-[11.5rem]/tarjeta:items-center @min-[16rem]/tarjeta:gap-4">
           <div className="@max-[11.5rem]/tarjeta:hidden">
             <Media product={card.product} percent={percent} />
           </div>
@@ -226,7 +226,7 @@ export function CouponWidget({ coupon }: { coupon: HeroCoupon | null }) {
               href={amazonPageUrl(AMAZON_COUPONS_PATH)}
               target="_blank"
               rel={amazonLinkRel()}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-control bg-logo-medio px-4 text-caption font-semibold text-white transition-colors hover:bg-logo"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-control bg-logo-medio px-2 text-caption font-semibold text-white transition-colors hover:bg-logo"
             >
               Ver cupones
               <span className="sr-only"> en Amazon (se abre en una pestaña nueva)</span>

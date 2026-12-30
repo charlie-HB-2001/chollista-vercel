@@ -97,13 +97,12 @@ export function SearchBar({ onDone, inset }: { onDone?: () => void; inset?: bool
               {kind === "guide" ? <BookOpen size={16} strokeWidth={1.75} aria-hidden /> : <ProductIcon productId={o.item!.productId} categoryId={o.item!.categoryId as CategoryId} size={16} />}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-label font-medium text-ink">{o.label}</span>
+              <span className="block truncate text-body font-medium text-ink">{o.label}</span>
               <span className="block truncate text-caption text-muted">{o.sub}</span>
             </span>
-            {o.item?.price != null && (
+            {o.item?.price != null && o.item.priceChecked && (
               <span className="text-right text-ink-soft">
-                <span className="tabular block text-label font-medium">{formatPrice(o.item.price)}</span>
-                {!o.item.priceChecked && <span className="block text-caption">sin verificar</span>}
+                <span className="tabular block text-body font-medium">{formatPrice(o.item.price)}</span>
               </span>
             )}
             {active === i && <CornerDownLeft size={16} strokeWidth={1.75} className="text-muted" aria-hidden />}
@@ -139,8 +138,8 @@ export function SearchBar({ onDone, inset }: { onDone?: () => void; inset?: bool
 
       {open && (
         <div id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-50 max-h-[70vh] animate-pop-in overflow-y-auto rounded-b-field border border-t-0 border-line-field bg-panel pb-2 shadow-pop">
-          {hasResults && approximate && <p className="px-4 pt-4 text-label text-muted">No hay coincidencias exactas. Quizá buscabas:</p>}
-          {!hasResults && <p className="px-6 py-4 text-label text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : `No tenemos nada que coincida con «${query.trim()}».`}</p>}
+          {hasResults && approximate && <p className="px-4 pt-4 text-body text-muted">No hay coincidencias exactas. Quizá buscabas:</p>}
+          {!hasResults && <p className="px-6 py-4 text-body text-muted">{!index ? "Buscando…" : index.length === 0 ? "No se han podido cargar los resultados. Prueba en Chollos o Favoritos." : `No tenemos nada que coincida con «${query.trim()}».`}</p>}
           {group("deal", "Chollos")}
           {group("favorite", "Favoritos")}
           {group("guide", "Guías de compra")}
@@ -156,7 +155,7 @@ export function SearchBar({ onDone, inset }: { onDone?: () => void; inset?: bool
                   onMouseEnter={() => setActive(i)}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={(e) => { e.preventDefault(); go(o.href); }}
-                  className={`flex items-center gap-4 rounded-control px-2 py-2 text-label text-ink-soft ${active === i ? "bg-accent-softer text-ink" : ""}`}
+                  className={`flex items-center gap-4 rounded-control px-2 py-2 text-body text-ink-soft ${active === i ? "bg-accent-softer text-ink" : ""}`}
                 >
                   <Search size={16} strokeWidth={1.75} className="ml-2 text-muted" aria-hidden />
                   <span className="flex-1">{o.label}</span>

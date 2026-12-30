@@ -10,7 +10,6 @@ import { SectionTitle } from "@/components/page-header";
 import { ProductGrid } from "@/components/product-grid";
 import { SectionCard } from "@/components/section-card";
 import { ToolList } from "@/components/tool-list";
-import { UnverifiedNote } from "@/components/unverified-note";
 import { categoryGroups } from "@/data/category-groups";
 import { guides } from "@/data/guides";
 import { heroPicks } from "@/data/hero";
@@ -55,7 +54,6 @@ export default async function HomePage() {
         <section className="mb-6">
           <SectionTitle title={dealsVerified ? "Últimos chollos verificados" : "Últimos chollos"} href="/chollos" linkLabel={deals.length === 1 ? "Ver Chollos" : `Ver los ${deals.length} chollos`} shortLabel="Ver todos" />
           <AffiliateNote className="mb-1" />
-          <UnverifiedNote deals={homeDeals} />
           <ProductGrid items={homeDeals.map(dealListing)} view="list" />
         </section>
       )}

@@ -17,7 +17,8 @@ const pricing: DealPricing = {
 describe("PriceDisplay", () => {
   it("no muestra precio anterior ni descuento si no están verificados", () => {
     const html = renderToStaticMarkup(<PriceDisplay pricing={pricing} />);
-    expect(html).toContain("Sin verificar");
+    expect(html).not.toContain("Sin verificar");
+    expect(html).toContain("Compruébalos en Amazon");
     expect(html).toContain("12,00");
     expect(html).not.toContain("20,00");
     expect(html).not.toContain("40 %");

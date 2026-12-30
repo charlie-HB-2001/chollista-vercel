@@ -51,14 +51,14 @@ function OriginBadge({ origin }: { origin: ProductListing["origin"] }) {
   );
 }
 
-/** Precio con su estado, o solo el estado si no hay precio que enseñar, y las fechas de publicación y de fin. */
+/** Precio con su estado, o solo el estado (si se ha comprobado) cuando no hay precio que enseñar, y las fechas de publicación y de fin. */
 function DealStatus({ item, className = "" }: { item: ProductListing; className?: string }) {
   if (!item.pricing) return null;
   return (
     <div className={className}>
       {item.pricing.price === null ? <PriceStatusBadge pricing={item.pricing} /> : <PriceDisplay pricing={item.pricing} />}
       {item.publishedAt && (
-        <time dateTime={item.publishedAt} className="tabular inline-flex items-center gap-2 whitespace-nowrap text-caption text-muted">
+        <time dateTime={item.publishedAt} className="tabular inline-flex min-h-6 items-center gap-2 whitespace-nowrap text-caption text-muted">
           <CalendarDays size={16} strokeWidth={1.75} aria-hidden />
           Publicado el {formatDate(item.publishedAt)}
         </time>
@@ -94,10 +94,10 @@ function DealRow({ item }: { item: ProductListing }) {
       <ProductMedia product={item.product} variant="large" className="md:row-span-3 md:self-start xl:row-span-2 xl:row-start-1 xl:self-center" />
       <div className="min-w-0 max-md:self-center md:self-end">
         <Meta item={item} />
-        <Title item={item} className="mt-1 text-lead" />
+        <Title item={item} className="mt-1 text-body" />
       </div>
       <div className="col-span-2 md:col-span-1 md:col-start-2 md:self-start">
-        <p className="line-clamp-2 text-label leading-6 text-muted">{item.text}</p>
+        <p className="line-clamp-2 text-body text-muted">{item.text}</p>
         <DealNotice item={item} className="mt-1" />
         <FavoriteLink item={item} />
       </div>
@@ -117,10 +117,10 @@ function DealCard({ item, media }: { item: ProductListing; media: Media }) {
         <ProductMedia product={item.product} variant={media} />
         <div className="min-w-0">
           <Meta item={item} />
-          <Title item={item} className="mt-1 text-lead" />
+          <Title item={item} className="mt-1 text-body" />
         </div>
       </div>
-      <p className="mb-4 mt-4 line-clamp-3 text-label text-muted">{item.text}</p>
+      <p className="mb-4 mt-4 line-clamp-3 text-body text-muted">{item.text}</p>
       <DealStatus item={item} className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2" />
       <FavoriteLink item={item} className="mt-2" />
       <div className="mt-4 flex items-center gap-2">
@@ -155,7 +155,7 @@ function FavoriteItem({ item, view, media, showCategory, saveOnMobile = false }:
         <Meta item={item} category={showCategory} className="mt-1" />
         <OriginBadge origin={item.origin} />
       </div>
-      <p className={`max-md:hidden text-label text-muted ${full} ${card ? "line-clamp-2 self-start" : "line-clamp-1"}`}>{item.text}</p>
+      <p className={`max-md:hidden text-body text-muted ${full} ${card ? "line-clamp-2 self-start" : "line-clamp-1"}`}>{item.text}</p>
       {(item.pricing || item.offer) && (
         <div className={`${full} empty:hidden`}>
           {item.pricing && <FavoritePrice pricing={item.pricing} />}

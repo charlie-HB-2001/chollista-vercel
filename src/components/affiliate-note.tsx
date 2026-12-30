@@ -8,7 +8,7 @@ import { associateTag } from "@/lib/amazon";
 export function AffiliateNote({ className = "mb-6" }: { className?: string }) {
   if (!associateTag()) return null;
   return (
-    <p data-aviso-afiliado className={`text-xs text-muted/88 ${className}`}>
+    <p data-aviso-afiliado className={`text-caption text-muted/88 ${className}`}>
       Enlace de afiliado
     </p>
   );

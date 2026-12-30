@@ -10,8 +10,8 @@ export function CategoryCard({ group, count }: { group: CategoryGroup; count: nu
       className={`flex h-full min-h-16 items-center gap-2 rounded-field border border-transparent px-2 py-2 sm:px-4 transition-colors duration-150 hover:border-current ${tone.soft} ${tone.text}`}
     >
       <GroupIcon id={group.id} size={20} className="shrink-0" />
-      <span className="min-w-0 flex-1 text-label font-semibold text-ink">{group.name}</span>
-      <span className="tabular text-label text-ink-soft">
+      <span className="min-w-0 flex-1 text-caption font-semibold text-ink">{group.name}</span>
+      <span className="tabular text-body text-ink-soft">
         {count}
         <span className="sr-only"> {count === 1 ? "producto" : "productos"}</span>
       </span>

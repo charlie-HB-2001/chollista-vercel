@@ -81,7 +81,7 @@ function GuideTable({ caption, head, rows }: { caption: string; head: string[]; 
   return (
     // Si aun así no cabe (con la letra muy grande), se desplaza dentro de su marco: tabIndex permite moverla con el teclado.
     <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-field border border-line">
-      <table role="table" className={`w-full text-left text-label [overflow-wrap:break-word] ${stack ? "max-sm:block" : ""}`}>
+      <table role="table" className={`w-full text-left text-caption sm:text-body [overflow-wrap:break-word] ${stack ? "max-sm:block" : ""}`}>
         <caption className={`border-b border-line px-4 py-2 text-left text-caption text-muted ${stack ? "max-sm:block" : ""}`}>{caption}</caption>
         <thead role="rowgroup" className={`bg-subtle text-ink ${stack ? "max-sm:sr-only" : ""}`}>
           <tr role="row">

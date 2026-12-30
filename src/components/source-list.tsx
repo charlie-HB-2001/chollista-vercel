@@ -4,10 +4,10 @@ import type { GuideSource } from "@/data/guides";
 /** De dónde salen los datos de una guía o de una ficha. */
 export function SourceList({ sources }: { sources: GuideSource[] }) {
   return (
-    <ul className="mt-4 space-y-1 text-label">
+    <ul className="mt-4 space-y-1 text-caption">
       {sources.map((s) => (
         <li key={s.url}>
-          <a href={s.url} target="_blank" rel="noopener" className="inline-flex items-start gap-2 py-1 font-medium leading-6 text-accent-strong hover:underline">
+          <a href={s.url} target="_blank" rel="noopener" className="inline-flex items-start gap-2 py-1 font-medium text-accent-strong hover:underline">
             <span>
               {s.publisher}: {s.title}
               <span className="sr-only"> (se abre en una pestaña nueva)</span>

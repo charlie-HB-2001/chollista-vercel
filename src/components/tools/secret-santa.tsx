@@ -97,7 +97,7 @@ function Form() {
           spellCheck={false}
           aria-invalid={error ? true : undefined}
           aria-describedby={`${id}-count${error ? ` ${id}-error` : ""}`}
-          className={`w-full rounded-control border bg-panel px-4 py-2 text-base text-ink placeholder:text-muted ${error ? "border-danger" : "border-line-field"}`}
+          className={`w-full rounded-control border bg-panel px-4 py-2 text-body text-ink placeholder:text-muted ${error ? "border-danger" : "border-line-field"}`}
         />
         <p id={`${id}-count`} className="tabular mt-1 text-caption text-muted">
           {names.length === 1 ? "1 persona" : `${names.length} personas`}
@@ -121,7 +121,7 @@ function Form() {
 
       {names.length >= MIN_PEOPLE && (
         <fieldset className="min-w-0">
-          <legend className="text-label font-medium">
+          <legend className="text-body font-medium">
             Que no se regalen entre sí <span className="font-normal text-muted">(parejas, hermanos…)</span>
           </legend>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
@@ -145,7 +145,7 @@ function Form() {
           {valid.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-2">
               {valid.map((c) => (
-                <li key={c.join("\n")} className="inline-flex min-w-0 max-w-full items-center rounded-control bg-subtle pl-4 text-label">
+                <li key={c.join("\n")} className="inline-flex min-w-0 max-w-full items-center rounded-control bg-subtle pl-4 text-body">
                   <span className="truncate">{c.join(" y ")}</span>
                   <button type="button" onClick={() => setCouples(valid.filter((v) => v !== c))} aria-label={`Quitar a ${c.join(" y ")}`} className={iconButtonClass}>
                     <X size={16} strokeWidth={1.75} aria-hidden />
@@ -157,7 +157,7 @@ function Form() {
         </fieldset>
       )}
 
-      <div role="alert" id={`${id}-error`} className="text-label font-medium text-danger empty:hidden">
+      <div role="alert" id={`${id}-error`} className="text-body font-medium text-danger empty:hidden">
         {error}
       </div>
       <button type="submit" className={buttonClass({ className: "w-full sm:w-auto sm:px-8" })}>
@@ -191,7 +191,7 @@ function Links({ draw: { slips, sent } }: { draw: SavedDraw }) {
       <div id="sorteo-hecho" className="rounded-card bg-accent-soft p-4 md:p-6" role="status">
         <p className="text-heading font-semibold">Sorteo hecho</p>
         <p className="mt-1 text-body text-ink-soft">Envía a cada persona su enlace en privado. No abras los de los demás: verías su resultado.</p>
-        <p className="tabular mt-2 text-label font-semibold text-accent-strong">
+        <p className="tabular mt-2 text-body font-semibold text-accent-strong">
           {sent.length} de {slips.length} {sent.length === 1 ? "enviado" : "enviados"}
         </p>
       </div>
@@ -221,7 +221,7 @@ function Links({ draw: { slips, sent } }: { draw: SavedDraw }) {
       </ul>
       {asking ? (
         <div className="rounded-field border border-line p-4">
-          <p className="text-label text-ink">Se borrará este sorteo y los enlaces que hayas enviado dejarán de servir para el nuevo. ¿Seguro?</p>
+          <p className="text-body text-ink">Se borrará este sorteo y los enlaces que hayas enviado dejarán de servir para el nuevo. ¿Seguro?</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={() => save(null)} className={buttonClass()}>Sí, empezar otro</button>
             <button type="button" onClick={() => setAsking(false)} className={buttonClass({ variant: "outline" })}>No, seguir con este</button>

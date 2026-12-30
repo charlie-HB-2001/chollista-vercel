@@ -15,7 +15,7 @@ export function FilterChip({ active, onClick, children, count, icon }: { active:
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-label font-medium transition-colors duration-150 md:h-10 ${
+      className={`inline-flex h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-body font-medium transition-colors duration-150 md:h-10 ${
         active ? "border-ink bg-ink text-white" : "border-line bg-panel text-ink-soft hover:border-line-strong hover:text-ink active:bg-subtle"
       }`}
     >
@@ -50,7 +50,7 @@ function SelectMenu({ menu, block = false }: { menu: FilterMenu; block?: boolean
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${block ? "h-12 w-full text-base" : "h-12 text-base md:h-10 md:text-label"} cursor-pointer appearance-none rounded-control border pl-4 pr-8 font-medium transition-colors ${
+        className={`${block ? "h-12 w-full text-body" : "h-12 text-body md:h-10 md:text-body"} cursor-pointer appearance-none rounded-control border pl-4 pr-8 font-medium transition-colors ${
           active ? "border-accent bg-accent-soft text-accent-strong" : "border-line-field bg-panel text-ink-soft hover:border-ink-soft"
         }`}
       >
@@ -65,7 +65,7 @@ function SelectMenu({ menu, block = false }: { menu: FilterMenu; block?: boolean
   );
   return (
     <label className={block ? "block" : "inline-flex shrink-0"}>
-      <span className={block ? "text-label font-medium text-ink-soft" : "sr-only"}>{label}</span>
+      <span className={block ? "text-body font-medium text-ink-soft" : "sr-only"}>{label}</span>
       {select}
     </label>
   );
@@ -91,7 +91,7 @@ function MobileFilters({ menus, resultText, onClear }: { menus: FilterMenu[]; re
       <Modal open={open} onClose={close} label="Orden y filtros" className="mx-0 mb-0 mt-auto w-full rounded-t-panel bg-panel md:hidden">
         <div className="max-h-[85dvh] overflow-y-auto p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lead font-semibold">Orden y filtros</h2>
+            <h2 className="text-body font-semibold">Orden y filtros</h2>
             <button type="button" data-autofocus onClick={close} aria-label="Cerrar filtros" className={iconButtonClass}>
               <X size={20} strokeWidth={1.75} aria-hidden />
             </button>
@@ -193,7 +193,7 @@ export function FilterPanel({ groups, view, onView, resultText, onClear, menus =
     <section aria-label="Filtros" className="border-b border-line pb-4">
       {groups && <GroupChips {...groups} />}
       <div className={`flex flex-wrap items-center gap-2  ${groups ? "mt-4" : ""}`}>
-        <p className="tabular mr-auto whitespace-nowrap text-label font-semibold" aria-live="polite">
+        <p className="tabular mr-auto whitespace-nowrap text-body font-semibold" aria-live="polite">
           {resultText}
         </p>
         {onClear && (

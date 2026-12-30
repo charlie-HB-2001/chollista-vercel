@@ -30,7 +30,7 @@ export function SearchField({ value, onValue, leading, hint, attached = false, i
         onChange={(e) => onValue(e.target.value)}
         autoComplete="off"
         enterKeyHint="search"
-        className="h-full min-w-0 flex-1 text-ellipsis bg-transparent text-base text-ink outline-none placeholder:text-muted"
+        className="h-full min-w-0 flex-1 text-ellipsis bg-transparent text-body text-ink outline-none placeholder:text-muted"
         {...input}
       />
       {value ? (
