@@ -3,6 +3,7 @@ import { aliexpressProduct, signParams } from "@/lib/aliexpress-api";
 import { publicProductUrl } from "@/lib/amazon";
 import { awinDestination, awinLink, parseProgrammes, storeOf } from "@/lib/awin";
 import { handleGroupMessage, type GroupDeps } from "@/lib/telegram/group";
+import { aliexpressStatus, awinStatus } from "@/lib/store-status";
 import { readOffer, titleInPath, type Offer, type OfferResult } from "@/lib/telegram/store-link";
 import type { GroupMessage } from "@/lib/telegram/update";
 
@@ -165,4 +166,43 @@ it("el botón lleva a la tienda, salvo que el enlace esté por comprobar", () =>
   const offer = { store: "AliExpress", url: promotion };
   expect(publicProductUrl({ asin: null, offer, linkStatus: "resolved" })).toBe(promotion);
   expect(publicProductUrl({ asin: null, offer, linkStatus: "pending_review" })).toBeNull();
+});
+
+describe("comprobación de las claves en Configuración", () => {
+  const queryBody = (product: unknown[]) => ({ aliexpress_affiliate_product_query_response: { resp_result: { resp_code: 200, result: { products: { product } } } } });
+  const answer = (body: unknown, status = 200) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
+  beforeEach(() => {
+    vi.stubEnv("ALIEXPRESS_APP_KEY", "clave-app");
+    vi.stubEnv("ALIEXPRESS_APP_SECRET", "secreto-app");
+    vi.stubEnv("ALIEXPRESS_TRACKING_ID", "chollista");
+    vi.stubEnv("AWIN_API_TOKEN", "ficha-awin");
+    vi.stubEnv("AWIN_PUBLISHER_ID", "4321");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("sin claves dice cuáles faltan y no pregunta a nadie", async () => {
+    vi.stubEnv("ALIEXPRESS_APP_SECRET", "");
+    vi.stubEnv("AWIN_PUBLISHER_ID", "");
+    const request = answer({});
+    expect(await aliexpressStatus(request)).toEqual({ state: "off", detail: "Falta en Vercel: ALIEXPRESS_APP_SECRET" });
+    expect(await awinStatus(request)).toEqual({ state: "off", detail: "Falta en Vercel: AWIN_PUBLISHER_ID" });
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("da por buenas las que devuelven un enlace nuestro o alguna tienda", async () => {
+    expect((await aliexpressStatus(answer(queryBody([{ promotion_link: promotion }])))).state).toBe("ok");
+    expect(await awinStatus(answer(programmes))).toEqual({ state: "ok", detail: "1 tienda aceptada: Tienda Ejemplo." });
+  });
+
+  it("orienta sobre la clave que falla, sin enseñar ninguna", async () => {
+    const signature = await aliexpressStatus(answer({ error_response: { code: "IncompleteSignature", msg: "clave-app secreto-app" } }));
+    expect(signature).toMatchObject({ state: "error", detail: expect.stringMatching(/IncompleteSignature.*ALIEXPRESS_APP_SECRET/) });
+    expect(signature.detail).not.toMatch(/clave-app|secreto-app/);
+    expect((await aliexpressStatus(answer(queryBody([{ promotion_link: "" }])))).detail).toContain("ALIEXPRESS_TRACKING_ID");
+    expect((await awinStatus(answer({}, 401))).detail).toContain("AWIN_API_TOKEN");
+    expect((await awinStatus(answer({}, 403))).detail).toContain("AWIN_PUBLISHER_ID");
+    expect((await awinStatus(answer([]))).detail).toContain("ninguna tienda");
+    vi.stubEnv("AWIN_PUBLISHER_ID", "abc");
+    expect((await awinStatus(answer({}))).state).toBe("error");
+  });
 });

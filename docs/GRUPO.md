@@ -67,6 +67,7 @@ En el **grupo**, el bot admite también productos de AliExpress y de las tiendas
 
 - Si alguien envía su propio enlace de afiliado, solo sirve para saber qué producto es: se publica el nuestro.
 - Las tiendas de Awin se leen de su API y se guardan una hora. Al entrar en una nueva no hay que tocar nada.
+- Para saber si las claves funcionan: panel, Configuración. Al abrirla se pregunta a las dos API (`src/lib/store-status.ts`) y, si algo falla, dice qué clave revisar.
 - Sin las claves de un programa, el bot calla con sus enlaces, como antes.
 - Van a Favoritos, sin precio ni foto, y no pasan a Chollos. El filtro de productos sin marca es solo para Amazon.
 - Si no se sabe el nombre, no se publica y el bot dice por qué: la búsqueda de nombres solo sirve para Amazon.
