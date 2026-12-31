@@ -58,7 +58,7 @@ export interface AliexpressProduct {
 }
 
 /** Enlace de afiliado que se puede publicar, siempre por https; null si no es de los que da AliExpress. */
-function promotionLink(raw: unknown): string | null {
+export function promotionLink(raw: unknown): string | null {
   if (typeof raw !== "string" || !URL.canParse(raw)) return null;
   const url = new URL(raw);
   if (url.hostname !== "s.click.aliexpress.com" || url.port || url.username) return null;

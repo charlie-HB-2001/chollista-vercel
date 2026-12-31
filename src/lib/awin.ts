@@ -68,7 +68,11 @@ async function fetchStores(cred: AwinCredentials, request: typeof fetch): Promis
 /** Tiendas que nos han aceptado. */
 export async function awinStores(cred: AwinCredentials, request: typeof fetch = fetch): Promise<AwinStore[]> {
   const saved = (await getCache().get(CACHE_KEY).catch(() => null)) as AwinStore[] | null | undefined;
-  if (saved) return saved;
+  return saved ?? refreshAwinStores(cred, request);
+}
+
+/** Pregunta a Awin aunque haya una respuesta guardada, y guarda la nueva. */
+export async function refreshAwinStores(cred: AwinCredentials, request: typeof fetch = fetch): Promise<AwinStore[]> {
   const stores = await fetchStores(cred, request);
   await getCache().set(CACHE_KEY, stores, { ttl: CACHE_SECONDS }).catch(() => {});
   return stores;
