@@ -1,3 +1,4 @@
+import { automaticText } from "@/data/product-notes";
 import type { DealEntry, FavoriteEntry } from "./repository";
 import type { DealPricing, PublicProduct } from "./types";
 
@@ -37,9 +38,6 @@ export type DealWithFavorite = DealEntry & { inFavorites?: boolean };
 export function dealListing(d: DealWithFavorite): ProductListing {
   return { id: d.id, kind: "deal", title: d.headline, text: d.summary, categoryName: d.category.name, product: d.product, pricing: d.pricing, publishedAt: d.publishedAt, validUntil: d.validUntil, offer: null, inFavorites: d.inFavorites ?? false };
 }
-
-/** Descripción que pone la base de datos a lo que llega de Telegram (migración 0007). En las tarjetas ya lo dice la etiqueta. */
-const automaticText = /^(Lo ha propuesto una persona de nuestro grupo|Lo hemos visto en un canal) de Telegram/;
 
 export function favoriteListing(f: FavoriteWithOffer): ProductListing {
   return { id: f.id, kind: "favorite", title: f.product.name, text: f.origin && automaticText.test(f.product.description) ? "" : f.product.description, categoryName: f.category.name, product: f.product, pricing: f.pricing, publishedAt: null, offer: f.offer ?? null, origin: f.origin, inFavorites: false };

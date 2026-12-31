@@ -36,7 +36,7 @@ export default async function HomePage() {
       <FeedLink />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: `${site.url}/logo-mark.png` }} />
 
-      <Hero widgets={widgets} activeDeals={deals.length} />
+      <Hero widgets={widgets} lastDeal={deals[0]?.publishedAt ?? null} />
 
       <section className="mb-6">
         <nav aria-label="Secciones principales" className="grid gap-4 md:grid-cols-2">

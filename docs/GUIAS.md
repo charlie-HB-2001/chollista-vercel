@@ -41,3 +41,10 @@ Cada página de categoría termina con unos consejos cortos (`src/data/category-
 - Valen las mismas reglas que para las guías. La fuente es la web o el manual del fabricante; una tienda, solo para un dato que él no dé.
 - Antes de escribirlos hay que saber **el modelo exacto**. Si las fuentes se contradicen en un dato, no se pone.
 - «Para quién encaja» y «Qué tener en cuenta» salen de esos datos. Son lo que hace útil la página: sin ellos sería una copia de la ficha del fabricante.
+
+## Descripciones de lo que publica el bot
+
+Lo que llega del grupo trae solo el nombre. `src/data/product-notes.ts` le pone, por ASIN, una descripción propia y corrige el nombre si está mal escrito. No sustituye a lo que se escriba en el panel.
+
+- Si se conoce el modelo, el texto usa datos del fabricante y los cita en `sources`. Si no, no dice nada del producto: explica qué mirar antes de pedirlo.
+- Estas fichas siguen con `noindex`: el texto es para quien recorre el listado. Para ofrecer una a Google hace falta un perfil completo.

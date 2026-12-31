@@ -13,6 +13,15 @@ export function isExpired(deal: { validUntil: string | null }, now: number): boo
   return deal.validUntil !== null && Date.parse(deal.validUntil) <= now;
 }
 
+/** Días que sigue en Chollos una oferta sin fecha de fin y sin precio comprobado en Amazon. */
+export const MAX_UNCHECKED_DAYS = 7;
+
+/** Lleva demasiado publicada sin que nadie haya confirmado que sigue en pie. Su ficha no se pierde. */
+export function isOutdated(deal: { publishedAt: string; validUntil: string | null; pricing: { verifiedAt: string | null } }, now: number): boolean {
+  if (deal.validUntil !== null || (deal.pricing.verifiedAt && now - Date.parse(deal.pricing.verifiedAt) < DAY)) return false;
+  return now - Date.parse(deal.publishedAt) >= MAX_UNCHECKED_DAYS * DAY;
+}
+
 /** Cuándo termina un chollo, en hora de Madrid. Con `now` nulo (HTML del servidor) se da solo la fecha. */
 export function dealEnding(validUntil: string, now: number | null): Ending {
   const end = Date.parse(validUntil);

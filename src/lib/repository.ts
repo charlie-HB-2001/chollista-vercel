@@ -9,9 +9,10 @@ import { groupOf } from "@/data/category-groups";
 import type { AmazonItems } from "./amazon-api";
 import { getAmazonItems } from "./amazon-prices";
 import type { Category, DealPricing, DealPublication, FavoritePublication, PublicProduct } from "./types";
+import { supabaseConfig } from "./admin/config";
 import { associateTag } from "./amazon";
 import { getCatalog, type Catalog } from "./catalog/public";
-import { isExpired } from "./ending";
+import { isExpired, isOutdated } from "./ending";
 import { applyAmazonLink, applyAmazonPrice, currentPrice, hideUnverifiedPrice, priceStatus } from "./verification";
 
 export type FavoriteEntry = FavoritePublication & {
@@ -94,7 +95,10 @@ export function automaticDeals(catalog: Pick<Catalog, "favorites" | "products" |
   });
 }
 
-/** Chollos publicados, con el precio de Amazon si se ha podido consultar. */
+/**
+ * Chollos publicados, con el precio de Amazon si se ha podido consultar. Los que llevan una semana
+ * sin comprobarse salen solos; los de src/data, no: son de muestra y tienen la fecha fija.
+ */
 export async function getDeals(): Promise<DealEntry[]> {
   const catalog = await getCatalog();
   const { products, categories } = byId(catalog);
@@ -102,14 +106,15 @@ export async function getDeals(): Promise<DealEntry[]> {
   const [items, now] = await Promise.all([getAmazonItems(catalog.products), dealsNow(ends)]);
   return [...catalog.deals, ...automaticDeals(catalog, items, now)]
     .filter((d) => d.status === "published" && products.has(d.productId) && !isExpired(d, now))
-    .map((d) => {
+    .flatMap((d) => {
       const product = products.get(d.productId)!;
       const item = items[product.asin ?? ""];
       const priced = applyAmazonPrice(d, item);
+      if (supabaseConfig && isOutdated(priced, now)) return [];
       const shown: Partial<DealPublication> & Omit<DealPublication, "rating" | "sourceReference"> = { ...(associateTag() ? hideUnverifiedPrice(priced) : priced) };
       delete shown.rating;
       delete shown.sourceReference;
-      return { ...shown, product: applyAmazonLink(product, item), category: categories.get(d.categoryId)! };
+      return [{ ...shown, product: applyAmazonLink(product, item), category: categories.get(d.categoryId)! }];
     })
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }

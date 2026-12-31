@@ -12,6 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 import { categories as localCategories } from "@/data/categories";
 import { deals as localDeals } from "@/data/deals";
 import { favorites as localFavorites } from "@/data/favorites";
+import { withNote } from "@/data/product-notes";
 import { products as localProducts } from "@/data/products";
 import { brandInName } from "@/lib/admin/brands";
 import { allRows } from "@/lib/all-rows";
@@ -74,9 +75,10 @@ const imageOf = (p: PublicRows["products"][number]): ProductImage | null =>
 /** Une las cuatro tablas. Lo que depende de una categoría oculta tampoco se enseña. */
 export function catalogFromRows(rows: PublicRows): Catalog {
   const visible = new Set(rows.categories.map((c) => c.id));
-  const products = rows.products.filter((p) => visible.has(p.category_id));
   // Lo que publica el bot llega sin marca, y casi siempre está en el nombre. La que se ponga en el panel manda.
   const automatic = new Set(rows.favorites.filter((f) => f.origin === "users" || f.origin === "channel").map((f) => f.product_id));
+  // También llega sin descripción: se pone la nuestra, si la tiene, sin pisar la del panel.
+  const products = rows.products.filter((p) => visible.has(p.category_id)).map((p) => (automatic.has(p.id) ? withNote(p) : p));
   const appId = new Map(products.map((p) => [p.id, p.app_id]));
   const shown = <T extends { product_id: string; category_id: string; published_at: string | null }>(row: T) => {
     const productId = appId.get(row.product_id);
