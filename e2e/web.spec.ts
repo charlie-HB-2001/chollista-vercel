@@ -54,8 +54,10 @@ test("el interruptor de la portada resalta las tarjetas que tocan y dice si no h
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Flash", exact: true }).click();
-  await expect(page.locator("[data-tarjeta=flash]")).toHaveAttribute("data-estado", "resaltada");
-  await expect(page.locator("[data-tarjeta=top]")).toHaveAttribute("data-estado", "atenuada");
+  // Los chollos de prueba no tienen fecha de fin ni rebaja comprobada: ninguno es flash.
+  await expect(page.getByText("Ahora mismo no hay ningún chollo flash.")).toBeVisible();
+  await expect(page.locator("[data-tarjeta=flash]")).toHaveAttribute("data-estado", "atenuada");
+  await expect(page.locator("[data-tarjeta=flash]")).toContainText("Nuevo chollo");
   await page.getByRole("button", { name: "Mínimos", exact: true }).click();
   await expect(page.getByText("Ahora mismo no hay ningún mínimo histórico confirmado.")).toBeVisible();
   await page.getByRole("link", { name: "Explorar chollos" }).click();
