@@ -11,12 +11,20 @@ const deal = (id: string, more: Partial<DealEntry> = {}): DealEntry => ({ ...bas
 const priced = (discountPercent: number): DealEntry["pricing"] => ({ currency: "EUR", price: 80, previousPrice: 100, discountPercent, source: "amazon_api", observedAt: "2026-12-30T11:00:00Z", verifiedAt: "2026-12-30T11:00:00Z" });
 const build = (deals: DealEntry[], picks = none) => heroWidgets({ deals, favorites, picks, now });
 
-it("sin datos comprobados no habla de mínimos, votos ni cupones propios, ni enseña precios sin verificar", () => {
+it("sin datos comprobados no habla de chollos flash, mínimos, votos ni cupones propios, ni enseña precios sin verificar", () => {
   const w = build([deal("a"), deal("b")]);
-  expect([w.flash?.label, w.low?.label, w.top?.label]).toEqual(["flash", "new", "favorite"]);
+  expect([w.flash?.label, w.low?.label, w.top?.label]).toEqual(["new", "new", "favorite"]);
   expect(w.coupon.coupon).toBeNull();
   expect(w.flash?.pricing).toBeNull();
-  expect([w.flash!, w.low!, w.coupon, w.top!].some((c) => matchesFilter(c, "minimos"))).toBe(false);
+  for (const filter of ["flash", "minimos"] as const) expect([w.flash!, w.low!, w.coupon, w.top!].some((c) => matchesFilter(c, filter))).toBe(false);
+});
+
+it("solo es flash con fecha de fin o rebaja comprobada", () => {
+  const dated = build([deal("a"), deal("b", { validUntil: "2026-12-31T00:00:00Z" })]);
+  expect(dated.flash).toMatchObject({ label: "flash", validUntil: "2026-12-31T00:00:00Z" });
+  expect(matchesFilter(dated.flash!, "flash")).toBe(true);
+  expect(build([deal("a"), deal("b", { pricing: priced(20) })]).flash).toMatchObject({ label: "flash", pricing: { discountPercent: 20 } });
+  expect(build([deal("a", { pricing: { ...priced(20), verifiedAt: null } })]).flash?.label).toBe("new");
 });
 
 it("el chollo flash es el que antes termina, sin contar los terminados", () => {

@@ -64,7 +64,8 @@ const fromFavorite = (f: FavoriteEntry): HeroProduct => ({
 
 /**
  * Reparte los datos de la web entre las cuatro tarjetas de la portada, sin repetir producto.
- * - Chollo flash: el que antes termina; si ninguno tiene fecha, el más rebajado y, si no, el último publicado.
+ * - Tarjeta principal: el que antes termina; si ninguno tiene fecha, el más rebajado y, si no, el último publicado.
+ *   Este último sale como «Nuevo chollo»: sin fecha de fin ni rebaja comprobada no consta que sea flash.
  * - Mínimo histórico: solo el que esté señalado en src/data/hero.ts. Si no, la mayor bajada comprobada o el chollo más reciente.
  * - Top votado: solo con votos. Si no, un favorito destacado.
  */
@@ -93,7 +94,7 @@ export function heroWidgets({ deals, favorites, picks, now }: { deals: DealEntry
 
   const coupon = picks.coupon && !isExpired(picks.coupon, now) ? picks.coupon : null;
   return {
-    flash: flash ? fromDeal(flash, "flash") : favorite(),
+    flash: flash ? fromDeal(flash, flash.validUntil || discount(flash) > 0 ? "flash" : "new") : favorite(),
     low: pickedLow ? fromDeal(pickedLow, "low") : drop ? fromDeal(drop, "drop") : recent ? fromDeal(recent, "new") : favorite(),
     coupon: { kind: "coupon", coupon },
     top: pickedTop ? fromDeal(pickedTop, "top", picks.topVoted!.votes) : favorite(),
