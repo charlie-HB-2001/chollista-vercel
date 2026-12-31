@@ -121,7 +121,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
               {favorite?.origin && (
                 <Fact icon={<MessageCircle {...iconProps} />}>{originLabel[favorite.origin]}. Se añadió automáticamente el {formatDate(favorite.publishedAt)}: no es una selección nuestra ni una oferta comprobada.</Fact>
               )}
-              {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>La oferta que publicamos de este producto ya ha terminado.</Fact>}
+              {!deal && !favorite && <Fact icon={<CalendarDays {...iconProps} />}>Este producto estuvo en Chollos. La oferta ha terminado o ya no la damos por vigente.</Fact>}
             </ul>
           </section>
 

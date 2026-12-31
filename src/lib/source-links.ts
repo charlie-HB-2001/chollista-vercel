@@ -1,5 +1,6 @@
 import { guidePath, guides, type GuideSource } from "@/data/guides";
 import { allProfiles } from "@/data/product-profiles";
+import { productNotes } from "@/data/product-notes";
 import { toolPath, tools } from "@/data/tools";
 
 /** Una dirección citada y todos los sitios donde se cita. */
@@ -17,6 +18,7 @@ export function citedSources(): CitedSource[] {
   for (const g of guides) add(`Guía ${guidePath(g)}`, g.sources);
   for (const t of tools) add(`Herramienta ${toolPath(t)}`, t.sources);
   for (const p of allProfiles) add(`Datos de ${p.model} (${p.asin})`, p.sources);
+  for (const [asin, n] of Object.entries(productNotes)) add(`Descripción de ${n.name ?? n.from} (${asin})`, n.sources ?? []);
   return [...byUrl].map(([url, citedIn]) => ({ url, citedIn }));
 }
 

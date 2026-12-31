@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { formatDate } from "@/lib/format";
 import { matchesFilter, type HeroFilter, type HeroWidgets } from "@/lib/hero";
 import { SearchBar } from "../search-bar";
 import { CouponWidget, ProductWidget } from "./hero-cards";
@@ -17,7 +18,7 @@ const filters: { id: HeroFilter; label: string; empty: string }[] = [
  * Portada: titular y controles arriba y, debajo, cuatro tarjetas escalonadas.
  * Tres capas de profundidad (`data-depth`): manchas de color, retícula de puntos y tarjetas, que van a dos distancias.
  */
-export function Hero({ widgets, activeDeals }: { widgets: HeroWidgets; activeDeals: number }) {
+export function Hero({ widgets, lastDeal }: { widgets: HeroWidgets; lastDeal: string | null }) {
   const root = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState<HeroFilter>("todo");
   useParallax(root);
@@ -43,7 +44,7 @@ export function Hero({ widgets, activeDeals }: { widgets: HeroWidgets; activeDea
       <div className="relative z-20 text-center">
         <p className="tablero-pildora inline-flex min-h-8 items-center gap-2 rounded-full px-4 text-caption font-semibold text-logo">
           <span className="h-2 w-2 rounded-full bg-logo-azul-2" aria-hidden />
-          {activeDeals === 1 ? "1 chollo activo ahora" : `${activeDeals} chollos activos ahora`}
+          {lastDeal ? `Último chollo: ${formatDate(lastDeal)}` : "Favoritos, guías y herramientas"}
         </p>
         <h1 id="titulo-portada" className="mt-4 text-balance text-display font-semibold text-logo">
           Encuentra tu <span className="tablero-degradado min-[22.5rem]:whitespace-nowrap">próxima compra</span>, sin darle vueltas.

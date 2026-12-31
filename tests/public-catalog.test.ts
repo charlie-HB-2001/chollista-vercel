@@ -9,7 +9,7 @@ const favorite = (id: string, category_id = "cocina"): PublicRows["favorites"][n
   app_id: `fav-${id}`, product_id: `uuid-${id}`, category_id, editorial_note: null, featured: false, sort_order: 1, status: "published", published_at: "2026-12-20T08:00:00+00:00", origin: "editorial",
 });
 const deal = (id: string): PublicRows["deals"][number] => ({
-  app_id: `deal-${id}`, product_id: `uuid-${id}`, category_id: "cocina", headline: "Oferta", summary: null, highlights: ["Uno"], status: "published", published_at: "2026-12-21T08:00:00+00:00", valid_until: null,
+  app_id: `deal-${id}`, product_id: `uuid-${id}`, category_id: "cocina", headline: "Oferta", summary: null, highlights: ["Uno"], status: "published", published_at: new Date(Date.now() - 24 * 3600 * 1000).toISOString(), valid_until: null,
 });
 const rows: PublicRows = {
   categories: [{ id: "cocina", name: "Cocina", description: null, sort_order: 1 }],
@@ -86,6 +86,22 @@ describe("catálogo leído de Supabase", () => {
     expect(await detail.productSlugs()).toEqual(["a", "b"]);
     expect((await detail.getProductDetail("b"))?.category.name).toBe("Cocina");
     expect(asked.some((q) => /deal_prices|review_notes|source_|verification/.test(q))).toBe(false);
+  });
+
+  it("un chollo sin fecha de fin sale solo de la lista a la semana, y su ficha sigue", async () => {
+    const old = { ...deal("b"), published_at: new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString() };
+    const { repo, detail } = await withSupabase((t) => ({ data: t === "deals" ? [old] : rows[t as keyof PublicRows], error: null }));
+    expect(await repo.getDeals()).toEqual([]);
+    expect(await detail.getProductDetail("b")).toMatchObject({ deal: null, product: { slug: "b" } });
+  });
+
+  it("pone nuestra descripción a lo que publica el bot, sin pisar la del panel", () => {
+    const shown = (origin: string, extra: Parameters<typeof product>[1]) => catalogFromRows({ ...rows, products: [product("a", extra)], favorites: [{ ...favorite("a"), origin: origin as "users" }] }).products[0];
+    const arrived = { asin: "B000KKLXDS", name: "Bolso Bandolera Eastpack", description: "Lo ha propuesto una persona de nuestro grupo de Telegram. Consulta en Amazon su precio." };
+    expect(shown("users", arrived)).toMatchObject({ slug: "a", name: "Bandolera Eastpak The One", description: expect.stringContaining("2,5 litros") });
+    expect(shown("users", { ...arrived, name: "Mi nombre", description: "Mi texto" })).toMatchObject({ name: "Mi nombre", description: "Mi texto" });
+    expect(shown("editorial", arrived)).toMatchObject({ name: arrived.name, description: arrived.description });
+    expect(shown("users", { name: "Cuponaco Depiladora IPL" }).name).toBe("Depiladora IPL");
   });
 
   it("con más de 1000 productos no se pierde ninguno, y al compilar solo se preparan las fichas propias", async () => {
